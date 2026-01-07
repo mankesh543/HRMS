@@ -5,9 +5,17 @@ import { useAuth } from '@/auth'
 const { authenticatedEntryPath } = appConfig
 
 const PublicRoute = () => {
-    const { authenticated } = useAuth()
+    const { authenticated, authStep } = useAuth()
 
-    return authenticated ? <Navigate to={authenticatedEntryPath} /> : <Outlet />
+    /**
+     * Fully authenticated users
+     * should not access public routes
+     */
+    if (authenticated && authStep === 'AUTHENTICATED') {
+        return <Navigate replace to={authenticatedEntryPath} />
+    }
+
+    return <Outlet />
 }
 
 export default PublicRoute

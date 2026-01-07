@@ -1,49 +1,118 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
-import type {
-    SignInCredential,
-    SignUpCredential,
-    ForgotPassword,
-    ResetPassword,
-    SignInResponse,
-    SignUpResponse,
-} from '@/@types/auth'
+import appConfig from '@/configs/app.config'
+import type { User } from '@/@types/auth'
 
-export async function apiSignIn(data: SignInCredential) {
-    return ApiService.fetchDataWithAxios<SignInResponse>({
+/* ---------- Types ---------- */
+
+export type LoginPayload = {
+    email: string
+    password: string
+}
+
+export type LoginResponse = {
+    step: 'OTP_REQUIRED'
+    tempToken: string
+}
+
+export type VerifyOtpPayload = {
+    otp: string
+}
+
+export type VerifyOtpResponse = {
+    accessToken: string
+    user: User
+}
+
+/* ---------- MOCK DATA ---------- */
+
+const mockUser: User = {
+    userId: '1',
+    email: 'admin-01@ecme.com',
+    authority: ['USER', 'ADMIN'],
+}
+
+/* ---------- APIs ---------- */
+
+/**
+ * STEP 1: Email + Password
+ */
+export const apiLogin = async (
+    data: LoginPayload,
+): Promise<LoginResponse> => {
+    if (appConfig.enableMock) {
+        // simulate API delay
+        await new Promise((r) => setTimeout(r, 500))
+
+        return {
+            step: 'OTP_REQUIRED',
+            tempToken: 'mock-temp-token',
+        }
+    }
+
+    return ApiService.fetchDataWithAxios<LoginResponse>({
         url: endpointConfig.signIn,
         method: 'post',
         data,
     })
 }
 
-export async function apiSignUp(data: SignUpCredential) {
-    return ApiService.fetchDataWithAxios<SignUpResponse>({
-        url: endpointConfig.signUp,
+/**
+ * STEP 2: OTP verification
+ */
+export const apiVerifyOtp = async (
+    data: VerifyOtpPayload,
+    tempToken: string,
+): Promise<VerifyOtpResponse> => {
+    if (appConfig.enableMock) {
+        await new Promise((r) => setTimeout(r, 500))
+
+        // simple mock validation
+        if (data.otp !== '123456') {
+            throw new Error('Invalid OTP')
+        }
+
+        return {
+            accessToken: 'mock-access-token',
+            user: mockUser,
+        }
+    }
+
+    return ApiService.fetchDataWithAxios<VerifyOtpResponse>({
+        url: endpointConfig.verifyOtp,
         method: 'post',
         data,
+        headers: {
+            Authorization: `Bearer ${tempToken}`,
+        },
     })
 }
 
-export async function apiSignOut() {
+/**
+ * Restore session (page refresh)
+ */
+export const apiMe = async (): Promise<User> => {
+    if (appConfig.enableMock) {
+        await new Promise((r) => setTimeout(r, 300))
+        return mockUser
+    }
+
+    return ApiService.fetchDataWithAxios<User>({
+        url: endpointConfig.me,
+        method: 'get',
+    })
+}
+
+/**
+ * Logout
+ */
+export const apiLogout = async (): Promise<void> => {
+    if (appConfig.enableMock) {
+        return
+    }
+
     return ApiService.fetchDataWithAxios({
         url: endpointConfig.signOut,
         method: 'post',
-    })
-}
-
-export async function apiForgotPassword<T>(data: ForgotPassword) {
-    return ApiService.fetchDataWithAxios<T>({
-        url: endpointConfig.forgotPassword,
-        method: 'post',
-        data,
-    })
-}
-
-export async function apiResetPassword<T>(data: ResetPassword) {
-    return ApiService.fetchDataWithAxios<T>({
-        url: endpointConfig.resetPassword,
-        method: 'post',
-        data,
     })
 }

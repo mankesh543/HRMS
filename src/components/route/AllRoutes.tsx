@@ -19,10 +19,11 @@ type AllRoutesProps = ViewsProps
 const { authenticatedEntryPath } = appConfig
 
 const AllRoutes = (props: AllRoutesProps) => {
-    const { user } = useAuth()
+    const { user, authenticated } = useAuth()
 
     return (
         <Routes>
+            {/* PUBLIC ROUTES */}
             <Route path="/" element={<PublicRoute />}>
                 {publicRoutes.map((route) => (
                     <Route
@@ -38,31 +39,37 @@ const AllRoutes = (props: AllRoutesProps) => {
                     />
                 ))}
             </Route>
+
+            {/* PROTECTED ROUTES */}
             <Route path="/" element={<ProtectedRoute />}>
                 <Route
                     path="/"
                     element={<Navigate replace to={authenticatedEntryPath} />}
                 />
-                {protectedRoutes.map((route, index) => (
-                    <Route
-                        key={route.key + index}
-                        path={route.path}
-                        element={
-                            <AuthorityGuard
-                                userAuthority={user.authority}
-                                authority={route.authority}
-                            >
-                                <PageContainer {...props} {...route.meta}>
-                                    <AppRoute
-                                        routeKey={route.key}
-                                        component={route.component}
-                                        {...route.meta}
-                                    />
-                                </PageContainer>
-                            </AuthorityGuard>
-                        }
-                    />
-                ))}
+
+                {authenticated &&
+                    user &&
+                    protectedRoutes.map((route, index) => (
+                        <Route
+                            key={route.key + index}
+                            path={route.path}
+                            element={
+                                <AuthorityGuard
+                                    userAuthority={user.authority}
+                                    authority={route.authority}
+                                >
+                                    <PageContainer {...props} {...route.meta}>
+                                        <AppRoute
+                                            routeKey={route.key}
+                                            component={route.component}
+                                            {...route.meta}
+                                        />
+                                    </PageContainer>
+                                </AuthorityGuard>
+                            }
+                        />
+                    ))}
+
                 <Route path="*" element={<Navigate replace to="/" />} />
             </Route>
         </Routes>

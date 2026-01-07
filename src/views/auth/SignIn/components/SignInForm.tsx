@@ -51,16 +51,14 @@ const SignInForm = (props: SignInFormProps) => {
     const { signIn } = useAuth()
 
     const onSignIn = async (values: SignInFormSchema) => {
-        const { email, password } = values
+        if (disableSubmit) return
 
-        if (!disableSubmit) {
-            setSubmitting(true)
+        setSubmitting(true)
 
-            const result = await signIn({ email, password })
+        const result = await signIn(values)
 
-            if (result?.status === 'failed') {
-                setMessage?.(result.message)
-            }
+        if (!result.success) {
+            setMessage?.(result.message || 'Unable to sign in')
         }
 
         setSubmitting(false)
@@ -87,6 +85,7 @@ const SignInForm = (props: SignInFormProps) => {
                         )}
                     />
                 </FormItem>
+
                 <FormItem
                     label="Password"
                     invalid={Boolean(errors.password)}
@@ -99,7 +98,6 @@ const SignInForm = (props: SignInFormProps) => {
                     <Controller
                         name="password"
                         control={control}
-                        rules={{ required: true }}
                         render={({ field }) => (
                             <PasswordInput
                                 type="text"
@@ -110,7 +108,9 @@ const SignInForm = (props: SignInFormProps) => {
                         )}
                     />
                 </FormItem>
+
                 {passwordHint}
+
                 <Button
                     block
                     loading={isSubmitting}

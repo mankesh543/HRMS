@@ -1,11 +1,12 @@
 import { useContext } from 'react'
 import AuthContext from './AuthContext'
+import type { AuthContextType } from './AuthContext'
 
-const useAuth = () => {
+const useAuth = (): AuthContextType => {
     const context = useContext(AuthContext)
 
-    if (context === undefined) {
-        throw new Error('useAuth must be used under a AuthProvider')
+    if (!context) {
+        throw new Error('useAuth must be used within AuthProvider')
     }
 
     return context

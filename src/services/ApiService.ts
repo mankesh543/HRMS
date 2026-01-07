@@ -1,17 +1,31 @@
 import AxiosBase from './axios/AxiosBase'
-import type { AxiosRequestConfig, AxiosResponse, AxiosError } from 'axios'
+import type { AxiosRequestConfig } from 'axios'
+import { getAuthToken } from '@/store/authStore'
 
 const ApiService = {
     fetchDataWithAxios<Response = unknown, Request = Record<string, unknown>>(
-        param: AxiosRequestConfig<Request>,
-    ) {
+        config: AxiosRequestConfig<Request>,
+    ): Promise<Response> {
         return new Promise<Response>((resolve, reject) => {
-            AxiosBase(param)
-                .then((response: AxiosResponse<Response>) => {
-                    resolve(response.data)
+            const token = getAuthToken()
+
+            AxiosBase({
+                ...config,
+                headers: {
+                    ...config.headers,
+                    ...(token && { Authorization: `Bearer ${token}` }),
+                },
+            })
+                .then((response) => {
+                    resolve(response.data as Response)
                 })
-                .catch((errors: AxiosError) => {
-                    reject(errors)
+                .catch((error) => {
+                    // central place for auth-related failures
+                    if (error?.response?.status === 401) {
+                        console.warn('Unauthorized request (401)')
+                        // future: auto logout / refresh token
+                    }
+                    reject(error)
                 })
         })
     },

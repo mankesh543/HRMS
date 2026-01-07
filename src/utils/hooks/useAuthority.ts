@@ -7,6 +7,7 @@ function useAuthority(
     emptyCheck = false,
 ) {
     const roleMatched = useMemo(() => {
+        console.log('useAuthority authority:', authority.some((role) => userAuthority.includes(role)))
         return authority.some((role) => userAuthority.includes(role))
     }, [authority, userAuthority])
 

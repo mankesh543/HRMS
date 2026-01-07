@@ -1,47 +1,65 @@
 import { createContext } from 'react'
-import type {
-    SignInCredential,
-    SignUpCredential,
-    AuthResult,
-    User,
-    OauthSignInCallbackPayload,
-} from '@/@types/auth'
+import type { User } from '@/@types/auth'
 
-type Auth = {
-    authenticated: boolean
-    user: User
-    signIn: (values: SignInCredential) => AuthResult
-    signUp: (values: SignUpCredential) => AuthResult
-    signOut: () => void
-    oAuthSignIn: (
-        callback: (payload: OauthSignInCallbackPayload) => void,
-    ) => void
+/**
+ * Auth steps for multi-factor authentication
+ * LOGIN  -> email + password
+ * OTP    -> otp verification
+ * AUTH   -> fully authenticated
+ */
+export type AuthStep = 'LOGIN' | 'OTP' | 'AUTHENTICATED'
+
+export type SignInPayload = {
+    email: string
+    password: string
 }
 
-const defaultFunctionPlaceHolder = async (): AuthResult => {
-    await new Promise((resolve) => setTimeout(resolve, 0))
+export type VerifyOtpPayload = {
+    otp: string
+}
+
+export type AuthResponse = {
+    success: boolean
+    message?: string
+}
+
+export type AuthContextType = {
+    authenticated: boolean
+    authStep: AuthStep
+    user: User | null
+
+    /**
+     * Step 1: email + password
+     * Backend decides if OTP is required
+     */
+    signIn: (payload: SignInPayload) => Promise<AuthResponse>
+
+    /**
+     * Step 2: OTP verification
+     */
+    verifyOtp: (payload: VerifyOtpPayload) => Promise<AuthResponse>
+
+    /**
+     * Logout user
+     */
+    signOut: () => void
+}
+
+const defaultAsyncHandler = async (): Promise<AuthResponse> => {
     return {
-        status: '',
-        message: '',
+        success: false,
+        message: 'AuthProvider not initialized',
     }
 }
 
-const defaultOAuthSignInPlaceHolder = (
-    callback: (payload: OauthSignInCallbackPayload) => void,
-): void => {
-    callback({
-        onSignIn: () => {},
-        redirect: () => {},
-    })
-}
-
-const AuthContext = createContext<Auth>({
+const AuthContext = createContext<AuthContextType>({
     authenticated: false,
-    user: {},
-    signIn: async () => defaultFunctionPlaceHolder(),
-    signUp: async () => defaultFunctionPlaceHolder(),
+    authStep: 'LOGIN',
+    user: null,
+
+    signIn: defaultAsyncHandler,
+    verifyOtp: defaultAsyncHandler,
     signOut: () => {},
-    oAuthSignIn: defaultOAuthSignInPlaceHolder,
 })
 
 export default AuthContext

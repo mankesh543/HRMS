@@ -5,6 +5,8 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { User } from '@/@types/auth'
 
+/* ---------- Types ---------- */
+
 type Session = {
     signedIn: boolean
 }
@@ -19,6 +21,8 @@ type AuthAction = {
     setUser: (payload: User) => void
 }
 
+/* ---------- Storage Resolver ---------- */
+
 const getPersistStorage = () => {
     if (appConfig.accessTokenPersistStrategy === 'localStorage') {
         return localStorage
@@ -31,6 +35,8 @@ const getPersistStorage = () => {
     return cookiesStorage
 }
 
+/* ---------- Initial State ---------- */
+
 const initialState: AuthState = {
     session: {
         signedIn: false,
@@ -42,6 +48,8 @@ const initialState: AuthState = {
         authority: [],
     },
 }
+
+/* ---------- Session + User Store ---------- */
 
 export const useSessionUser = create<AuthState & AuthAction>()(
     persist(
@@ -62,10 +70,18 @@ export const useSessionUser = create<AuthState & AuthAction>()(
                     },
                 })),
         }),
-        { name: 'sessionUser', storage: createJSONStorage(() => localStorage) },
+        {
+            name: 'sessionUser',
+            storage: createJSONStorage(() => localStorage),
+        },
     ),
 )
 
+/* ---------- Token Handling ---------- */
+
+/**
+ * React-friendly hook (KEEP AS IS)
+ */
 export const useToken = () => {
     const storage = getPersistStorage()
 
@@ -73,8 +89,22 @@ export const useToken = () => {
         storage.setItem(TOKEN_NAME_IN_STORAGE, token)
     }
 
+    const clearToken = () => {
+        storage.removeItem(TOKEN_NAME_IN_STORAGE)
+    }
+
     return {
         setToken,
+        clearToken,
         token: storage.getItem(TOKEN_NAME_IN_STORAGE),
     }
+}
+
+/**
+ * 🔐 NON-REACT SAFE ACCESS (IMPORTANT)
+ * Used by ApiService / Axios / Interceptors
+ */
+export const getAuthToken = (): string | null => {
+    const storage = getPersistStorage()
+    return storage.getItem(TOKEN_NAME_IN_STORAGE)
 }

@@ -1,157 +1,186 @@
-import { useRef, useImperativeHandle, useState } from 'react'
-import AuthContext from './AuthContext'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
+import AuthContext, {
+    AuthStep,
+    SignInPayload,
+    VerifyOtpPayload,
+    AuthResponse,
+} from './AuthContext'
 import appConfig from '@/configs/app.config'
 import { useSessionUser, useToken } from '@/store/authStore'
-import { apiSignIn, apiSignOut, apiSignUp } from '@/services/AuthService'
+import {
+    apiLogin,
+    apiVerifyOtp,
+    apiLogout,
+    apiMe,
+} from '@/services/AuthService'
 import { REDIRECT_URL_KEY } from '@/constants/app.constant'
-import { useNavigate } from 'react-router'
-import type {
-    SignInCredential,
-    SignUpCredential,
-    AuthResult,
-    OauthSignInCallbackPayload,
-    User,
-    Token,
-} from '@/@types/auth'
-import type { ReactNode, Ref } from 'react'
-import type { NavigateFunction } from 'react-router'
+import type { ReactNode } from 'react'
+import type { User } from '@/@types/auth'
 
-type AuthProviderProps = { children: ReactNode }
-
-export type IsolatedNavigatorRef = {
-    navigate: NavigateFunction
-}
-
-const IsolatedNavigator = ({ ref }: { ref: Ref<IsolatedNavigatorRef> }) => {
-    const navigate = useNavigate()
-
-    useImperativeHandle(ref, () => {
-        return {
-            navigate,
-        }
-    }, [navigate])
-
-    return <></>
+type AuthProviderProps = {
+    children: ReactNode
 }
 
 function AuthProvider({ children }: AuthProviderProps) {
-    const signedIn = useSessionUser((state) => state.session.signedIn)
-    const user = useSessionUser((state) => state.user)
+    const navigate = useNavigate()
+
+    /* ---------- Zustand store ---------- */
+    const { token, setToken, clearToken } = useToken()
     const setUser = useSessionUser((state) => state.setUser)
     const setSessionSignedIn = useSessionUser(
         (state) => state.setSessionSignedIn,
     )
-    const { token, setToken } = useToken()
-    const [tokenState, setTokenState] = useState(token)
 
-    const authenticated = Boolean(tokenState && signedIn)
+    /* ---------- Local state ---------- */
+    const [authStep, setAuthStep] = useState<AuthStep>('LOGIN')
+    const [authenticated, setAuthenticated] = useState<boolean>(false)
+    const [loading, setLoading] = useState<boolean>(true)
+    const [tempToken, setTempToken] = useState<string | null>(null)
+    const [user, setLocalUser] = useState<User | null>(null)
 
-    const navigatorRef = useRef<IsolatedNavigatorRef>(null)
+    /* ---------- Restore session on refresh ---------- */
+    useEffect(() => {
+        if (!token) {
+            setLoading(false)
+            return
+        }
 
-    const redirect = () => {
+        apiMe()
+            .then((res) => {
+                if (!res.authority || res.authority.length === 0) {
+                    throw new Error('No authority')
+                }
+
+                setAuthenticated(true)
+                setAuthStep('AUTHENTICATED')
+                setLocalUser(res)
+
+                setUser(res)
+                setSessionSignedIn(true) // ✅ CRITICAL
+            })
+            .catch(() => {
+                handleSignOut()
+            })
+            .finally(() => setLoading(false))
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    const redirectAfterLogin = () => {
         const search = window.location.search
         const params = new URLSearchParams(search)
         const redirectUrl = params.get(REDIRECT_URL_KEY)
 
-        navigatorRef.current?.navigate(
+        navigate(
             redirectUrl ? redirectUrl : appConfig.authenticatedEntryPath,
         )
     }
 
-    const handleSignIn = (tokens: Token, user?: User) => {
-        setToken(tokens.accessToken)
-        setTokenState(tokens.accessToken)
-        setSessionSignedIn(true)
-
-        if (user) {
-            setUser(user)
-        }
-    }
-
-    const handleSignOut = () => {
-        setToken('')
-        setUser({})
-        setSessionSignedIn(false)
-    }
-
-    const signIn = async (values: SignInCredential): AuthResult => {
+    /* ---------- STEP 1: Email + Password ---------- */
+    const signIn = async (
+        payload: SignInPayload,
+    ): Promise<AuthResponse> => {
         try {
-            const resp = await apiSignIn(values)
-            if (resp) {
-                handleSignIn({ accessToken: resp.token }, resp.user)
-                redirect()
+            const resp = await apiLogin(payload)
+
+            if (resp.step === 'OTP_REQUIRED') {
+                setTempToken(resp.tempToken)
+                setAuthStep('OTP')
+
                 return {
-                    status: 'success',
-                    message: '',
+                    success: true,
+                    message: 'OTP required',
                 }
             }
+
             return {
-                status: 'failed',
-                message: 'Unable to sign in',
+                success: false,
+                message: 'Unexpected login response',
             }
-            // eslint-disable-next-line  @typescript-eslint/no-explicit-any
-        } catch (errors: any) {
+        } catch (error: any) {
             return {
-                status: 'failed',
-                message: errors?.response?.data?.message || errors.toString(),
+                success: false,
+                message:
+                    error?.response?.data?.message ||
+                    'Unable to sign in',
             }
         }
     }
 
-    const signUp = async (values: SignUpCredential): AuthResult => {
+    /* ---------- STEP 2: OTP Verification ---------- */
+    const verifyOtp = async (
+        payload: VerifyOtpPayload,
+    ): Promise<AuthResponse> => {
+        if (!tempToken) {
+            return {
+                success: false,
+                message: 'OTP session expired',
+            }
+        }
+
         try {
-            const resp = await apiSignUp(values)
-            if (resp) {
-                handleSignIn({ accessToken: resp.token }, resp.user)
-                redirect()
+            const resp = await apiVerifyOtp(payload, tempToken)
+
+            if (!resp.user?.authority || resp.user.authority.length === 0) {
                 return {
-                    status: 'success',
-                    message: '',
+                    success: false,
+                    message: 'Access denied: No role assigned',
                 }
             }
+
+            setToken(resp.accessToken)
+            setAuthenticated(true)
+            setAuthStep('AUTHENTICATED')
+            setTempToken(null)
+
+            setLocalUser(resp.user)
+            setUser(resp.user)
+            setSessionSignedIn(true) // ✅ THIS FIXES ACCESS-DENIED
+
+            redirectAfterLogin()
+
+            return { success: true }
+        } catch (error: any) {
             return {
-                status: 'failed',
-                message: 'Unable to sign up',
-            }
-            // eslint-disable-next-line  @typescript-eslint/no-explicit-any
-        } catch (errors: any) {
-            return {
-                status: 'failed',
-                message: errors?.response?.data?.message || errors.toString(),
+                success: false,
+                message:
+                    error?.response?.data?.message ||
+                    'Invalid OTP',
             }
         }
     }
 
-    const signOut = async () => {
+    /* ---------- Logout ---------- */
+    const handleSignOut = async () => {
         try {
-            await apiSignOut()
+            await apiLogout()
         } finally {
-            handleSignOut()
-            navigatorRef.current?.navigate('/')
+            clearToken()
+            setSessionSignedIn(false)
+            setAuthenticated(false)
+            setAuthStep('LOGIN')
+            setTempToken(null)
+            setLocalUser(null)
+            navigate('/')
         }
     }
-    const oAuthSignIn = (
-        callback: (payload: OauthSignInCallbackPayload) => void,
-    ) => {
-        callback({
-            onSignIn: handleSignIn,
-            redirect,
-        })
+
+    if (loading) {
+        return null
     }
 
     return (
         <AuthContext.Provider
             value={{
                 authenticated,
+                authStep,
                 user,
                 signIn,
-                signUp,
-                signOut,
-                oAuthSignIn,
+                verifyOtp,
+                signOut: handleSignOut,
             }}
         >
             {children}
-            <IsolatedNavigator ref={navigatorRef} />
         </AuthContext.Provider>
     )
 }

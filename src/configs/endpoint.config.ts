@@ -6,6 +6,10 @@ const endpointConfig = {
     signUp: '/sign-up',
     forgotPassword: '/forgot-password',
     resetPassword: '/reset-password',
+
+    // ✅ ADD THESE (for Nest auth + OTP)
+    verifyOtp: '/verify-otp',
+    me: '/me',
 }
 
 export default endpointConfig

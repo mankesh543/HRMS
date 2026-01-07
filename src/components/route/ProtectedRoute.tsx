@@ -6,14 +6,26 @@ import { useAuth } from '@/auth'
 const { unAuthenticatedEntryPath } = appConfig
 
 const ProtectedRoute = () => {
-    const { authenticated } = useAuth()
+    const { authenticated, authStep, user } = useAuth()
 
     const pathName = location.pathname
-
     const getPathName =
         pathName === '/' ? '' : `?${REDIRECT_URL_KEY}=${pathName}`
 
-    if (!authenticated) {
+    /**
+     * ✅ ALLOW protected routes ONLY when:
+     * - authenticated === true
+     * - authStep === AUTHENTICATED
+     * - user exists
+     * - user.authority exists and is NOT empty
+     */
+    if (
+        !authenticated ||
+        authStep !== 'AUTHENTICATED' ||
+        !user ||
+        !Array.isArray(user.authority) ||
+        user.authority.length === 0
+    ) {
         return (
             <Navigate
                 replace

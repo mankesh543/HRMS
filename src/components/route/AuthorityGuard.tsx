@@ -11,6 +11,7 @@ const AuthorityGuard = (props: AuthorityGuardProps) => {
     const { userAuthority = [], authority = [], children } = props
 
     const roleMatched = useAuthority(userAuthority, authority)
+    console.log('AuthorityGuard roleMatched:', roleMatched)
 
     return <>{roleMatched ? children : <Navigate to="/access-denied" />}</>
 }
