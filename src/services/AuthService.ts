@@ -26,21 +26,27 @@ export type VerifyOtpResponse = {
     user: User
 }
 
+export type ForgotPasswordPayload = {
+    email: string
+}
+
+export type ResetPasswordPayload = {
+    token: string
+    password: string
+}
+
 /* =========================================================
-   Helpers
+   Client Meta (IP + Device)
+   Backend (NestJS) can validate / override
 ========================================================= */
 
-/**
- * Backend may use IP for security checks
- * (NestJS can also override via request.ip)
- */
 const getClientMeta = () => ({
     ip: window.location.hostname,
     userAgent: navigator.userAgent,
 })
 
 /* =========================================================
-   MOCK DATA (dev only)
+   MOCK DATA (DEV ONLY – SAFE)
 ========================================================= */
 
 const mockUser: User = {
@@ -50,19 +56,17 @@ const mockUser: User = {
 }
 
 /* =========================================================
-   APIs
+   AUTH APIs
 ========================================================= */
 
 /**
  * STEP 1: Email + Password
- * Backend decides next step (OTP / BLOCK / etc)
  */
 export const apiLogin = async (
     data: LoginPayload,
 ): Promise<LoginResponse> => {
     if (appConfig.enableMock) {
         await new Promise((r) => setTimeout(r, 500))
-
         return {
             step: 'OTP_REQUIRED',
             tempToken: 'mock-temp-token',
@@ -74,13 +78,13 @@ export const apiLogin = async (
         method: 'post',
         data: {
             ...data,
-            meta: getClientMeta(), // 🔐 IP + device
+            meta: getClientMeta(),
         },
     })
 }
 
 /**
- * STEP 2: OTP verification
+ * STEP 2: OTP Verification
  */
 export const apiVerifyOtp = async (
     data: VerifyOtpPayload,
@@ -131,12 +135,51 @@ export const apiMe = async (): Promise<User> => {
  * Logout
  */
 export const apiLogout = async (): Promise<void> => {
-    if (appConfig.enableMock) {
-        return
-    }
+    if (appConfig.enableMock) return
 
     return ApiService.fetchDataWithAxios({
         url: endpointConfig.signOut,
         method: 'post',
+    })
+}
+
+/* =========================================================
+   PASSWORD RECOVERY (Nest will handle later)
+   UI-safe placeholders (NO Firebase)
+========================================================= */
+
+/**
+ * Forgot Password
+ */
+export const apiForgotPassword = async <T = boolean>(
+    data: ForgotPasswordPayload,
+): Promise<T> => {
+    if (appConfig.enableMock) {
+        await new Promise((r) => setTimeout(r, 400))
+        return true as T
+    }
+
+    return ApiService.fetchDataWithAxios<T>({
+        url: endpointConfig.forgotPassword,
+        method: 'post',
+        data,
+    })
+}
+
+/**
+ * Reset Password
+ */
+export const apiResetPassword = async <T = boolean>(
+    data: ResetPasswordPayload,
+): Promise<T> => {
+    if (appConfig.enableMock) {
+        await new Promise((r) => setTimeout(r, 400))
+        return true as T
+    }
+
+    return ApiService.fetchDataWithAxios<T>({
+        url: endpointConfig.resetPassword,
+        method: 'post',
+        data,
     })
 }
