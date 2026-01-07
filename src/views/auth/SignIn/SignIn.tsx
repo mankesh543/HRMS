@@ -25,16 +25,16 @@ export const SignInBase = ({
 
     return (
         <>
-            <div className="mb-8">
+            <div className="mb-8 flex justify-center">
                 <Logo
                     type="streamline"
                     mode={mode}
                     imgClass="mx-auto"
-                    logoWidth={60}
+                    logoWidth={500}
                 />
             </div>
 
-            <div className="mb-10">
+            <div className="mb-10 text-center">
                 <h2 className="mb-2">
                     {authStep === 'OTP'
                         ? 'Verify OTP'
