@@ -1,16 +1,56 @@
-import { useSessionUser, useToken } from '@/store/authStore'
 import type { AxiosError } from 'axios'
+import appConfig from '@/configs/app.config'
+import { useSessionUser } from '@/store/authStore'
+import { TOKEN_NAME_IN_STORAGE } from '@/constants/api.constant'
 
 const unauthorizedCode = [401, 419, 440]
 
-const AxiosResponseIntrceptorErrorCallback = (error: AxiosError) => {
-    const { response } = error
-    const { setToken } = useToken()
+/**
+ * 🔐 Global Axios auth error handler
+ * (Interceptor-safe, React-free)
+ */
+const AxiosResponseIntrceptorErrorCallback = (
+    error: AxiosError<unknown>,
+): void => {
+    const status = error.response?.status
 
-    if (response && unauthorizedCode.includes(response.status)) {
-        setToken('')
-        useSessionUser.getState().setUser({})
-        useSessionUser.getState().setSessionSignedIn(false)
+    if (!status) return
+
+    // Token expired / invalid / session timeout
+    if (unauthorizedCode.includes(status)) {
+        forceLogout()
+        return
+    }
+
+    // Permission issue
+    if (status === 403) {
+        redirectToAccessDenied()
+    }
+}
+
+/* ---------------- Helpers ---------------- */
+
+const forceLogout = () => {
+    try {
+        const sessionStore = useSessionUser.getState()
+        sessionStore.setUser({})
+        sessionStore.setSessionSignedIn(false)
+    } catch {
+        // ignore
+    }
+
+    // clear token from all storages
+    localStorage.removeItem(TOKEN_NAME_IN_STORAGE)
+    sessionStorage.removeItem(TOKEN_NAME_IN_STORAGE)
+
+    // hard redirect (no router dependency)
+    window.location.href =
+        appConfig.unAuthenticatedEntryPath
+}
+
+const redirectToAccessDenied = () => {
+    if (window.location.pathname !== '/access-denied') {
+        window.location.href = '/access-denied'
     }
 }
 

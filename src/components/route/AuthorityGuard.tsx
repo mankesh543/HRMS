@@ -10,8 +10,15 @@ type AuthorityGuardProps = PropsWithChildren<{
 const AuthorityGuard = (props: AuthorityGuardProps) => {
     const { userAuthority = [], authority = [], children } = props
 
+    /**
+     * ✅ If route does NOT define authority
+     * allow all authenticated users
+     */
+    if (!authority || authority.length === 0) {
+        return <>{children}</>
+    }
+
     const roleMatched = useAuthority(userAuthority, authority)
-    console.log('AuthorityGuard roleMatched:', roleMatched)
 
     return <>{roleMatched ? children : <Navigate to="/access-denied" />}</>
 }

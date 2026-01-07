@@ -1,35 +1,50 @@
 import { lazy } from 'react'
 import type { Routes } from '@/@types/routes'
 
+/**
+ * Public authentication routes
+ * --------------------------------
+ * NestJS based auth:
+ * Email + Password + OTP + IP
+ *
+ * NOTE:
+ * - authority: [] means public route
+ * - Role check is NOT applied here
+ */
 const authRoute: Routes = [
     {
         key: 'signIn',
-        path: `/sign-in`,
+        path: '/sign-in',
         component: lazy(() => import('@/views/auth/SignIn')),
         authority: [],
     },
     {
+        key: 'otpVerification',
+        path: '/otp-verification',
+        component: lazy(() => import('@/views/auth/OtpVerification')),
+        authority: [],
+    },
+
+    /**
+     * Below routes are OPTIONAL for HRMS
+     * Enable only when backend supports them
+     */
+    {
         key: 'signUp',
-        path: `/sign-up`,
+        path: '/sign-up',
         component: lazy(() => import('@/views/auth/SignUp')),
         authority: [],
     },
     {
         key: 'forgotPassword',
-        path: `/forgot-password`,
+        path: '/forgot-password',
         component: lazy(() => import('@/views/auth/ForgotPassword')),
         authority: [],
     },
     {
         key: 'resetPassword',
-        path: `/reset-password`,
+        path: '/reset-password',
         component: lazy(() => import('@/views/auth/ResetPassword')),
-        authority: [],
-    },
-    {
-        key: 'otpVerification',
-        path: `/otp-verification`,
-        component: lazy(() => import('@/views/auth/OtpVerification')),
         authority: [],
     },
 ]

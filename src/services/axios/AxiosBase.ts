@@ -1,23 +1,31 @@
 import axios from 'axios'
+import appConfig from '@/configs/app.config'
+import { getAuthToken } from '@/store/authStore'
 import AxiosResponseIntrceptorErrorCallback from './AxiosResponseIntrceptorErrorCallback'
 import AxiosRequestIntrceptorConfigCallback from './AxiosRequestIntrceptorConfigCallback'
-import appConfig from '@/configs/app.config'
-import type { AxiosError } from 'axios'
+import type { AxiosError, InternalAxiosRequestConfig } from 'axios'
 
 const AxiosBase = axios.create({
-    timeout: 60000,
     baseURL: appConfig.apiPrefix,
+    timeout: 60000,
+    withCredentials: true, // 🔐 future httpOnly cookies support
 })
 
+/* ---------- REQUEST INTERCEPTOR ---------- */
 AxiosBase.interceptors.request.use(
-    (config) => {
+    (config: InternalAxiosRequestConfig) => {
+        const token = getAuthToken()
+
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`
+        }
+
         return AxiosRequestIntrceptorConfigCallback(config)
     },
-    (error) => {
-        return Promise.reject(error)
-    },
+    (error) => Promise.reject(error),
 )
 
+/* ---------- RESPONSE INTERCEPTOR ---------- */
 AxiosBase.interceptors.response.use(
     (response) => response,
     (error: AxiosError) => {

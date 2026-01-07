@@ -3,7 +3,9 @@ import endpointConfig from '@/configs/endpoint.config'
 import appConfig from '@/configs/app.config'
 import type { User } from '@/@types/auth'
 
-/* ---------- Types ---------- */
+/* =========================================================
+   Types – Backend driven (NestJS friendly)
+========================================================= */
 
 export type LoginPayload = {
     email: string
@@ -24,7 +26,22 @@ export type VerifyOtpResponse = {
     user: User
 }
 
-/* ---------- MOCK DATA ---------- */
+/* =========================================================
+   Helpers
+========================================================= */
+
+/**
+ * Backend may use IP for security checks
+ * (NestJS can also override via request.ip)
+ */
+const getClientMeta = () => ({
+    ip: window.location.hostname,
+    userAgent: navigator.userAgent,
+})
+
+/* =========================================================
+   MOCK DATA (dev only)
+========================================================= */
 
 const mockUser: User = {
     userId: '1',
@@ -32,16 +49,18 @@ const mockUser: User = {
     authority: ['USER', 'ADMIN'],
 }
 
-/* ---------- APIs ---------- */
+/* =========================================================
+   APIs
+========================================================= */
 
 /**
  * STEP 1: Email + Password
+ * Backend decides next step (OTP / BLOCK / etc)
  */
 export const apiLogin = async (
     data: LoginPayload,
 ): Promise<LoginResponse> => {
     if (appConfig.enableMock) {
-        // simulate API delay
         await new Promise((r) => setTimeout(r, 500))
 
         return {
@@ -53,7 +72,10 @@ export const apiLogin = async (
     return ApiService.fetchDataWithAxios<LoginResponse>({
         url: endpointConfig.signIn,
         method: 'post',
-        data,
+        data: {
+            ...data,
+            meta: getClientMeta(), // 🔐 IP + device
+        },
     })
 }
 
@@ -67,7 +89,6 @@ export const apiVerifyOtp = async (
     if (appConfig.enableMock) {
         await new Promise((r) => setTimeout(r, 500))
 
-        // simple mock validation
         if (data.otp !== '123456') {
             throw new Error('Invalid OTP')
         }
@@ -81,7 +102,10 @@ export const apiVerifyOtp = async (
     return ApiService.fetchDataWithAxios<VerifyOtpResponse>({
         url: endpointConfig.verifyOtp,
         method: 'post',
-        data,
+        data: {
+            ...data,
+            meta: getClientMeta(),
+        },
         headers: {
             Authorization: `Bearer ${tempToken}`,
         },

@@ -9,7 +9,7 @@ const ApiService = {
         return new Promise<Response>((resolve, reject) => {
             const token = getAuthToken()
 
-            AxiosBase({
+            AxiosBase.request({
                 ...config,
                 headers: {
                     ...config.headers,
@@ -20,10 +20,8 @@ const ApiService = {
                     resolve(response.data as Response)
                 })
                 .catch((error) => {
-                    // central place for auth-related failures
                     if (error?.response?.status === 401) {
                         console.warn('Unauthorized request (401)')
-                        // future: auto logout / refresh token
                     }
                     reject(error)
                 })

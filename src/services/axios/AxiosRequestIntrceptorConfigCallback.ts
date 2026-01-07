@@ -8,25 +8,35 @@ import type { InternalAxiosRequestConfig } from 'axios'
 
 const AxiosRequestIntrceptorConfigCallback = (
     config: InternalAxiosRequestConfig,
-) => {
-    const storage = appConfig.accessTokenPersistStrategy
+): InternalAxiosRequestConfig => {
+    const strategy = appConfig.accessTokenPersistStrategy
 
-    if (storage === 'localStorage' || storage === 'sessionStorage') {
-        let accessToken = ''
+    let accessToken: string | null = null
 
-        if (storage === 'localStorage') {
-            accessToken = localStorage.getItem(TOKEN_NAME_IN_STORAGE) || ''
-        }
-
-        if (storage === 'sessionStorage') {
-            accessToken = sessionStorage.getItem(TOKEN_NAME_IN_STORAGE) || ''
-        }
-
-        if (accessToken) {
-            config.headers[REQUEST_HEADER_AUTH_KEY] =
-                `${TOKEN_TYPE}${accessToken}`
-        }
+    if (strategy === 'localStorage') {
+        accessToken = localStorage.getItem(TOKEN_NAME_IN_STORAGE)
     }
+
+    if (strategy === 'sessionStorage') {
+        accessToken = sessionStorage.getItem(TOKEN_NAME_IN_STORAGE)
+    }
+
+    // ✅ DO NOT overwrite headers object
+    if (!config.headers) {
+        config.headers = {}
+    }
+
+    if (accessToken) {
+        config.headers[REQUEST_HEADER_AUTH_KEY] =
+            `${TOKEN_TYPE} ${accessToken}` // <-- space IMPORTANT
+    }
+
+    /**
+     * Client meta headers (SAFE)
+     * Backend should NOT blindly trust these
+     */
+    config.headers['X-Client-Host'] = window.location.hostname
+    config.headers['X-User-Agent'] = navigator.userAgent
 
     return config
 }
