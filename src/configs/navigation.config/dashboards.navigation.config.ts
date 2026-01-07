@@ -22,16 +22,6 @@ const dashboardsNavigationConfig: NavigationTree[] = [
         },
         subMenu: [
             {
-                key: 'dashboard.ecommerce',
-                path: `${DASHBOARDS_PREFIX_PATH}/ecommerce`,
-                title: 'Ecommerce',
-                translateKey: 'nav.dashboard.ecommerce',
-                icon: 'dashboardEcommerce',
-                type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
-                subMenu: [],
-            },
-            {
                 key: 'dashboard.project',
                 path: `${DASHBOARDS_PREFIX_PATH}/project`,
                 title: 'Project',
@@ -41,6 +31,17 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                 authority: [ADMIN, USER],
                 subMenu: [],
             },
+            {
+                key: 'dashboard.ecommerce',
+                path: `${DASHBOARDS_PREFIX_PATH}/ecommerce`,
+                title: 'Ecommerce',
+                translateKey: 'nav.dashboard.ecommerce',
+                icon: 'dashboardEcommerce',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [ADMIN, USER],
+                subMenu: [],
+            },
+            
             {
                 key: 'dashboard.marketing',
                 path: `${DASHBOARDS_PREFIX_PATH}/marketing`,
