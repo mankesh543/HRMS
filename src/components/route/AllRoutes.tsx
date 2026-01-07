@@ -16,15 +16,26 @@ interface ViewsProps {
 
 type AllRoutesProps = ViewsProps
 
-const { authenticatedEntryPath } = appConfig
+const { authenticatedEntryPath, unAuthenticatedEntryPath } = appConfig
 
 const AllRoutes = (props: AllRoutesProps) => {
     const { user, authenticated } = useAuth()
 
     return (
         <Routes>
+            {/* ROOT AUTO REDIRECT */}
+            <Route
+                path="/"
+                element={
+                    <Navigate
+                        replace
+                        to={authenticated ? authenticatedEntryPath : unAuthenticatedEntryPath}
+                    />
+                }
+            />
+
             {/* PUBLIC ROUTES */}
-            <Route path="/" element={<PublicRoute />}>
+            <Route element={<PublicRoute />}>
                 {publicRoutes.map((route) => (
                     <Route
                         key={route.path}
@@ -41,12 +52,7 @@ const AllRoutes = (props: AllRoutesProps) => {
             </Route>
 
             {/* PROTECTED ROUTES */}
-            <Route path="/" element={<ProtectedRoute />}>
-                <Route
-                    path="/"
-                    element={<Navigate replace to={authenticatedEntryPath} />}
-                />
-
+            <Route element={<ProtectedRoute />}>
                 {authenticated &&
                     user &&
                     protectedRoutes.map((route, index) => (
@@ -69,9 +75,10 @@ const AllRoutes = (props: AllRoutesProps) => {
                             }
                         />
                     ))}
-
-                <Route path="*" element={<Navigate replace to="/" />} />
             </Route>
+
+            {/* FALLBACK */}
+            <Route path="*" element={<Navigate replace to="/" />} />
         </Routes>
     )
 }
