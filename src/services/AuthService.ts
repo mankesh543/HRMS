@@ -51,7 +51,7 @@ const getClientMeta = () => ({
 
 const mockUser: User = {
     userId: '1',
-    email: 'admin-01@ecme.com',
+    email: 'admin-01@Investation Team.com',
     authority: ['USER', 'ADMIN'],
 }
 

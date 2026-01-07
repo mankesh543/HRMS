@@ -36,7 +36,7 @@ const LandingFooter = ({ mode }: { mode: Mode }) => {
                             <h2 className="text-5xl">Ready to Get Started?</h2>
                             <p className="mt-4 max-w-[400px] mx-auto">
                                 Build modern, scalable applications effortlessly
-                                with Ecme. Take your project to the next level
+                                with Investation Team. Take your project to the next level
                                 today!
                             </p>
                             <div className="mt-6">

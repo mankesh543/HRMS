@@ -6,7 +6,7 @@ const Installation = () => {
         <>
             <h6>Prerequisites</h6>
             <p>
-                Before getting started with Ecme, ensure your development
+                Before getting started with Investation Team, ensure your development
                 environment has the following tools installed:
             </p>
             <div className="mt-6">
@@ -32,7 +32,7 @@ const Installation = () => {
                 </ul>
             </div>
             <div className="mt-8">
-                <h6>Installing Ecme</h6>
+                <h6>Installing Investation Team</h6>
                 <p>
                     After extracting the downloaded .zip file, you'll find two
                     folders <strong>TypeScript</strong> and{' '}

@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "ecme",
+      "name": "Investation Team",
       "dependencies": {
         "@floating-ui/react": "^0.27.16",
         "@fullcalendar/core": "^6.1.18",

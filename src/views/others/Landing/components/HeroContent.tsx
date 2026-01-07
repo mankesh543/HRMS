@@ -14,7 +14,7 @@ const HeroContent = ({ mode }: { mode: Mode }) => {
 
     const handleGetTemplate = () => {
         window.open(
-            'https://themeforest.net/item/ecme-the-ultimate-react-tailwind-admin-template/54470284',
+            'https://themeforest.net/item/Investation Team-the-ultimate-react-tailwind-admin-template/54470284',
             '_blank',
         )
     }
@@ -72,7 +72,7 @@ const HeroContent = ({ mode }: { mode: Mode }) => {
                                 src="/img/landing/hero/hero.webp"
                                 width={1920}
                                 height={1040}
-                                alt="Ecme homepage"
+                                alt="Investation Team homepage"
                             />
                         )}
                         {mode === MODE_DARK && (
@@ -81,7 +81,7 @@ const HeroContent = ({ mode }: { mode: Mode }) => {
                                 src="/img/landing/hero/hero-dark.webp"
                                 width={1920}
                                 height={1040}
-                                alt="Ecme homepage"
+                                alt="Investation Team homepage"
                             />
                         )}
                     </div>

@@ -174,7 +174,7 @@ const Demos = ({ mode }: DemoProps) => {
                 </motion.h2>
                 <motion.p className="mx-auto max-w-[600px]">
                     Whether you need an admin panel, an interactive dashboard,
-                    or a full-featured application, Ecme is the ultimate
+                    or a full-featured application, Investation Team is the ultimate
                     solution
                 </motion.p>
             </motion.div>
