@@ -6,6 +6,8 @@ import { useProjectListStore } from '../store/projectListStore'
 import { apiGetProjectMembers } from '@/services/ProjectService'
 import useSWR from 'swr'
 import type { GetProjectMembersResponse } from '../types'
+import GlobalForm from '@/components/ui/Form/GlobalNewForm'
+import { PROJECT_FIELDS } from '@/configs/formFields.config'
 
 const ProjectListHeader = () => {
     const [dialogOpen, setDialogOpen] = useState(false)
@@ -42,8 +44,14 @@ const ProjectListHeader = () => {
             </div>
             <Dialog isOpen={dialogOpen} onClose={() => setDialogOpen(false)}>
                 <h4>Add new project</h4>
-                <div className="mt-4">
-                    <NewProjectForm onClose={() => setDialogOpen(false)} />
+                <div className="my-4 max-h-[70vh] overflow-y-auto px-6 py-4">
+                    {/* <NewProjectForm onClose={() => setDialogOpen(false)} /> */}
+                    <GlobalForm
+                        fields={PROJECT_FIELDS}
+                        onSubmit={(data) => {
+                            console.log(data)
+                        }}
+                    />
                 </div>
             </Dialog>
         </>
