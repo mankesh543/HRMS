@@ -92,22 +92,23 @@ const orangeTheme: ThemeVariables = {
     },
 }
 
-const PinkTheme: ThemeVariables = {
+const pinkTheme: ThemeVariables = {
     light: {
-        primary: '#fb732c',
-        primaryDeep: '#cc5c24',
-        primaryMild: '#fc8f56',
-        primarySubtle: '#fb732c1a',
+        primary: '#f1067c',
+        primaryDeep: '#c10563',
+        primaryMild: '#f53b97',
+        primarySubtle: '#f1067c1a',
         neutral: '#ffffff',
     },
     dark: {
-        primary: '#fb732c',
-        primaryDeep: '#cc5c24',
-        primaryMild: '#fc8f56',
-        primarySubtle: '#fb732c1a',
+        primary: '#f1067c',
+        primaryDeep: '#c10563',
+        primaryMild: '#f53b97',
+        primarySubtle: '#f1067c1a',
         neutral: '#ffffff',
     },
 }
+
 
 const presetThemeSchemaConfig: Record<string, ThemeVariables> = {
     default: defaultTheme,
@@ -115,7 +116,7 @@ const presetThemeSchemaConfig: Record<string, ThemeVariables> = {
     green: greenTheme,
     purple: purpleTheme,
     orange: orangeTheme,
-    pink: PinkTheme,
+    pink: pinkTheme,
 }
 
 export default presetThemeSchemaConfig

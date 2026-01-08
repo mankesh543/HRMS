@@ -9,7 +9,10 @@ type Layouts = Record<
     LazyExoticComponent<<T extends CommonProps>(props: T) => JSX.Element>
 >
 
-const currentLayoutType: LayoutType = 'side'
+// Determine layout type based on current day of the week
+const layoutOrder: LayoutType[] = ['simple', 'split', 'side']
+const currentLayoutType: LayoutType =
+    layoutOrder[new Date().getDay() % layoutOrder.length] 
 
 const layouts: Layouts = {
     simple: lazy(() => import('./Simple')),
@@ -18,10 +21,7 @@ const layouts: Layouts = {
 }
 
 const AuthLayout = ({ children }: CommonProps) => {
-    const Layout = useMemo(() => {
-        return layouts[currentLayoutType]
-    }, [])
-
+    const Layout = useMemo(() => layouts[currentLayoutType], [])
     return <Layout>{children}</Layout>
 }
 

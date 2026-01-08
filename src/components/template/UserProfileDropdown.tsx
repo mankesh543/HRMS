@@ -19,11 +19,11 @@ type DropdownList = {
 }
 
 const dropdownItemList: DropdownList[] = [
-    // {
-    //     label: 'Profile',
-    //     path: '/concepts/account/settings',
-    //     icon: <PiUserDuotone />,
-    // },
+    {
+        label: 'Profile',
+        path: '/concepts/account/settings',
+        icon: <PiUserDuotone />,
+    },
     {
         label: 'Account Setting',
         path: '/concepts/account/settings',
