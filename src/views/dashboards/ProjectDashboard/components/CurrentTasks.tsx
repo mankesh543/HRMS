@@ -12,7 +12,7 @@ import type { Task } from '../types'
 
 type CurrentTasksProps = {
     data: Task[]
-    title?:string
+    title?: string
 }
 
 export const labelClass: Record<string, string> = {
@@ -24,8 +24,7 @@ export const labelClass: Record<string, string> = {
     Low: 'bg-purple-200 dark:bg-purple-200 dark:text-gray-900',
 }
 
-const CurrentTasks = ({ data,title }: CurrentTasksProps) => {
-
+const CurrentTasks = ({ data, title }: CurrentTasksProps) => {
     const [tasks, setTasks] = useState<Task[]>([])
 
     const SHOW_VIEW_ALL_AFTER = 4
@@ -78,23 +77,50 @@ const CurrentTasks = ({ data,title }: CurrentTasksProps) => {
                                 )}
                             </button>
                             <div>
+                                {/* Title (unchanged) */}
                                 <div
                                     className={classNames(
-                                        'heading-text font-bold mb-1',
+                                        'heading-text font-semibold mb-1 leading-snug',
                                         task.checked &&
                                             'line-through opacity-50',
                                     )}
                                 >
                                     {task.name}
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <div className="flex items-center gap-1">
-                                        <TbCalendar className="text-lg" />
-                                        {task.dueDate
-                                            ? dayjs(task.dueDate).format(
-                                                  'MMMM DD',
-                                              )
-                                            : '-'}
+
+                                {/* Meta */}
+                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-gray-500">
+                                    {/* Created */}
+                                    <div className="flex items-center gap-1.5 whitespace-nowrap">
+                                        <TbCalendar className="text-sm opacity-50" />
+                                        <span className="tracking-wide">
+                                            Created
+                                            <span className="ml-1 font-medium text-gray-700 dark:text-gray-300">
+                                                {dayjs(task.createdAt).format(
+                                                    'MMM DD',
+                                                )}
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <div className="flex gap-1">
+                                        {/* Divider */}
+                                        <span className="hidden sm:inline opacity-30">
+                                            •
+                                        </span>
+
+                                        {/* Due */}
+                                        <div className="flex items-center gap-1.5 whitespace-nowrap">
+                                            <span className="tracking-wide">
+                                                Due
+                                                <span className="ml-1 font-semibold text-gray-900 dark:text-gray-100">
+                                                    {task.dueDate
+                                                        ? dayjs(
+                                                              task.dueDate,
+                                                          ).format('MMM DD')
+                                                        : '-'}
+                                                </span>
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
