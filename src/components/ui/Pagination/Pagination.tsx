@@ -110,16 +110,17 @@ const Pagination = (props: PaginationProps) => {
     return (
         <div className={paginationClass}>
             {displayTotal && <Total total={total} />}
-            <Prev
-                currentPage={internalCurrentPage}
-                pagerClass={pagerClass}
-                onPrev={onPrev}
-            />
+            
             <Pager
                 pageCount={getInternalPageCount as number}
                 currentPage={internalCurrentPage}
                 pagerClass={pagerClass}
                 onChange={onPaginationChange}
+            />
+            <Prev
+                currentPage={internalCurrentPage}
+                pagerClass={pagerClass}
+                onPrev={onPrev}
             />
             <Next
                 currentPage={internalCurrentPage}

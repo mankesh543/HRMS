@@ -6,11 +6,14 @@ import classNames from '@/utils/classNames'
 import {
     PAGE_CONTAINER_GUTTER_X,
     PAGE_CONTAINER_GUTTER_Y,
+    LAYOUT_TOP_BAR_CLASSIC,
+    LAYOUT_BLANK
 } from '@/constants/theme.constant'
 import type { CommonProps } from '@/@types/common'
 import type { Meta, PageHeaderProps } from '@/@types/routes'
 import type { FooterPageContainerType } from '@/components/template/Footer'
 import type { ReactNode, ElementType, ComponentPropsWithRef } from 'react'
+
 
 export interface PageContainerProps extends CommonProps, Meta {
     contained?: boolean
@@ -120,7 +123,7 @@ const PageContainer = (props: PageContainerProps) => {
         header,
         footer = true,
     } = props
-
+    const { type: layoutType } = useLayout()
     const { pageContainerReassemble } = useLayout()
 
     const defaultClass = 'h-full flex flex-auto flex-col justify-between'
@@ -159,7 +162,11 @@ const PageContainer = (props: PageContainerProps) => {
                                 pageContainerType !== 'gutterless' &&
                                     pageContainerGutterClass,
                                 pageContainerType === 'contained' &&
-                                    'container mx-auto',
+layoutType  !== LAYOUT_TOP_BAR_CLASSIC &&
+pageContainerType === 'contained' &&
+layoutType  !== LAYOUT_BLANK &&
+'container mx-auto'
+,
                                 !footer && 'pb-0 sm:pb-0 md:pb-0',
                             )}
                         >
