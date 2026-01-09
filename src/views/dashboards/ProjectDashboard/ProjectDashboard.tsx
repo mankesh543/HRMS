@@ -1,10 +1,8 @@
 import Loading from '@/components/shared/Loading'
 import UpcomingSchedule from './components/UpcomingSchedule'
-import TaskOverview from './components/TaskOverview'
 import CurrentTasks from './components/CurrentTasks'
 import Schedule from './components/Schedule'
 import ProjectOverview from './components/ProjectOverview'
-import RecentActivity from './components/RecentActivity'
 import { apiGetProjectDashboard } from '@/services/DashboardService'
 import useSWR from 'swr'
 import type { GetProjectDashboardResponse } from './types'
@@ -35,28 +33,24 @@ const ProjectDashboard = () => {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                         <div className="md:col-span-1 xl:col-span-1 order-1">
-                            <CurrentTasks data={data.currentTasks} />
+                            <CurrentTasks data={data.currentTasks} title='My Pending Task' />
                         </div>
                         <div className="md:col-span-1 xl:col-span-1 order-2 xl:order-3">
-                            <CurrentTasks data={data.currentTasks} />
-                            {/* <RecentActivity data={data.recentActivity} /> */}
+                            <CurrentTasks data={data.currentTasks} title='Team Pending Task' />
                         </div>
                         <div className="md:col-span-2 xl:col-span-1 order-3 xl:order-2">
-                            <CurrentTasks data={data.currentTasks} />
-                            {/* <TaskOverview data={data.taskOverview} /> */}
+                            <CurrentTasks data={data.currentTasks} title='My Completed Tasks' />
                         </div>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                         <div className="md:col-span-1 xl:col-span-1 order-1">
-                            <CurrentTasks data={data.currentTasks} />
+                            <CurrentTasks data={data.currentTasks} title='Team Completed Tasks'/>
                         </div>
                         <div className="md:col-span-1 xl:col-span-1 order-2 xl:order-3">
-                            <CurrentTasks data={data.currentTasks} />
-                            {/* <RecentActivity data={data.recentActivity} /> */}
+                            <CurrentTasks data={data.currentTasks} title='Review My Task'/>
                         </div>
                         <div className="md:col-span-2 xl:col-span-1 order-3 xl:order-2">
-                            <CurrentTasks data={data.currentTasks} />
-                            {/* <TaskOverview data={data.taskOverview} /> */}
+                            <CurrentTasks data={data.currentTasks} title='Review Team Task'/>
                         </div>
                     </div>
                 </div>

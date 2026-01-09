@@ -12,6 +12,7 @@ import type { Task } from '../types'
 
 type CurrentTasksProps = {
     data: Task[]
+    title?:string
 }
 
 export const labelClass: Record<string, string> = {
@@ -23,8 +24,11 @@ export const labelClass: Record<string, string> = {
     Low: 'bg-purple-200 dark:bg-purple-200 dark:text-gray-900',
 }
 
-const CurrentTasks = ({ data }: CurrentTasksProps) => {
+const CurrentTasks = ({ data,title }: CurrentTasksProps) => {
+
     const [tasks, setTasks] = useState<Task[]>([])
+
+    const SHOW_VIEW_ALL_AFTER = 4
 
     useEffect(() => {
         if (tasks.length === 0) {
@@ -45,10 +49,10 @@ const CurrentTasks = ({ data }: CurrentTasksProps) => {
     return (
         <Card>
             <div className="flex items-center justify-between">
-                <h4>Current tasks</h4>
+                <h4>{title}</h4>
                 <Link to="/concepts/projects/tasks">
                     <Button asElement="div" size="sm">
-                        All tasks
+                        Add tasks
                     </Button>
                 </Link>
             </div>
@@ -108,6 +112,16 @@ const CurrentTasks = ({ data }: CurrentTasksProps) => {
                         </div>
                     </div>
                 ))}
+                {tasks.length > SHOW_VIEW_ALL_AFTER && (
+                    <Button
+                        block
+                        variant="solid"
+                        size="md"
+                        className="sm:size-md md:size-lg"
+                    >
+                        View All
+                    </Button>
+                )}
             </div>
         </Card>
     )
