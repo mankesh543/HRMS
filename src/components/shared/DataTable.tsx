@@ -274,7 +274,7 @@ function DataTable<T>(props: DataTableProps<T>) {
     return (
         <Loading loading={Boolean(loading && data.length !== 0)} type="cover">
             <Table {...rest}>
-                <THead className='bg-[#fee6f2] rounded-4xl'>
+                <THead>
                     {table.getHeaderGroups().map((headerGroup) => (
                         <Tr key={headerGroup.id}>
                             {headerGroup.headers.map((header) => {
@@ -287,7 +287,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                             <div
                                                 className={classNames(
                                                     header.column.getCanSort() &&
-                                                        'text-[#f1067c] cursor-pointer select-none point',
+                                                        'cursor-pointer select-none point',
                                                     loading &&
                                                         'pointer-events-none',
                                                 )}
