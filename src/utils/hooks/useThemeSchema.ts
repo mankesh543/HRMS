@@ -26,26 +26,25 @@ function useThemeSchema() {
     const mode = useThemeStore((state) => state.mode)
 
     const applyTheme = (theme: string): void => {
-        if (presetThemeSchemaConfig[theme][mode]) {
-            const themeObject = mapTheme(presetThemeSchemaConfig[theme][mode])
-            if (!themeObject) return
+        // 🔴 FIX: fallback to default theme
+        const safeTheme =
+            theme && presetThemeSchemaConfig[theme]
+                ? theme
+                : 'default'
 
-            const root = document.documentElement
+        const themeConfig = presetThemeSchemaConfig[safeTheme]?.[mode]
+        if (!themeConfig) return
 
-            Object.keys(themeObject).forEach((property) => {
-                if (property === 'name') {
-                    return
-                }
+        const themeObject = mapTheme(themeConfig)
+        const root = document.documentElement
 
-                root.style.setProperty(property, themeObject[property])
-            })
-        }
+        Object.keys(themeObject).forEach((property) => {
+            root.style.setProperty(property, themeObject[property])
+        })
     }
 
     useEffect(() => {
-        if (themeSchema) {
-            applyTheme(themeSchema)
-        }
+        applyTheme(themeSchema)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [themeSchema, mode])
 }
