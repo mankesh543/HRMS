@@ -76,6 +76,33 @@ const conceptsRoute: Routes = [
             pageContainerType: 'contained',
         },
     },
+    {
+        key: 'concepts.users.userList',
+        path: `${CONCEPTS_PREFIX_PATH}/users/user-list`,
+        component: lazy(() => import('@/views/concepts/users/UserList')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'concepts.ipAddress.ipAddressList',
+        path: `${CONCEPTS_PREFIX_PATH}/ipAddress/ipAddress-list`,
+        component: lazy(() => import('@/views/concepts/ipAddress/IpAddressList')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'concepts.group.groupList',
+        path: `${CONCEPTS_PREFIX_PATH}/group/group-list`,
+        component: lazy(() => import('@/views/concepts/group/GroupList')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
     // {
     //     key: 'concepts.products.productList',
     //     path: `${CONCEPTS_PREFIX_PATH}/products/product-list`,
