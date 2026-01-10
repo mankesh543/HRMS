@@ -82,19 +82,7 @@ const conceptsRoute: Routes = [
 
     // organization Routes ------------------------------
     {
-        key: 'concepts.organization.clientCompany',
-        path: `${CONCEPTS_PREFIX_PATH}/organization/client-company`,
-        component: lazy(
-            () =>
-                import('@/views/concepts/organization/client-company/ClientCompanyList'),
-        ),
-        authority: [ADMIN, USER],
-        meta: {
-            pageContainerType: 'contained',
-        },
-    },
-    {
-        key: 'concepts.organization.clientGroup',
+        key: 'concepts.organization.client-group',
         path: `${CONCEPTS_PREFIX_PATH}/organization/client-group`,
         component: lazy(
             () =>
@@ -106,7 +94,19 @@ const conceptsRoute: Routes = [
         },
     },
     {
-        key: 'concepts.organization.clientLocation',
+        key: 'concepts.organization.client-company',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-company`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-company/ClientCompanyList'),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'concepts.organization.client-location',
         path: `${CONCEPTS_PREFIX_PATH}/organization/client-location`,
         component: lazy(
             () =>
@@ -118,7 +118,7 @@ const conceptsRoute: Routes = [
         },
     },
     {
-        key: 'concepts.organization.clientSubLocation',
+        key: 'concepts.organization.client-sub-location',
         path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`,
         component: lazy(
             () =>
@@ -132,7 +132,7 @@ const conceptsRoute: Routes = [
 
     // Group Routes ----------------------------------------------
     {
-        key: 'concepts.group.groupList',
+        key: 'concepts.groups',
         path: `${CONCEPTS_PREFIX_PATH}/group-list`,
         component: lazy(() => import('@/views/concepts/group/GroupList')),
         authority: [ADMIN, USER],
@@ -144,7 +144,7 @@ const conceptsRoute: Routes = [
     // Project Routes ----------------------------------------------
 
     {
-        key: 'concepts.projects.projectList',
+        key: 'concepts.projects',
         path: `${CONCEPTS_PREFIX_PATH}/projects`,
         component: lazy(() => import('@/views/concepts/project/ProjectList')),
         authority: [ADMIN, USER],
@@ -155,7 +155,7 @@ const conceptsRoute: Routes = [
 
     // User Routes ---------------------------------------------------------
     {
-        key: 'concepts.users.userList',
+        key: 'concepts.users',
         path: `${CONCEPTS_PREFIX_PATH}/users`,
         component: lazy(() => import('@/views/concepts/users/UsersList')),
         authority: [ADMIN, USER],
@@ -166,8 +166,8 @@ const conceptsRoute: Routes = [
 
     // IP Address Routes ---------------------------------------------------------
     {
-        key: 'concepts.ipAddress.ipAddressList',
-        path: `${CONCEPTS_PREFIX_PATH}/ipAddresses-list`,
+        key: 'concepts.ip-addresses',
+        path: `${CONCEPTS_PREFIX_PATH}/ip-addresses-list`,
         component: lazy(
             () => import('@/views/concepts/ip-addresses/IpAddressList'),
         ),

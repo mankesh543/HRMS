@@ -218,8 +218,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
 
             // IP Address Module ----------------------------------------------
             {
-                key: 'concepts.ipAddresses',
-                path: `${CONCEPTS_PREFIX_PATH}/ipAddresses-list`,
+                key: 'concepts.ip-addresses',
+                path: `${CONCEPTS_PREFIX_PATH}/ip-addresses-list`,
                 title: 'IP Addresses',
                 translateKey: 'nav.ipAddresses',
                 icon: 'ipAddresses',
