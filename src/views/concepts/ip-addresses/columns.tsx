@@ -3,34 +3,48 @@ import { TbPencil, TbEye } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 type IpAddressRow = {
-    id?: string
-    ip?: string
-    name?: string
-    subLocation?: string
-    note?: string
-    status?: string
+    'IP Address'?: string
+    'IP Adress Name'?: string
+    'Client Group'?: string
+    'Company'?: string
+    'Location'?: string
+    'SubLocation'?: string
+    'Status (Active / Inactive)'?: string
+    'Remark'?: string
 }
 
 export const ipAddressesColumns: ColumnDef<IpAddressRow>[] = [
     {
         header: 'IP Address',
-        accessorKey: 'ip',
+        accessorKey: 'IP Address',
     },
     {
-        header: 'IP Name',
-        accessorKey: 'name',
+        header: 'IP Adress Name',
+        accessorKey: 'IP Adress Name',
     },
     {
-        header: 'Client Sub Location',
-        accessorKey: 'subLocation',
+        header: 'Client Group',
+        accessorKey: 'Client Group',
     },
     {
-        header: 'Additional Note',
-        accessorKey: 'note',
+        header: 'Company',
+        accessorKey: 'Company',
     },
     {
-        header: 'Status',
-        accessorKey: 'status',
+        header: 'Location',
+        accessorKey: 'Location',
+    },
+    {
+        header: 'SubLocation',
+        accessorKey: 'SubLocation',
+    },
+    {
+        header: 'Status (Active / Inactive)',
+        accessorKey: 'Status (Active / Inactive)',
+    },
+    {
+        header: 'Remark',
+        accessorKey: 'Remark',
     },
     {
         header: '',
@@ -42,7 +56,7 @@ export const ipAddressesColumns: ColumnDef<IpAddressRow>[] = [
                 <div className="flex items-center gap-3">
                     <Tooltip title="Edit">
                         <div
-                            className="text-xl cursor-pointer select-none font-semibold"
+                            className="text-xl cursor-pointer select-none"
                             onClick={() => {
                                 console.log('EDIT IP ADDRESS', data)
                             }}
@@ -53,7 +67,7 @@ export const ipAddressesColumns: ColumnDef<IpAddressRow>[] = [
 
                     <Tooltip title="View">
                         <div
-                            className="text-xl cursor-pointer select-none font-semibold"
+                            className="text-xl cursor-pointer select-none"
                             onClick={() => {
                                 console.log('VIEW IP ADDRESS', data)
                             }}

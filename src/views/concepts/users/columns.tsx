@@ -3,44 +3,48 @@ import { TbPencil, TbEye } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 type UserRow = {
-    id?: string
-    name?: string
-    email?: string
-    phone?: string
-    subLocation?: string
-    status?: string
-    loginMethod?: string
-    address?: string
+    'User No.'?: string
+    'User Name'?: string
+    'Email'?: string
+    'Phone'?: string
+    'Sub Location'?: string
+    'Status'?: string
+    'Login Method'?: string
+    'Address'?: string
 }
 
 export const userColumns: ColumnDef<UserRow>[] = [
     {
+        header: 'User No.',
+        accessorKey: 'User No.',
+    },
+    {
         header: 'User Name',
-        accessorKey: 'name',
+        accessorKey: 'User Name',
     },
     {
         header: 'Email',
-        accessorKey: 'email',
+        accessorKey: 'Email',
     },
     {
         header: 'Phone',
-        accessorKey: 'phone',
+        accessorKey: 'Phone',
     },
     {
         header: 'Sub Location',
-        accessorKey: 'subLocation',
+        accessorKey: 'Sub Location',
     },
     {
         header: 'Status',
-        accessorKey: 'status',
+        accessorKey: 'Status',
     },
     {
         header: 'Login Method',
-        accessorKey: 'loginMethod',
+        accessorKey: 'Login Method',
     },
     {
         header: 'Address',
-        accessorKey: 'address',
+        accessorKey: 'Address',
     },
     {
         header: '',
@@ -52,7 +56,7 @@ export const userColumns: ColumnDef<UserRow>[] = [
                 <div className="flex items-center gap-3">
                     <Tooltip title="Edit">
                         <div
-                            className="text-xl cursor-pointer select-none font-semibold"
+                            className="text-xl cursor-pointer select-none"
                             onClick={() => {
                                 console.log('EDIT USER', data)
                             }}
@@ -63,7 +67,7 @@ export const userColumns: ColumnDef<UserRow>[] = [
 
                     <Tooltip title="View">
                         <div
-                            className="text-xl cursor-pointer select-none font-semibold"
+                            className="text-xl cursor-pointer select-none"
                             onClick={() => {
                                 console.log('VIEW USER', data)
                             }}

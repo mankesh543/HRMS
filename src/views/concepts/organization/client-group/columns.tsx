@@ -3,34 +3,43 @@ import { TbPencil, TbEye } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 type ClientGroupRow = {
-    id?: string
-    name?: string
-    code?: string
-    country?: string
-    status?: string
-    note?: string
+    'Client Group'?: string
+    'Group No. (CB-11001)'?: string
+    'Group Code'?: string
+    'Group Name'?: string
+    'Country'?: string
+    'Status (Active / Inactive)'?: string
+    'Remark'?: string
 }
 
 export const clientGroupColumns: ColumnDef<ClientGroupRow>[] = [
     {
-        header: 'Client Group Name',
-        accessorKey: 'name',
+        header: 'Client Group',
+        accessorKey: 'Client Group',
     },
     {
-        header: 'Client Group Code',
-        accessorKey: 'code',
+        header: 'Group No. (CB-11001)',
+        accessorKey: 'Group No. (CB-11001)',
+    },
+    {
+        header: 'Group Code',
+        accessorKey: 'Group Code',
+    },
+    {
+        header: 'Group Name',
+        accessorKey: 'Group Name',
     },
     {
         header: 'Country',
-        accessorKey: 'country',
+        accessorKey: 'Country',
     },
     {
-        header: 'Status',
-        accessorKey: 'status',
+        header: 'Status (Active / Inactive)',
+        accessorKey: 'Status (Active / Inactive)',
     },
     {
-        header: 'Additional Note',
-        accessorKey: 'note',
+        header: 'Remark',
+        accessorKey: 'Remark',
     },
     {
         header: '',
@@ -42,7 +51,7 @@ export const clientGroupColumns: ColumnDef<ClientGroupRow>[] = [
                 <div className="flex items-center gap-3">
                     <Tooltip title="Edit">
                         <div
-                            className="text-xl cursor-pointer select-none font-semibold"
+                            className="text-xl cursor-pointer select-none"
                             onClick={() => {
                                 console.log('EDIT CLIENT GROUP', data)
                             }}
@@ -53,7 +62,7 @@ export const clientGroupColumns: ColumnDef<ClientGroupRow>[] = [
 
                     <Tooltip title="View">
                         <div
-                            className="text-xl cursor-pointer select-none font-semibold"
+                            className="text-xl cursor-pointer select-none"
                             onClick={() => {
                                 console.log('VIEW CLIENT GROUP', data)
                             }}

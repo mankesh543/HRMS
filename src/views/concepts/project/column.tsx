@@ -3,29 +3,43 @@ import { TbPencil, TbEye } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 type ProjectRow = {
-    id?: string
-    name?: string
-    subLocation?: string
-    timeline?: string
-    note?: string
+    'Project'?: string
+    'Project No. (P-11001)'?: string
+    'Project Name'?: string
+    'SubLocation Name'?: string
+    'Deadline'?: string
+    'Status (Active / Inactive)'?: string
+    'Remark'?: string
 }
 
 export const projectColumns: ColumnDef<ProjectRow>[] = [
     {
+        header: 'Project',
+        accessorKey: 'Project',
+    },
+    {
+        header: 'Project No. (P-11001)',
+        accessorKey: 'Project No. (P-11001)',
+    },
+    {
         header: 'Project Name',
-        accessorKey: 'name',
+        accessorKey: 'Project Name',
     },
     {
-        header: 'Sub Location',
-        accessorKey: 'subLocation',
+        header: 'SubLocation Name',
+        accessorKey: 'SubLocation Name',
     },
     {
-        header: 'Timeline',
-        accessorKey: 'timeline',
+        header: 'Deadline',
+        accessorKey: 'Deadline',
     },
     {
-        header: 'Additional Note',
-        accessorKey: 'note',
+        header: 'Status (Active / Inactive)',
+        accessorKey: 'Status (Active / Inactive)',
+    },
+    {
+        header: 'Remark',
+        accessorKey: 'Remark',
     },
     {
         header: '',
@@ -37,7 +51,7 @@ export const projectColumns: ColumnDef<ProjectRow>[] = [
                 <div className="flex items-center gap-3">
                     <Tooltip title="Edit">
                         <div
-                            className="text-xl cursor-pointer select-none font-semibold"
+                            className="text-xl cursor-pointer select-none"
                             onClick={() => {
                                 console.log('EDIT PROJECT', data)
                             }}
@@ -48,7 +62,7 @@ export const projectColumns: ColumnDef<ProjectRow>[] = [
 
                     <Tooltip title="View">
                         <div
-                            className="text-xl cursor-pointer select-none font-semibold"
+                            className="text-xl cursor-pointer select-none"
                             onClick={() => {
                                 console.log('VIEW PROJECT', data)
                             }}
