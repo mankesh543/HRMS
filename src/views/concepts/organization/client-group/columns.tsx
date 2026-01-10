@@ -13,28 +13,8 @@ type ClientGroupRow = {
 
 export const clientGroupColumns: ColumnDef<ClientGroupRow>[] = [
     {
-        header: 'Client Group Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Client Group Code',
-        accessorKey: 'code',
-    },
-    {
-        header: 'Country',
-        accessorKey: 'country',
-    },
-    {
-        header: 'Status',
-        accessorKey: 'status',
-    },
-    {
-        header: 'Additional Note',
-        accessorKey: 'note',
-    },
-    {
-        header: '',
-        id: 'action',
+        header: 'Action',
+        id: 'Action',
         cell: ({ row }) => {
             const data = row.original
 
@@ -65,4 +45,25 @@ export const clientGroupColumns: ColumnDef<ClientGroupRow>[] = [
             )
         },
     },
+    {
+        header: 'Group Name',
+        accessorKey: 'name',
+    },
+    {
+        header: 'Group Code',
+        accessorKey: 'code',
+    },
+    {
+        header: 'Country',
+        accessorKey: 'country',
+    },
+    {
+        header: 'Status',
+        accessorKey: 'status',
+    },
+    {
+        header: 'Remark',
+        accessorKey: 'remark',
+    },
+    
 ]

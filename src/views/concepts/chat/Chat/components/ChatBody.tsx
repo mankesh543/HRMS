@@ -87,7 +87,7 @@ const ChatBody = () => {
             id: uniqueId('chat-conversation-'),
             sender: {
                 id: '1',
-                name: 'Angelina Gotelli',
+                name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                 avatarImageUrl: '/img/avatars/thumb-1.jpg',
             },
             content: value,

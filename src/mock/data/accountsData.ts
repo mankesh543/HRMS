@@ -1,6 +1,6 @@
 export const profileData = {
     id: '1',
-    name: 'Angelina Gotelli',
+    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
     firstName: 'Angelina',
     lastName: 'Gotelli',
     email: 'carolyn_h@hotmail.com',

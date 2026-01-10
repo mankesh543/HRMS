@@ -1,7 +1,7 @@
 export const usersData = [
     {
         id: '1',
-        name: 'Angelina Gotelli',
+        name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
         email: 'eileen_h@hotmail.com',
         img: '/img/avatars/thumb-1.jpg',
     },
@@ -94,7 +94,7 @@ export const usersData = [
 export const userDetailData = [
     {
         id: '1',
-        name: 'Angelina Gotelli',
+        name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
         firstName: 'Angelina',
         lastName: 'Gotelli',
         email: 'carolyn_h@hotmail.com',
@@ -142,7 +142,7 @@ export const userDetailData = [
         ],
         paymentMethod: [
             {
-                cardHolderName: 'Angelina Gotelli',
+                cardHolderName: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                 cardType: 'VISA',
                 expMonth: '12',
                 expYear: '25',
@@ -150,7 +150,7 @@ export const userDetailData = [
                 primary: true,
             },
             {
-                cardHolderName: 'Angelina Gotelli',
+                cardHolderName: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                 cardType: 'MASTER',
                 expMonth: '06',
                 expYear: '25',

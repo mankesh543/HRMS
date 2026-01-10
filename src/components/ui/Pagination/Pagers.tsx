@@ -18,7 +18,7 @@ const Pagers = ({
     pagerClass,
 }: PagersProps) => {
     return (
-        <ul className="flex items-center whitespace-nowrap">
+        <ul className="flex items-center whitespace-nowrap mx-3">
             <li
                 className={classNames(
                     pagerClass.default,

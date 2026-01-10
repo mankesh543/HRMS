@@ -60,7 +60,7 @@ export const projectListData = [
         favourite: true,
         member: [
             {
-                name: 'Angelina Gotelli',
+                name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                 img: '/img/avatars/thumb-1.jpg',
             },
         ],
@@ -192,7 +192,7 @@ export const projectListData = [
         favourite: false,
         member: [
             {
-                name: 'Angelina Gotelli',
+                name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                 img: '/img/avatars/thumb-1.jpg',
             },
             {
@@ -235,7 +235,7 @@ const toBeProcessCards = [
         members: [
             {
                 id: '1',
-                name: 'Angelina Gotelli',
+                name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                 email: 'eileen_h@hotmail.com',
                 img: '/img/avatars/thumb-1.jpg',
             },
@@ -379,7 +379,7 @@ const processingCards = [
         comments: [
             {
                 id: 'afPugkEmkp',
-                name: 'Angelina Gotelli',
+                name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                 src: '/img/avatars/thumb-1.jpg',
                 message: '',
                 date: new Date(y, 5, 16),
@@ -654,7 +654,7 @@ const completedCards = [
 export const issueData = {
     ticketId: '#PD-127',
     title: 'API not working',
-    createdBy: 'Angelina Gotelli',
+    createdBy: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
     underProject: 'Sprint 2',
     status: 'In progress',
     priority: 'High',
@@ -726,7 +726,7 @@ export const issueData = {
             dateTime: 1646580000,
             ticket: 'PD-127',
             status: 1,
-            userName: 'Angelina Gotelli',
+            userName: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
             userImg: '',
         },
         {
@@ -830,7 +830,7 @@ export const taskBugFix = [
         progress: 'Completed',
         priority: 'Medium',
         assignee: {
-            name: 'Angelina Gotelli',
+            name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
             img: '/img/avatars/thumb-1.jpg',
         },
     },
@@ -920,7 +920,7 @@ export const taskUiUx = [
         progress: 'Pending',
         priority: 'Low',
         assignee: {
-            name: 'Angelina Gotelli',
+            name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
             img: '/img/avatars/thumb-1.jpg',
         },
     },
@@ -959,7 +959,7 @@ export const taskPlaning = [
         progress: 'Pending',
         priority: 'Low',
         assignee: {
-            name: 'Angelina Gotelli',
+            name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
             img: '/img/avatars/thumb-1.jpg',
         },
     },
