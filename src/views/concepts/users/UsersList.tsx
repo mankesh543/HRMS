@@ -1,7 +1,7 @@
 import EntityList from '@/components/shared/EntityList/EntityList'
 import { userColumns } from './columns'
 
-const UserList = () => {
+const UsersList = () => {
   return (
     <EntityList
       title="Users"
@@ -10,4 +10,4 @@ const UserList = () => {
   )
 }
 
-export default UserList
+export default UsersList

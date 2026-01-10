@@ -72,6 +72,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     },
                 ],
             },
+
+            // Organization Module ----------------------------------------------
             {
                 key: 'concepts.organization',
                 path: '',
@@ -82,8 +84,9 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 authority: [ADMIN, USER],
                 meta: {
                     description: {
-                        translateKey: 'nav.conceptsOrganization.organizationDesc',
-                        label:'Manage organization structure',
+                        translateKey:
+                            'nav.conceptsOrganization.organizationDesc',
+                        label: 'Manage organization structure',
                     },
                 },
                 subMenu: [
@@ -139,10 +142,11 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'concepts.organization.client-subLocation',
-                        path: `${CONCEPTS_PREFIX_PATH}/organization/client-subLocation`,
+                        key: 'concepts.organization.client-sub-location',
+                        path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`,
                         title: 'Client SubLocation',
-                        translateKey: 'nav.conceptsOrganization.clientSubLocation',
+                        translateKey:
+                            'nav.conceptsOrganization.clientSubLocation',
                         icon: 'projectScrumBoard',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
@@ -155,9 +159,10 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         },
                         subMenu: [],
                     },
-                    
                 ],
             },
+
+            // Project Module ----------------------------------------------
             {
                 key: 'concepts.projects',
                 path: `${CONCEPTS_PREFIX_PATH}/projects`,
@@ -174,6 +179,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [],
             },
+
+            // User Module ---------------------------------------------------------
             {
                 key: 'concepts.users',
                 path: `${CONCEPTS_PREFIX_PATH}/users`,
@@ -190,6 +197,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [],
             },
+
+            // Group Module ----------------------------------------------
             {
                 key: 'concepts.groups',
                 path: `${CONCEPTS_PREFIX_PATH}/group-list`,
@@ -206,6 +215,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [],
             },
+
+            // IP Address Module ----------------------------------------------
             {
                 key: 'concepts.ipAddresses',
                 path: `${CONCEPTS_PREFIX_PATH}/ipAddresses-list`,
@@ -222,6 +233,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [],
             },
+
+            // Other Modules ----------------------------------------------
             {
                 key: 'concepts.customers',
                 path: '',
@@ -307,7 +320,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     },
                 ],
             },
-           
+
             {
                 key: 'concepts.account',
                 path: '',
