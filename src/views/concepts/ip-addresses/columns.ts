@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@/components/shared/DataTable'
 
-export const ipAddressColumns: ColumnDef<Record<string, unknown>>[] = [
+export const ipAddressesColumns: ColumnDef<Record<string, unknown>>[] = [
     {
         header: 'IP Address',
         accessorKey: 'ip',

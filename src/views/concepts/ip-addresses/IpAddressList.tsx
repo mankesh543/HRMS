@@ -1,13 +1,13 @@
 import EntityList from '@/components/shared/EntityList/EntityList'
-import { ipAddressColumns } from './columns'
+import { ipAddressesColumns } from './columns'
 
-const IpAddressList = () => {
+const IpAddressesList = () => {
     return (
         <EntityList
             title="IP Address"
-            columns={ipAddressColumns}
+            columns={ipAddressesColumns}
         />
     )
 }
 
-export default IpAddressList
+export default IpAddressesList

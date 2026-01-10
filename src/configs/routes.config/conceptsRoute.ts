@@ -87,8 +87,19 @@ const conceptsRoute: Routes = [
     },
     {
         key: 'concepts.ipAddress.ipAddressList',
-        path: `${CONCEPTS_PREFIX_PATH}/ipAddress/ipAddress-list`,
-        component: lazy(() => import('@/views/concepts/ipAddress/IpAddressList')),
+        path: `${CONCEPTS_PREFIX_PATH}/ipAddresses-list`,
+        component: lazy(() => import('@/views/concepts/ip-addresses/IpAddressList')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+
+    // ----------------------------------------------
+    {
+        key: 'concepts.organisation.clientCompany',
+        path: `${CONCEPTS_PREFIX_PATH}/organisation/client-company`,
+        component: lazy(() => import('@/views/concepts/Organisation/client-company/ClientCompanyList')),
         authority: [ADMIN, USER],
         meta: {
             pageContainerType: 'contained',
@@ -96,7 +107,19 @@ const conceptsRoute: Routes = [
     },
     {
         key: 'concepts.group.groupList',
-        path: `${CONCEPTS_PREFIX_PATH}/group/group-list`,
+        path: `${CONCEPTS_PREFIX_PATH}/group-list`,
+        component: lazy(() => import('@/views/concepts/group/GroupList')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+
+
+    // ----------------------------------------------
+    {
+        key: 'concepts.group.groupList',
+        path: `${CONCEPTS_PREFIX_PATH}/group-list`,
         component: lazy(() => import('@/views/concepts/group/GroupList')),
         authority: [ADMIN, USER],
         meta: {
