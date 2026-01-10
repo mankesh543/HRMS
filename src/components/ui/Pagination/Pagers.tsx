@@ -25,8 +25,10 @@ const Pagers = ({
                     'cursor-default select-none flex items-center gap-1',
                 )}
             >
-                <span className="text-primary font-semibold">
-                    {currentPage}
+                <span className="font-semibold flex gap-0.5">
+                    <span>Page</span>
+                    <span>{currentPage}</span>
+                    
                 </span>
                 <span className="text-gray-500 dark:text-gray-300">
                     of {pageCount}

@@ -144,7 +144,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         () =>
             pageSizes.map((number) => ({
                 value: number,
-                label: `${number} / page`,
+                label: `${number}`,
             })),
         [pageSizes],
     )
@@ -373,14 +373,15 @@ function DataTable<T>(props: DataTableProps<T>) {
                     </TBody>
                 )}
             </Table>
-            <div className="flex items-center justify-between mt-4">
+            <div className="mt-4 pl-5 flex items-center justify-between">
                 <Pagination
                     pageSize={pageSize}
                     currentPage={pageIndex}
                     total={total}
                     onChange={handlePaginationChange}
                 />
-                <div style={{ minWidth: 130 }}>
+
+                <div className="w-20 sm:w-auto sm:min-w-[60px]">
                     <Select
                         instanceId={instanceId}
                         size="sm"
