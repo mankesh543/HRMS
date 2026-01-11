@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router'
 import { CSVLink } from 'react-csv'
 import Papa, { ParseResult, ParseError } from 'papaparse'
 import { useRef, ChangeEvent } from 'react'
-
+import { IoMdAdd } from "react-icons/io";
 import Button from '@/components/ui/Button'
 import Dropdown from '@/components/ui/Dropdown'
 import DropdownItem from '@/components/ui/Dropdown/DropdownItem'
@@ -48,6 +48,14 @@ const EntityListActionTools = () => {
         <div className="flex gap-3">
             {/* ===== DESKTOP (md and up) ===== */}
             <div className="hidden md:flex gap-3">
+                
+                
+                <Button
+                    variant="default"
+                    // icon={<TbCloudUpload className="text-xl" />}
+                    onClick={handleUploadClick}
+                >   Bulk Action
+                </Button>
                 <Button
                     variant="default"
                     icon={<TbCloudUpload className="text-xl" />}
@@ -70,7 +78,7 @@ const EntityListActionTools = () => {
 
                 <Button
                     variant="solid"
-                    icon={<TbUserPlus className="text-xl" />}
+                    icon={<IoMdAdd className="text-xl" />}
                     onClick={() =>
                         navigate('/concepts/customers/customer-create')
                     }
@@ -111,7 +119,7 @@ const EntityListActionTools = () => {
                             navigate('/concepts/customers/customer-create')
                         }
                     >
-                        <TbUserPlus className="mr-2" />
+                        <IoMdAdd className="mr-2" />
                         Add new
                     </DropdownItem>
                 </Dropdown>

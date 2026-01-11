@@ -9,7 +9,7 @@ export const chatHistoryData = [
                 id: 'b0474144-2815-44c0-bbaf-165edffce238',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content:
@@ -46,7 +46,7 @@ export const chatHistoryData = [
                 id: 'ad00e323-eefb-4803-b2ca-ba0bdb0116e1',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `I'm planning a trip to Europe next summer. Can you help me with a travel itinerary?`,
@@ -71,7 +71,7 @@ export const chatHistoryData = [
                 id: 'c9f90ed9-7e2b-4519-b707-617ad140e87a',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Its about 2 weeks`,
@@ -106,7 +106,7 @@ export const chatHistoryData = [
                 id: 'ba482dfa-dff4-4f6b-ab16-a84b8eee47c4',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Can you suggest some healthy dinner recipes that are quick to prepare?`,
@@ -142,7 +142,7 @@ export const chatHistoryData = [
                 id: '03a38bfa-1e64-4e40-a1a0-4a5c24be6851',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `I'm looking to start a new exercise routine. What are some effective workouts for beginners?`,
@@ -177,7 +177,7 @@ export const chatHistoryData = [
                 id: '0dd185c4-63e4-4db6-8162-859efe3018dc',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Write a Python function that finding the maximum number in a list`,

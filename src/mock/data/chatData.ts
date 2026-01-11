@@ -99,7 +99,7 @@ export const conversationList = [
                 id: 'b0474144-2815-44c0-bbaf-165edffce238',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Hey, can I ask you something?`,
@@ -123,7 +123,7 @@ export const conversationList = [
                 id: '62d2123f-5c0e-42e8-97ca-2081d760a8c9',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `I'm thinking about applying for a new job, but I'm not sure if it's the right move.`,
@@ -147,7 +147,7 @@ export const conversationList = [
                 id: '3a6e019c-ce37-4519-92e9-b5c67838c7ca',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `It's a bigger company and a more challenging role. I'm worried it might be too much to handle.`,
@@ -171,7 +171,7 @@ export const conversationList = [
                 id: '7132d40a-cfa0-40c9-97e0-df70f0661079',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Thanks, Mark. I needed that encouragement. I'll start working on my application tonight.`,
@@ -195,7 +195,7 @@ export const conversationList = [
                 id: 'd92c5df3-d839-47e9-b678-56a20e8db048',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: 'Will do. Appreciate it!',
@@ -224,7 +224,7 @@ export const conversationList = [
                 id: '20b78e0a-b85c-4a45-9fe4-54a988a0096f',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Yeah, I think so. Why, what's up?`,
@@ -248,7 +248,7 @@ export const conversationList = [
                 id: '83efeffe-89db-4793-a199-d5f9052cae09',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Sounds fun! Where are you planning to go?`,
@@ -272,7 +272,7 @@ export const conversationList = [
                 id: '23a83026-582f-4444-b12e-8129864dd42b',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Cool, count me in! What time were you thinking of leaving?`,
@@ -296,7 +296,7 @@ export const conversationList = [
                 id: 'd6efc887-6230-40fc-95e3-d3432bc4c67f',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Perfect. I'll pack some snacks and drinks.`,
@@ -313,7 +313,7 @@ export const conversationList = [
                 id: '7a88d884-0b1a-46f6-b218-4ed3870b306e',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Hey, did you get a chance to review the client feedback?`,
@@ -337,7 +337,7 @@ export const conversationList = [
                 id: '937bfa1e-48ca-41ad-a152-1b6ebaca998b',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Agreed. They weren't too happy with the color scheme. Do you have any suggestions?`,
@@ -361,7 +361,7 @@ export const conversationList = [
                 id: '30d878a1-7736-4be9-ade3-797efef44872',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `That makes sense. I'll put together a few options and send them over for review`,
@@ -385,7 +385,7 @@ export const conversationList = [
                 id: '32a175f1-dbc5-45cd-b970-4d030ff9e85c',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Okay, Thanks 🥰`,
@@ -414,7 +414,7 @@ export const conversationList = [
                 id: 'c53af73b-cc86-4cba-9ccc-ef124cadc11c',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Hi! I've been good, just busy with work. How about you?`,
@@ -438,7 +438,7 @@ export const conversationList = [
                 id: '7dedee29-3eee-4f20-a5c4-59869de632ee',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Not really, but I did manage to catch a new movie last weekend. It was a nice break.`,
@@ -462,7 +462,7 @@ export const conversationList = [
                 id: '9873cc1d-cdcb-4175-8761-4dc0fd8ad97e',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `"The Quantum Realm". It was amazing! You should check it out if you get a chance.`,
@@ -486,7 +486,7 @@ export const conversationList = [
                 id: 'd61eaa48-d232-4b05-b3c2-ab5b09c9409d',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `I'd love that! Let's plan something soon.`,
@@ -515,7 +515,7 @@ export const conversationList = [
                 id: '13cbc996-e7fe-45f4-b731-59fa6477935c',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Yeah, it's been spotty all morning. Super annoying.`,
@@ -539,7 +539,7 @@ export const conversationList = [
                 id: '0f755039-7c2e-48f8-9e12-f97f5f5b6ae9',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Have you tried restarting your router?`,
@@ -563,7 +563,7 @@ export const conversationList = [
                 id: '263d4da0-3cf9-4f51-8879-264aac1d3268',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Bummer. Hope they fix it soon. In the meantime, maybe try using your phone's hotspot?`,
@@ -587,7 +587,7 @@ export const conversationList = [
                 id: 'bfb6f57a-f9de-4faf-a8ac-581e161dd773',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `😀 No problem. Good luck with your call!`,
@@ -616,7 +616,7 @@ export const conversationList = [
                 id: '6be52021-bd5c-4bfb-8aa1-581728536c48',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `What? Tell me!`,
@@ -640,7 +640,7 @@ export const conversationList = [
                 id: '4258987a-1933-4663-96e9-490142b1df63',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `No way! Did it hurt?`,
@@ -664,7 +664,7 @@ export const conversationList = [
                 id: '25e531f8-3c8e-4666-82cd-7034ef2f192c',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Eww, that's hilarious! Did anyone see?`,
@@ -688,7 +688,7 @@ export const conversationList = [
                 id: '9455ba94-b1b2-41be-89c2-b9c847859535',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Well, at least you gave them a good story to tell!`,
@@ -753,7 +753,7 @@ export const conversationList = [
                 id: '4db7dbea-528c-4f95-bb8a-fcfb8ae9e948',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `I'm ready with my part. Just let me know if you need any changes.`,
@@ -806,7 +806,7 @@ export const conversationList = [
                 id: 'e7a36cda-8e76-47e3-bfbc-8b09a267507f',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Count me in too. How about that new Italian place downtown?`,
@@ -871,7 +871,7 @@ export const conversationList = [
                 id: 'fcf3b8a7-6e5f-469e-8100-caaef1f3f9f2',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `I'm almost ready. Just need to pick up some snacks and drinks.`,
@@ -907,7 +907,7 @@ export const conversationList = [
                 id: 'a7683e7e-4cf5-45cc-9c9c-71a4f637587b',
                 sender: {
                     id: '1',
-                    name: 'Angelina Gotelli',
+                    name: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
                     avatarImageUrl: '/img/avatars/thumb-1.jpg',
                 },
                 content: `Looking forward to it! See you all on Saturday.`,
