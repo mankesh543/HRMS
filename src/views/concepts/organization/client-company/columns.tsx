@@ -15,41 +15,6 @@ type ClientCompanyRow = {
 
 export const clientCompanyColumns: ColumnDef<ClientCompanyRow>[] = [
     {
-<<<<<<< HEAD
-        header: 'Company',
-        accessorKey: 'Company',
-    },
-    {
-        header: 'Company No. (CC-11001)',
-        accessorKey: 'Company No. (CC-11001)',
-    },
-    {
-        header: 'Company Code',
-        accessorKey: 'Company Code',
-    },
-    {
-        header: 'Company Name',
-        accessorKey: 'Company Name',
-    },
-    {
-        header: 'Group Name',
-        accessorKey: 'Group Name',
-    },
-    {
-        header: 'Address',
-        accessorKey: 'Address',
-    },
-    {
-        header: 'Status (Active / Inactive)',
-        accessorKey: 'Status (Active / Inactive)',
-    },
-    {
-        header: 'Remark',
-        accessorKey: 'Remark',
-    },
-    {
-=======
->>>>>>> gaurav-current
         header: '',
         id: 'action',
         cell: ({ row }) => {
