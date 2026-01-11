@@ -1,4 +1,4 @@
-import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
+import ReusableTable from '@/components/shared/ReusableTable'
 import { clientGroupColumns } from './columns'
 
 const ClientGroupList = () => {
