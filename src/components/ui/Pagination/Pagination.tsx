@@ -117,17 +117,19 @@ const Pagination = (props: PaginationProps) => {
                 pagerClass={pagerClass}
                 onChange={onPaginationChange}
             />
-            <Prev
-                currentPage={internalCurrentPage}
-                pagerClass={pagerClass}
-                onPrev={onPrev}
-            />
-            <Next
-                currentPage={internalCurrentPage}
-                pageCount={getInternalPageCount as number}
-                pagerClass={pagerClass}
-                onNext={onNext}
-            />
+            <div className='ml-4'>
+                <Prev
+                    currentPage={internalCurrentPage}
+                    pagerClass={pagerClass}
+                    onPrev={onPrev}
+                />
+                <Next
+                    currentPage={internalCurrentPage}
+                    pageCount={getInternalPageCount as number}
+                    pagerClass={pagerClass}
+                    onNext={onNext}
+                />
+            </div>
         </div>
     )
 }

@@ -373,8 +373,13 @@ function DataTable<T>(props: DataTableProps<T>) {
                     </TBody>
                 )}
             </Table>
-            <div className="mt-4 pl-5 flex items-center justify-between">
-
+            <div className="mt-4 flex items-center justify-between">
+                <Pagination
+                    pageSize={pageSize}
+                    currentPage={pageIndex}
+                    total={total}
+                    onChange={handlePaginationChange}
+                />
                 <div className="w-20 sm:w-auto sm:min-w-[60px]">
                     <Select
                         instanceId={instanceId}
@@ -388,12 +393,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                         onChange={(option) => handleSelectChange(option?.value)}
                     />
                 </div>
-                <Pagination
-                    pageSize={pageSize}
-                    currentPage={pageIndex}
-                    total={total}
-                    onChange={handlePaginationChange}
-                />
+                
 
                 
             </div>

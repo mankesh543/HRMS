@@ -1,4 +1,4 @@
-import classNames from 'classnames'
+// import classNames from 'classnames'
 
 type PagersProps = {
     pageCount: number
@@ -15,26 +15,12 @@ type PagersProps = {
 const Pagers = ({
     pageCount,
     currentPage,
-    pagerClass,
+    // pagerClass,
 }: PagersProps) => {
     return (
-        <ul className="flex items-center whitespace-nowrap mx-3">
-            <li
-                className={classNames(
-                    pagerClass.default,
-                    'cursor-default select-none flex items-center gap-1',
-                )}
-            >
-                <span className="font-semibold flex gap-0.5">
-                    <span>Page</span>
-                    <span>{currentPage}</span>
-                    
-                </span>
-                <span className="text-gray-500 dark:text-gray-300">
-                    of {pageCount}
-                </span>
-            </li>
-        </ul>
+        <div className="flex items-center gap-2">  
+            Page {currentPage} of {pageCount}
+        </div>
     )
 }
 
