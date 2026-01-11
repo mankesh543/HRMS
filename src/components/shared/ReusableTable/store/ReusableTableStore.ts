@@ -23,27 +23,27 @@ export const initialFilterData = {
     ],
 }
 
-export type entityListState = {
+export type reusableTableState = {
     tableData: TableQueries
     filterData: Filter
     selectedCustomer: Partial<Entity>[]
 }
 
-type entityListAction = {
+type reusableTableAction = {
     setFilterData: (payload: Filter) => void
     setTableData: (payload: TableQueries) => void
     setSelectedCustomer: (checked: boolean, customer: Entity) => void
     setSelectAllCustomer: (customer: Entity[]) => void
 }
 
-const initialState: entityListState = {
+const initialState: reusableTableState = {
     tableData: initialTableData,
     filterData: initialFilterData,
     selectedCustomer: [],
 }
 
-export const useEntityListStore = create<
-    entityListState & entityListAction
+export const useReusableTableStore = create<
+    reusableTableState & reusableTableAction
 >((set) => ({
     ...initialState,
     setFilterData: (payload) => set(() => ({ filterData: payload })),

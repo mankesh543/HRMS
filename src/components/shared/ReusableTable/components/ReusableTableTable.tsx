@@ -1,6 +1,6 @@
 import DataTable from '@/components/shared/DataTable'
 import cloneDeep from 'lodash/cloneDeep'
-import useEntityList from '../hooks/useEntityList'
+import useReusableTable from '../hooks/useReusableTable'
 import type { ColumnDef, OnSortParam, Row } from '@/components/shared/DataTable'
 import type { TableQueries } from '@/@types/common'
 
@@ -10,7 +10,7 @@ import type { TableQueries } from '@/@types/common'
  */
 type EntityRow = Record<string, unknown>
 
-const EntityListTable = ({
+const ReusableTableTable = ({
     columns,
 }: {
     columns: ColumnDef<EntityRow>[]
@@ -24,7 +24,7 @@ const EntityListTable = ({
         setSelectAllCustomer,
         setSelectedCustomer,
         selectedCustomer,
-    } = useEntityList()
+    } = useReusableTable()
 
     const handleSetTableData = (data: TableQueries) => {
         setTableData(data)
@@ -94,4 +94,4 @@ const EntityListTable = ({
     )
 }
 
-export default EntityListTable
+export default ReusableTableTable

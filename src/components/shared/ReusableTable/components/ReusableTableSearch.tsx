@@ -2,12 +2,12 @@ import DebouceInput from '@/components/shared/DebouceInput'
 import { TbSearch } from 'react-icons/tb'
 import { Ref } from 'react'
 
-type EntityListSearchProps = {
+type ReusableTableSearchProps = {
     onInputChange: (value: string) => void
     ref?: Ref<HTMLInputElement>
 }
 
-const EntityListSearch = (props: EntityListSearchProps) => {
+const ReusableTableSearch = (props: ReusableTableSearchProps) => {
     const { onInputChange, ref } = props
 
     return (
@@ -20,4 +20,4 @@ const EntityListSearch = (props: EntityListSearchProps) => {
     )
 }
 
-export default EntityListSearch
+export default ReusableTableSearch

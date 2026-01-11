@@ -4,7 +4,7 @@ import Dialog from '@/components/ui/Dialog'
 import Checkbox from '@/components/ui/Checkbox'
 import Input from '@/components/ui/Input'
 import { Form, FormItem } from '@/components/ui/Form'
-import useEntityList from '../hooks/useEntityList'
+import useReusableTable from '../hooks/useReusableTable'
 import { TbFilter } from 'react-icons/tb'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -28,10 +28,10 @@ const validationSchema = z.object({
     purchaseChannel: z.array(z.string()),
 })
 
-const EntityListTableFilter = () => {
+const ReusableTableTableFilter = () => {
     const [dialogIsOpen, setIsOpen] = useState(false)
 
-    const { filterData, setFilterData } = useEntityList()
+    const { filterData, setFilterData } = useReusableTable()
 
     const openDialog = () => {
         setIsOpen(true)
@@ -115,4 +115,4 @@ const EntityListTableFilter = () => {
     )
 }
 
-export default EntityListTableFilter
+export default ReusableTableTableFilter

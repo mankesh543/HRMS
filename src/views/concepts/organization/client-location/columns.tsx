@@ -15,6 +15,7 @@ type ClientLocationRow = {
 
 export const clientLocationColumns: ColumnDef<ClientLocationRow>[] = [
     {
+<<<<<<< HEAD
         header: 'Location',
         accessorKey: 'Location',
     },
@@ -47,6 +48,8 @@ export const clientLocationColumns: ColumnDef<ClientLocationRow>[] = [
         accessorKey: 'Remark',
     },
     {
+=======
+>>>>>>> gaurav-current
         header: '',
         id: 'action',
         cell: ({ row }) => {
@@ -78,5 +81,21 @@ export const clientLocationColumns: ColumnDef<ClientLocationRow>[] = [
                 </div>
             )
         },
+    },
+    {
+        header: 'Client Location Name',
+        accessorKey: 'name',
+    },
+    {
+        header: 'Client Location Code',
+        accessorKey: 'code',
+    },
+    {
+        header: 'City',
+        accessorKey: 'city',
+    },
+    {
+        header: 'State',
+        accessorKey: 'state',
     },
 ]

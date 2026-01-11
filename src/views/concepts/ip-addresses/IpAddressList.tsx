@@ -1,9 +1,9 @@
-import EntityList from '@/components/shared/EntityList/EntityList'
+import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import { ipAddressesColumns } from './columns'
 
 const IpAddressesList = () => {
     return (
-        <EntityList
+        <ReusableTable
             title="IP Address"
             columns={ipAddressesColumns}
         />

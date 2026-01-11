@@ -39,7 +39,7 @@ type Subscription = {
     amount: number
 }
 
-export type GetEntityListResponse = {
+export type GetReusableTableResponse = {
     list: Entity[]
     total: number
 }

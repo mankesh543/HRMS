@@ -1,9 +1,9 @@
-import EntityList from '@/components/shared/EntityList/EntityList'
+import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import { clientSubLocationColumns } from './columns'
 
 const ClientSubLocationList = () => {
     return (
-        <EntityList
+        <ReusableTable
             title="Client Sub Location"
             columns={clientSubLocationColumns}
         />

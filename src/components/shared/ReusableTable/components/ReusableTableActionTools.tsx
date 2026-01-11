@@ -10,15 +10,14 @@ import DropdownItem from '@/components/ui/Dropdown/DropdownItem'
 import {
     TbCloudDownload,
     TbCloudUpload,
-    TbUserPlus,
     TbMenu2,
 } from 'react-icons/tb'
 
-import useEntityList from '../hooks/useEntityList'
+import useReusableTable from '../hooks/useReusableTable'
 
-const EntityListActionTools = () => {
+const ReusableTableActionTools = () => {
     const navigate = useNavigate()
-    const { entityList } = useEntityList()
+    const { entityList } = useReusableTable()
 
     const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -48,8 +47,8 @@ const EntityListActionTools = () => {
         <div className="flex gap-3">
             {/* ===== DESKTOP (md and up) ===== */}
             <div className="hidden md:flex gap-3">
-                
-                
+
+
                 <Button
                     variant="default"
                     // icon={<TbCloudUpload className="text-xl" />}
@@ -136,4 +135,4 @@ const EntityListActionTools = () => {
     )
 }
 
-export default EntityListActionTools
+export default ReusableTableActionTools
