@@ -14,41 +14,8 @@ type ClientGroupRow = {
 
 export const clientGroupColumns: ColumnDef<ClientGroupRow>[] = [
     {
-<<<<<<< HEAD
-        header: 'Client Group',
-        accessorKey: 'Client Group',
-    },
-    {
-        header: 'Group No. (CB-11001)',
-        accessorKey: 'Group No. (CB-11001)',
-    },
-    {
-        header: 'Group Code',
-        accessorKey: 'Group Code',
-    },
-    {
-        header: 'Group Name',
-        accessorKey: 'Group Name',
-    },
-    {
-        header: 'Country',
-        accessorKey: 'Country',
-    },
-    {
-        header: 'Status (Active / Inactive)',
-        accessorKey: 'Status (Active / Inactive)',
-    },
-    {
-        header: 'Remark',
-        accessorKey: 'Remark',
-    },
-    {
-        header: '',
-        id: 'action',
-=======
         header: 'Action',
         id: 'Action',
->>>>>>> gaurav-current
         cell: ({ row }) => {
             const data = row.original
 
