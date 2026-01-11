@@ -17,49 +17,6 @@ type GroupRow = {
 
 export const groupColumns: ColumnDef<GroupRow>[] = [
     {
-<<<<<<< HEAD
-        header: 'Group',
-        accessorKey: 'Group',
-    },
-    {
-        header: 'Group No. (G-11001)',
-        accessorKey: 'Group No. (G-11001)',
-    },
-    {
-        header: 'Group Code',
-        accessorKey: 'Group Code',
-    },
-    {
-        header: 'Group Name',
-        accessorKey: 'Group Name',
-    },
-    {
-        header: 'Client Group',
-        accessorKey: 'Client Group',
-    },
-    {
-        header: 'Company',
-        accessorKey: 'Company',
-    },
-    {
-        header: 'Location',
-        accessorKey: 'Location',
-    },
-    {
-        header: 'SubLocation',
-        accessorKey: 'SubLocation',
-    },
-    {
-        header: 'Status (Active / Inactive)',
-        accessorKey: 'Status (Active / Inactive)',
-    },
-    {
-        header: 'Remark',
-        accessorKey: 'Remark',
-    },
-    {
-=======
->>>>>>> gaurav-current
         header: '',
         id: 'action',
         cell: ({ row }) => {
