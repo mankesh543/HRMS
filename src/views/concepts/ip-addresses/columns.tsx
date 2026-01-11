@@ -13,26 +13,6 @@ type IpAddressRow = {
 
 export const ipAddressesColumns: ColumnDef<IpAddressRow>[] = [
     {
-        header: 'IP Address',
-        accessorKey: 'ip',
-    },
-    {
-        header: 'IP Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Client Sub Location',
-        accessorKey: 'subLocation',
-    },
-    {
-        header: 'Additional Note',
-        accessorKey: 'note',
-    },
-    {
-        header: 'Status',
-        accessorKey: 'status',
-    },
-    {
         header: '',
         id: 'action',
         cell: ({ row }) => {
@@ -64,5 +44,25 @@ export const ipAddressesColumns: ColumnDef<IpAddressRow>[] = [
                 </div>
             )
         },
+    },
+    {
+        header: 'IP Address',
+        accessorKey: 'ip',
+    },
+    {
+        header: 'IP Name',
+        accessorKey: 'name',
+    },
+    {
+        header: 'Client Sub Location',
+        accessorKey: 'subLocation',
+    },
+    {
+        header: 'Additional Note',
+        accessorKey: 'note',
+    },
+    {
+        header: 'Status',
+        accessorKey: 'status',
     },
 ]

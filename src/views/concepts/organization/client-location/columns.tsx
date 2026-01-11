@@ -12,22 +12,6 @@ type ClientLocationRow = {
 
 export const clientLocationColumns: ColumnDef<ClientLocationRow>[] = [
     {
-        header: 'Client Location Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Client Location Code',
-        accessorKey: 'code',
-    },
-    {
-        header: 'City',
-        accessorKey: 'city',
-    },
-    {
-        header: 'State',
-        accessorKey: 'state',
-    },
-    {
         header: '',
         id: 'action',
         cell: ({ row }) => {
@@ -59,5 +43,21 @@ export const clientLocationColumns: ColumnDef<ClientLocationRow>[] = [
                 </div>
             )
         },
+    },
+    {
+        header: 'Client Location Name',
+        accessorKey: 'name',
+    },
+    {
+        header: 'Client Location Code',
+        accessorKey: 'code',
+    },
+    {
+        header: 'City',
+        accessorKey: 'city',
+    },
+    {
+        header: 'State',
+        accessorKey: 'state',
     },
 ]

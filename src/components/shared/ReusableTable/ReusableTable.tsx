@@ -1,12 +1,12 @@
 import AdaptiveCard from '@/components/shared/AdaptiveCard'
 import Container from '@/components/shared/Container'
-import EntityListTable from './components/EntityListTable'
-import EntityListActionTools from './components/EntityListActionTools'
-import EntityListTableTools from './components/EntityListTableTools'
-import EntityListSelected from './components/EntityListSelected'
+import ReusableTableTable from './components/ReusableTableTable'
+import ReusableTableActionTools from './components/ReusableTableActionTools'
+import ReusableTableTableTools from './components/ReusableTableTableTools'
+import ReusableTableSelected from './components/ReusableTableSelected'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
-const EntityList = ({
+const ReusableTable = ({
     title,
     columns,
 }: {
@@ -20,16 +20,16 @@ const EntityList = ({
                     <div className="flex flex-col gap-4">
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                             <h3>{title}</h3>
-                            <EntityListActionTools />
+                            <ReusableTableActionTools />
                         </div>
-                        <EntityListTableTools />
-                        <EntityListTable columns={columns} />
+                        <ReusableTableTableTools />
+                        <ReusableTableTable columns={columns} />
                     </div>
                 </AdaptiveCard>
             </Container>
-            <EntityListSelected />
+            <ReusableTableSelected />
         </>
     )
 }
 
-export default EntityList
+export default ReusableTable

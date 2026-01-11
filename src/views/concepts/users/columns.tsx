@@ -15,34 +15,6 @@ type UserRow = {
 
 export const userColumns: ColumnDef<UserRow>[] = [
     {
-        header: 'User Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Email',
-        accessorKey: 'email',
-    },
-    {
-        header: 'Phone',
-        accessorKey: 'phone',
-    },
-    {
-        header: 'Sub Location',
-        accessorKey: 'subLocation',
-    },
-    {
-        header: 'Status',
-        accessorKey: 'status',
-    },
-    {
-        header: 'Login Method',
-        accessorKey: 'loginMethod',
-    },
-    {
-        header: 'Address',
-        accessorKey: 'address',
-    },
-    {
         header: '',
         id: 'action',
         cell: ({ row }) => {
@@ -74,5 +46,33 @@ export const userColumns: ColumnDef<UserRow>[] = [
                 </div>
             )
         },
+    },
+    {
+        header: 'User Name',
+        accessorKey: 'name',
+    },
+    {
+        header: 'Email',
+        accessorKey: 'email',
+    },
+    {
+        header: 'Phone',
+        accessorKey: 'phone',
+    },
+    {
+        header: 'Sub Location',
+        accessorKey: 'subLocation',
+    },
+    {
+        header: 'Status',
+        accessorKey: 'status',
+    },
+    {
+        header: 'Login Method',
+        accessorKey: 'loginMethod',
+    },
+    {
+        header: 'Address',
+        accessorKey: 'address',
     },
 ]

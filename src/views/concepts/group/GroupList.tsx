@@ -1,9 +1,9 @@
-import EntityList from '@/components/shared/EntityList/EntityList'
+import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import { groupColumns } from './columns'
 
 const GroupList = () => {
     return (
-        <EntityList
+        <ReusableTable
             title="Groups"
             columns={groupColumns}
         />

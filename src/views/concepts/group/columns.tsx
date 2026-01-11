@@ -12,26 +12,6 @@ type GroupRow = {
 
 export const groupColumns: ColumnDef<GroupRow>[] = [
     {
-        header: 'NAME',
-        accessorKey: 'name',
-    },
-    {
-        header: 'EMAIL',
-        accessorKey: 'subLocation',
-    },
-    {
-        header: 'LOCATION',
-        accessorKey: 'location',
-    },
-    {
-        header: 'STATUS',
-        accessorKey: 'status',
-    },
-    {
-        header: 'SPENT',
-        accessorKey: 'spent',
-    },
-    {
         header: '',
         id: 'action',
         cell: ({ row }) => {
@@ -63,5 +43,25 @@ export const groupColumns: ColumnDef<GroupRow>[] = [
                 </div>
             )
         },
+    },
+    {
+        header: 'NAME',
+        accessorKey: 'name',
+    },
+    {
+        header: 'EMAIL',
+        accessorKey: 'subLocation',
+    },
+    {
+        header: 'LOCATION',
+        accessorKey: 'location',
+    },
+    {
+        header: 'STATUS',
+        accessorKey: 'status',
+    },
+    {
+        header: 'SPENT',
+        accessorKey: 'spent',
     },
 ]

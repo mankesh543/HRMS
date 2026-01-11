@@ -1,10 +1,10 @@
 import { apiGetCustomersList } from '@/services/CustomersService'
 import useSWR from 'swr'
-import { useEntityListStore } from '../store/EntityListStore'
-import type { GetEntityListResponse } from '../types'
+import { useReusableTableStore } from '../store/ReusableTableStore'
+import type { GetReusableTableResponse } from '../types'
 import type { TableQueries } from '@/@types/common'
 
-export default function UseEntityList() {
+export default function UseReusableTable() {
     const {
         tableData,
         filterData,
@@ -13,13 +13,13 @@ export default function UseEntityList() {
         setSelectedCustomer,
         setSelectAllCustomer,
         setFilterData,
-    } = useEntityListStore((state) => state)
+    } = useReusableTableStore((state) => state)
 
     const { data, error, isLoading, mutate } = useSWR(
         ['/api/customers', { ...tableData, ...filterData }],
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         ([_, params]) =>
-            apiGetCustomersList<GetEntityListResponse, TableQueries>(params),
+            apiGetCustomersList<GetReusableTableResponse, TableQueries>(params),
         {
             revalidateOnFocus: false,
         },

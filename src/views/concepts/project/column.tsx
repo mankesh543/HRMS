@@ -12,22 +12,6 @@ type ProjectRow = {
 
 export const projectColumns: ColumnDef<ProjectRow>[] = [
     {
-        header: 'Project Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Sub Location',
-        accessorKey: 'subLocation',
-    },
-    {
-        header: 'Timeline',
-        accessorKey: 'timeline',
-    },
-    {
-        header: 'Additional Note',
-        accessorKey: 'note',
-    },
-    {
         header: '',
         id: 'action',
         cell: ({ row }) => {
@@ -59,5 +43,21 @@ export const projectColumns: ColumnDef<ProjectRow>[] = [
                 </div>
             )
         },
+    },
+    {
+        header: 'Project Name',
+        accessorKey: 'name',
+    },
+    {
+        header: 'Sub Location',
+        accessorKey: 'subLocation',
+    },
+    {
+        header: 'Timeline',
+        accessorKey: 'timeline',
+    },
+    {
+        header: 'Additional Note',
+        accessorKey: 'note',
     },
 ]

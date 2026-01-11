@@ -8,17 +8,17 @@ import Notification from '@/components/ui/Notification'
 import toast from '@/components/ui/toast'
 import RichTextEditor from '@/components/shared/RichTextEditor'
 import ConfirmDialog from '@/components/shared/ConfirmDialog'
-import useEntityList from '../hooks/useEntityList'
+import useReusableTable from '../hooks/useReusableTable'
 import { TbChecks } from 'react-icons/tb'
 
-const EntityListSelected = () => {
+const ReusableTableSelected = () => {
     const {
         selectedCustomer,
         entityList,
         mutate,
         entityListTotal,
         setSelectAllCustomer,
-    } = useEntityList()
+    } = useReusableTable()
 
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false)
     const [sendMessageDialogOpen, setSendMessageDialogOpen] = useState(false)
@@ -174,4 +174,4 @@ const EntityListSelected = () => {
     )
 }
 
-export default EntityListSelected
+export default ReusableTableSelected

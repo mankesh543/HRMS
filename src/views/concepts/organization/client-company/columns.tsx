@@ -12,22 +12,6 @@ type ClientCompanyRow = {
 
 export const clientCompanyColumns: ColumnDef<ClientCompanyRow>[] = [
     {
-        header: 'Company Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Company Code',
-        accessorKey: 'code',
-    },
-    {
-        header: 'City',
-        accessorKey: 'city',
-    },
-    {
-        header: 'State',
-        accessorKey: 'state',
-    },
-    {
         header: '',
         id: 'action',
         cell: ({ row }) => {
@@ -59,5 +43,21 @@ export const clientCompanyColumns: ColumnDef<ClientCompanyRow>[] = [
                 </div>
             )
         },
+    },
+    {
+        header: 'Company Name',
+        accessorKey: 'name',
+    },
+    {
+        header: 'Company Code',
+        accessorKey: 'code',
+    },
+    {
+        header: 'City',
+        accessorKey: 'city',
+    },
+    {
+        header: 'State',
+        accessorKey: 'state',
     },
 ]
