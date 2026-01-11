@@ -24,8 +24,10 @@ const ReusableTableTableTools = () => {
     return (
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
             <ReusableTableSearch onInputChange={handleInputChange} />
-            <Button variant="default" icon={<PiTextColumnsThin className="text-xl" />}></Button>
-            <ReusableTableTableFilter />
+            <div className="hidden md:flex gap-2">
+                <Button variant="default" icon={<PiTextColumnsThin className="text-xl" />}></Button>
+                <ReusableTableTableFilter />
+            </div>
         </div>
     )
 }

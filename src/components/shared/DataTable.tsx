@@ -187,8 +187,8 @@ function DataTable<T>(props: DataTableProps<T>) {
                             checked={
                                 indeterminateCheckboxChecked
                                     ? indeterminateCheckboxChecked(
-                                          table.getRowModel().rows,
-                                      )
+                                        table.getRowModel().rows,
+                                    )
                                     : table.getIsAllRowsSelected()
                             }
                             indeterminate={table.getIsSomeRowsSelected()}
@@ -287,9 +287,9 @@ function DataTable<T>(props: DataTableProps<T>) {
                                             <div
                                                 className={classNames(
                                                     header.column.getCanSort() &&
-                                                        'cursor-pointer select-none point',
+                                                    'cursor-pointer select-none point',
                                                     loading &&
-                                                        'pointer-events-none',
+                                                    'pointer-events-none',
                                                 )}
                                                 onClick={header.column.getToggleSortingHandler()}
                                             >
@@ -373,14 +373,14 @@ function DataTable<T>(props: DataTableProps<T>) {
                     </TBody>
                 )}
             </Table>
-            <div className="mt-4 flex items-center justify-between">
+            <div className="mt-4 flex items-center justify-end md:justify-between">
                 <Pagination
                     pageSize={pageSize}
                     currentPage={pageIndex}
                     total={total}
                     onChange={handlePaginationChange}
                 />
-                <div className="w-20 sm:w-auto sm:min-w-[60px]">
+                <div className="hidden md:block w-20 sm:w-auto sm:min-w-[60px]">
                     <Select
                         instanceId={instanceId}
                         size="sm"
@@ -393,9 +393,6 @@ function DataTable<T>(props: DataTableProps<T>) {
                         onChange={(option) => handleSelectChange(option?.value)}
                     />
                 </div>
-                
-
-                
             </div>
         </Loading>
     )
