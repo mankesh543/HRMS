@@ -6,6 +6,11 @@ import { IoMdAdd } from "react-icons/io";
 import Button from '@/components/ui/Button'
 import Dropdown from '@/components/ui/Dropdown'
 import DropdownItem from '@/components/ui/Dropdown/DropdownItem'
+import Select from '@/components/ui/Select'
+import { useState } from 'react'
+import cloneDeep from 'lodash/cloneDeep'
+import ReusableTableTableFilter from './ReusableTableTableFilter'
+import { PiTextColumnsThin } from "react-icons/pi";
 
 import {
     TbCloudDownload,
@@ -17,12 +22,19 @@ import useReusableTable from '../hooks/useReusableTable'
 
 const ReusableTableActionTools = () => {
     const navigate = useNavigate()
-    const { entityList } = useReusableTable()
+    const {
+        entityList,
+        tableData,
+        setTableData
+    } = useReusableTable()
+
+    const [drawerIsOpen, setDrawerIsOpen] = useState(false)
 
     const fileInputRef = useRef<HTMLInputElement | null>(null)
 
     const handleUploadClick = () => {
         fileInputRef.current?.click()
+        setDrawerIsOpen(false)
     }
 
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -35,12 +47,26 @@ const ReusableTableActionTools = () => {
             complete: (result: ParseResult<Record<string, unknown>>) => {
                 console.log('Uploaded CSV data:', result.data)
             },
-            error: (err: ParseError) => {
+            error: (err: any) => {
                 console.error('CSV parse error:', err)
             },
         })
 
         e.target.value = ''
+    }
+
+    const pageSizeOptions = [
+        { value: 10, label: '10' },
+        { value: 25, label: '25' },
+        { value: 50, label: '50' },
+        { value: 100, label: '100' },
+    ]
+
+    const handlePageSizeChange = (val: number) => {
+        const newTableData = cloneDeep(tableData)
+        newTableData.pageSize = val
+        newTableData.pageIndex = 1
+        setTableData(newTableData)
     }
 
     return (
@@ -88,40 +114,92 @@ const ReusableTableActionTools = () => {
 
             {/* ===== MOBILE (< md) ===== */}
             <div className="md:hidden">
-                <Dropdown
-                    placement="bottom-end"
-                    renderTitle={
-                        <Button
-                            variant="default"
-                            icon={<TbMenu2 className="text-xl" />}
-                        />
-                    }
-                >
-                    <DropdownItem onClick={handleUploadClick}>
-                        <TbCloudUpload className="mr-2" />
-                        Upload
-                    </DropdownItem>
+                <Button
+                    variant="default"
+                    icon={<TbMenu2 className="text-xl" />}
+                    onClick={() => setDrawerIsOpen(!drawerIsOpen)}
+                />
 
-                    <CSVLink
-                        filename="customerList.csv"
-                        data={entityList}
-                        className="block"
-                    >
-                        <DropdownItem>
-                            <TbCloudDownload className="mr-2" />
-                            Download
-                        </DropdownItem>
-                    </CSVLink>
+                {drawerIsOpen && (
+                    <div className="absolute top-full right-0 left-0 z-50 mt-2 p-4 bg-white dark:bg-gray-800 shadow-xl border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col gap-4">
+                        {/* 1-3. Main Actions */}
+                        <div className="flex flex-col gap-3">
+                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">Actions</h6>
+                            <Button
+                                block
+                                variant="default"
+                                icon={<TbCloudUpload className="text-xl" />}
+                                onClick={handleUploadClick}
+                                className="justify-start"
+                            >
+                                Upload
+                            </Button>
 
-                    <DropdownItem
-                        onClick={() =>
-                            navigate('/concepts/customers/customer-create')
-                        }
-                    >
-                        <IoMdAdd className="mr-2" />
-                        Add new
-                    </DropdownItem>
-                </Dropdown>
+                            <CSVLink
+                                filename="customerList.csv"
+                                data={entityList}
+                                className="w-full"
+                            >
+                                <Button
+                                    block
+                                    variant="default"
+                                    icon={<TbCloudDownload className="text-xl" />}
+                                    className="justify-start"
+                                >
+                                    Download
+                                </Button>
+                            </CSVLink>
+
+                            <Button
+                                block
+                                variant="solid"
+                                icon={<IoMdAdd className="text-xl" />}
+                                onClick={() => {
+                                    setDrawerIsOpen(false)
+                                    navigate('/concepts/customers/customer-create')
+                                }}
+                                className="justify-start"
+                            >
+                                Add new
+                            </Button>
+                        </div>
+
+                        {/* 4. Filter Section */}
+                        <div className="flex flex-col gap-3">
+                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">Filter</h6>
+                            <div onClick={() => setDrawerIsOpen(false)}>
+                                <ReusableTableTableFilter />
+                            </div>
+                        </div>
+
+                        {/* 5. Page Size */}
+                        <div className="flex flex-col gap-3">
+                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">Page Size</h6>
+                            <Select
+                                size="sm"
+                                isSearchable={false}
+                                value={pageSizeOptions.filter(
+                                    (option) => option.value === tableData.pageSize,
+                                )}
+                                options={pageSizeOptions}
+                                onChange={(option) => handlePageSizeChange(option?.value as number)}
+                            />
+                        </div>
+
+                        {/* 6. Column Toggle */}
+                        <div className="flex flex-col gap-3">
+                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">View</h6>
+                            <Button
+                                block
+                                variant="default"
+                                icon={<PiTextColumnsThin className="text-xl" />}
+                                className="justify-start"
+                            >
+                                Columns
+                            </Button>
+                        </div>
+                    </div>
+                )}
             </div>
 
             <input

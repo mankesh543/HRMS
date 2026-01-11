@@ -105,12 +105,12 @@ const Pagination = (props: PaginationProps) => {
         disabled: 'pagination-pager-disabled',
     }
 
-    const paginationClass = classNames('pagination', className)
+    const paginationClass = classNames('pagination flex items-center justify-between w-full md:w-auto', className)
 
     return (
         <div className={paginationClass}>
             {displayTotal && <Total total={total} />}
-            
+
             <Pager
                 pageCount={getInternalPageCount as number}
                 currentPage={internalCurrentPage}
