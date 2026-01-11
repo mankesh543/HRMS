@@ -15,41 +15,6 @@ type UserRow = {
 
 export const userColumns: ColumnDef<UserRow>[] = [
     {
-<<<<<<< HEAD
-        header: 'User No.',
-        accessorKey: 'User No.',
-    },
-    {
-        header: 'User Name',
-        accessorKey: 'User Name',
-    },
-    {
-        header: 'Email',
-        accessorKey: 'Email',
-    },
-    {
-        header: 'Phone',
-        accessorKey: 'Phone',
-    },
-    {
-        header: 'Sub Location',
-        accessorKey: 'Sub Location',
-    },
-    {
-        header: 'Status',
-        accessorKey: 'Status',
-    },
-    {
-        header: 'Login Method',
-        accessorKey: 'Login Method',
-    },
-    {
-        header: 'Address',
-        accessorKey: 'Address',
-    },
-    {
-=======
->>>>>>> gaurav-current
         header: '',
         id: 'action',
         cell: ({ row }) => {

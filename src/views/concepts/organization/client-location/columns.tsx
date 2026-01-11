@@ -15,41 +15,6 @@ type ClientLocationRow = {
 
 export const clientLocationColumns: ColumnDef<ClientLocationRow>[] = [
     {
-<<<<<<< HEAD
-        header: 'Location',
-        accessorKey: 'Location',
-    },
-    {
-        header: 'Location No. (CL-11001)',
-        accessorKey: 'Location No. (CL-11001)',
-    },
-    {
-        header: 'Location Code',
-        accessorKey: 'Location Code',
-    },
-    {
-        header: 'Location Name',
-        accessorKey: 'Location Name',
-    },
-    {
-        header: 'Company Name',
-        accessorKey: 'Company Name',
-    },
-    {
-        header: 'Address',
-        accessorKey: 'Address',
-    },
-    {
-        header: 'Status (Active / Inactive)',
-        accessorKey: 'Status (Active / Inactive)',
-    },
-    {
-        header: 'Remark',
-        accessorKey: 'Remark',
-    },
-    {
-=======
->>>>>>> gaurav-current
         header: '',
         id: 'action',
         cell: ({ row }) => {

@@ -15,41 +15,6 @@ type ClientSubLocationRow = {
 
 export const clientSubLocationColumns: ColumnDef<ClientSubLocationRow>[] = [
     {
-<<<<<<< HEAD
-        header: 'SubLocation',
-        accessorKey: 'SubLocation',
-    },
-    {
-        header: 'SubLocation No. (CS-11001)',
-        accessorKey: 'SubLocation No. (CS-11001)',
-    },
-    {
-        header: 'SubLocation Code',
-        accessorKey: 'SubLocation Code',
-    },
-    {
-        header: 'SubLocation Name',
-        accessorKey: 'SubLocation Name',
-    },
-    {
-        header: 'Location Name',
-        accessorKey: 'Location Name',
-    },
-    {
-        header: 'Address',
-        accessorKey: 'Address',
-    },
-    {
-        header: 'Status (Active / Inactive)',
-        accessorKey: 'Status (Active / Inactive)',
-    },
-    {
-        header: 'Remark',
-        accessorKey: 'Remark',
-    },
-    {
-=======
->>>>>>> gaurav-current
         header: '',
         id: 'action',
         cell: ({ row }) => {
