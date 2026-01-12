@@ -32,7 +32,7 @@ export const userColumns = (
     return [
         {
             id: 'actions',
-            header: '',
+            header: 'Action',
             cell: ({ row }) => {
                 const data = row.original
 
@@ -66,8 +66,16 @@ export const userColumns = (
             },
         },
         {
+            header: '#',
+            // accessorKey: '#',
+        },
+        {
+            header: 'User No.',
+            accessorKey: 'userNo',
+        },
+        {
             header: 'User Name',
-            accessorKey: 'name',
+            accessorKey: 'userName',
         },
         {
             header: 'Email',
@@ -78,7 +86,23 @@ export const userColumns = (
             accessorKey: 'phone',
         },
         {
-            header: 'Sub Location',
+            header: 'Task Assign',
+            accessorKey: 'taskAssign',
+        },
+        {
+            header: 'Client Group',
+            accessorKey: 'clientGroup',
+        },
+        {
+            header: 'Company',
+            accessorKey: 'company',
+        },
+        {
+            header: 'Location',
+            accessorKey: 'location',
+        },
+        {
+            header: 'SubLocation',
             accessorKey: 'subLocation',
         },
         {
@@ -90,8 +114,16 @@ export const userColumns = (
             accessorKey: 'loginMethod',
         },
         {
-            header: 'Address',
-            accessorKey: 'address',
+            header: 'Location',
+            accessorKey: 'location',
+        },
+        {
+            header: 'Last Active',
+            accessorKey: 'lastActive',
+        },
+        {
+            header: 'Remark',
+            accessorKey: 'remark',
         },
     ]
 }

@@ -65,12 +65,20 @@ export const clientGroupColumns = (
             },
         },
         {
-            header: 'Group Name',
-            accessorKey: 'name',
+            header: '#',
+            // accessorKey: '#',
+        },
+        {
+            header: 'Group No',
+            accessorKey: 'groupNo',
         },
         {
             header: 'Group Code',
-            accessorKey: 'code',
+            accessorKey: 'groupCode',
+        },
+        {
+            header: 'Group Name',
+            accessorKey: 'groupName',
         },
         {
             header: 'Country',
@@ -82,7 +90,7 @@ export const clientGroupColumns = (
         },
         {
             header: 'Remark',
-            accessorKey: 'note',
+            accessorKey: 'remark',
         },
     ]
 }

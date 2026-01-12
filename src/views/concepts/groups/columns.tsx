@@ -30,7 +30,7 @@ export const groupColumns = (
     return [
         {
             id: 'action',
-            header: '',
+            header: 'Action',
             cell: ({ row }) => {
                 const data = row.original
 
@@ -64,20 +64,40 @@ export const groupColumns = (
             },
         },
         {
-            header: 'NAME',
-            accessorKey: 'name',
+            header: '#',
+            // accessorKey: '#',
         },
         {
-            header: 'SUB LOCATION',
+            header: 'Group No.',
+            accessorKey: 'groupNo',
+        },
+        {
+            header: 'Group Code',
+            accessorKey: 'groupCode',
+        },
+        {
+            header: 'Group Name',
+            accessorKey: 'groupName',
+        },
+        {
+            header: 'Client Group',
+            accessorKey: 'clientGroup',
+        },
+        {
+            header: 'Company',
+            accessorKey: 'company',
+        },
+        {
+            header: 'Location',
+            accessorKey: 'location',
+        },
+        {
+            header: 'SubLocation',
             accessorKey: 'subLocation',
         },
         {
-            header: 'PROJECT',
-            accessorKey: 'project',
-        },
-        {
-            header: 'NOTE',
-            accessorKey: 'note',
+            header: 'Status',
+            accessorKey: 'status',
         },
     ]
 }

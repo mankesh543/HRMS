@@ -30,7 +30,7 @@ export const clientLocationColumns = (
     return [
         {
             id: 'action',
-            header: '',
+            header: 'Action',
             cell: ({ row }) => {
                 const data = row.original
 
@@ -64,20 +64,36 @@ export const clientLocationColumns = (
             },
         },
         {
-            header: 'Client Location Name',
-            accessorKey: 'name',
+            header: '#',
+            // accessorKey: '#',
         },
         {
-            header: 'Client Location Code',
-            accessorKey: 'code',
+            header: 'Location No.',
+            accessorKey: 'locationNo',
         },
         {
-            header: 'City',
-            accessorKey: 'city',
+            header: 'Location Code',
+            accessorKey: 'locationCode',
         },
         {
-            header: 'State',
-            accessorKey: 'state',
+            header: 'Location Name',
+            accessorKey: 'locationName',
+        },
+        {
+            header: 'Company Name',
+            accessorKey: 'companyName',
+        },
+        {
+            header: 'Address',
+            accessorKey: 'address',
+        },
+        {
+            header: 'Status',
+            accessorKey: 'status',
+        },
+        {
+            header: 'Remark',
+            accessorKey: 'remark',
         },
     ]
 }

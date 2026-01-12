@@ -24,7 +24,7 @@ export const clientGroupFormConfig = {
             ],
         },
 
-        { name: 'note', label: 'Additional Note', type: 'textarea', colSpan: 2 },
+        { name: 'note', label: 'Additional Note', type: 'textarea', colSpan: 2,rows:6 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
         name: z.string().min(1),

@@ -173,7 +173,20 @@ const ReusableTableActionTools = ({
                             </div>
                         </div>
 
-                        {/* 5. Page Size */}
+                        {/* 6. Column Toggle */}
+                        <div className="flex flex-col gap-3">
+                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">View</h6>
+                            <Button
+                                block
+                                variant="default"
+                                icon={<PiTextColumnsThin className="text-xl" />}
+                                className="justify-start"
+                            >
+                                Columns
+                            </Button>
+                        </div>
+
+                         {/* 5. Page Size */}
                         <div className="flex flex-col gap-3">
                             <h6 className="text-gray-500 uppercase text-xs tracking-wider">Page Size</h6>
                             <Select
@@ -187,18 +200,6 @@ const ReusableTableActionTools = ({
                             />
                         </div>
 
-                        {/* 6. Column Toggle */}
-                        <div className="flex flex-col gap-3">
-                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">View</h6>
-                            <Button
-                                block
-                                variant="default"
-                                icon={<PiTextColumnsThin className="text-xl" />}
-                                className="justify-start"
-                            >
-                                Columns
-                            </Button>
-                        </div>
                     </div>
                 )}
             </div>

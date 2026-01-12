@@ -41,9 +41,7 @@ const DynamicForm = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {config.map((field) => {
                     const colSpanClass =
-                        field.colSpan === 2
-                            ? 'md:col-span-2'
-                            : 'md:col-span-1'
+                        field.colSpan === 2 ? 'md:col-span-2' : 'md:col-span-1'
 
                     return (
                         <div key={field.name} className={colSpanClass}>
@@ -66,11 +64,11 @@ const DynamicForm = ({
                                                     value={field.options?.find(
                                                         (option) =>
                                                             option.value ===
-                                                            controllerField.value
+                                                            controllerField.value,
                                                     )}
                                                     onChange={(option: any) =>
                                                         controllerField.onChange(
-                                                            option?.value
+                                                            option?.value,
                                                         )
                                                     }
                                                     placeholder={
@@ -87,14 +85,18 @@ const DynamicForm = ({
                                         return (
                                             <Input
                                                 {...controllerField}
-                                                type={field.type}
-                                                autoComplete="off"
-                                                placeholder={
-                                                    field.placeholder
+                                                textArea={
+                                                    field.type === 'textarea'
                                                 }
+                                                rows={field.rows}
+                                                type={
+                                                    field.type !== 'textarea'
+                                                        ? field.type
+                                                        : undefined
+                                                }
+                                                placeholder={field.placeholder}
                                                 disabled={
-                                                    isViewMode ||
-                                                    field.disabled
+                                                    isViewMode || field.disabled
                                                 }
                                             />
                                         )
@@ -108,11 +110,7 @@ const DynamicForm = ({
 
             {!isViewMode && (
                 <div className="flex justify-end mt-6">
-                    <Button
-                        variant="solid"
-                        type="submit"
-                        loading={loading}
-                    >
+                    <Button variant="solid" type="submit" loading={loading}>
                         {submitButtonLabel}
                     </Button>
                 </div>
