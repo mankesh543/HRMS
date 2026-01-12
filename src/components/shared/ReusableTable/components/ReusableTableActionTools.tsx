@@ -1,13 +1,12 @@
 import { useNavigate } from 'react-router'
 import { CSVLink } from 'react-csv'
-import Papa, { ParseResult, ParseError } from 'papaparse'
-import { useRef, ChangeEvent } from 'react'
+import Papa, { ParseResult } from 'papaparse'
+import { useRef, ChangeEvent , useState} from 'react'
 import { IoMdAdd } from "react-icons/io";
 import Button from '@/components/ui/Button'
-import Dropdown from '@/components/ui/Dropdown'
-import DropdownItem from '@/components/ui/Dropdown/DropdownItem'
+// import Dropdown from '@/components/ui/Dropdown'
+// import DropdownItem from '@/components/ui/Dropdown/DropdownItem'
 import Select from '@/components/ui/Select'
-import { useState } from 'react'
 import cloneDeep from 'lodash/cloneDeep'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
 import { PiTextColumnsThin } from "react-icons/pi";
@@ -20,7 +19,11 @@ import {
 
 import useReusableTable from '../hooks/useReusableTable'
 
-const ReusableTableActionTools = () => {
+const ReusableTableActionTools = ({
+    onAddNew,
+}: {
+    onAddNew?: () => void
+}) => {
     const navigate = useNavigate()
     const {
         entityList,
@@ -104,9 +107,7 @@ const ReusableTableActionTools = () => {
                 <Button
                     variant="solid"
                     icon={<IoMdAdd className="text-xl" />}
-                    onClick={() =>
-                        navigate('/concepts/customers/customer-create')
-                    }
+                    onClick={onAddNew}
                 >
                     Add new
                 </Button>

@@ -2,69 +2,87 @@ import Tooltip from '@/components/ui/Tooltip'
 import { TbPencil, TbEye } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
-type ClientGroupRow = {
-    'Client Group'?: string
-    'Group No. (CB-11001)'?: string
-    'Group Code'?: string
-    'Group Name'?: string
-    'Country'?: string
-    'Status (Active / Inactive)'?: string
-    'Remark'?: string
+/* ================= ROW TYPE ================= */
+
+export type ClientGroupRow = {
+    id: string
+    name?: string
+    code?: string
+    country?: string
+    status?: string
+    note?: string
 }
 
-export const clientGroupColumns: ColumnDef<ClientGroupRow>[] = [
-    {
-        header: 'Action',
-        id: 'Action',
-        cell: ({ row }) => {
-            const data = row.original
+/* ================= ACTIONS ================= */
 
-            return (
-                <div className="flex items-center gap-3">
-                    <Tooltip title="Edit">
-                        <div
-                            className="text-xl cursor-pointer select-none"
-                            onClick={() => {
-                                console.log('EDIT CLIENT GROUP', data)
-                            }}
-                        >
-                            <TbPencil />
-                        </div>
-                    </Tooltip>
+type ClientGroupTableActions = {
+    onEdit?: (row: ClientGroupRow) => void
+    onView?: (row: ClientGroupRow) => void
+}
 
-                    <Tooltip title="View">
-                        <div
-                            className="text-xl cursor-pointer select-none"
-                            onClick={() => {
-                                console.log('VIEW CLIENT GROUP', data)
-                            }}
-                        >
-                            <TbEye />
-                        </div>
-                    </Tooltip>
-                </div>
-            )
+/* ================= COLUMNS ================= */
+/* 🔒 NAME SAME */
+
+export const clientGroupColumns = (
+    actions: ClientGroupTableActions
+): ColumnDef<ClientGroupRow>[] => {
+    const { onEdit, onView } = actions
+
+    return [
+        {
+            id: 'action',
+            header: 'Action',
+            cell: ({ row }) => {
+                const data = row.original
+
+                return (
+                    <div className="flex items-center gap-3">
+                        {onEdit && (
+                            <Tooltip title="Edit">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onEdit(data)}
+                                >
+                                    <TbPencil />
+                                </button>
+                            </Tooltip>
+                        )}
+
+                        {onView && (
+                            <Tooltip title="View">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onView(data)}
+                                >
+                                    <TbEye />
+                                </button>
+                            </Tooltip>
+                        )}
+                    </div>
+                )
+            },
         },
-    },
-    {
-        header: 'Group Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Group Code',
-        accessorKey: 'code',
-    },
-    {
-        header: 'Country',
-        accessorKey: 'country',
-    },
-    {
-        header: 'Status',
-        accessorKey: 'status',
-    },
-    {
-        header: 'Remark',
-        accessorKey: 'remark',
-    },
-    
-]
+        {
+            header: 'Group Name',
+            accessorKey: 'name',
+        },
+        {
+            header: 'Group Code',
+            accessorKey: 'code',
+        },
+        {
+            header: 'Country',
+            accessorKey: 'country',
+        },
+        {
+            header: 'Status',
+            accessorKey: 'status',
+        },
+        {
+            header: 'Remark',
+            accessorKey: 'note',
+        },
+    ]
+}

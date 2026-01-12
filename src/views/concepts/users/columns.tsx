@@ -2,77 +2,96 @@ import Tooltip from '@/components/ui/Tooltip'
 import { TbPencil, TbEye } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
-type UserRow = {
-    'User No.'?: string
-    'User Name'?: string
-    'Email'?: string
-    'Phone'?: string
-    'Sub Location'?: string
-    'Status'?: string
-    'Login Method'?: string
-    'Address'?: string
+/* ================= ROW TYPE ================= */
+
+export type UserRow = {
+    id: string
+    name: string
+    email: string
+    phone: string
+    subLocation: string
+    status: string
+    loginMethod: string
+    address: string
 }
 
-export const userColumns: ColumnDef<UserRow>[] = [
-    {
-        header: '',
-        id: 'action',
-        cell: ({ row }) => {
-            const data = row.original
+/* ================= ACTION HANDLERS ================= */
 
-            return (
-                <div className="flex items-center gap-3">
-                    <Tooltip title="Edit">
-                        <div
-                            className="text-xl cursor-pointer select-none"
-                            onClick={() => {
-                                console.log('EDIT USER', data)
-                            }}
-                        >
-                            <TbPencil />
-                        </div>
-                    </Tooltip>
+type UserTableActions = {
+    onEdit?: (row: UserRow) => void
+    onView?: (row: UserRow) => void
+}
 
-                    <Tooltip title="View">
-                        <div
-                            className="text-xl cursor-pointer select-none"
-                            onClick={() => {
-                                console.log('VIEW USER', data)
-                            }}
-                        >
-                            <TbEye />
-                        </div>
-                    </Tooltip>
-                </div>
-            )
+/* ================= COLUMN FACTORY ================= */
+
+export const userColumns = (
+    actions: UserTableActions
+): ColumnDef<UserRow>[] => {
+    const { onEdit, onView } = actions
+
+    return [
+        {
+            id: 'actions',
+            header: '',
+            cell: ({ row }) => {
+                const data = row.original
+
+                return (
+                    <div className="flex items-center gap-3">
+                        {onEdit && (
+                            <Tooltip title="Edit">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onEdit(data)}
+                                >
+                                    <TbPencil />
+                                </button>
+                            </Tooltip>
+                        )}
+
+                        {onView && (
+                            <Tooltip title="View">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onView(data)}
+                                >
+                                    <TbEye />
+                                </button>
+                            </Tooltip>
+                        )}
+                    </div>
+                )
+            },
         },
-    },
-    {
-        header: 'User Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Email',
-        accessorKey: 'email',
-    },
-    {
-        header: 'Phone',
-        accessorKey: 'phone',
-    },
-    {
-        header: 'Sub Location',
-        accessorKey: 'subLocation',
-    },
-    {
-        header: 'Status',
-        accessorKey: 'status',
-    },
-    {
-        header: 'Login Method',
-        accessorKey: 'loginMethod',
-    },
-    {
-        header: 'Address',
-        accessorKey: 'address',
-    },
-]
+        {
+            header: 'User Name',
+            accessorKey: 'name',
+        },
+        {
+            header: 'Email',
+            accessorKey: 'email',
+        },
+        {
+            header: 'Phone',
+            accessorKey: 'phone',
+        },
+        {
+            header: 'Sub Location',
+            accessorKey: 'subLocation',
+        },
+        {
+            header: 'Status',
+            accessorKey: 'status',
+        },
+        {
+            header: 'Login Method',
+            accessorKey: 'loginMethod',
+        },
+        {
+            header: 'Address',
+            accessorKey: 'address',
+        },
+    ]
+}

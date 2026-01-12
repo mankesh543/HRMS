@@ -2,69 +2,86 @@ import Tooltip from '@/components/ui/Tooltip'
 import { TbPencil, TbEye } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
-type IpAddressRow = {
-    'IP Address'?: string
-    'IP Adress Name'?: string
-    'Client Group'?: string
-    'Company'?: string
-    'Location'?: string
-    'SubLocation'?: string
-    'Status (Active / Inactive)'?: string
-    'Remark'?: string
+/* ================= ROW TYPE ================= */
+
+export type IpAddressRow = {
+    id: string
+    ip: string
+    name: string
+    subLocation: string
+    status: string
+    note?: string
 }
 
-export const ipAddressesColumns: ColumnDef<IpAddressRow>[] = [
-    {
-        header: '',
-        id: 'action',
-        cell: ({ row }) => {
-            const data = row.original
+/* ================= ACTION HANDLERS ================= */
 
-            return (
-                <div className="flex items-center gap-3">
-                    <Tooltip title="Edit">
-                        <div
-                            className="text-xl cursor-pointer select-none"
-                            onClick={() => {
-                                console.log('EDIT IP ADDRESS', data)
-                            }}
-                        >
-                            <TbPencil />
-                        </div>
-                    </Tooltip>
+type IpAddressTableActions = {
+    onEdit?: (row: IpAddressRow) => void
+    onView?: (row: IpAddressRow) => void
+}
 
-                    <Tooltip title="View">
-                        <div
-                            className="text-xl cursor-pointer select-none"
-                            onClick={() => {
-                                console.log('VIEW IP ADDRESS', data)
-                            }}
-                        >
-                            <TbEye />
-                        </div>
-                    </Tooltip>
-                </div>
-            )
+/* ================= COLUMN FACTORY ================= */
+
+export const ipAddressesColumns = (
+    actions: IpAddressTableActions
+): ColumnDef<IpAddressRow>[] => {
+    const { onEdit, onView } = actions
+
+    return [
+        {
+            id: 'actions',
+            header: '',
+            cell: ({ row }) => {
+                const data = row.original
+
+                return (
+                    <div className="flex items-center gap-3">
+                        {onEdit && (
+                            <Tooltip title="Edit">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onEdit(data)}
+                                >
+                                    <TbPencil />
+                                </button>
+                            </Tooltip>
+                        )}
+
+                        {onView && (
+                            <Tooltip title="View">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onView(data)}
+                                >
+                                    <TbEye />
+                                </button>
+                            </Tooltip>
+                        )}
+                    </div>
+                )
+            },
         },
-    },
-    {
-        header: 'IP Address',
-        accessorKey: 'ip',
-    },
-    {
-        header: 'IP Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Client Sub Location',
-        accessorKey: 'subLocation',
-    },
-    {
-        header: 'Additional Note',
-        accessorKey: 'note',
-    },
-    {
-        header: 'Status',
-        accessorKey: 'status',
-    },
-]
+        {
+            header: 'IP Address',
+            accessorKey: 'ip',
+        },
+        {
+            header: 'IP Name',
+            accessorKey: 'name',
+        },
+        {
+            header: 'Client Sub Location',
+            accessorKey: 'subLocation',
+        },
+        {
+            header: 'Additional Note',
+            accessorKey: 'note',
+        },
+        {
+            header: 'Status',
+            accessorKey: 'status',
+        },
+    ]
+}

@@ -201,7 +201,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             // Group Module ----------------------------------------------
             {
                 key: 'concepts.groups',
-                path: `${CONCEPTS_PREFIX_PATH}/group-list`,
+                path: `${CONCEPTS_PREFIX_PATH}/groups`,
                 title: 'Groups',
                 translateKey: 'nav.groups',
                 icon: 'groups',
@@ -219,7 +219,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             // IP Address Module ----------------------------------------------
             {
                 key: 'concepts.ip-addresses',
-                path: `${CONCEPTS_PREFIX_PATH}/ip-addresses-list`,
+                path: `${CONCEPTS_PREFIX_PATH}/ip-addresses`,
                 title: 'IP Addresses',
                 translateKey: 'nav.ipAddresses',
                 icon: 'ipAddresses',

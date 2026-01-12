@@ -2,65 +2,82 @@ import Tooltip from '@/components/ui/Tooltip'
 import { TbPencil, TbEye } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
-type ClientLocationRow = {
-    'Location'?: string
-    'Location No. (CL-11001)'?: string
-    'Location Code'?: string
-    'Location Name'?: string
-    'Company Name'?: string
-    'Address'?: string
-    'Status (Active / Inactive)'?: string
-    'Remark'?: string
+/* ================= ROW TYPE ================= */
+
+export type ClientLocationRow = {
+    id: string
+    name?: string
+    code?: string
+    city?: string
+    state?: string
 }
 
-export const clientLocationColumns: ColumnDef<ClientLocationRow>[] = [
-    {
-        header: '',
-        id: 'action',
-        cell: ({ row }) => {
-            const data = row.original
+/* ================= ACTIONS ================= */
 
-            return (
-                <div className="flex items-center gap-3">
-                    <Tooltip title="Edit">
-                        <div
-                            className="text-xl cursor-pointer select-none"
-                            onClick={() => {
-                                console.log('EDIT CLIENT LOCATION', data)
-                            }}
-                        >
-                            <TbPencil />
-                        </div>
-                    </Tooltip>
+type ClientLocationTableActions = {
+    onEdit?: (row: ClientLocationRow) => void
+    onView?: (row: ClientLocationRow) => void
+}
 
-                    <Tooltip title="View">
-                        <div
-                            className="text-xl cursor-pointer select-none"
-                            onClick={() => {
-                                console.log('VIEW CLIENT LOCATION', data)
-                            }}
-                        >
-                            <TbEye />
-                        </div>
-                    </Tooltip>
-                </div>
-            )
+/* ================= COLUMNS ================= */
+/* 🔒 NAME SAME: clientLocationColumns */
+
+export const clientLocationColumns = (
+    actions: ClientLocationTableActions
+): ColumnDef<ClientLocationRow>[] => {
+    const { onEdit, onView } = actions
+
+    return [
+        {
+            id: 'action',
+            header: '',
+            cell: ({ row }) => {
+                const data = row.original
+
+                return (
+                    <div className="flex items-center gap-3">
+                        {onEdit && (
+                            <Tooltip title="Edit">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onEdit(data)}
+                                >
+                                    <TbPencil />
+                                </button>
+                            </Tooltip>
+                        )}
+
+                        {onView && (
+                            <Tooltip title="View">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onView(data)}
+                                >
+                                    <TbEye />
+                                </button>
+                            </Tooltip>
+                        )}
+                    </div>
+                )
+            },
         },
-    },
-    {
-        header: 'Client Location Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Client Location Code',
-        accessorKey: 'code',
-    },
-    {
-        header: 'City',
-        accessorKey: 'city',
-    },
-    {
-        header: 'State',
-        accessorKey: 'state',
-    },
-]
+        {
+            header: 'Client Location Name',
+            accessorKey: 'name',
+        },
+        {
+            header: 'Client Location Code',
+            accessorKey: 'code',
+        },
+        {
+            header: 'City',
+            accessorKey: 'city',
+        },
+        {
+            header: 'State',
+            accessorKey: 'state',
+        },
+    ]
+}
