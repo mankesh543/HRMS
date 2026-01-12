@@ -10,14 +10,10 @@ const ReusableTable = ({
     title,
     columns,
     onAddNew,
-    onEdit,
-    onView,
 }: {
     title: string
     columns: ColumnDef<any>[]
     onAddNew?: () => void
-    onEdit?: (row: any) => void
-    onView?: (row: any) => void
 }) => {
     return (
         <>
@@ -31,8 +27,6 @@ const ReusableTable = ({
                         <ReusableTableTableTools />
                         <ReusableTableTable
                             columns={columns}
-                            onEdit={onEdit}
-                            onView={onView}
                         />
                     </div>
                 </AdaptiveCard>

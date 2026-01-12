@@ -84,50 +84,62 @@ const conceptsRoute: Routes = [
 
     // Client Group Routes ----------------------------------------------
 
-{
-    key: 'concepts.clientGroup',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-group`,
-    component: lazy(() => import('@/views/concepts/organization/client-group/ClientGroupList')),
-    authority: [ADMIN, USER],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-group',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-group`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-group/ClientGroupList'),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
 
-{
-    key: 'concepts.clientGroup.create',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-group/create`,
-    component: lazy(() => import('@/views/concepts/organization/client-group/ClientGroupFormPage')),
-    authority: [ADMIN],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-group.create',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-group/create`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-group/ClientGroupFormPage'),
+        ),
+        authority: [ADMIN],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
 
-{
-    key: 'concepts.clientGroup.view',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-group/view/:id`,
-    component: lazy(() => import('@/views/concepts/organization/client-group/ClientGroupFormPage')),
-    authority: [ADMIN, USER],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-group.view',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-group/view/:id`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-group/ClientGroupFormPage'),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
 
-{
-    key: 'concepts.clientGroup.edit',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-group/edit/:id`,
-    component: lazy(() => import('@/views/concepts/organization/client-group/ClientGroupFormPage')),
-    authority: [ADMIN],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-group.edit',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-group/edit/:id`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-group/ClientGroupFormPage'),
+        ),
+        authority: [ADMIN],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
 
     // Client Company Routes ----------------------------------------------
 
     {
-        key: 'concepts.clientCompany',
+        key: 'concepts.organization.client-company',
         path: `${CONCEPTS_PREFIX_PATH}/organization/client-company`,
         component: lazy(
             () =>
@@ -140,11 +152,11 @@ const conceptsRoute: Routes = [
     },
 
     {
-        key: 'concepts.clientCompany.create',
+        key: 'concepts.organization.client-company.create',
         path: `${CONCEPTS_PREFIX_PATH}/organization/client-company/create`,
         component: lazy(
             () =>
-                import('@/views/concepts/organization/client-company/ClientCompanyFormPage'),
+                import('@/views/concepts/organization/client-company/ClientSubLocationFormPage'),
         ),
         authority: [ADMIN],
         meta: {
@@ -153,11 +165,11 @@ const conceptsRoute: Routes = [
     },
 
     {
-        key: 'concepts.clientCompany.view',
+        key: 'concepts.organization.client-company.view',
         path: `${CONCEPTS_PREFIX_PATH}/organization/client-company/view/:id`,
         component: lazy(
             () =>
-                import('@/views/concepts/organization/client-company/ClientCompanyFormPage'),
+                import('@/views/concepts/organization/client-company/ClientSubLocationFormPage'),
         ),
         authority: [ADMIN, USER],
         meta: {
@@ -166,11 +178,11 @@ const conceptsRoute: Routes = [
     },
 
     {
-        key: 'concepts.clientCompany.edit',
+        key: 'concepts.organization.client-company.edit',
         path: `${CONCEPTS_PREFIX_PATH}/organization/client-company/edit/:id`,
         component: lazy(
             () =>
-                import('@/views/concepts/organization/client-company/ClientCompanyFormPage'),
+                import('@/views/concepts/organization/client-company/ClientSubLocationFormPage'),
         ),
         authority: [ADMIN],
         meta: {
@@ -178,117 +190,112 @@ const conceptsRoute: Routes = [
         },
     },
 
-
     // Client Location Routes ----------------------------------------------
 
-    // Client Location Routes ----------------------------------------------
-
-{
-    key: 'concepts.organization.clientLocation',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-location`,
-    component: lazy(() =>
-        import('@/views/concepts/organization/client-location/ClientLocationList')
-    ),
-    authority: [ADMIN, USER],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-location',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-location`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-location/ClientLocationList'),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
 
-{
-    key: 'concepts.organization.clientLocation.create',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-location/create`,
-    component: lazy(() =>
-        import('@/views/concepts/organization/client-location/ClientLocationFormPage')
-    ),
-    authority: [ADMIN],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-location.create',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-location/create`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-location/ClientLocationFormPage'),
+        ),
+        authority: [ADMIN],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
 
-{
-    key: 'concepts.organization.clientLocation.view',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-location/view/:id`,
-    component: lazy(() =>
-        import('@/views/concepts/organization/client-location/ClientLocationFormPage')
-    ),
-    authority: [ADMIN, USER],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-location.view',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-location/view/:id`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-location/ClientLocationFormPage'),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
 
-{
-    key: 'concepts.organization.clientLocation.edit',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-location/edit/:id`,
-    component: lazy(() =>
-        import('@/views/concepts/organization/client-location/ClientLocationFormPage')
-    ),
-    authority: [ADMIN],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-location.edit',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-location/edit/:id`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-location/ClientLocationFormPage'),
+        ),
+        authority: [ADMIN],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
     // Client Sub Location Routes ----------------------------------------------
-    // Client Sub Location Routes ----------------------------------------------
 
-{
-    key: 'concepts.organization.clientSubLocation',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`,
-    component: lazy(() =>
-        import(
-            '@/views/concepts/organization/client-sub-location/ClientSubLocationList'
-        )
-    ),
-    authority: [ADMIN, USER],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-sub-location',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-sub-location/ClientSubLocationList'),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
 
-{
-    key: 'concepts.organization.clientSubLocation.create',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/create`,
-    component: lazy(() =>
-        import(
-            '@/views/concepts/organization/client-sub-location/ClientSubLocationFormPage'
-        )
-    ),
-    authority: [ADMIN],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-sub-location.create',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/create`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-sub-location/ClientSubLocationFormPage'),
+        ),
+        authority: [ADMIN],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
 
-{
-    key: 'concepts.organization.clientSubLocation.view',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/view/:id`,
-    component: lazy(() =>
-        import(
-            '@/views/concepts/organization/client-sub-location/ClientSubLocationFormPage'
-        )
-    ),
-    authority: [ADMIN, USER],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-sub-location.view',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/view/:id`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-sub-location/ClientSubLocationFormPage'),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
 
-{
-    key: 'concepts.organization.clientSubLocation.edit',
-    path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/edit/:id`,
-    component: lazy(() =>
-        import(
-            '@/views/concepts/organization/client-sub-location/ClientSubLocationFormPage'
-        )
-    ),
-    authority: [ADMIN],
-    meta: {
-        pageContainerType: 'contained',
+    {
+        key: 'concepts.organization.client-sub-location.edit',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/edit/:id`,
+        component: lazy(
+            () =>
+                import('@/views/concepts/organization/client-sub-location/ClientSubLocationFormPage'),
+        ),
+        authority: [ADMIN],
+        meta: {
+            pageContainerType: 'contained',
+        },
     },
-},
-
 
     // Group Routes ----------------------------------------------
 
@@ -430,9 +437,10 @@ const conceptsRoute: Routes = [
     },
 
     // IP Address Routes ---------------------------------------------------------
+
     {
         key: 'concepts.ip-addresses',
-        path: `${CONCEPTS_PREFIX_PATH}/ip-addresses-list`,
+        path: `${CONCEPTS_PREFIX_PATH}/ip-addresses`,
         component: lazy(
             () => import('@/views/concepts/ip-addresses/IpAddressList'),
         ),
@@ -440,6 +448,30 @@ const conceptsRoute: Routes = [
         meta: {
             pageContainerType: 'contained',
         },
+    },
+    {
+        key: 'concepts.ipAddresses.create',
+        path: `${CONCEPTS_PREFIX_PATH}/ip-addresses/create`,
+        component: lazy(
+            () => import('@/views/concepts/ip-addresses/IpAddressFormPage'),
+        ),
+        authority: [ADMIN],
+    },
+    {
+        key: 'concepts.ipAddresses.view',
+        path: `${CONCEPTS_PREFIX_PATH}/ip-addresses/view/:id`,
+        component: lazy(
+            () => import('@/views/concepts/ip-addresses/IpAddressFormPage'),
+        ),
+        authority: [ADMIN, USER],
+    },
+    {
+        key: 'concepts.ipAddresses.edit',
+        path: `${CONCEPTS_PREFIX_PATH}/ip-addresses/edit/:id`,
+        component: lazy(
+            () => import('@/views/concepts/ip-addresses/IpAddressFormPage'),
+        ),
+        authority: [ADMIN],
     },
 
     // Account Routes ----------------------------------------------

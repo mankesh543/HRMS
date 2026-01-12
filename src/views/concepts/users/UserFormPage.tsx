@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useLocation, useNavigate } from 'react-router-dom'
-import StandardFormLayout from '@/components/layouts/StandardFormLayout'
-import DynamicForm from '@/components/shared/DynamicCreateForm/DynamicForm'
+import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
+import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 
 type FormMode = 'create' | 'view' | 'edit'
