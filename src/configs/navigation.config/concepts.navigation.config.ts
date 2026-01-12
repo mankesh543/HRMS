@@ -201,7 +201,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             // Group Module ----------------------------------------------
             {
                 key: 'concepts.groups',
-                path: `${CONCEPTS_PREFIX_PATH}/group-list`,
+                path: `${CONCEPTS_PREFIX_PATH}/groups`,
                 title: 'Groups',
                 translateKey: 'nav.groups',
                 icon: 'groups',

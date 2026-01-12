@@ -9,9 +9,15 @@ import type { ColumnDef } from '@/components/shared/DataTable'
 const ReusableTable = ({
     title,
     columns,
+    onAddNew,
+    onEdit,
+    onView,
 }: {
     title: string
     columns: ColumnDef<any>[]
+    onAddNew?: () => void
+    onEdit?: (row: any) => void
+    onView?: (row: any) => void
 }) => {
     return (
         <>
@@ -20,10 +26,14 @@ const ReusableTable = ({
                     <div className="flex flex-col gap-4">
                         <div className="relative flex flex-row items-center justify-between gap-2">
                             <h3 className="truncate min-w-0">{title}</h3>
-                            <ReusableTableActionTools />
+                            <ReusableTableActionTools onAddNew={onAddNew} />
                         </div>
                         <ReusableTableTableTools />
-                        <ReusableTableTable columns={columns} />
+                        <ReusableTableTable
+                            columns={columns}
+                            onEdit={onEdit}
+                            onView={onView}
+                        />
                     </div>
                 </AdaptiveCard>
             </Container>

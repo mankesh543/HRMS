@@ -1,0 +1,5 @@
+src/components/shared/AccountsSettingsShell/ShellMenu.tsx
+src/components/shared/AccountsSettingsShell/index.tsx
+src/components/shared/DynamicCreateForm/types.ts
+src/components/shared/DynamicCreateForm/index.tsx
+src/views/concepts/accounts/CreationExample.tsx
