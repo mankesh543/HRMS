@@ -1,8 +1,12 @@
-import { ReactNode } from 'react'
 import { ZodType } from 'zod'
 import { FieldValues } from 'react-hook-form'
 
-export type FieldType = 'text' | 'number' | 'email' | 'password' | 'select'
+export type FieldType =
+    | 'text'
+    | 'number'
+    | 'email'
+    | 'password'
+    | 'select'
 
 export interface SelectOption {
     label: string
@@ -21,9 +25,12 @@ export interface FormFieldConfig {
 
 export interface DynamicCreateFormProps {
     config: FormFieldConfig[]
-    validationSchema?: ZodType<FieldValues> // or ZodType<any> but ensure it validates to object
+    validationSchema?: ZodType<FieldValues>
     onSubmit: (values: any) => void
-    defaultValues?: any
+    defaultValues?: Record<string, any>
     submitButtonLabel?: string
     loading?: boolean
+
+    /** 👇 THIS WAS MISSING */
+    mode?: 'create' | 'edit' | 'view'
 }

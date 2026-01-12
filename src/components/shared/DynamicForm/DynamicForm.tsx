@@ -14,7 +14,10 @@ const DynamicForm = ({
     defaultValues = {},
     submitButtonLabel = 'Create',
     loading = false,
+    mode = 'create',
 }: DynamicCreateFormProps) => {
+    const isViewMode = mode === 'view'
+
     const {
         handleSubmit,
         reset,
@@ -22,7 +25,9 @@ const DynamicForm = ({
         formState: { errors },
     } = useForm({
         defaultValues,
-        resolver: validationSchema ? zodResolver(validationSchema as any) : undefined,
+        resolver: validationSchema
+            ? zodResolver(validationSchema as any)
+            : undefined,
     })
 
     useEffect(() => {
@@ -35,14 +40,19 @@ const DynamicForm = ({
         <Form onSubmit={handleSubmit(onSubmit)}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {config.map((field) => {
-                    const colSpanClass = field.colSpan === 2 ? 'md:col-span-2' : 'md:col-span-1'
+                    const colSpanClass =
+                        field.colSpan === 2
+                            ? 'md:col-span-2'
+                            : 'md:col-span-1'
 
                     return (
                         <div key={field.name} className={colSpanClass}>
                             <FormItem
                                 label={field.label}
                                 invalid={Boolean(errors[field.name])}
-                                errorMessage={errors[field.name]?.message as string}
+                                errorMessage={
+                                    errors[field.name]?.message as string
+                                }
                             >
                                 <Controller
                                     name={field.name}
@@ -53,25 +63,39 @@ const DynamicForm = ({
                                                 <Select
                                                     options={field.options}
                                                     {...controllerField}
-                                                    value={field.options?.filter(
-                                                        (option) => option.value === controllerField.value
+                                                    value={field.options?.find(
+                                                        (option) =>
+                                                            option.value ===
+                                                            controllerField.value
                                                     )}
                                                     onChange={(option: any) =>
-                                                        controllerField.onChange(option?.value)
+                                                        controllerField.onChange(
+                                                            option?.value
+                                                        )
                                                     }
-                                                    placeholder={field.placeholder}
-                                                    isDisabled={field.disabled}
+                                                    placeholder={
+                                                        field.placeholder
+                                                    }
+                                                    isDisabled={
+                                                        isViewMode ||
+                                                        field.disabled
+                                                    }
                                                 />
                                             )
                                         }
 
                                         return (
                                             <Input
+                                                {...controllerField}
                                                 type={field.type}
                                                 autoComplete="off"
-                                                placeholder={field.placeholder}
-                                                disabled={field.disabled}
-                                                {...controllerField}
+                                                placeholder={
+                                                    field.placeholder
+                                                }
+                                                disabled={
+                                                    isViewMode ||
+                                                    field.disabled
+                                                }
                                             />
                                         )
                                     }}
@@ -81,15 +105,18 @@ const DynamicForm = ({
                     )
                 })}
             </div>
-            <div className="flex justify-end mt-6">
-                <Button
-                    variant="solid"
-                    type="submit"
-                    loading={loading}
-                >
-                    {submitButtonLabel}
-                </Button>
-            </div>
+
+            {!isViewMode && (
+                <div className="flex justify-end mt-6">
+                    <Button
+                        variant="solid"
+                        type="submit"
+                        loading={loading}
+                    >
+                        {submitButtonLabel}
+                    </Button>
+                </div>
+            )}
         </Form>
     )
 }
