@@ -2,62 +2,82 @@ import Tooltip from '@/components/ui/Tooltip'
 import { TbPencil, TbEye } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
-type ClientCompanyRow = {
-    id?: string
+/* ================= ROW TYPE ================= */
+
+export type ClientCompanyRow = {
+    id: string
     name?: string
     code?: string
     city?: string
     state?: string
 }
 
-export const clientCompanyColumns: ColumnDef<ClientCompanyRow>[] = [
-    {
-        header: '',
-        id: 'action',
-        cell: ({ row }) => {
-            const data = row.original
+/* ================= ACTIONS ================= */
 
-            return (
-                <div className="flex items-center gap-3">
-                    <Tooltip title="Edit">
-                        <div
-                            className="text-xl cursor-pointer select-none font-semibold"
-                            onClick={() => {
-                                console.log('EDIT COMPANY', data)
-                            }}
-                        >
-                            <TbPencil />
-                        </div>
-                    </Tooltip>
+type ClientCompanyTableActions = {
+    onEdit?: (row: ClientCompanyRow) => void
+    onView?: (row: ClientCompanyRow) => void
+}
 
-                    <Tooltip title="View">
-                        <div
-                            className="text-xl cursor-pointer select-none font-semibold"
-                            onClick={() => {
-                                console.log('VIEW COMPANY', data)
-                            }}
-                        >
-                            <TbEye />
-                        </div>
-                    </Tooltip>
-                </div>
-            )
+/* ================= COLUMNS ================= */
+/* 🔒 NAME SAME: clientCompanyColumns */
+
+export const clientCompanyColumns = (
+    actions: ClientCompanyTableActions
+): ColumnDef<ClientCompanyRow>[] => {
+    const { onEdit, onView } = actions
+
+    return [
+        {
+            id: 'action',
+            header: '',
+            cell: ({ row }) => {
+                const data = row.original
+
+                return (
+                    <div className="flex items-center gap-3">
+                        {onEdit && (
+                            <Tooltip title="Edit">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onEdit(data)}
+                                >
+                                    <TbPencil />
+                                </button>
+                            </Tooltip>
+                        )}
+
+                        {onView && (
+                            <Tooltip title="View">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onView(data)}
+                                >
+                                    <TbEye />
+                                </button>
+                            </Tooltip>
+                        )}
+                    </div>
+                )
+            },
         },
-    },
-    {
-        header: 'Company Name',
-        accessorKey: 'name',
-    },
-    {
-        header: 'Company Code',
-        accessorKey: 'code',
-    },
-    {
-        header: 'City',
-        accessorKey: 'city',
-    },
-    {
-        header: 'State',
-        accessorKey: 'state',
-    },
-]
+        {
+            header: 'Company Name',
+            accessorKey: 'name',
+        },
+        {
+            header: 'Company Code',
+            accessorKey: 'code',
+        },
+        {
+            header: 'City',
+            accessorKey: 'city',
+        },
+        {
+            header: 'State',
+            accessorKey: 'state',
+        },
+    ]
+}
