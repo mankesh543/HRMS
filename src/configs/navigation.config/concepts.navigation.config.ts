@@ -23,56 +23,6 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
         },
         subMenu: [
-            {
-                key: 'concepts.ai',
-                path: '',
-                title: 'AI',
-                translateKey: 'nav.conceptsAi.ai',
-                icon: 'ai',
-                type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
-                meta: {
-                    description: {
-                        translateKey: 'nav.conceptsAi.aiDesc',
-                        label: 'AI tools and resources',
-                    },
-                },
-                subMenu: [
-                    {
-                        key: 'concepts.ai.chat',
-                        path: `${CONCEPTS_PREFIX_PATH}/ai/chat`,
-                        title: 'Chat',
-                        translateKey: 'nav.conceptsAi.chat',
-                        icon: 'aiChat',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
-                        meta: {
-                            description: {
-                                translateKey: 'nav.conceptsAi.chatDesc',
-                                label: 'AI-powered chat systems',
-                            },
-                        },
-                        subMenu: [],
-                    },
-                    {
-                        key: 'concepts.ai.image',
-                        path: `${CONCEPTS_PREFIX_PATH}/ai/image`,
-                        title: 'Image',
-                        translateKey: 'nav.conceptsAi.image',
-                        icon: 'aiImage',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
-                        meta: {
-                            description: {
-                                translateKey: 'nav.conceptsAi.imageDesc',
-                                label: 'AI image processing',
-                            },
-                        },
-                        subMenu: [],
-                    },
-                ],
-            },
-
             // Organization Module ----------------------------------------------
             {
                 key: 'concepts.organization',
@@ -220,9 +170,9 @@ const conceptsNavigationConfig: NavigationTree[] = [
             {
                 key: 'concepts.ip-addresses',
                 path: `${CONCEPTS_PREFIX_PATH}/ip-addresses`,
-                title: 'IP Addresses',
+                title: 'IP Address',
                 translateKey: 'nav.ipAddresses',
-                icon: 'ipAddresses',
+                icon: 'ipAddress',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN, USER],
                 meta: {
@@ -435,6 +385,56 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     },
                 },
                 subMenu: [],
+            },
+
+             {
+                key: 'concepts.ai',
+                path: '',
+                title: 'AI',
+                translateKey: 'nav.conceptsAi.ai',
+                icon: 'ai',
+                type: NAV_ITEM_TYPE_COLLAPSE,
+                authority: [ADMIN, USER],
+                meta: {
+                    description: {
+                        translateKey: 'nav.conceptsAi.aiDesc',
+                        label: 'AI tools and resources',
+                    },
+                },
+                subMenu: [
+                    {
+                        key: 'concepts.ai.chat',
+                        path: `${CONCEPTS_PREFIX_PATH}/ai/chat`,
+                        title: 'Chat',
+                        translateKey: 'nav.conceptsAi.chat',
+                        icon: 'aiChat',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [ADMIN, USER],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.conceptsAi.chatDesc',
+                                label: 'AI-powered chat systems',
+                            },
+                        },
+                        subMenu: [],
+                    },
+                    {
+                        key: 'concepts.ai.image',
+                        path: `${CONCEPTS_PREFIX_PATH}/ai/image`,
+                        title: 'Image',
+                        translateKey: 'nav.conceptsAi.image',
+                        icon: 'aiImage',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [ADMIN, USER],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.conceptsAi.imageDesc',
+                                label: 'AI image processing',
+                            },
+                        },
+                        subMenu: [],
+                    },
+                ],
             },
         ],
     },

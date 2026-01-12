@@ -1,94 +1,90 @@
 @layer components {
   .table-default {
-  @apply table-auto min-w-full divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded-lg;
-  border-collapse: separate;
-  border-spacing: 0;
-
-  > thead {
-    @apply bg-primary-subtle dark:bg-primary overflow-hidden;
-
-    > tr {
-      > th {
-        @apply px-6 py-3 text-left rtl:text-right text-xs font-semibold uppercase tracking-wider text-primary-deep dark:text-white;
-      }
-
-      > th:first-child {
-        @apply rounded-tl-lg;
-      }
-
-      > th:last-child {
-        @apply rounded-tr-lg;
-      }
-    }
-  }
-
-  > tbody {
-    @apply divide-y divide-gray-200 dark:divide-gray-700;
-
-    > tr {
-      > td {
-        @apply px-6 py-4;
-      }
-    }
-  }
-
-  > tfoot {
-    > tr {
-      > td {
-        @apply px-6 py-3 border-t border-gray-200 dark:border-gray-700;
-      }
-    }
-  }
-}
-
-
-  .table-flex {
-  @apply min-w-full divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded-lg;
-  border-collapse: separate;
-  border-spacing: 0;
-
-  .thead {
-    @apply bg-primary-subtle dark:bg-primary overflow-hidden;
-
-    .tr {
-      .th {
-        @apply px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-primary-deep dark:text-white;
-      }
-
-      .th:first-child {
-        @apply rounded-tl-lg;
-      }
-
-      .th:last-child {
-        @apply rounded-tr-lg;
-      }
-    }
-  }
-
-  .tbody {
-    @apply divide-y divide-gray-200 dark:divide-gray-700;
-
-    .tr {
-      .td {
-        @apply px-6 py-4;
-      }
-    }
-  }
-
-  .tfoot {
-    .tr {
-      .td {
-        @apply px-6 py-3 border-t dark:border-gray-700;
-      }
-    }
-  }
-}
-
-
-  .table-border {
+    @apply table-auto min-w-full divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded-lg;
+    border-collapse: separate;
+    border-spacing: 0;
 
     > thead {
+      @apply bg-primary-subtle dark:bg-primary overflow-hidden;
 
+      > tr {
+        > th {
+          @apply px-6 py-3 text-left rtl:text-right text-xs font-semibold uppercase tracking-wider text-primary-deep dark:text-white;
+        }
+
+        > th:first-child {
+          @apply rounded-tl-lg;
+        }
+
+        > th:last-child {
+          @apply rounded-tr-lg;
+        }
+      }
+    }
+
+    > tbody {
+      @apply divide-y divide-gray-200 dark:divide-gray-700;
+
+      > tr {
+        > td {
+          @apply px-6 py-4;
+        }
+      }
+    }
+
+    > tfoot {
+      > tr {
+        > td {
+          @apply px-6 py-3 border-t border-gray-200 dark:border-gray-700;
+        }
+      }
+    }
+  }
+
+  .table-flex {
+    @apply min-w-full divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded-lg;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    .thead {
+      @apply bg-primary-subtle dark:bg-primary overflow-hidden;
+
+      .tr {
+        .th {
+          @apply px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-primary-deep dark:text-white;
+        }
+
+        .th:first-child {
+          @apply rounded-tl-lg;
+        }
+
+        .th:last-child {
+          @apply rounded-tr-lg;
+        }
+      }
+    }
+
+    .tbody {
+      @apply divide-y divide-gray-200 dark:divide-gray-700;
+
+      .tr {
+        .td {
+          @apply px-6 py-4;
+        }
+      }
+    }
+
+    .tfoot {
+      .tr {
+        .td {
+          @apply px-6 py-3 border-t dark:border-gray-700;
+        }
+      }
+    }
+  }
+
+  .table-border {
+    > thead {
       > tr {
         > th {
           @apply border border-gray-200 dark:border-gray-700;
@@ -157,8 +153,7 @@
     > tbody {
       > tr:hover {
         > * {
-          /* @apply bg-primary-subtle dark:bg-primary/20; */
-          @apply bg-primary-subtle/40 dark:bg-primary/5;
+          @apply bg-primary-subtle dark:bg-primary/20;
         }
       }
     }
@@ -177,24 +172,47 @@
     white-space: nowrap;
   }
 
+  /* =========================
+     Darker horizontal lines
+     ========================= */
   .table-default tbody tr:not(:last-child) td {
-  border-bottom: 1px solid #e5e7eb;
-}
+    border-bottom: 1px solid #d1d5db; /* darker than before */
+  }
 
-.dark .table-default tbody tr:not(:last-child) td {
-  border-bottom: 1px solid #374151;
-}
+  .dark .table-default tbody tr:not(:last-child) td {
+    border-bottom: 1px solid #4b5563;
+  }
 
+  /* =========================
+     Darker zebra rows
+     ========================= */
+  .table-default tbody tr:nth-child(even) {
+    background-color: #f3f4f6;
+  }
 
-.table-default tbody tr:nth-child(even) {
-  background-color: #f9fafb; /* light gray */
-}
+  .dark .table-default tbody tr:nth-child(even) {
+    background-color: #1f2937;
+  }
 
-.dark .table-default tbody tr:nth-child(even) {
-  background-color: #111827; /* dark mode gray */
-}
+  /* =========================
+     Darker vertical lines
+     ========================= */
+  .table-default th,
+  .table-default td {
+    border-right: 1px solid #d1d5db;
+  }
+
+  .dark .table-default th,
+  .dark .table-default td {
+    border-right: 1px solid #4b5563;
+  }
+
+  .table-default th:last-child,
+  .table-default td:last-child {
+    border-right: none;
+  }
 
   /* .td-wrap {
-  white-space: normal;
-} */
+    white-space: normal;
+  } */
 }

@@ -30,7 +30,7 @@ export const ipAddressesColumns = (
     return [
         {
             id: 'actions',
-            header: '',
+            header: 'Action',
             cell: ({ row }) => {
                 const data = row.original
 
@@ -64,24 +64,44 @@ export const ipAddressesColumns = (
             },
         },
         {
+            header: '#',
+            // accessorKey: '#',
+        },
+        {
+            header: 'IP Address No.',
+            accessorKey: 'ipAddressNo',
+        },
+        {
             header: 'IP Address',
-            accessorKey: 'ip',
+            accessorKey: 'ipAddress',
         },
         {
-            header: 'IP Name',
-            accessorKey: 'name',
+            header: 'IP Adress Name',
+            accessorKey: 'ipAddressName',
         },
         {
-            header: 'Client Sub Location',
+            header: 'Client Group',
+            accessorKey: 'clientGroup',
+        },
+        {
+            header: 'Company',
+            accessorKey: 'company',
+        },
+        {
+            header: 'Location',
+            accessorKey: 'location',
+        },
+        {
+            header: 'SubLocation',
             accessorKey: 'subLocation',
-        },
-        {
-            header: 'Additional Note',
-            accessorKey: 'note',
         },
         {
             header: 'Status',
             accessorKey: 'status',
+        },
+        {
+            header: 'Remark',
+            accessorKey: 'remark',
         },
     ]
 }

@@ -30,7 +30,7 @@ export const clientSubLocationColumns = (
     return [
         {
             id: 'action',
-            header: '',
+            header: 'Action',
             cell: ({ row }) => {
                 const data = row.original
 
@@ -64,19 +64,35 @@ export const clientSubLocationColumns = (
             },
         },
         {
-            header: 'Client Sub Location Name',
+            header: '#',
+            // accessorKey: '#',
+        },
+        {
+            header: 'SubLocation No.',
             accessorKey: 'name',
         },
         {
-            header: 'Client Sub Location Code',
+            header: 'SubLocation Code',
             accessorKey: 'code',
         },
         {
-            header: 'City',
+            header: 'SubLocation Name',
             accessorKey: 'city',
         },
         {
-            header: 'State',
+            header: 'Location Name',
+            accessorKey: 'state',
+        },
+        {
+            header: 'Address',
+            accessorKey: 'state',
+        },
+        {
+            header: 'Status',
+            accessorKey: 'state',
+        },
+        {
+            header: 'Remark',
             accessorKey: 'state',
         },
     ]

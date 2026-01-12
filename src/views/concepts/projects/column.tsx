@@ -29,7 +29,7 @@ export const projectColumns = (
     return [
         {
             id: 'actions',
-            header: '',
+            header: 'Action',
             cell: ({ row }) => {
                 const data = row.original
 
@@ -63,20 +63,32 @@ export const projectColumns = (
             },
         },
         {
+            header: '#',
+            // accessorKey: '#',
+        },
+        {
+            header: 'Project No.',
+            accessorKey: 'projectNo',
+        },
+        {
             header: 'Project Name',
-            accessorKey: 'name',
+            accessorKey: 'projectName',
         },
         {
-            header: 'Sub Location',
-            accessorKey: 'subLocation',
+            header: 'SubLocation Name',
+            accessorKey: 'subLocationName',
         },
         {
-            header: 'Timeline',
-            accessorKey: 'timeline',
+            header: 'Deadline',
+            accessorKey: 'deadline',
         },
         {
-            header: 'Additional Note',
-            accessorKey: 'note',
+            header: 'Status',
+            accessorKey: 'status',
+        },
+        {
+            header: 'Remark',
+            accessorKey: 'remark',
         },
     ]
 }

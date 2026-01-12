@@ -79,7 +79,10 @@ const Input = (props: InputProps) => {
     }
 
     const inputDefaultClass = 'input'
-    const inputSizeClass = `input-${inputSize} ${CONTROL_SIZES[inputSize].h}`
+    const inputSizeClass = textArea
+    ? `input-${inputSize}`                 // textarea → no fixed height
+    : `input-${inputSize} ${CONTROL_SIZES[inputSize].h}`
+
     const inputFocusClass = `focus:ring-primary focus-within:ring-primary focus-within:border-primary focus:border-primary`
     const inputWrapperClass = classNames(
         'input-wrapper',

@@ -7,6 +7,12 @@ export type FieldType =
     | 'email'
     | 'password'
     | 'select'
+    | 'textarea'
+    | 'date'
+    | 'checkbox'
+    | 'radio'
+
+
 
 export interface SelectOption {
     label: string
@@ -21,6 +27,7 @@ export interface FormFieldConfig {
     options?: SelectOption[]
     colSpan?: 1 | 2
     disabled?: boolean
+    rows?: number
 }
 
 export interface DynamicCreateFormProps {
