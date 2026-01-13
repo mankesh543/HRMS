@@ -13,7 +13,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
         path: '',
         title: 'Concepts',
         translateKey: 'nav.concepts',
-        icon: 'concepts',
+        icon: '',
         type: NAV_ITEM_TYPE_TITLE,
         authority: [ADMIN, USER],
         meta: {
@@ -29,7 +29,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: '',
                 title: 'Organization',
                 translateKey: 'nav.conceptsOrganization.organization',
-                icon: 'organization',
+                icon: '',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [ADMIN, USER],
                 meta: {
@@ -45,7 +45,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/organization/client-group`,
                         title: 'Client Group',
                         translateKey: 'nav.conceptsOrganization.clientGroup',
-                        icon: 'projectScrumBoard',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -62,7 +62,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/organization/client-company`,
                         title: 'Client Company',
                         translateKey: 'nav.conceptsOrganization.clientCompany',
-                        icon: 'projectScrumBoard',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -79,7 +79,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/organization/client-location`,
                         title: 'Client Location',
                         translateKey: 'nav.conceptsOrganization.clientLocation',
-                        icon: 'projectScrumBoard',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -97,7 +97,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         title: 'Client SubLocation',
                         translateKey:
                             'nav.conceptsOrganization.clientSubLocation',
-                        icon: 'projectScrumBoard',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -118,7 +118,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: `${CONCEPTS_PREFIX_PATH}/projects`,
                 title: 'Projects',
                 translateKey: 'nav.projects',
-                icon: 'projects',
+                icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN, USER],
                 meta: {
@@ -136,7 +136,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: `${CONCEPTS_PREFIX_PATH}/users`,
                 title: 'Users',
                 translateKey: 'nav.users',
-                icon: 'users',
+                icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN, USER],
                 meta: {
@@ -154,7 +154,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: `${CONCEPTS_PREFIX_PATH}/groups`,
                 title: 'Groups',
                 translateKey: 'nav.groups',
-                icon: 'groups',
+                icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN, USER],
                 meta: {
@@ -172,7 +172,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: `${CONCEPTS_PREFIX_PATH}/ip-addresses`,
                 title: 'IP Address',
                 translateKey: 'nav.ipAddresses',
-                icon: 'ipAddress',
+                icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN, USER],
                 meta: {
@@ -190,7 +190,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: '',
                 title: 'Customers',
                 translateKey: 'nav.conceptsCustomers.customers',
-                icon: 'customers',
+                icon: '',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [ADMIN, USER],
                 meta: {
@@ -205,7 +205,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/customers/customer-list`,
                         title: 'Customer List',
                         translateKey: 'nav.conceptsCustomers.customerList',
-                        icon: 'customerList',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -222,7 +222,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/customers/customer-edit/1`,
                         title: 'Customer Edit',
                         translateKey: 'nav.conceptsCustomers.customerEdit',
-                        icon: 'customerEdit',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -239,7 +239,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/customers/customer-create`,
                         title: 'Customer Create',
                         translateKey: 'nav.conceptsCustomers.customerCreate',
-                        icon: 'customerCreate',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -256,7 +256,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/customers/customer-details/1`,
                         title: 'Customer Details',
                         translateKey: 'nav.conceptsCustomers.customerDetails',
-                        icon: 'customerDetails',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -276,7 +276,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: '',
                 title: 'Account',
                 translateKey: 'nav.conceptsAccount.account',
-                icon: 'account',
+                icon: '',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [ADMIN, USER],
                 meta: {
@@ -291,7 +291,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/account/settings`,
                         title: 'Settings',
                         translateKey: 'nav.conceptsAccount.settings',
-                        icon: 'accountSettings',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -308,7 +308,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/account/activity-log`,
                         title: 'Activity log',
                         translateKey: 'nav.conceptsAccount.activityLog',
-                        icon: 'accountActivityLogs',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -327,7 +327,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: `${CONCEPTS_PREFIX_PATH}/calendar`,
                 title: 'Calendar',
                 translateKey: 'nav.calendar',
-                icon: 'calendar',
+                icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN, USER],
                 meta: {
@@ -343,7 +343,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: `${CONCEPTS_PREFIX_PATH}/file-manager`,
                 title: 'File Manager',
                 translateKey: 'nav.fileManager',
-                icon: 'fileManager',
+                icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN, USER],
                 meta: {
@@ -359,7 +359,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: `${CONCEPTS_PREFIX_PATH}/mail`,
                 title: 'Mail',
                 translateKey: 'nav.mail',
-                icon: 'mail',
+                icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN, USER],
                 meta: {
@@ -375,7 +375,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: `${CONCEPTS_PREFIX_PATH}/chat`,
                 title: 'Chat',
                 translateKey: 'nav.chat',
-                icon: 'chat',
+                icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN, USER],
                 meta: {
@@ -392,7 +392,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 path: '',
                 title: 'AI',
                 translateKey: 'nav.conceptsAi.ai',
-                icon: 'ai',
+                icon: '',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [ADMIN, USER],
                 meta: {
@@ -407,7 +407,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/ai/chat`,
                         title: 'Chat',
                         translateKey: 'nav.conceptsAi.chat',
-                        icon: 'aiChat',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -423,7 +423,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         path: `${CONCEPTS_PREFIX_PATH}/ai/image`,
                         title: 'Image',
                         translateKey: 'nav.conceptsAi.image',
-                        icon: 'aiImage',
+                        icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
