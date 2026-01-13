@@ -11,6 +11,7 @@ import cloneDeep from 'lodash/cloneDeep'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
 import { PiTextColumnsThin } from 'react-icons/pi'
 import Dropdown from '@/components/ui/Dropdown'
+import Drawer from '@/components/ui/Drawer'
 
 import { TbCloudDownload, TbCloudUpload, TbMenu2 } from 'react-icons/tb'
 
@@ -70,31 +71,31 @@ const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
                     title="Bulk Action"
                     renderTitle={<Button variant="default">Bulk Action</Button>}
                 >
-                    <Dropdown.Item onClick={() => {}}>Select All</Dropdown.Item>
+                    <Dropdown.Item onClick={() => { }}>Select All</Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Clear Selection
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Mark as Active
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Mark as Inactive
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Assign to Group
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Export Selected
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>Share</Dropdown.Item>
+                    <Dropdown.Item onClick={() => { }}>Share</Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Delete Selected
                     </Dropdown.Item>
                 </Dropdown>
@@ -130,11 +131,18 @@ const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
                 <Button
                     variant="default"
                     icon={<TbMenu2 className="text-xl" />}
-                    onClick={() => setDrawerIsOpen(!drawerIsOpen)}
+                    onClick={() => setDrawerIsOpen(true)}
                 />
 
-                {drawerIsOpen && (
-                    <div className="absolute top-full right-0 left-0 z-50 mt-2 p-4 bg-white dark:bg-gray-800 shadow-xl border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col gap-4">
+                <Drawer
+                    isOpen={drawerIsOpen}
+                    onClose={() => setDrawerIsOpen(false)}
+                    placement="bottom"
+                    width="100%"
+                    height="100%"
+                    title="Menu"
+                >
+                    <div className="flex flex-col gap-6 py-2">
                         {/* 1-3. Main Actions */}
                         <div className="flex flex-col gap-3">
                             <h6 className="text-gray-500 uppercase text-xs tracking-wider">
@@ -183,15 +191,22 @@ const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
                             </Button>
                         </div>
 
+                        <hr className="border-gray-200 dark:border-gray-700" />
+
                         {/* 4. Filter Section */}
                         <div className="flex flex-col gap-3">
                             <h6 className="text-gray-500 uppercase text-xs tracking-wider">
                                 Filter
                             </h6>
-                            <div onClick={() => setDrawerIsOpen(false)}>
+                            <div
+                                onClick={() => setDrawerIsOpen(false)}
+                                className="w-full"
+                            >
                                 <ReusableTableTableFilter />
                             </div>
                         </div>
+
+                        <hr className="border-gray-200 dark:border-gray-700" />
 
                         {/* 6. Column Toggle */}
                         <div className="flex flex-col gap-3">
@@ -207,6 +222,8 @@ const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
                                 Columns
                             </Button>
                         </div>
+
+                        <hr className="border-gray-200 dark:border-gray-700" />
 
                         {/* 5. Page Size */}
                         <div className="flex flex-col gap-3">
@@ -229,7 +246,7 @@ const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
                             />
                         </div>
                     </div>
-                )}
+                </Drawer>
             </div>
 
             <input
