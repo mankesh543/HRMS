@@ -41,6 +41,11 @@
     }
   }
 
+  .table-default thead tr th {
+  border-bottom: 1px solid #d1d5db;
+}
+
+
   .table-flex {
     @apply min-w-full divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded-lg;
     border-collapse: separate;
