@@ -56,6 +56,7 @@ type DataTableProps<T> = {
     checkboxChecked?: (row: T) => boolean
     indeterminateCheckboxChecked?: (row: Row<T>[]) => boolean
     ref?: Ref<DataTableResetHandle | HTMLTableElement>
+    stickyHeader?: boolean
 } & TableProps
 
 type CheckBoxChangeEvent = ChangeEvent<HTMLInputElement>
@@ -132,6 +133,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         checkboxChecked,
         indeterminateCheckboxChecked,
         instanceId = 'data-table',
+        stickyHeader,
         ref,
         ...rest
     } = props
@@ -273,106 +275,121 @@ function DataTable<T>(props: DataTableProps<T>) {
 
     return (
         <Loading loading={Boolean(loading && data.length !== 0)} type="cover">
-            <Table {...rest}>
-                <THead>
-                    {table.getHeaderGroups().map((headerGroup) => (
-                        <Tr key={headerGroup.id}>
-                            {headerGroup.headers.map((header) => {
-                                return (
-                                    <Th
-                                        key={header.id}
-                                        colSpan={header.colSpan}
-                                    >
-                                        {header.isPlaceholder ? null : (
-                                            <div
-                                                className={classNames(
-                                                    header.column.getCanSort() &&
-                                                    'cursor-pointer select-none point',
-                                                    loading &&
-                                                    'pointer-events-none',
-                                                )}
-                                                onClick={header.column.getToggleSortingHandler()}
-                                            >
-                                                {flexRender(
-                                                    header.column.columnDef
-                                                        .header,
-                                                    header.getContext(),
-                                                )}
-                                                {header.column.getCanSort() && (
-                                                    <Sorter
-                                                        sort={header.column.getIsSorted()}
-                                                    />
-                                                )}
-                                            </div>
-                                        )}
-                                    </Th>
-                                )
-                            })}
-                        </Tr>
-                    ))}
-                </THead>
-                {loading && data.length === 0 ? (
-                    <TableRowSkeleton
-                        columns={(finalColumns as Array<T>).length}
-                        rows={pagingData.pageSize}
-                        avatarInColumns={skeletonAvatarColumns}
-                        avatarProps={skeletonAvatarProps}
-                    />
-                ) : (
-                    <TBody>
-                        {noData ? (
-                            <Tr>
-                                <Td
-                                    className="hover:bg-transparent"
-                                    colSpan={finalColumns.length}
-                                >
-                                    <div className="flex flex-col items-center gap-4">
-                                        {customNoDataIcon ? (
-                                            customNoDataIcon
-                                        ) : (
-                                            <>
-                                                <FileNotFound />
-                                                <span className="font-semibold">
-                                                    No data found!
-                                                </span>
-                                            </>
-                                        )}
-                                    </div>
-                                </Td>
-                            </Tr>
-                        ) : (
-                            table
-                                .getRowModel()
-                                .rows.slice(0, pageSize)
-                                .map((row) => {
-                                    return (
-                                        <Tr key={row.id}>
-                                            {row
-                                                .getVisibleCells()
-                                                .map((cell) => {
-                                                    return (
-                                                        <Td
-                                                            key={cell.id}
-                                                            style={{
-                                                                width: cell.column.getSize(),
-                                                            }}
-                                                        >
-                                                            {flexRender(
-                                                                cell.column
-                                                                    .columnDef
-                                                                    .cell,
-                                                                cell.getContext(),
-                                                            )}
-                                                        </Td>
-                                                    )
-                                                })}
-                                        </Tr>
-                                    )
-                                })
-                        )}
-                    </TBody>
+            <div
+                className={classNames(
+                    stickyHeader &&
+                    'overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]',
                 )}
-            </Table>
+            >
+                <Table {...rest} overflow={!stickyHeader}>
+                    <THead
+                        className={classNames(
+                            stickyHeader && 'sticky top-0 z-10',
+                        )}
+                    >
+                        {table.getHeaderGroups().map((headerGroup) => (
+                            <Tr key={headerGroup.id}>
+                                {headerGroup.headers.map((header) => {
+                                    return (
+                                        <Th
+                                            key={header.id}
+                                            colSpan={header.colSpan}
+                                            className={classNames(
+                                                stickyHeader &&
+                                                'bg-white dark:bg-gray-800 relative isolate after:content-[""] after:absolute after:inset-0 after:bg-primary-subtle after:dark:bg-primary/20 after:z-[-1]',
+                                            )}
+                                        >
+                                            {header.isPlaceholder ? null : (
+                                                <div
+                                                    className={classNames(
+                                                        header.column.getCanSort() &&
+                                                        'cursor-pointer select-none point',
+                                                        loading &&
+                                                        'pointer-events-none',
+                                                    )}
+                                                    onClick={header.column.getToggleSortingHandler()}
+                                                >
+                                                    {flexRender(
+                                                        header.column.columnDef
+                                                            .header,
+                                                        header.getContext(),
+                                                    )}
+                                                    {header.column.getCanSort() && (
+                                                        <Sorter
+                                                            sort={header.column.getIsSorted()}
+                                                        />
+                                                    )}
+                                                </div>
+                                            )}
+                                        </Th>
+                                    )
+                                })}
+                            </Tr>
+                        ))}
+                    </THead>
+                    {loading && data.length === 0 ? (
+                        <TableRowSkeleton
+                            columns={(finalColumns as Array<T>).length}
+                            rows={pagingData.pageSize}
+                            avatarInColumns={skeletonAvatarColumns}
+                            avatarProps={skeletonAvatarProps}
+                        />
+                    ) : (
+                        <TBody>
+                            {noData ? (
+                                <Tr>
+                                    <Td
+                                        className="hover:bg-transparent"
+                                        colSpan={finalColumns.length}
+                                    >
+                                        <div className="flex flex-col items-center gap-4">
+                                            {customNoDataIcon ? (
+                                                customNoDataIcon
+                                            ) : (
+                                                <>
+                                                    <FileNotFound />
+                                                    <span className="font-semibold">
+                                                        No data found!
+                                                    </span>
+                                                </>
+                                            )}
+                                        </div>
+                                    </Td>
+                                </Tr>
+                            ) : (
+                                table
+                                    .getRowModel()
+                                    .rows.slice(0, pageSize)
+                                    .map((row) => {
+                                        return (
+                                            <Tr key={row.id}>
+                                                {row
+                                                    .getVisibleCells()
+                                                    .map((cell) => {
+                                                        return (
+                                                            <Td
+                                                                key={cell.id}
+                                                                style={{
+                                                                    width: cell.column.getSize(),
+                                                                }}
+                                                            >
+                                                                {flexRender(
+                                                                    cell.column
+                                                                        .columnDef
+                                                                        .cell,
+                                                                    cell.getContext(),
+                                                                )}
+                                                            </Td>
+                                                        )
+                                                    })}
+                                            </Tr>
+                                        )
+                                    })
+                            )}
+                        </TBody>
+                    )}
+                </Table>
+            </div>
             <div className="mt-4 flex items-center justify-end md:justify-between">
                 <Pagination
                     pageSize={pageSize}
