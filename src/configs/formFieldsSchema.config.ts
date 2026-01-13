@@ -237,6 +237,93 @@ export const ipAddressFormConfig = {
     }),
 }
 
+
+
+/* ======================================================
+   Tasks
+====================================================== */
+
+export const taskFormConfig = {
+    title: 'Create Task',
+    submitLabel: 'Create Task',
+    fields: [
+        { name: 'taskNo', label: 'Task No. (T-110011)', type: 'text', colSpan: 1 },
+        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 1 },
+
+        { name: 'createdBy', label: 'Created By', type: 'select', colSpan: 1 },
+        { name: 'assignedTo', label: 'Assigned To', type: 'select', colSpan: 1 },
+
+        { name: 'workingBy', label: 'Working By', type: 'select', colSpan: 1 },
+        {
+            name: 'priority',
+            label: 'Priority',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Low', value: 'low' },
+                { label: 'Medium', value: 'medium' },
+                { label: 'High', value: 'high' },
+                { label: 'Critical', value: 'critical' },
+            ],
+        },
+
+        {
+            name: 'taskStatus',
+            label: 'Task Status',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Open', value: 'open' },
+                { label: 'In Progress', value: 'in_progress' },
+                { label: 'Completed', value: 'completed' },
+                { label: 'On Hold', value: 'on_hold' },
+            ],
+        },
+
+        { name: 'project', label: 'Project', type: 'select', colSpan: 1 },
+
+        { name: 'additionalNote', label: 'Additional Note', type: 'textarea', colSpan: 2, rows: 4 },
+        { name: 'remark', label: 'Remark / Chat', type: 'textarea', colSpan: 2, rows: 4 },
+
+        { name: 'attachment', label: 'Attachment', type: 'text', colSpan: 1 },
+
+        { name: 'reminderTime', label: 'Reminder Time', type: 'date', colSpan: 1 },
+        { name: 'completeTime', label: 'Complete Time', type: 'date', colSpan: 1 },
+
+        { name: 'reviewedTime', label: 'Reviewed Time', type: 'date', colSpan: 1 },
+        { name: 'deletedTime', label: 'Deleted Time', type: 'date', colSpan: 1 },
+        { name: 'readingTime', label: 'Reading Time', type: 'date', colSpan: 1 },
+    ] as FormFieldConfig[],
+
+    validationSchema: z.object({
+        taskNo: z.string().min(1),
+        taskTitle: z.string().min(1),
+
+        createdBy: z.string().min(1),
+        assignedTo: z.string().min(1),
+        workingBy: z.string().optional(),
+
+        priority: z.string(),
+        taskStatus: z.string(),
+
+        project: z.string().min(1),
+
+        additionalNote: z.string().optional(),
+        remark: z.string().optional(),
+
+        attachment: z.string().optional(),
+
+        reminderTime: z.string().optional(),
+        completeTime: z.string().optional(),
+        reviewedTime: z.string().optional(),
+        deletedTime: z.string().optional(),
+        readingTime: z.string().optional(),
+    }),
+}
+
+
+
+
 /* ======================================================
    CENTRAL EXPORT MAP
 ====================================================== */
@@ -250,6 +337,7 @@ export const FORM_CONFIG_MAP = {
     user: userFormConfig,
     group: groupFormConfig,
     ipAddress: ipAddressFormConfig,
+    task: taskFormConfig,
 } as const
 
 export type FormEntityKey = keyof typeof FORM_CONFIG_MAP

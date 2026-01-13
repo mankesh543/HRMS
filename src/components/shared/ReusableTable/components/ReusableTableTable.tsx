@@ -90,6 +90,7 @@ const ReusableTableTable = ({
             onSort={handleSort}
             onCheckBoxChange={handleRowSelect}
             onIndeterminateCheckBoxChange={handleAllRowSelect}
+            stickyHeader
         />
     )
 }

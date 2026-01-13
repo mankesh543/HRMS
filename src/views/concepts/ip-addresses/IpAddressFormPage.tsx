@@ -4,36 +4,26 @@ import StandardFormLayout from '@/components/layouts/StandardFormLayout/Standard
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 
+type FormMode = 'create' | 'view' | 'edit'
+
 type RouteParams = {
     id?: string
 }
 
 const IpAddressFormPage = () => {
-    const { id } = useParams<RouteParams>()
-    const location = useLocation()
+    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
     const [defaultValues, setDefaultValues] = useState<Record<string, any>>({})
 
-    /* ================= MODE ================= */
-
-    const isCreate = location.pathname.includes('/create')
-    const isView = location.pathname.includes('/view')
-    const mode: 'create' | 'view' | 'edit' = isCreate
-        ? 'create'
-        : isView
-        ? 'view'
-        : 'edit'
-
-    /* ================= CONFIG ================= */
-
+    const formMode: FormMode = mode ?? 'create'
     const config = FORM_CONFIG_MAP.ipAddress
 
     /* ================= FETCH (VIEW / EDIT) ================= */
 
     useEffect(() => {
-        if (mode !== 'create' && id) {
+        if (formMode !== 'create' && id) {
             setLoading(true)
 
             // 🔴 Replace with real API
@@ -48,7 +38,7 @@ const IpAddressFormPage = () => {
                 setLoading(false)
             }, 400)
         }
-    }, [mode, id])
+    }, [formMode, id])
 
     /* ================= SUBMIT ================= */
 
@@ -56,11 +46,11 @@ const IpAddressFormPage = () => {
         setLoading(true)
 
         try {
-            if (mode === 'create') {
+            if (formMode === 'create') {
                 console.log('CREATE IP ADDRESS', values)
             }
 
-            if (mode === 'edit' && id) {
+            if (formMode === 'edit' && id) {
                 console.log('UPDATE IP ADDRESS', id, values)
             }
 
@@ -73,11 +63,11 @@ const IpAddressFormPage = () => {
     /* ================= TITLE ================= */
 
     const title =
-        mode === 'create'
+        formMode === 'create'
             ? 'Add IP Address'
-            : mode === 'view'
-            ? 'View IP Address'
-            : 'Edit IP Address'
+            : formMode === 'view'
+                ? 'View IP Address'
+                : 'Edit IP Address'
 
     /* ================= RENDER ================= */
 
@@ -86,13 +76,13 @@ const IpAddressFormPage = () => {
             <DynamicForm
                 config={config.fields}
                 validationSchema={
-                    mode === 'view' ? undefined : config.validationSchema
+                    formMode === 'view' ? undefined : config.validationSchema
                 }
                 defaultValues={defaultValues}
                 loading={loading}
-                mode={mode}
+                mode={formMode}
                 submitButtonLabel={
-                    mode === 'edit' ? 'Save Changes' : 'Add IP Address'
+                    formMode === 'edit' ? 'Save Changes' : 'Add IP Address'
                 }
                 onSubmit={handleSubmit}
             />

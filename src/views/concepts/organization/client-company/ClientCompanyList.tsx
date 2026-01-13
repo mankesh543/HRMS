@@ -2,15 +2,16 @@ import { useNavigate } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import { clientCompanyColumns } from './columns'
 import type { ClientCompanyRow } from './columns'
+import { CLIENT_COMPANY_ROUTES } from '@/constants/route.constant'
 
 const ClientCompanyList = () => {
     const navigate = useNavigate()
 
     const columns = clientCompanyColumns({
         onEdit: (row: ClientCompanyRow) =>
-            navigate(`/concepts/organization/client-company/edit/${row.id}`),
+            navigate(CLIENT_COMPANY_ROUTES.edit(row.id)),
         onView: (row: ClientCompanyRow) =>
-            navigate(`/concepts/organization/client-company/view/${row.id}`),
+            navigate(CLIENT_COMPANY_ROUTES.view(row.id)),
     })
 
     return (
@@ -18,7 +19,7 @@ const ClientCompanyList = () => {
             title="Client Company"
             columns={columns}
             onAddNew={() =>
-                navigate('/concepts/organization/client-company/create')
+                navigate(CLIENT_COMPANY_ROUTES.create)
             }
         />
     )

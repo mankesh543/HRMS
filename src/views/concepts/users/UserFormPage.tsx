@@ -7,8 +7,7 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 type FormMode = 'create' | 'view' | 'edit'
 
 const UserFormPage = () => {
-    const { id } = useParams<{ id?: string }>()
-    const location = useLocation()
+    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -16,20 +15,13 @@ const UserFormPage = () => {
         {}
     )
 
-    /* ================= MODE ================= */
-
-    const mode: FormMode = location.pathname.includes('/create')
-        ? 'create'
-        : location.pathname.includes('/view')
-        ? 'view'
-        : 'edit'
-
+    const formMode: FormMode = mode ?? 'create'
     const userConfig = FORM_CONFIG_MAP.user
 
     /* ================= FETCH (VIEW / EDIT) ================= */
 
     useEffect(() => {
-        if (mode === 'create' || !id) return
+        if (formMode === 'create' || !id) return
 
         setLoading(true)
 
@@ -46,32 +38,32 @@ const UserFormPage = () => {
             })
             setLoading(false)
         }, 300)
-    }, [mode, id])
+    }, [formMode, id])
 
     /* ================= SUBMIT ================= */
 
     const handleSubmit = (values: unknown) => {
         setLoading(true)
 
-        if (mode === 'create') {
+        if (formMode === 'create') {
             console.log('Create user', values)
         }
 
-        if (mode === 'edit' && id) {
+        if (formMode === 'edit' && id) {
             console.log('Update user', id, values)
         }
 
-        navigate('/users')
+        navigate('/concepts/users')
     }
 
     /* ================= TITLE ================= */
 
     const pageTitle =
-        mode === 'create'
+        formMode === 'create'
             ? 'Create User'
-            : mode === 'view'
-            ? 'View User'
-            : 'Edit User'
+            : formMode === 'view'
+                ? 'View User'
+                : 'Edit User'
 
     /* ================= RENDER ================= */
 
@@ -80,13 +72,13 @@ const UserFormPage = () => {
             <DynamicForm
                 config={userConfig.fields}
                 validationSchema={
-                    mode === 'view' ? undefined : userConfig.validationSchema
+                    formMode === 'view' ? undefined : userConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
-                    mode === 'edit' ? 'Save Changes' : 'Create User'
+                    formMode === 'edit' ? 'Save Changes' : 'Create User'
                 }
-                mode={mode}
+                mode={formMode}
                 loading={loading}
                 onSubmit={handleSubmit}
             />

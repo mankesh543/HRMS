@@ -2,22 +2,23 @@ import { useNavigate } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
+import { TASK_ROUTES } from '@/constants/route.constant'
 
 const TeamPendingTaskTable = () => {
     const navigate = useNavigate()
 
     const columns = taskColumns({
         onEdit: (row: TaskRow) =>
-            navigate(`/concepts/tasks/edit/${row.id}`),
+            navigate(TASK_ROUTES.edit(row.id)),
         onView: (row: TaskRow) =>
-            navigate(`/concepts/tasks/view/${row.id}`),
+            navigate(TASK_ROUTES.view(row.id)),
     })
 
     return (
         <ReusableTable
             title="Team Pending Tasks"
             columns={columns}
-            onAddNew={() => navigate('/concepts/groups/create')}
+            onAddNew={() => navigate(TASK_ROUTES.create)}
         />
     )
 }

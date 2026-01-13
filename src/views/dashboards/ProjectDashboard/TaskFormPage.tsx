@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useLocation, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
@@ -7,8 +7,10 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 type FormMode = 'create' | 'view' | 'edit'
 
 const TaskFormPage = () => {
-    const { id } = useParams<{ id?: string }>()
-    const location = useLocation()
+    const { mode, id } = useParams<{
+        mode: FormMode
+        id?: string
+    }>()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -16,72 +18,74 @@ const TaskFormPage = () => {
         {}
     )
 
-    /* ================= MODE ================= */
-
-    const mode: FormMode = location.pathname.includes('/create')
-        ? 'create'
-        : location.pathname.includes('/view')
-        ? 'view'
-        : 'edit'
-
-    const groupConfig = FORM_CONFIG_MAP.group
+    const formMode: FormMode = mode ?? 'create'
+    const taskConfig = FORM_CONFIG_MAP.task
 
     /* ================= FETCH ================= */
 
     useEffect(() => {
-        if (mode === 'create' || !id) return
+        if (formMode === 'create' || !id) return
 
         setLoading(true)
 
-        // TODO: API
+        // TODO: replace with real API
         setTimeout(() => {
             setDefaultValues({
-                name: 'Admin Group',
-                sublocation: 'Delhi',
+                taskNo: 'T-110011',
+                taskTitle: 'Initial Task Setup',
+                createdBy: 'Admin',
+                assignedTo: 'User A',
+                workingBy: 'User B',
+                priority: 'medium',
+                taskStatus: 'open',
                 project: 'HRMS',
-                note: 'Main admin group',
+                additionalNote: 'Initial task note',
+                remark: '',
             })
             setLoading(false)
         }, 300)
-    }, [mode, id])
+    }, [formMode, id])
 
     /* ================= SUBMIT ================= */
 
     const handleSubmit = (values: unknown) => {
         setLoading(true)
 
-        if (mode === 'create') {
-            console.log('Create group', values)
+        if (formMode === 'create') {
+            console.log('Create task', values)
         }
 
-        if (mode === 'edit' && id) {
-            console.log('Update group', id, values)
+        if (formMode === 'edit' && id) {
+            console.log('Update task', id, values)
         }
 
-        navigate('/concepts/groups')
+        // after submit → back to dashboard / task list
+        navigate('/dashboard/project')
     }
 
+    /* ================= TITLE ================= */
+
     const pageTitle =
-        mode === 'create'
-            ? 'Create Group'
-            : mode === 'view'
-            ? 'View Group'
-            : 'Edit Group'
+        formMode === 'create'
+            ? 'Create Task'
+            : formMode === 'view'
+            ? 'View Task'
+            : 'Edit Task'
 
     return (
         <StandardFormLayout title={pageTitle}>
             <DynamicForm
-                config={groupConfig.fields}
+                config={taskConfig.fields}
                 validationSchema={
-                    mode === 'view'
+                    formMode === 'view'
                         ? undefined
-                        : groupConfig.validationSchema
+                        : taskConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
-                    mode === 'edit' ? 'Save Changes' : 'Create Group'
+                    formMode === 'edit' ? 'Save Changes' : 'Create Task'
                 }
-                mode={mode}
+                mode={formMode}
                 loading={loading}
                 onSubmit={handleSubmit}
             />

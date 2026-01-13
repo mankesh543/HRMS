@@ -7,8 +7,7 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 type FormMode = 'create' | 'view' | 'edit'
 
 const ClientSubLocationFormPage = () => {
-    const { id } = useParams<{ id?: string }>()
-    const location = useLocation()
+    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -16,20 +15,13 @@ const ClientSubLocationFormPage = () => {
         {}
     )
 
-    /* ================= MODE ================= */
-
-    const mode: FormMode = location.pathname.includes('/create')
-        ? 'create'
-        : location.pathname.includes('/view')
-        ? 'view'
-        : 'edit'
-
+    const formMode: FormMode = mode ?? 'create'
     const subLocationConfig = FORM_CONFIG_MAP.clientSubLocation
 
     /* ================= FETCH ================= */
 
     useEffect(() => {
-        if (mode === 'create' || !id) return
+        if (formMode === 'create' || !id) return
 
         setLoading(true)
 
@@ -43,18 +35,18 @@ const ClientSubLocationFormPage = () => {
             })
             setLoading(false)
         }, 300)
-    }, [mode, id])
+    }, [formMode, id])
 
     /* ================= SUBMIT ================= */
 
     const handleSubmit = (values: unknown) => {
         setLoading(true)
 
-        if (mode === 'create') {
+        if (formMode === 'create') {
             console.log('Create client sub location', values)
         }
 
-        if (mode === 'edit' && id) {
+        if (formMode === 'edit' && id) {
             console.log('Update client sub location', id, values)
         }
 
@@ -62,28 +54,28 @@ const ClientSubLocationFormPage = () => {
     }
 
     const pageTitle =
-        mode === 'create'
+        formMode === 'create'
             ? 'Create Client Sub Location'
-            : mode === 'view'
-            ? 'View Client Sub Location'
-            : 'Edit Client Sub Location'
+            : formMode === 'view'
+                ? 'View Client Sub Location'
+                : 'Edit Client Sub Location'
 
     return (
         <StandardFormLayout title={pageTitle}>
             <DynamicForm
                 config={subLocationConfig.fields}
                 validationSchema={
-                    mode === 'view'
+                    formMode === 'view'
                         ? undefined
                         : subLocationConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
-                    mode === 'edit'
+                    formMode === 'edit'
                         ? 'Save Changes'
                         : 'Create Client Sub Location'
                 }
-                mode={mode}
+                mode={formMode}
                 loading={loading}
                 onSubmit={handleSubmit}
             />

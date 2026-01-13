@@ -7,8 +7,7 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 type FormMode = 'create' | 'view' | 'edit'
 
 const ClientGroupFormPage = () => {
-    const { id } = useParams<{ id?: string }>()
-    const location = useLocation()
+    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -16,20 +15,13 @@ const ClientGroupFormPage = () => {
         {}
     )
 
-    /* ================= MODE ================= */
-
-    const mode: FormMode = location.pathname.includes('/create')
-        ? 'create'
-        : location.pathname.includes('/view')
-        ? 'view'
-        : 'edit'
-
+    const formMode: FormMode = mode ?? 'create'
     const groupConfig = FORM_CONFIG_MAP.clientGroup
 
     /* ================= FETCH ================= */
 
     useEffect(() => {
-        if (mode === 'create' || !id) return
+        if (formMode === 'create' || !id) return
 
         setLoading(true)
 
@@ -44,47 +36,47 @@ const ClientGroupFormPage = () => {
             })
             setLoading(false)
         }, 300)
-    }, [mode, id])
+    }, [formMode, id])
 
     /* ================= SUBMIT ================= */
 
     const handleSubmit = (values: unknown) => {
         setLoading(true)
 
-        if (mode === 'create') {
+        if (formMode === 'create') {
             console.log('Create client group', values)
         }
 
-        if (mode === 'edit' && id) {
+        if (formMode === 'edit' && id) {
             console.log('Update client group', id, values)
         }
 
-        navigate('/concepts/client-group')
+        navigate('/concepts/organization/client-group')
     }
 
     const pageTitle =
-        mode === 'create'
+        formMode === 'create'
             ? 'Create Client Group'
-            : mode === 'view'
-            ? 'View Client Group'
-            : 'Edit Client Group'
+            : formMode === 'view'
+                ? 'View Client Group'
+                : 'Edit Client Group'
 
     return (
         <StandardFormLayout title={pageTitle}>
             <DynamicForm
                 config={groupConfig.fields}
                 validationSchema={
-                    mode === 'view'
+                    formMode === 'view'
                         ? undefined
                         : groupConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
-                    mode === 'edit'
+                    formMode === 'edit'
                         ? 'Save Changes'
                         : 'Create Client Group'
                 }
-                mode={mode}
+                mode={formMode}
                 loading={loading}
                 onSubmit={handleSubmit}
             />
