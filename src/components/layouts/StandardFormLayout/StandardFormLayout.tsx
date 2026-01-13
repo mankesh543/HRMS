@@ -27,7 +27,7 @@ const StandardFormLayout = ({
                     </div>
                 )}
                 <div className="xl:ltr:pl-6 xl:rtl:pr-6 flex-1 py-2">
-                    {title && <h3 className="mb-4">{title}</h3>}
+                    {title && <h3 className="mb-4 text-xl">{title}</h3>}
                     {children}
                 </div>
             </div>

@@ -23,7 +23,7 @@ const ContentOverlay = ({ children }: CommonProps) => {
     return (
         <LayoutBase
             type={LAYOUT_CONTENT_OVERLAY}
-            className="app-layout-content-overlay flex flex-auto flex-col min-h-screen"
+            className="app-layout-content-overlay flex flex-auto flex-col min-h-screen bg-[linear-gradient(220deg,_rgb(9,_12,_17)_10%,_#15122f_35%,_#2b1e38_55%,_#0c2239_70%,_rgb(9,_12,_17)_90%)]"
             pageContainerReassemble={({
                 children,
                 defaultClass,
@@ -53,7 +53,7 @@ const ContentOverlay = ({ children }: CommonProps) => {
                                         <>
                                             {header?.title &&
                                                 typeof header?.title ===
-                                                    'string' && (
+                                                'string' && (
                                                     <h2 className="mb-2">
                                                         {header.title}
                                                     </h2>
@@ -81,7 +81,7 @@ const ContentOverlay = ({ children }: CommonProps) => {
                                     children
                                 )}
                                 <PageContainerFooter
-                                    className="-mb-40 mt-4 md:px-0"
+                                    className="bg-transparent text-white/80 [&_a]:text-white/80 [&_a:hover]:text-white [&_.text-muted]:text-white/40 [&_.text-gray]:text-white/60 mt-4 md:px-0"
                                     footer={footer}
                                     pageContainerType={
                                         pageContainerType as FooterPageContainerType
@@ -116,14 +116,13 @@ const ContentOverlay = ({ children }: CommonProps) => {
                         headerEnd={
                             <>
                                 <Search />
-                                {/* <LanguageSelector /> */}
                                 <Notification />
                                 <SidePanel />
                                 <UserProfileDropdown hoverable={false} />
                             </>
                         }
                     />
-                    <div className="h-[400px] bg-[linear-gradient(220deg,_rgb(9,_12,_17)_10%,_#15122f_35%,_#2b1e38_55%,_#0c2239_70%,_rgb(9,_12,_17)_90%)]">
+                    <div className="h-[400px]">
                         <div className="container mx-auto h-full"></div>
                     </div>
                     {children}
