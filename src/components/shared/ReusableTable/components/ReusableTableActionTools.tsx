@@ -1,35 +1,24 @@
 import { useNavigate } from 'react-router'
 import { CSVLink } from 'react-csv'
 import Papa, { ParseResult } from 'papaparse'
-import { useRef, ChangeEvent , useState} from 'react'
-import { IoMdAdd } from "react-icons/io";
+import { useRef, ChangeEvent, useState } from 'react'
+import { IoMdAdd } from 'react-icons/io'
 import Button from '@/components/ui/Button'
 // import Dropdown from '@/components/ui/Dropdown'
 // import DropdownItem from '@/components/ui/Dropdown/DropdownItem'
 import Select from '@/components/ui/Select'
 import cloneDeep from 'lodash/cloneDeep'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
-import { PiTextColumnsThin } from "react-icons/pi";
+import { PiTextColumnsThin } from 'react-icons/pi'
+import Dropdown from '@/components/ui/Dropdown'
 
-import {
-    TbCloudDownload,
-    TbCloudUpload,
-    TbMenu2,
-} from 'react-icons/tb'
+import { TbCloudDownload, TbCloudUpload, TbMenu2 } from 'react-icons/tb'
 
 import useReusableTable from '../hooks/useReusableTable'
 
-const ReusableTableActionTools = ({
-    onAddNew,
-}: {
-    onAddNew?: () => void
-}) => {
+const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
     const navigate = useNavigate()
-    const {
-        entityList,
-        tableData,
-        setTableData
-    } = useReusableTable()
+    const { entityList, tableData, setTableData } = useReusableTable()
 
     const [drawerIsOpen, setDrawerIsOpen] = useState(false)
 
@@ -76,14 +65,40 @@ const ReusableTableActionTools = ({
         <div className="flex gap-3">
             {/* ===== DESKTOP (md and up) ===== */}
             <div className="hidden md:flex gap-3">
+                <Dropdown
+                    trigger="click"
+                    title="Bulk Action"
+                    renderTitle={<Button variant="default">Bulk Action</Button>}
+                >
+                    <Dropdown.Item onClick={() => {}}>Select All</Dropdown.Item>
 
+                    <Dropdown.Item onClick={() => {}}>
+                        Clear Selection
+                    </Dropdown.Item>
 
-                <Button
-                    variant="default"
-                    // icon={<TbCloudUpload className="text-xl" />}
-                    onClick={handleUploadClick}
-                >   Bulk Action
-                </Button>
+                    <Dropdown.Item onClick={() => {}}>
+                        Mark as Active
+                    </Dropdown.Item>
+
+                    <Dropdown.Item onClick={() => {}}>
+                        Mark as Inactive
+                    </Dropdown.Item>
+
+                    <Dropdown.Item onClick={() => {}}>
+                        Assign to Group
+                    </Dropdown.Item>
+
+                    <Dropdown.Item onClick={() => {}}>
+                        Export Selected
+                    </Dropdown.Item>
+
+                    <Dropdown.Item onClick={() => {}}>Share</Dropdown.Item>
+
+                    <Dropdown.Item onClick={() => {}}>
+                        Delete Selected
+                    </Dropdown.Item>
+                </Dropdown>
+
                 <Button
                     variant="default"
                     icon={<TbCloudUpload className="text-xl" />}
@@ -92,10 +107,7 @@ const ReusableTableActionTools = ({
                     Upload
                 </Button>
 
-                <CSVLink
-                    filename="customerList.csv"
-                    data={entityList}
-                >
+                <CSVLink filename="customerList.csv" data={entityList}>
                     <Button
                         variant="default"
                         icon={<TbCloudDownload className="text-xl" />}
@@ -125,7 +137,9 @@ const ReusableTableActionTools = ({
                     <div className="absolute top-full right-0 left-0 z-50 mt-2 p-4 bg-white dark:bg-gray-800 shadow-xl border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col gap-4">
                         {/* 1-3. Main Actions */}
                         <div className="flex flex-col gap-3">
-                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">Actions</h6>
+                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">
+                                Actions
+                            </h6>
                             <Button
                                 block
                                 variant="default"
@@ -144,7 +158,9 @@ const ReusableTableActionTools = ({
                                 <Button
                                     block
                                     variant="default"
-                                    icon={<TbCloudDownload className="text-xl" />}
+                                    icon={
+                                        <TbCloudDownload className="text-xl" />
+                                    }
                                     className="justify-start"
                                 >
                                     Download
@@ -157,7 +173,9 @@ const ReusableTableActionTools = ({
                                 icon={<IoMdAdd className="text-xl" />}
                                 onClick={() => {
                                     setDrawerIsOpen(false)
-                                    navigate('/concepts/customers/customer-create')
+                                    navigate(
+                                        '/concepts/customers/customer-create',
+                                    )
                                 }}
                                 className="justify-start"
                             >
@@ -167,7 +185,9 @@ const ReusableTableActionTools = ({
 
                         {/* 4. Filter Section */}
                         <div className="flex flex-col gap-3">
-                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">Filter</h6>
+                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">
+                                Filter
+                            </h6>
                             <div onClick={() => setDrawerIsOpen(false)}>
                                 <ReusableTableTableFilter />
                             </div>
@@ -175,7 +195,9 @@ const ReusableTableActionTools = ({
 
                         {/* 6. Column Toggle */}
                         <div className="flex flex-col gap-3">
-                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">View</h6>
+                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">
+                                View
+                            </h6>
                             <Button
                                 block
                                 variant="default"
@@ -186,20 +208,26 @@ const ReusableTableActionTools = ({
                             </Button>
                         </div>
 
-                         {/* 5. Page Size */}
+                        {/* 5. Page Size */}
                         <div className="flex flex-col gap-3">
-                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">Page Size</h6>
+                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">
+                                Page Size
+                            </h6>
                             <Select
                                 size="sm"
                                 isSearchable={false}
                                 value={pageSizeOptions.filter(
-                                    (option) => option.value === tableData.pageSize,
+                                    (option) =>
+                                        option.value === tableData.pageSize,
                                 )}
                                 options={pageSizeOptions}
-                                onChange={(option) => handlePageSizeChange(option?.value as number)}
+                                onChange={(option) =>
+                                    handlePageSizeChange(
+                                        option?.value as number,
+                                    )
+                                }
                             />
                         </div>
-
                     </div>
                 )}
             </div>

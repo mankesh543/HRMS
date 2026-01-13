@@ -13,6 +13,7 @@ const dashboardsRoute: Routes = [
             pageContainerType: 'contained',
         },
     },
+    // Project Dashboard Route
     {
         key: 'dashboard.project',
         path: `${DASHBOARDS_PREFIX_PATH}/project`,
@@ -22,6 +23,62 @@ const dashboardsRoute: Routes = [
             pageContainerType: 'contained',
         },
     },
+    // Project Dashboard - Tasks Routes
+    {
+        key: 'dashboard.project.tasks.myCompletedTasks',
+        path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/myCompletedTasks`,
+        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/MyCompletedTaskTable')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'dashboard.project.tasks.myPendingTasks',
+        path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/myPendingTasks`,
+        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/MyPendingTaskTable')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'dashboard.project.tasks.teamCompletedTasks',
+        path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/teamCompletedTasks`,
+        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/TeamCompletedTaskTable')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'dashboard.project.tasks.teamPendingTasks',
+        path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/teamPendingTasks`,
+        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/TeamPendingTaskTable')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'dashboard.project.tasks.reviewTeamTasks',
+        path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/reviewTeamTasks`,
+        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/ReviewTeamTaskTable')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'dashboard.project.tasks.reviewMyTasks',
+        path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/reviewMyTasks`,
+        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/ReviewMyTaskTable')),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    
     {
         key: 'dashboard.marketing',
         path: `${DASHBOARDS_PREFIX_PATH}/marketing`,
