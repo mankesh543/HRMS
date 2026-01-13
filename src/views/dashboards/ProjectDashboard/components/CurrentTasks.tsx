@@ -7,12 +7,14 @@ import classNames from '@/utils/classNames'
 import isLastChild from '@/utils/isLastChild'
 import { TbCircleCheck, TbCircleCheckFilled, TbCalendar } from 'react-icons/tb'
 import dayjs from 'dayjs'
-import { Link } from 'react-router'
+import { Link,useNavigate } from 'react-router'
 import type { Task } from '../types'
+
 
 type CurrentTasksProps = {
     data: Task[]
     title?: string
+    endpoint?: string
 }
 
 export const labelClass: Record<string, string> = {
@@ -24,10 +26,12 @@ export const labelClass: Record<string, string> = {
     Low: 'bg-purple-200 dark:bg-purple-200 dark:text-gray-900',
 }
 
-const CurrentTasks = ({ data, title }: CurrentTasksProps) => {
+const CurrentTasks = ({ data, title ,endpoint}: CurrentTasksProps) => {
     const [tasks, setTasks] = useState<Task[]>([])
 
     const SHOW_VIEW_ALL_AFTER = 4
+
+    const navigate=useNavigate();
 
     useEffect(() => {
         if (tasks.length === 0) {
@@ -144,6 +148,7 @@ const CurrentTasks = ({ data, title }: CurrentTasksProps) => {
                         variant="solid"
                         size="md"
                         className="sm:size-md md:size-lg"
+                        onClick={()=>navigate(`${endpoint}`)}
                     >
                         View All
                     </Button>
