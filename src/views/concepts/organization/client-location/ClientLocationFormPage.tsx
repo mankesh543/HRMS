@@ -7,8 +7,7 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 type FormMode = 'create' | 'view' | 'edit'
 
 const ClientLocationFormPage = () => {
-    const { id } = useParams<{ id?: string }>()
-    const location = useLocation()
+    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -16,20 +15,13 @@ const ClientLocationFormPage = () => {
         {}
     )
 
-    /* ================= MODE ================= */
-
-    const mode: FormMode = location.pathname.includes('/create')
-        ? 'create'
-        : location.pathname.includes('/view')
-        ? 'view'
-        : 'edit'
-
+    const formMode: FormMode = mode ?? 'create'
     const locationConfig = FORM_CONFIG_MAP.clientLocation
 
     /* ================= FETCH ================= */
 
     useEffect(() => {
-        if (mode === 'create' || !id) return
+        if (formMode === 'create' || !id) return
 
         setLoading(true)
 
@@ -43,47 +35,47 @@ const ClientLocationFormPage = () => {
             })
             setLoading(false)
         }, 300)
-    }, [mode, id])
+    }, [formMode, id])
 
     /* ================= SUBMIT ================= */
 
     const handleSubmit = (values: unknown) => {
         setLoading(true)
 
-        if (mode === 'create') {
+        if (formMode === 'create') {
             console.log('Create client location', values)
         }
 
-        if (mode === 'edit' && id) {
+        if (formMode === 'edit' && id) {
             console.log('Update client location', id, values)
         }
 
-        navigate('/concepts/client-location')
+        navigate('/concepts/organization/client-location')
     }
 
     const pageTitle =
-        mode === 'create'
+        formMode === 'create'
             ? 'Create Client Location'
-            : mode === 'view'
-            ? 'View Client Location'
-            : 'Edit Client Location'
+            : formMode === 'view'
+                ? 'View Client Location'
+                : 'Edit Client Location'
 
     return (
         <StandardFormLayout title={pageTitle}>
             <DynamicForm
                 config={locationConfig.fields}
                 validationSchema={
-                    mode === 'view'
+                    formMode === 'view'
                         ? undefined
                         : locationConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
-                    mode === 'edit'
+                    formMode === 'edit'
                         ? 'Save Changes'
                         : 'Create Client Location'
                 }
-                mode={mode}
+                mode={formMode}
                 loading={loading}
                 onSubmit={handleSubmit}
             />

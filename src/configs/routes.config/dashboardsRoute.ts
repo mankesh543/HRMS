@@ -27,7 +27,10 @@ const dashboardsRoute: Routes = [
     {
         key: 'dashboard.project.tasks.myCompletedTasks',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/myCompletedTasks`,
-        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/MyCompletedTaskTable')),
+        component: lazy(
+            () =>
+                import('@/views/dashboards/ProjectDashboard/tasks/MyCompletedTaskTable'),
+        ),
         authority: [ADMIN, USER],
         meta: {
             pageContainerType: 'contained',
@@ -36,7 +39,10 @@ const dashboardsRoute: Routes = [
     {
         key: 'dashboard.project.tasks.myPendingTasks',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/myPendingTasks`,
-        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/MyPendingTaskTable')),
+        component: lazy(
+            () =>
+                import('@/views/dashboards/ProjectDashboard/tasks/MyPendingTaskTable'),
+        ),
         authority: [ADMIN, USER],
         meta: {
             pageContainerType: 'contained',
@@ -45,7 +51,10 @@ const dashboardsRoute: Routes = [
     {
         key: 'dashboard.project.tasks.teamCompletedTasks',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/teamCompletedTasks`,
-        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/TeamCompletedTaskTable')),
+        component: lazy(
+            () =>
+                import('@/views/dashboards/ProjectDashboard/tasks/TeamCompletedTaskTable'),
+        ),
         authority: [ADMIN, USER],
         meta: {
             pageContainerType: 'contained',
@@ -54,7 +63,10 @@ const dashboardsRoute: Routes = [
     {
         key: 'dashboard.project.tasks.teamPendingTasks',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/teamPendingTasks`,
-        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/TeamPendingTaskTable')),
+        component: lazy(
+            () =>
+                import('@/views/dashboards/ProjectDashboard/tasks/TeamPendingTaskTable'),
+        ),
         authority: [ADMIN, USER],
         meta: {
             pageContainerType: 'contained',
@@ -63,7 +75,10 @@ const dashboardsRoute: Routes = [
     {
         key: 'dashboard.project.tasks.reviewTeamTasks',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/reviewTeamTasks`,
-        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/ReviewTeamTaskTable')),
+        component: lazy(
+            () =>
+                import('@/views/dashboards/ProjectDashboard/tasks/ReviewTeamTaskTable'),
+        ),
         authority: [ADMIN, USER],
         meta: {
             pageContainerType: 'contained',
@@ -72,13 +87,28 @@ const dashboardsRoute: Routes = [
     {
         key: 'dashboard.project.tasks.reviewMyTasks',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/reviewMyTasks`,
-        component: lazy(() => import('@/views/dashboards/ProjectDashboard/tasks/ReviewMyTaskTable')),
+        component: lazy(
+            () =>
+                import('@/views/dashboards/ProjectDashboard/tasks/ReviewMyTaskTable'),
+        ),
         authority: [ADMIN, USER],
         meta: {
             pageContainerType: 'contained',
         },
     },
-    
+    // Project Dashboard - Task Form Route
+    {
+        key: 'dashboard.project.tasks.form',
+        path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/:mode/:id?`,
+        component: lazy(
+            () => import('@/views/dashboards/ProjectDashboard/TaskFormPage'),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+
     {
         key: 'dashboard.marketing',
         path: `${DASHBOARDS_PREFIX_PATH}/marketing`,

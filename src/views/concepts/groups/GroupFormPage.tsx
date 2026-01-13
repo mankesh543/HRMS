@@ -7,8 +7,7 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 type FormMode = 'create' | 'view' | 'edit'
 
 const GroupFormPage = () => {
-    const { id } = useParams<{ id?: string }>()
-    const location = useLocation()
+    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -16,20 +15,13 @@ const GroupFormPage = () => {
         {}
     )
 
-    /* ================= MODE ================= */
-
-    const mode: FormMode = location.pathname.includes('/create')
-        ? 'create'
-        : location.pathname.includes('/view')
-        ? 'view'
-        : 'edit'
-
+    const formMode: FormMode = mode ?? 'create'
     const groupConfig = FORM_CONFIG_MAP.group
 
     /* ================= FETCH ================= */
 
     useEffect(() => {
-        if (mode === 'create' || !id) return
+        if (formMode === 'create' || !id) return
 
         setLoading(true)
 
@@ -43,18 +35,18 @@ const GroupFormPage = () => {
             })
             setLoading(false)
         }, 300)
-    }, [mode, id])
+    }, [formMode, id])
 
     /* ================= SUBMIT ================= */
 
     const handleSubmit = (values: unknown) => {
         setLoading(true)
 
-        if (mode === 'create') {
+        if (formMode === 'create') {
             console.log('Create group', values)
         }
 
-        if (mode === 'edit' && id) {
+        if (formMode === 'edit' && id) {
             console.log('Update group', id, values)
         }
 
@@ -62,26 +54,26 @@ const GroupFormPage = () => {
     }
 
     const pageTitle =
-        mode === 'create'
+        formMode === 'create'
             ? 'Create Group'
-            : mode === 'view'
-            ? 'View Group'
-            : 'Edit Group'
+            : formMode === 'view'
+                ? 'View Group'
+                : 'Edit Group'
 
     return (
         <StandardFormLayout title={pageTitle}>
             <DynamicForm
                 config={groupConfig.fields}
                 validationSchema={
-                    mode === 'view'
+                    formMode === 'view'
                         ? undefined
                         : groupConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
-                    mode === 'edit' ? 'Save Changes' : 'Create Group'
+                    formMode === 'edit' ? 'Save Changes' : 'Create Group'
                 }
-                mode={mode}
+                mode={formMode}
                 loading={loading}
                 onSubmit={handleSubmit}
             />

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import { clientSubLocationColumns } from './columns'
 import type { ClientSubLocationRow } from './columns'
+import { CLIENT_SUB_LOCATION_ROUTES } from '@/constants/route.constant'
 
 const ClientSubLocationList = () => {
     const navigate = useNavigate()
@@ -9,11 +10,11 @@ const ClientSubLocationList = () => {
     const columns = clientSubLocationColumns({
         onEdit: (row: ClientSubLocationRow) =>
             navigate(
-                `/concepts/organization/client-sub-location/edit/${row.id}`
+                CLIENT_SUB_LOCATION_ROUTES.edit(row.id)
             ),
         onView: (row: ClientSubLocationRow) =>
             navigate(
-                `/concepts/organization/client-sub-location/view/${row.id}`
+                CLIENT_SUB_LOCATION_ROUTES.view(row.id)
             ),
     })
 
@@ -23,7 +24,7 @@ const ClientSubLocationList = () => {
             columns={columns}
             onAddNew={() =>
                 navigate(
-                    '/concepts/organization/client-sub-location/create'
+                    CLIENT_SUB_LOCATION_ROUTES.create
                 )
             }
         />

@@ -1,6 +1,7 @@
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import { ipAddressesColumns } from './columns'
 import { useNavigate } from 'react-router-dom'
+import { IP_ADDRESS_ROUTES } from '@/constants/route.constant'
 
 const IpAddressesList = () => {
     const navigate = useNavigate()
@@ -10,12 +11,12 @@ const IpAddressesList = () => {
             title="IP Address"
             columns={ipAddressesColumns({
                 onEdit: (row) =>
-                    navigate(`/concepts/ip-addresses/edit/${row.id}`),
+                    navigate(IP_ADDRESS_ROUTES.edit(row.id)),
                 onView: (row) =>
-                    navigate(`/concepts/ip-addresses/view/${row.id}`),
+                    navigate(IP_ADDRESS_ROUTES.view(row.id)),
             })}
             onAddNew={() =>
-                navigate('/concepts/ip-addresses/create')
+                navigate(IP_ADDRESS_ROUTES.create)
             }
         />
     )

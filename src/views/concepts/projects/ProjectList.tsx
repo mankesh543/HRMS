@@ -2,16 +2,17 @@ import { useNavigate } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import { projectColumns } from './column'
 import type { ProjectRow } from './column'
+import { PROJECT_ROUTES } from '@/constants/route.constant'
 
 const ProjectList = () => {
     const navigate = useNavigate()
 
     const columns = projectColumns({
         onEdit: (row: ProjectRow) => {
-            navigate(`/concepts/projects/edit/${row.id}`)
+            navigate(PROJECT_ROUTES.edit(row.id))
         },
         onView: (row: ProjectRow) => {
-            navigate(`/concepts/projects/view/${row.id}`)
+            navigate(PROJECT_ROUTES.view(row.id))
         },
     })
 
@@ -19,7 +20,7 @@ const ProjectList = () => {
         <ReusableTable
             title="Projects"
             columns={columns}
-            onAddNew={() => navigate('/concepts/projects/create')}
+            onAddNew={() => navigate(PROJECT_ROUTES.create)}
         />
     )
 }
