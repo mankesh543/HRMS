@@ -55,17 +55,12 @@ const ProjectFormPage = () => {
 
     /* ================= TITLE ================= */
 
-    const pageTitle =
-        formMode === 'create'
-            ? 'Create Project'
-            : formMode === 'view'
-                ? 'View Project'
-                : 'Edit Project'
+    const pageTitle = "Project"
 
     /* ================= RENDER ================= */
 
     return (
-        <StandardFormLayout title={pageTitle}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={projectConfig.fields}
                 validationSchema={

@@ -53,7 +53,7 @@ const ReusableTableTableFilter = () => {
 
     return (
         <>
-            <Button icon={<TbFilter />} onClick={() => openDialog()}>
+            <Button icon={<TbFilter />} onClick={() => openDialog()} className='w-full sm:w-fit'>
                 Filter
             </Button>
             <Dialog

@@ -185,91 +185,91 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
 
             // Other Modules ----------------------------------------------
-            {
-                key: 'concepts.customers',
-                path: '',
-                title: 'Customers',
-                translateKey: 'nav.conceptsCustomers.customers',
-                icon: '',
-                type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
-                meta: {
-                    description: {
-                        translateKey: 'nav.conceptsCustomers.customersDesc',
-                        label: 'Customer management',
-                    },
-                },
-                subMenu: [
-                    {
-                        key: 'concepts.customers.customerList',
-                        path: `${CONCEPTS_PREFIX_PATH}/customers/customer-list`,
-                        title: 'Customer List',
-                        translateKey: 'nav.conceptsCustomers.customerList',
-                        icon: '',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
-                        meta: {
-                            description: {
-                                translateKey:
-                                    'nav.conceptsCustomers.customerListDesc',
-                                label: 'List of all customers',
-                            },
-                        },
-                        subMenu: [],
-                    },
-                    {
-                        key: 'concepts.customers.customerEdit',
-                        path: `${CONCEPTS_PREFIX_PATH}/customers/customer-edit/1`,
-                        title: 'Customer Edit',
-                        translateKey: 'nav.conceptsCustomers.customerEdit',
-                        icon: '',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
-                        meta: {
-                            description: {
-                                translateKey:
-                                    'nav.conceptsCustomers.customerEditDesc',
-                                label: 'Edit customer info',
-                            },
-                        },
-                        subMenu: [],
-                    },
-                    {
-                        key: 'concepts.customers.customerCreate',
-                        path: `${CONCEPTS_PREFIX_PATH}/customers/customer-create`,
-                        title: 'Customer Create',
-                        translateKey: 'nav.conceptsCustomers.customerCreate',
-                        icon: '',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
-                        meta: {
-                            description: {
-                                translateKey:
-                                    'nav.conceptsCustomers.customerCreateDesc',
-                                label: 'Add a new customer',
-                            },
-                        },
-                        subMenu: [],
-                    },
-                    {
-                        key: 'concepts.customers.customerDetails',
-                        path: `${CONCEPTS_PREFIX_PATH}/customers/customer-details/1`,
-                        title: 'Customer Details',
-                        translateKey: 'nav.conceptsCustomers.customerDetails',
-                        icon: '',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
-                        meta: {
-                            description: {
-                                translateKey:
-                                    'nav.conceptsCustomers.customerDetailsDesc',
-                                label: 'Detailed customer info',
-                            },
-                        },
-                        subMenu: [],
-                    },
-                ],
-            },
+            // {
+            //     key: 'concepts.customers',
+            //     path: '',
+            //     title: 'Customers',
+            //     translateKey: 'nav.conceptsCustomers.customers',
+            //     icon: '',
+            //     type: NAV_ITEM_TYPE_COLLAPSE,
+            //     authority: [ADMIN, USER],
+            //     meta: {
+            //         description: {
+            //             translateKey: 'nav.conceptsCustomers.customersDesc',
+            //             label: 'Customer management',
+            //         },
+            //     },
+            //     subMenu: [
+            //         {
+            //             key: 'concepts.customers.customerList',
+            //             path: `${CONCEPTS_PREFIX_PATH}/customers/customer-list`,
+            //             title: 'Customer List',
+            //             translateKey: 'nav.conceptsCustomers.customerList',
+            //             icon: '',
+            //             type: NAV_ITEM_TYPE_ITEM,
+            //             authority: [ADMIN, USER],
+            //             meta: {
+            //                 description: {
+            //                     translateKey:
+            //                         'nav.conceptsCustomers.customerListDesc',
+            //                     label: 'List of all customers',
+            //                 },
+            //             },
+            //             subMenu: [],
+            //         },
+            //         {
+            //             key: 'concepts.customers.customerEdit',
+            //             path: `${CONCEPTS_PREFIX_PATH}/customers/customer-edit/1`,
+            //             title: 'Customer Edit',
+            //             translateKey: 'nav.conceptsCustomers.customerEdit',
+            //             icon: '',
+            //             type: NAV_ITEM_TYPE_ITEM,
+            //             authority: [ADMIN, USER],
+            //             meta: {
+            //                 description: {
+            //                     translateKey:
+            //                         'nav.conceptsCustomers.customerEditDesc',
+            //                     label: 'Edit customer info',
+            //                 },
+            //             },
+            //             subMenu: [],
+            //         },
+            //         {
+            //             key: 'concepts.customers.customerCreate',
+            //             path: `${CONCEPTS_PREFIX_PATH}/customers/customer-create`,
+            //             title: 'Customer Create',
+            //             translateKey: 'nav.conceptsCustomers.customerCreate',
+            //             icon: '',
+            //             type: NAV_ITEM_TYPE_ITEM,
+            //             authority: [ADMIN, USER],
+            //             meta: {
+            //                 description: {
+            //                     translateKey:
+            //                         'nav.conceptsCustomers.customerCreateDesc',
+            //                     label: 'Add a new customer',
+            //                 },
+            //             },
+            //             subMenu: [],
+            //         },
+            //         {
+            //             key: 'concepts.customers.customerDetails',
+            //             path: `${CONCEPTS_PREFIX_PATH}/customers/customer-details/1`,
+            //             title: 'Customer Details',
+            //             translateKey: 'nav.conceptsCustomers.customerDetails',
+            //             icon: '',
+            //             type: NAV_ITEM_TYPE_ITEM,
+            //             authority: [ADMIN, USER],
+            //             meta: {
+            //                 description: {
+            //                     translateKey:
+            //                         'nav.conceptsCustomers.customerDetailsDesc',
+            //                     label: 'Detailed customer info',
+            //                 },
+            //             },
+            //             subMenu: [],
+            //         },
+            //     ],
+            // },
 
             {
                 key: 'concepts.account',
@@ -286,23 +286,23 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     },
                 },
                 subMenu: [
-                    {
-                        key: 'concepts.account.settings',
-                        path: `${CONCEPTS_PREFIX_PATH}/account/settings`,
-                        title: 'Settings',
-                        translateKey: 'nav.conceptsAccount.settings',
-                        icon: '',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
-                        meta: {
-                            description: {
-                                translateKey:
-                                    'nav.conceptsAccount.settingsDesc',
-                                label: 'Configure your settings',
-                            },
-                        },
-                        subMenu: [],
-                    },
+                    // {
+                    //     key: 'concepts.account.settings',
+                    //     path: `${CONCEPTS_PREFIX_PATH}/account/settings`,
+                    //     title: 'Settings',
+                    //     translateKey: 'nav.conceptsAccount.settings',
+                    //     icon: '',
+                    //     type: NAV_ITEM_TYPE_ITEM,
+                    //     authority: [ADMIN, USER],
+                    //     meta: {
+                    //         description: {
+                    //             translateKey:
+                    //                 'nav.conceptsAccount.settingsDesc',
+                    //             label: 'Configure your settings',
+                    //         },
+                    //     },
+                    //     subMenu: [],
+                    // },
                     {
                         key: 'concepts.account.activityLog',
                         path: `${CONCEPTS_PREFIX_PATH}/account/activity-log`,

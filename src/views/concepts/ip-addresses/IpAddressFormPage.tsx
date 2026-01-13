@@ -1,4 +1,4 @@
-import { useParams, useLocation, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
@@ -6,9 +6,9 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 
 type FormMode = 'create' | 'view' | 'edit'
 
-type RouteParams = {
-    id?: string
-}
+// type RouteParams = {
+//     id?: string
+// }
 
 const IpAddressFormPage = () => {
     const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
@@ -62,17 +62,12 @@ const IpAddressFormPage = () => {
 
     /* ================= TITLE ================= */
 
-    const title =
-        formMode === 'create'
-            ? 'Add IP Address'
-            : formMode === 'view'
-                ? 'View IP Address'
-                : 'Edit IP Address'
+    const title = "IP Address"
 
     /* ================= RENDER ================= */
 
     return (
-        <StandardFormLayout title={title}>
+        <StandardFormLayout title={title} mode={formMode}>
             <DynamicForm
                 config={config.fields}
                 validationSchema={

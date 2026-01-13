@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useLocation, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
@@ -53,15 +53,10 @@ const ClientLocationFormPage = () => {
         navigate('/concepts/organization/client-location')
     }
 
-    const pageTitle =
-        formMode === 'create'
-            ? 'Create Client Location'
-            : formMode === 'view'
-                ? 'View Client Location'
-                : 'Edit Client Location'
+    const pageTitle = "Client Location"
 
     return (
-        <StandardFormLayout title={pageTitle}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={locationConfig.fields}
                 validationSchema={
