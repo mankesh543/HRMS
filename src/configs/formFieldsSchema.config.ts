@@ -2,20 +2,27 @@ import { z } from 'zod'
 import type { FormFieldConfig } from '@/components/shared/DynamicForm/types'
 
 /* ======================================================
-   CLIENT GROUP
+   CLIENT GROUP  (Excel Row: Client Group)
+   Sequence:
+   Group No | Group Name | Group Code | Country | Status | Remark
 ====================================================== */
 
 export const clientGroupFormConfig = {
     title: 'Create Client Group',
     submitLabel: 'Create Client Group',
     fields: [
-        { name: 'name', label: 'Client Group Name', type: 'text', colSpan: 1 },
-        { name: 'code', label: 'Client Group Code', type: 'text', colSpan: 1 },
-
-        { name: 'country', label: 'Country', type: 'text', colSpan: 1 },
+        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1 },
+        { name: 'code', label: 'Group Code', type: 'text', colSpan: 1 },
+        {
+            name: 'country',
+            label: 'Country',
+            type: 'select',
+            colSpan: 1,
+            loadOptions: 'country',
+        },
         {
             name: 'status',
-            label: 'Active / Inactive',
+            label: 'Status ',
             type: 'select',
             colSpan: 1,
             options: [
@@ -23,8 +30,13 @@ export const clientGroupFormConfig = {
                 { label: 'Inactive', value: 'inactive' },
             ],
         },
-
-        { name: 'note', label: 'Additional Note', type: 'textarea', colSpan: 2,rows:6 },
+        {
+            name: 'note',
+            label: 'Remark',
+            type: 'textarea',
+            colSpan: 2,
+            rows: 4,
+        },
     ] as FormFieldConfig[],
     validationSchema: z.object({
         name: z.string().min(1),
@@ -36,83 +48,126 @@ export const clientGroupFormConfig = {
 }
 
 /* ======================================================
-   CLIENT COMPANY
+   CLIENT COMPANY  (Excel Row: Company)
+   Sequence:
+   Company No | Company Name | Company Code | Group Name | Address | Status | Remark
 ====================================================== */
 
 export const clientCompanyFormConfig = {
     title: 'Create Client Company',
     submitLabel: 'Create Client Company',
     fields: [
-        { name: 'name', label: 'Client Company Name', type: 'text', colSpan: 1 },
-        { name: 'code', label: 'Client Company Code', type: 'text', colSpan: 1 },
-
-        { name: 'city', label: 'City', type: 'text', colSpan: 1 },
-        { name: 'state', label: 'State', type: 'text', colSpan: 1 },
+        { name: 'name', label: 'Company Name', type: 'text', colSpan: 1 },
+        { name: 'code', label: 'Company Code', type: 'text', colSpan: 1 },
+        {
+            name: 'group',
+            label: 'Group Name',
+            type: 'select',
+            colSpan: 1,
+        },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
+        {
+            name: 'status',
+            label: 'Status',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Active', value: 'active' },
+                { label: 'Inactive', value: 'inactive' },
+            ],
+        },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
+        clientGroup: z.string().min(1),
         name: z.string().min(1),
         code: z.string().min(1),
-        city: z.string().min(1),
-        state: z.string().min(1),
+        address: z.string().optional(),
+        status: z.string(),
+        note: z.string().optional(),
     }),
 }
 
 /* ======================================================
-   CLIENT LOCATION
+   CLIENT LOCATION  (Excel Row: Location)
+   Sequence:
+   Location No | Location Name | Location Code | Company Name | Address | Status | Remark
 ====================================================== */
 
 export const clientLocationFormConfig = {
     title: 'Create Client Location',
     submitLabel: 'Create Client Location',
     fields: [
-        { name: 'name', label: 'Client Location Name', type: 'text', colSpan: 1 },
-        { name: 'code', label: 'Client Location Code', type: 'text', colSpan: 1 },
-
-        { name: 'city', label: 'City', type: 'text', colSpan: 1 },
-        { name: 'state', label: 'State', type: 'text', colSpan: 1 },
+        { name: 'name', label: 'Location Name', type: 'text', colSpan: 1 },
+        { name: 'code', label: 'Location Code', type: 'text', colSpan: 1 },
+        {
+            name: 'company',
+            label: 'Company Name',
+            type: 'select',
+            colSpan: 1,
+        },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
+        {
+            name: 'status',
+            label: 'Status',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Active', value: 'active' },
+                { label: 'Inactive', value: 'inactive' },
+            ],
+        },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
+        company: z.string().min(1),
         name: z.string().min(1),
         code: z.string().min(1),
-        city: z.string().min(1),
-        state: z.string().min(1),
     }),
 }
 
 /* ======================================================
-   CLIENT SUB LOCATION
+   CLIENT SUB LOCATION  (Excel Row: SubLocation)
+   Sequence:
+   SubLocation No | SubLocation Name | SubLocation Code | Location Name | Address | Status | Remark
 ====================================================== */
 
 export const clientSubLocationFormConfig = {
     title: 'Create Client Sub Location',
     submitLabel: 'Create Client Sub Location',
     fields: [
+        { name: 'name', label: 'SubLocation Name', type: 'text', colSpan: 1 },
+        { name: 'code', label: 'SubLocation Code', type: 'text', colSpan: 1 },
         {
-            name: 'name',
-            label: 'Client Sub Location Name',
-            type: 'text',
+            name: 'location',
+            label: 'Location Name',
+            type: 'select',
             colSpan: 1,
         },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
         {
-            name: 'code',
-            label: 'Client Sub Location Code',
-            type: 'text',
+            name: 'status',
+            label: 'Status',
+            type: 'select',
             colSpan: 1,
+            options: [
+                { label: 'Active', value: 'active' },
+                { label: 'Inactive', value: 'inactive' },
+            ],
         },
-
-        { name: 'city', label: 'City', type: 'text', colSpan: 1 },
-        { name: 'state', label: 'State', type: 'text', colSpan: 1 },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
+        location: z.string().min(1),
         name: z.string().min(1),
         code: z.string().min(1),
-        city: z.string().min(1),
-        state: z.string().min(1),
     }),
 }
 
 /* ======================================================
-   PROJECT
+   PROJECT  (Excel Row: Project)
+   Sequence:
+   Project No | Project Name | SubLocation Name | Deadline | Status | Priority | Remark
 ====================================================== */
 
 export const projectFormConfig = {
@@ -120,104 +175,16 @@ export const projectFormConfig = {
     submitLabel: 'Create Project',
     fields: [
         { name: 'name', label: 'Project Name', type: 'text', colSpan: 1 },
-        { name: 'sublocation', label: 'Sub Location', type: 'select', colSpan: 1 },
-
-        { name: 'timeline', label: 'Time Line', type: 'text', colSpan: 1 },
-
-        { name: 'note', label: 'Additional Note', type: 'textarea', colSpan: 2 },
-    ] as FormFieldConfig[],
-    validationSchema: z.object({
-        name: z.string().min(1),
-        sublocation: z.string().min(1),
-        timeline: z.string().min(1),
-        note: z.string().optional(),
-    }),
-}
-
-/* ======================================================
-   USER
-====================================================== */
-
-export const userFormConfig = {
-    title: 'Create User',
-    submitLabel: 'Create User',
-    fields: [
-        { name: 'name', label: 'User Name', type: 'text', colSpan: 1 },
-        { name: 'email', label: 'Email', type: 'email', colSpan: 1 },
-
-        { name: 'phone', label: 'Phone', type: 'text', colSpan: 1 },
-        { name: 'sublocation', label: 'Sub Location', type: 'select', colSpan: 1 },
-
-        {
-            name: 'status',
-            label: 'Active / Inactive',
-            type: 'select',
-            colSpan: 1,
-            options: [
-                { label: 'Active', value: 'active' },
-                { label: 'Inactive', value: 'inactive' },
-            ],
-        },
-
-        { name: 'loginMethod', label: 'Login Method', type: 'select', colSpan: 1 },
-
-        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
-    ] as FormFieldConfig[],
-    validationSchema: z.object({
-        name: z.string().min(1),
-        email: z.string().email(),
-        phone: z.string().min(8),
-        sublocation: z.string().min(1),
-        status: z.string(),
-        loginMethod: z.string().min(1),
-        address: z.string().optional(),
-    }),
-}
-
-/* ======================================================
-   GROUP
-====================================================== */
-
-export const groupFormConfig = {
-    title: 'Create Group',
-    submitLabel: 'Create Group',
-    fields: [
-        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1 },
-        { name: 'location', label: 'Location', type: 'select', colSpan: 1 },
-
-        { name: 'project', label: 'Project', type: 'select', colSpan: 1 },
-
-        { name: 'note', label: 'Additional Note', type: 'textarea', colSpan: 2 },
-    ] as FormFieldConfig[],
-    validationSchema: z.object({
-        name: z.string().min(1),
-        location: z.string().min(1),
-        project: z.string().min(1),
-        note: z.string().optional(),
-    }),
-}
-
-/* ======================================================
-   IP ADDRESS
-====================================================== */
-
-export const ipAddressFormConfig = {
-    title: 'Add IP Address',
-    submitLabel: 'Add IP Address',
-    fields: [
-        { name: 'ip', label: 'IP Address', type: 'text', colSpan: 1 },
-        { name: 'name', label: 'IP Address Name', type: 'text', colSpan: 1 },
-
         {
             name: 'sublocation',
-            label: 'Client Sub Location',
+            label: 'SubLocation',
             type: 'select',
             colSpan: 1,
         },
-
+        { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1 },
         {
             name: 'status',
-            label: 'Active / Inactive',
+            label: 'Status',
             type: 'select',
             colSpan: 1,
             options: [
@@ -225,35 +192,6 @@ export const ipAddressFormConfig = {
                 { label: 'Inactive', value: 'inactive' },
             ],
         },
-
-        { name: 'note', label: 'Additional Note', type: 'textarea', colSpan: 2 },
-    ] as FormFieldConfig[],
-    validationSchema: z.object({
-        ip: z.string().min(7),
-        name: z.string().min(1),
-        sublocation: z.string().min(1),
-        status: z.string(),
-        note: z.string().optional(),
-    }),
-}
-
-
-
-/* ======================================================
-   Tasks
-====================================================== */
-
-export const taskFormConfig = {
-    title: 'Create Task',
-    submitLabel: 'Create Task',
-    fields: [
-        { name: 'taskNo', label: 'Task No. (T-110011)', type: 'text', colSpan: 1 },
-        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 1 },
-
-        { name: 'createdBy', label: 'Created By', type: 'select', colSpan: 1 },
-        { name: 'assignedTo', label: 'Assigned To', type: 'select', colSpan: 1 },
-
-        { name: 'workingBy', label: 'Working By', type: 'select', colSpan: 1 },
         {
             name: 'priority',
             label: 'Priority',
@@ -263,69 +201,266 @@ export const taskFormConfig = {
                 { label: 'Low', value: 'low' },
                 { label: 'Medium', value: 'medium' },
                 { label: 'High', value: 'high' },
-                { label: 'Critical', value: 'critical' },
             ],
         },
-
-        {
-            name: 'taskStatus',
-            label: 'Task Status',
-            type: 'select',
-            colSpan: 1,
-            options: [
-                { label: 'Open', value: 'open' },
-                { label: 'In Progress', value: 'in_progress' },
-                { label: 'Completed', value: 'completed' },
-                { label: 'On Hold', value: 'on_hold' },
-            ],
-        },
-
-        { name: 'project', label: 'Project', type: 'select', colSpan: 1 },
-
-        { name: 'additionalNote', label: 'Additional Note', type: 'textarea', colSpan: 2, rows: 4 },
-        { name: 'remark', label: 'Remark / Chat', type: 'textarea', colSpan: 2, rows: 4 },
-
-        { name: 'attachment', label: 'Attachment', type: 'text', colSpan: 1 },
-
-        { name: 'reminderTime', label: 'Reminder Time', type: 'date', colSpan: 1 },
-        { name: 'completeTime', label: 'Complete Time', type: 'date', colSpan: 1 },
-
-        { name: 'reviewedTime', label: 'Reviewed Time', type: 'date', colSpan: 1 },
-        { name: 'deletedTime', label: 'Deleted Time', type: 'date', colSpan: 1 },
-        { name: 'readingTime', label: 'Reading Time', type: 'date', colSpan: 1 },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
-
     validationSchema: z.object({
-        taskNo: z.string().min(1),
-        taskTitle: z.string().min(1),
-
-        createdBy: z.string().min(1),
-        assignedTo: z.string().min(1),
-        workingBy: z.string().optional(),
-
+        sublocation: z.string().min(1),
+        name: z.string().min(1),
+        status: z.string(),
         priority: z.string(),
-        taskStatus: z.string(),
-
-        project: z.string().min(1),
-
-        additionalNote: z.string().optional(),
-        remark: z.string().optional(),
-
-        attachment: z.string().optional(),
-
-        reminderTime: z.string().optional(),
-        completeTime: z.string().optional(),
-        reviewedTime: z.string().optional(),
-        deletedTime: z.string().optional(),
-        readingTime: z.string().optional(),
     }),
 }
 
+/* ======================================================
+   USER  (Excel Row: Team/User)
+   Sequence:
+   Team No | Team Name | Email | Phone | Task Assign Permission |
+   Client Group | Company | Location | SubLocation | Status | Login Method | Remark
+====================================================== */
 
-
+export const userFormConfig = {
+    title: 'Create Team',
+    submitLabel: 'Create Team',
+    fields: [
+        { name: 'name', label: 'Team Name', type: 'text', colSpan: 1 },
+        { name: 'email', label: 'Email', type: 'email', colSpan: 1 },
+        { name: 'phone', label: 'Phone', type: 'text', colSpan: 1 },
+        {
+            name: 'taskAssignPermission',
+            label: 'Task Assign Permission',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Self Permission', value: 'self' },
+                { label: 'Outgoing Task Permission', value: 'outgoing' },
+                { label: 'Incoming Task Permission', value: 'incoming' },
+                { label: 'Full Permission Access', value: 'full' },
+            ],
+        },
+        {
+            name: 'clientGroup',
+            label: 'Client Group',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'company',
+            label: 'Company',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'location',
+            label: 'Location',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'sublocation',
+            label: 'SubLocation',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'status',
+            label: 'Status',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Active', value: 'active' },
+                { label: 'Inactive', value: 'inactive' },
+            ],
+        },
+        {
+            name: 'loginMethod',
+            label: 'Login Method',
+            type: 'select',
+            colSpan: 1,
+        },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
+    ] as FormFieldConfig[],
+    validationSchema: z.object({
+        name: z.string().min(1),
+        email: z.string().email(),
+        phone: z.string().min(8),
+        clientGroup: z.string().min(1),
+        company: z.string().min(1),
+        location: z.string().min(1),
+        sublocation: z.string().min(1),
+        loginMethod: z.string().min(1),
+        status: z.string(),
+    }),
+}
 
 /* ======================================================
-   CENTRAL EXPORT MAP
+   IP ADDRESS  (Excel Row: IP Address)
+   Sequence:
+   IP Address No | IP Address | IP Address Name |
+   Client Group | Company | Location | SubLocation | Status | Remark
+====================================================== */
+
+export const ipAddressFormConfig = {
+    title: 'Add IP Address',
+    submitLabel: 'Add IP Address',
+    fields: [
+        { name: 'ip', label: 'IP Address', type: 'text', colSpan: 1 },
+        { name: 'name', label: 'IP Address Name', type: 'text', colSpan: 1 },
+        {
+            name: 'clientGroup',
+            label: 'Client Group',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'company',
+            label: 'Company',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'location',
+            label: 'Location',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'sublocation',
+            label: 'Sub Location',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'status',
+            label: 'Status',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Active', value: 'active' },
+                { label: 'Inactive', value: 'inactive' },
+            ],
+        },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
+    ] as FormFieldConfig[],
+    validationSchema: z.object({
+        ip: z.string().min(7),
+        name: z.string().min(1),
+        clientGroup: z.string().min(1),
+        company: z.string().min(1),
+        location: z.string().min(1),
+        sublocation: z.string().min(1),
+        status: z.string(),
+    }),
+}
+
+/* ======================================================
+   GROUP  (Excel Row: Group)
+   Sequence:
+   Group No | Group Name | Group Code | Client Group |
+   Company | Location | SubLocation | Status | Remark
+====================================================== */
+
+export const groupFormConfig = {
+    title: 'Create Group',
+    submitLabel: 'Create Group',
+    fields: [
+        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1 },
+        { name: 'code', label: 'Group Code', type: 'text', colSpan: 1 },
+
+        {
+            name: 'clientGroup',
+            label: 'Client Group',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'company',
+            label: 'Company',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'location',
+            label: 'Location',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'sublocation',
+            label: 'Sub Location',
+            type: 'select',
+            colSpan: 1,
+        },
+        {
+            name: 'status',
+            label: 'Status',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Active', value: 'active' },
+                { label: 'Inactive', value: 'inactive' },
+            ],
+        },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
+    ] as FormFieldConfig[],
+    validationSchema: z.object({
+        name: z.string().min(1),
+        code: z.string().min(1),
+        clientGroup: z.string().min(1),
+        company: z.string().min(1),
+        location: z.string().min(1),
+        sublocation: z.string().min(1),
+        status: z.string(),
+        note: z.string().optional(),
+    }),
+}
+
+/* ======================================================
+   TASK  (Excel Row: Task)
+   Sequence:
+   Task No | Assigned To | Task Title | Deadline |
+   Priority | Attachment | Project | Remark
+====================================================== */
+
+export const taskFormConfig = {
+    title: 'Create Task',
+    submitLabel: 'Create Task',
+    fields: [
+        {
+            name: 'assignedTo',
+            label: 'Assigned To',
+            type: 'select',
+            colSpan: 1,
+        },
+        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 1 },
+        { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1 },
+        {
+            name: 'priority',
+            label: 'Priority',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Low', value: 'low' },
+                { label: 'Medium', value: 'medium' },
+                { label: 'High', value: 'high' },
+            ],
+        },
+        { name: 'attachment', label: 'Attachment', type: 'text', colSpan: 2 },
+        { name: 'project', label: 'Project', type: 'select', colSpan: 1 },
+        { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2 },
+    ] as FormFieldConfig[],
+    validationSchema: z.object({
+        taskNo: z.string().min(1),
+        assignedTo: z.string().min(1),
+        taskTitle: z.string().min(1),
+        priority: z.string(),
+        project: z.string().min(1),
+    }),
+}
+
+/* ======================================================
+   CENTRAL EXPORT MAP (UNCHANGED NAMES)
 ====================================================== */
 
 export const FORM_CONFIG_MAP = {
@@ -335,9 +470,9 @@ export const FORM_CONFIG_MAP = {
     clientSubLocation: clientSubLocationFormConfig,
     project: projectFormConfig,
     user: userFormConfig,
-    group: groupFormConfig,
     ipAddress: ipAddressFormConfig,
     task: taskFormConfig,
+    group: groupFormConfig,
 } as const
 
 export type FormEntityKey = keyof typeof FORM_CONFIG_MAP
