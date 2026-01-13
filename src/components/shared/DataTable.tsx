@@ -278,7 +278,7 @@ function DataTable<T>(props: DataTableProps<T>) {
             <div
                 className={classNames(
                     stickyHeader &&
-                    'overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]',
+                    'overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)] ',
                 )}
             >
                 <Table {...rest} overflow={!stickyHeader}>
