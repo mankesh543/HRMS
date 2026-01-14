@@ -64,7 +64,7 @@ const ColumnSelector = <T,>({
             <Button
                 icon={<PiTextColumnsThin className="text-xl" />}
                 onClick={() => openDialog()}
-                className='w-full sm:w-fit'
+                className='w-full md:p-3'
             >
             </Button>
             <Dialog

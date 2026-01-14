@@ -232,9 +232,7 @@ const ReusableTableActionTools = ({
                                     }
                                 />
                             </div>
-                            <div className="flex flex-col gap-3">
                                 {actionTools}
-                            </div>
                         </div>
 
                         {/* <hr className="border-gray-200 dark:border-gray-700" /> */}
