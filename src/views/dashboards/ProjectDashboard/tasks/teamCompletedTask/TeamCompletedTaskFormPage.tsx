@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
@@ -8,18 +8,25 @@ import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 type FormMode = 'create' | 'view' | 'edit'
 
 const TeamCompletedTaskFormPage = () => {
-    const { mode, id } = useParams<{
-        mode: FormMode
-        id?: string
-    }>()
+    const { id } = useParams<{ id?: string }>()
+    const location = useLocation()
     const navigate = useNavigate()
+
+    /* ================= MODE DETECTION ================= */
+
+    const formMode: FormMode = location.pathname.includes('/edit/')
+        ? 'edit'
+        : location.pathname.includes('/view/')
+        ? 'view'
+        : 'create'
+
+    /* ================= STATE ================= */
 
     const [loading, setLoading] = useState(false)
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>(
         {}
     )
 
-    const formMode: FormMode = mode ?? 'create'
     const taskConfig = FORM_CONFIG_MAP.task
 
     /* ================= FETCH ================= */
@@ -60,13 +67,21 @@ const TeamCompletedTaskFormPage = () => {
             console.log('Update task', id, values)
         }
 
-        // after submit → back to dashboard / task list
         navigate(`${DASHBOARDS_PREFIX_PATH}/project`)
     }
 
     /* ================= TITLE ================= */
+    // ⚠️ Title SAME rahega — create/edit/view add nahi karna
+    const pageTitle = 'Team Completed Task'
 
-    const pageTitle = "Team Completed Task"
+    /* ================= DEBUG (optional) */
+    console.log({
+        path: location.pathname,
+        id,
+        formMode,
+    })
+
+    /* ================= RENDER ================= */
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>
@@ -79,7 +94,11 @@ const TeamCompletedTaskFormPage = () => {
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
-                    formMode === 'edit' ? 'Save Changes' : 'Create Task'
+                    formMode === 'edit'
+                        ? 'Save Changes'
+                        : formMode === 'create'
+                        ? 'Create Task'
+                        : undefined
                 }
                 mode={formMode}
                 loading={loading}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
@@ -8,10 +8,8 @@ import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 type FormMode = 'create' | 'view' | 'edit'
 
 const ReviewTeamTaskFormPage = () => {
-    const { mode, id } = useParams<{
-        mode: FormMode
-        id?: string
-    }>()
+    const { id } = useParams<{ id?: string }>()          // ✅ mode hata diya
+    const location = useLocation()                       // ✅ add
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -19,7 +17,13 @@ const ReviewTeamTaskFormPage = () => {
         {}
     )
 
-    const formMode: FormMode = mode ?? 'create'
+    // ✅ mode URL se detect
+    const formMode: FormMode = location.pathname.includes('/edit/')
+        ? 'edit'
+        : location.pathname.includes('/view/')
+        ? 'view'
+        : 'create'
+
     const taskConfig = FORM_CONFIG_MAP.task
 
     /* ================= FETCH ================= */
@@ -29,7 +33,6 @@ const ReviewTeamTaskFormPage = () => {
 
         setLoading(true)
 
-        // TODO: replace with real API
         setTimeout(() => {
             setDefaultValues({
                 taskNo: 'T-110011',
@@ -60,13 +63,13 @@ const ReviewTeamTaskFormPage = () => {
             console.log('Update task', id, values)
         }
 
-        // after submit → back to dashboard / task list
-        navigate(`{DASHBOARDS_PREFIX_PATH}/project`)
+        // ✅ typo fix
+        navigate(`${DASHBOARDS_PREFIX_PATH}/project`)
     }
 
     /* ================= TITLE ================= */
-
-    const pageTitle = "Team Review Task"
+    // ❗ title same rahega
+    const pageTitle = 'Team Review Task'
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>
@@ -89,4 +92,4 @@ const ReviewTeamTaskFormPage = () => {
     )
 }
 
-export default ReviewTeamTaskFormPage;
+export default ReviewTeamTaskFormPage
