@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { projectColumns } from './column'
 import type { ProjectRow } from './column'
-import { PROJECT_ROUTES } from '@/constants/route.constant'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 const ProjectList = () => {
     const navigate = useNavigate()
@@ -13,10 +13,10 @@ const ProjectList = () => {
         () =>
             projectColumns({
                 onEdit: (row: ProjectRow) => {
-                    navigate(PROJECT_ROUTES.edit(row.id))
+                    navigate(`${CONCEPTS_PREFIX_PATH}/projects/edit/${row.id}`)
                 },
                 onView: (row: ProjectRow) => {
-                    navigate(PROJECT_ROUTES.view(row.id))
+                    navigate(`${CONCEPTS_PREFIX_PATH}/projects/view/${row.id}`)
                 },
             }),
         [navigate],
@@ -41,7 +41,7 @@ const ProjectList = () => {
         <ReusableTable
             title="Projects"
             columns={filteredColumns}
-            onAddNew={() => navigate(PROJECT_ROUTES.create)}
+            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/projects/create`)}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

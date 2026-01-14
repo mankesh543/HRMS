@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { clientGroupColumns } from './columns'
 import type { ClientGroupRow } from './columns'
-import { CLIENT_GROUP_ROUTES } from '@/constants/route.constant'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 const ClientGroupList = () => {
     const navigate = useNavigate()
@@ -13,9 +13,9 @@ const ClientGroupList = () => {
         () =>
             clientGroupColumns({
                 onEdit: (row: ClientGroupRow) =>
-                    navigate(CLIENT_GROUP_ROUTES.edit(row.id)),
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group/edit/${row.id}`),
                 onView: (row: ClientGroupRow) =>
-                    navigate(CLIENT_GROUP_ROUTES.view(row.id)),
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group/view/${row.id}`),
             }),
         [navigate],
     )
@@ -39,7 +39,7 @@ const ClientGroupList = () => {
         <ReusableTable
             title="Client Group"
             columns={filteredColumns}
-            onAddNew={() => navigate(CLIENT_GROUP_ROUTES.create)}
+            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group/create`)}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

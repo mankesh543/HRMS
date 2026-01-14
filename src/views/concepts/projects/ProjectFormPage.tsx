@@ -3,6 +3,7 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -50,7 +51,7 @@ const ProjectFormPage = () => {
             console.log('Update project', id, values)
         }
 
-        navigate('/concepts/projects')
+        navigate(`${CONCEPTS_PREFIX_PATH}/projects`)
     }
 
     /* ================= TITLE ================= */

@@ -9,7 +9,7 @@ import Button from '@/components/ui/Button'
 import Select from '@/components/ui/Select'
 import cloneDeep from 'lodash/cloneDeep'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
-import { PiTextColumnsThin } from 'react-icons/pi'
+// import { PiTextColumnsThin } from 'react-icons/pi'
 import Dropdown from '@/components/ui/Dropdown'
 import Drawer from '@/components/ui/Drawer'
 

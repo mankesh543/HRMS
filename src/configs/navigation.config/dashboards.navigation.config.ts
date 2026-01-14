@@ -23,7 +23,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
         subMenu: [
             {
                 key: 'dashboard.project',
-                path: `${DASHBOARDS_PREFIX_PATH}/project`,
+                 path: `${DASHBOARDS_PREFIX_PATH}/project`,
                 title: 'Project',
                 translateKey: 'nav.dashboard.project',
                 icon: 'dashboardProject',

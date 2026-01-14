@@ -66,7 +66,6 @@ const ColumnSelector = <T,>({
                 onClick={() => openDialog()}
                 className='w-full sm:w-fit'
             >
-                Columns
             </Button>
             <Dialog
                 isOpen={dialogIsOpen}

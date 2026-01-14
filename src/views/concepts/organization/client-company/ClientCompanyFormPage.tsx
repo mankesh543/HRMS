@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -53,7 +54,7 @@ const ClientCompanyFormPage = () => {
             console.log('Update client company', id, values)
         }
 
-        navigate('/concepts/organization/client-company')
+        navigate('${CONCEPTS_PREFIX_PATH}/organization/client-company')
     }
 
     const pageTitle = "Client Company"

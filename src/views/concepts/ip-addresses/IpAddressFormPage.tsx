@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -54,7 +55,7 @@ const IpAddressFormPage = () => {
                 console.log('UPDATE IP ADDRESS', id, values)
             }
 
-            navigate('/concepts/ip-addresses')
+            navigate(`/${CONCEPTS_PREFIX_PATH}/ip-addresses`)
         } finally {
             setLoading(false)
         }

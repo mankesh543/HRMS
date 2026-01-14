@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
-import { TASK_ROUTES } from '@/constants/route.constant'
+import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 
 const MyPendingTaskTable = () => {
     const navigate = useNavigate()
@@ -12,8 +12,8 @@ const MyPendingTaskTable = () => {
     const allColumns = useMemo(
         () =>
             taskColumns({
-                onEdit: (row: TaskRow) => navigate(TASK_ROUTES.edit(row.id)),
-                onView: (row: TaskRow) => navigate(TASK_ROUTES.view(row.id)),
+                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending/edit/${row.id}`),
+                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending/view/${row.id}`),
             }),
         [navigate],
     )
@@ -37,7 +37,7 @@ const MyPendingTaskTable = () => {
         <ReusableTable
             title="My Pending Tasks"
             columns={filteredColumns}
-            onAddNew={() => navigate(TASK_ROUTES.create)}
+            onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending/create`)}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

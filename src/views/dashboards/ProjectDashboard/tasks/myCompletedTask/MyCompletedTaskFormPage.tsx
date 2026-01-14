@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
-
+import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 type FormMode = 'create' | 'view' | 'edit'
 
 const MyCompletedTaskFormPage = () => {
@@ -60,7 +60,7 @@ const MyCompletedTaskFormPage = () => {
         }
 
         // after submit → back to dashboard / task list
-        navigate('/dashboard/project')
+        navigate(`${DASHBOARDS_PREFIX_PATH}/dashboard/project`)
     }
 
     /* ================= TITLE ================= */

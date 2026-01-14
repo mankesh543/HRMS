@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useParams, useLocation, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -50,7 +51,7 @@ const GroupFormPage = () => {
             console.log('Update group', id, values)
         }
 
-        navigate('/concepts/groups')
+        navigate(`${CONCEPTS_PREFIX_PATH}/groups`)
     }
 
     const pageTitle = "Group"

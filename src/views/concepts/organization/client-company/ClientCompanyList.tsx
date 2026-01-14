@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { clientCompanyColumns } from './columns'
 import type { ClientCompanyRow } from './columns'
-import { CLIENT_COMPANY_ROUTES } from '@/constants/route.constant'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 const ClientCompanyList = () => {
     const navigate = useNavigate()
@@ -13,9 +13,9 @@ const ClientCompanyList = () => {
         () =>
             clientCompanyColumns({
                 onEdit: (row: ClientCompanyRow) =>
-                    navigate(CLIENT_COMPANY_ROUTES.edit(row.id)),
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/edit/${row.id}`),
                 onView: (row: ClientCompanyRow) =>
-                    navigate(CLIENT_COMPANY_ROUTES.view(row.id)),
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/view/${row.id}`),
             }),
         [navigate],
     )
@@ -39,7 +39,7 @@ const ClientCompanyList = () => {
         <ReusableTable
             title="Client Company"
             columns={filteredColumns}
-            onAddNew={() => navigate(CLIENT_COMPANY_ROUTES.create)}
+            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/create`)}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

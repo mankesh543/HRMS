@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -51,7 +52,7 @@ const ClientGroupFormPage = () => {
             console.log('Update client group', id, values)
         }
 
-        navigate('/concepts/organization/client-group')
+        navigate('{CONCEPTS_PREFIX_PATH}/organization/client-group')
     }
 
     const pageTitle = "Client Group"
