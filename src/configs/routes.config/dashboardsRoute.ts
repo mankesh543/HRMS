@@ -29,7 +29,7 @@ const dashboardsRoute: Routes = [
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/myCompletedTasks`,
         component: lazy(
             () =>
-                import('@/views/dashboards/ProjectDashboard/tasks/MyCompletedTaskTable'),
+                import('@/views/dashboards/ProjectDashboard/tasks/myCompletedTask/MyCompletedTaskTable'),
         ),
         authority: [ADMIN, USER],
         meta: {
@@ -41,7 +41,7 @@ const dashboardsRoute: Routes = [
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/myPendingTasks`,
         component: lazy(
             () =>
-                import('@/views/dashboards/ProjectDashboard/tasks/MyPendingTaskTable'),
+                import('@/views/dashboards/ProjectDashboard/tasks/myPendingTask/MyPendingTaskTable'),
         ),
         authority: [ADMIN, USER],
         meta: {
@@ -53,7 +53,7 @@ const dashboardsRoute: Routes = [
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/teamCompletedTasks`,
         component: lazy(
             () =>
-                import('@/views/dashboards/ProjectDashboard/tasks/TeamCompletedTaskTable'),
+                import('@/views/dashboards/ProjectDashboard/tasks/teamCompletedTask/TeamCompletedTaskTable'),
         ),
         authority: [ADMIN, USER],
         meta: {
@@ -65,7 +65,7 @@ const dashboardsRoute: Routes = [
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/teamPendingTasks`,
         component: lazy(
             () =>
-                import('@/views/dashboards/ProjectDashboard/tasks/TeamPendingTaskTable'),
+                import('@/views/dashboards/ProjectDashboard/tasks/teamPendingTask/TeamPendingTaskTable'),
         ),
         authority: [ADMIN, USER],
         meta: {
@@ -77,7 +77,7 @@ const dashboardsRoute: Routes = [
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/reviewTeamTasks`,
         component: lazy(
             () =>
-                import('@/views/dashboards/ProjectDashboard/tasks/ReviewTeamTaskTable'),
+                import('@/views/dashboards/ProjectDashboard/tasks/reviewTeamTask/ReviewTeamTaskTable'),
         ),
         authority: [ADMIN, USER],
         meta: {
@@ -89,7 +89,7 @@ const dashboardsRoute: Routes = [
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/reviewMyTasks`,
         component: lazy(
             () =>
-                import('@/views/dashboards/ProjectDashboard/tasks/ReviewMyTaskTable'),
+                import('@/views/dashboards/ProjectDashboard/tasks/reviewMyTask/ReviewMyTaskTable'),
         ),
         authority: [ADMIN, USER],
         meta: {

@@ -6,7 +6,7 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 
 type FormMode = 'create' | 'view' | 'edit'
 
-const TaskFormPage = () => {
+const TeamPendingTaskFormPage = () => {
     const { mode, id } = useParams<{
         mode: FormMode
         id?: string
@@ -65,7 +65,7 @@ const TaskFormPage = () => {
 
     /* ================= TITLE ================= */
 
-    const pageTitle = "Task"
+    const pageTitle = "Team Pending Task"
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>
@@ -88,4 +88,4 @@ const TaskFormPage = () => {
     )
 }
 
-export default TaskFormPage
+export default TeamPendingTaskFormPage
