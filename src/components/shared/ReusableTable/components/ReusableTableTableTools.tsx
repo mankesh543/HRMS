@@ -3,9 +3,9 @@ import useReusableTable from '../hooks/useReusableTable'
 import ReusableTableSearch from './ReusableTableSearch'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
 import cloneDeep from 'lodash/cloneDeep'
-import { PiTextColumnsThin } from "react-icons/pi";
+import { ReactNode } from 'react'
 
-const ReusableTableTableTools = () => {
+const ReusableTableTableTools = ({ actionTools }: { actionTools?: ReactNode }) => {
     const { tableData, setTableData } = useReusableTable()
 
     const handleInputChange = (val: string) => {
@@ -25,7 +25,7 @@ const ReusableTableTableTools = () => {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
             <ReusableTableSearch onInputChange={handleInputChange} />
             <div className="hidden md:flex gap-2">
-                <Button variant="default" icon={<PiTextColumnsThin className="text-xl" />}></Button>
+                {actionTools}
                 <ReusableTableTableFilter />
             </div>
         </div>

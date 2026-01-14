@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useLocation, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
@@ -58,17 +58,12 @@ const UserFormPage = () => {
 
     /* ================= TITLE ================= */
 
-    const pageTitle =
-        formMode === 'create'
-            ? 'Create User'
-            : formMode === 'view'
-                ? 'View User'
-                : 'Edit User'
+    const pageTitle = "User"
 
     /* ================= RENDER ================= */
 
     return (
-        <StandardFormLayout title={pageTitle}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={userConfig.fields}
                 validationSchema={

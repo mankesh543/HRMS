@@ -87,6 +87,10 @@ export const projectColumns = (
             accessorKey: 'status',
         },
         {
+            header: 'Priority',
+            accessorKey: 'priority',
+        },
+        {
             header: 'Remark',
             accessorKey: 'remark',
         },

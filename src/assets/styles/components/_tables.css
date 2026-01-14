@@ -41,6 +41,11 @@
     }
   }
 
+  .table-default thead tr th {
+  border-bottom: 1px solid #d1d5db;
+}
+
+
   .table-flex {
     @apply min-w-full divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded-lg;
     border-collapse: separate;
@@ -186,18 +191,18 @@
   /* =========================
      Darker zebra rows
      ========================= */
-  .table-default tbody tr:nth-child(even) {
+  /* .table-default tbody tr:nth-child(even) {
     background-color: #f3f4f6;
   }
 
   .dark .table-default tbody tr:nth-child(even) {
     background-color: #1f2937;
-  }
+  } */
 
   /* =========================
      Darker vertical lines
      ========================= */
-  .table-default th,
+  /* .table-default th,
   .table-default td {
     border-right: 1px solid #d1d5db;
   }
@@ -210,7 +215,7 @@
   .table-default th:last-child,
   .table-default td:last-child {
     border-right: none;
-  }
+  } */
 
   /* .td-wrap {
     white-space: normal;

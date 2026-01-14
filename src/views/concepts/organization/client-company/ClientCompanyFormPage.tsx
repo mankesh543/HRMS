@@ -56,15 +56,10 @@ const ClientCompanyFormPage = () => {
         navigate('/concepts/organization/client-company')
     }
 
-    const pageTitle =
-        formMode === 'create'
-            ? 'Create Client Company'
-            : formMode === 'view'
-                ? 'View Client Company'
-                : 'Edit Client Company'
+    const pageTitle = "Client Company"
 
     return (
-        <StandardFormLayout title={pageTitle}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={clientCompanyConfig.fields}
                 validationSchema={

@@ -72,13 +72,14 @@ export const clientSubLocationColumns = (
             accessorKey: 'name',
         },
         {
-            header: 'SubLocation Code',
-            accessorKey: 'code',
-        },
-        {
             header: 'SubLocation Name',
             accessorKey: 'city',
         },
+        {
+            header: 'SubLocation Code',
+            accessorKey: 'code',
+        },
+        
         {
             header: 'Location Name',
             accessorKey: 'state',

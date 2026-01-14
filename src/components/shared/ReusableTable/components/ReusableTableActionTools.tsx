@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router'
 import { CSVLink } from 'react-csv'
 import Papa, { ParseResult } from 'papaparse'
-import { useRef, ChangeEvent, useState } from 'react'
+import { ReactNode, useRef, ChangeEvent, useState } from 'react'
 import { IoMdAdd } from 'react-icons/io'
 import Button from '@/components/ui/Button'
 // import Dropdown from '@/components/ui/Dropdown'
@@ -17,7 +17,13 @@ import { TbCloudDownload, TbCloudUpload, TbMenu2 } from 'react-icons/tb'
 
 import useReusableTable from '../hooks/useReusableTable'
 
-const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
+const ReusableTableActionTools = ({
+    onAddNew,
+    actionTools
+}: {
+    onAddNew?: () => void,
+    actionTools?: ReactNode
+}) => {
     const navigate = useNavigate()
     const { entityList, tableData, setTableData } = useReusableTable()
 
@@ -145,35 +151,38 @@ const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
                     <div className="flex flex-col gap-6 py-2">
                         {/* 1-3. Main Actions */}
                         <div className="flex flex-col gap-3">
-                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">
+                            {/* <h6 className="text-gray-500 uppercase text-xs tracking-wider">
                                 Actions
-                            </h6>
-                            <Button
-                                block
-                                variant="default"
-                                icon={<TbCloudUpload className="text-xl" />}
-                                onClick={handleUploadClick}
-                                className="justify-start"
-                            >
-                                Upload
-                            </Button>
+                            </h6> */}
 
-                            <CSVLink
-                                filename="customerList.csv"
-                                data={entityList}
-                                className="w-full"
-                            >
+                            <div className="flex gap-2">
                                 <Button
                                     block
                                     variant="default"
-                                    icon={
-                                        <TbCloudDownload className="text-xl" />
-                                    }
+                                    icon={<TbCloudUpload className="text-xl" />}
+                                    onClick={handleUploadClick}
                                     className="justify-start"
                                 >
-                                    Download
+                                    Upload
                                 </Button>
-                            </CSVLink>
+
+                                <CSVLink
+                                    filename="customerList.csv"
+                                    data={entityList}
+                                    className="w-full"
+                                >
+                                    <Button
+                                        block
+                                        variant="default"
+                                        icon={
+                                            <TbCloudDownload className="text-xl" />
+                                        }
+                                        className="justify-start"
+                                    >
+                                        Download
+                                    </Button>
+                                </CSVLink>
+                            </div>
 
                             <Button
                                 block
@@ -191,60 +200,46 @@ const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
                             </Button>
                         </div>
 
-                        <hr className="border-gray-200 dark:border-gray-700" />
-
                         {/* 4. Filter Section */}
                         <div className="flex flex-col gap-3">
-                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">
+                            {/* <h6 className="text-gray-500 uppercase text-xs tracking-wider">
                                 Filter
-                            </h6>
-                            <div
-                                onClick={() => setDrawerIsOpen(false)}
-                                className="w-full"
-                            >
+                            </h6> */}
+                            <div onClick={() => setDrawerIsOpen(false)}>
                                 <ReusableTableTableFilter />
                             </div>
                         </div>
-
-                        <hr className="border-gray-200 dark:border-gray-700" />
-
-                        {/* 6. Column Toggle */}
-                        <div className="flex flex-col gap-3">
-                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">
-                                View
-                            </h6>
-                            <Button
-                                block
-                                variant="default"
-                                icon={<PiTextColumnsThin className="text-xl" />}
-                                className="justify-start"
-                            >
-                                Columns
-                            </Button>
-                        </div>
-
-                        <hr className="border-gray-200 dark:border-gray-700" />
-
-                        {/* 5. Page Size */}
-                        <div className="flex flex-col gap-3">
-                            <h6 className="text-gray-500 uppercase text-xs tracking-wider">
+                        {/* <hr className="border-gray-200 dark:border-gray-700" /> */}
+                        {/* ------------------------------------------------------------------------------------- */}
+                        <div className="flex gap-2">
+                            {/* 5. Page Size */}
+                            <div className="flex flex-col gap-3 w-full">
+                                {/* <h6 className="text-gray-500 uppercase text-xs tracking-wider">
                                 Page Size
-                            </h6>
-                            <Select
-                                size="sm"
-                                isSearchable={false}
-                                value={pageSizeOptions.filter(
-                                    (option) =>
-                                        option.value === tableData.pageSize,
-                                )}
-                                options={pageSizeOptions}
-                                onChange={(option) =>
-                                    handlePageSizeChange(
-                                        option?.value as number,
-                                    )
-                                }
-                            />
+                            </h6> */}
+                                <Select
+                                    size="md"
+                                    isSearchable={false}
+                                    value={pageSizeOptions.filter(
+                                        (option) =>
+                                            option.value === tableData.pageSize,
+                                    )}
+                                    options={pageSizeOptions}
+                                    onChange={(option) =>
+                                        handlePageSizeChange(
+                                            option?.value as number,
+                                        )
+                                    }
+                                />
+                            </div>
+                            <div className="flex flex-col gap-3">
+                                {actionTools}
+                            </div>
                         </div>
+
+                        {/* <hr className="border-gray-200 dark:border-gray-700" /> */}
+
+                        {/* <hr className="border-gray-200 dark:border-gray-700" /> */}
                     </div>
                 </Drawer>
             </div>

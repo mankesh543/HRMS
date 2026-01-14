@@ -88,68 +88,52 @@ export const taskColumns = (
             accessorKey: 'taskTitle',
         },
         {
-            header: 'Created By',
-            accessorKey: 'createdBy',
-        },
-        {
             header: 'Assigned To',
             accessorKey: 'assignedTo',
-        },
-        {
-            header: 'Working By',
-            accessorKey: 'workingBy',
         },
         {
             header: 'Priority',
             accessorKey: 'priority',
         },
         {
-            header: 'Additional Note',
-            accessorKey: 'additionalNote',
+            header: 'Attachment',
+            accessorKey: 'attachment',
         },
         {
-            header: 'Creating Time',
-            accessorKey: 'creatingTime',
-        },
-        {
-            header: 'Last Update Time',
-            accessorKey: 'lastUpdateTime',
-        },
-        {
-            header: 'Complete Time',
-            accessorKey: 'completeTime',
+            header: 'Project',
+            accessorKey: 'project',
         },
         {
             header: 'Task Status',
             accessorKey: 'taskStatus',
         },
         {
-            header: 'Reviewed Time',
-            accessorKey: 'reviewedTime',
+            header: 'Created By',
+            accessorKey: 'createdBy',
+        },
+        {
+            header: 'Last Update Time',
+            accessorKey: 'lastUpdateTime',
         },
         {
             header: 'Reminder Time',
             accessorKey: 'reminderTime',
         },
         {
+            header: 'Reviewed Time',
+            accessorKey: 'reviewedTime',
+        },
+        {
+            header: 'Complete Time',
+            accessorKey: 'completeTime',
+        },
+        {
             header: 'Deleted Time',
             accessorKey: 'deletedTime',
         },
         {
-            header: 'Reading Time',
-            accessorKey: 'readingTime',
-        },
-        {
-            header: 'Attachment',
-            accessorKey: 'attachment',
-        },
-        {
-            header: 'Remark Chat',
-            accessorKey: 'remarkChat',
-        },
-        {
-            header: 'Project',
-            accessorKey: 'project',
+            header: 'Remark',
+            accessorKey: 'remark',
         },
     ]
 }

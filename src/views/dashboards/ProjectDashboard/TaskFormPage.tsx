@@ -65,15 +65,10 @@ const TaskFormPage = () => {
 
     /* ================= TITLE ================= */
 
-    const pageTitle =
-        formMode === 'create'
-            ? 'Create Task'
-            : formMode === 'view'
-            ? 'View Task'
-            : 'Edit Task'
+    const pageTitle = "Task"
 
     return (
-        <StandardFormLayout title={pageTitle}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={taskConfig.fields}
                 validationSchema={

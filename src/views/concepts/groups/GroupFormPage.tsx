@@ -53,15 +53,10 @@ const GroupFormPage = () => {
         navigate('/concepts/groups')
     }
 
-    const pageTitle =
-        formMode === 'create'
-            ? 'Create Group'
-            : formMode === 'view'
-                ? 'View Group'
-                : 'Edit Group'
+    const pageTitle = "Group"
 
     return (
-        <StandardFormLayout title={pageTitle}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={groupConfig.fields}
                 validationSchema={

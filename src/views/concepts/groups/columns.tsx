@@ -72,13 +72,14 @@ export const groupColumns = (
             accessorKey: 'groupNo',
         },
         {
-            header: 'Group Code',
-            accessorKey: 'groupCode',
-        },
-        {
             header: 'Group Name',
             accessorKey: 'groupName',
         },
+        {
+            header: 'Group Code',
+            accessorKey: 'groupCode',
+        },
+        
         {
             header: 'Client Group',
             accessorKey: 'clientGroup',
@@ -98,6 +99,10 @@ export const groupColumns = (
         {
             header: 'Status',
             accessorKey: 'status',
+        },
+        {
+            header: 'Remark',
+            accessorKey: 'remark',
         },
     ]
 }

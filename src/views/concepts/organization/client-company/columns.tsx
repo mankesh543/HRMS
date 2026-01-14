@@ -72,13 +72,14 @@ export const clientCompanyColumns = (
             accessorKey: 'companyNo',
         },
         {
-            header: 'Company Code',
-            accessorKey: 'companyCode',
-        },
-        {
             header: 'Company Name',
             accessorKey: 'companyName',
         },
+        {
+            header: 'Company Code',
+            accessorKey: 'companyCode',
+        },
+        
         {
             header: 'Group Name',
             accessorKey: 'groupName',
@@ -90,6 +91,10 @@ export const clientCompanyColumns = (
         {
             header: 'Status ',
             accessorKey: 'status',
+        },
+        {
+            header: 'Remark ',
+            accessorKey: 'remark',
         },
     ]
 }
