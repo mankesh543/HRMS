@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router'
 import { CSVLink } from 'react-csv'
 import Papa, { ParseResult } from 'papaparse'
-import { useRef, ChangeEvent, useState } from 'react'
+import { ReactNode, useRef, ChangeEvent, useState } from 'react'
 import { IoMdAdd } from 'react-icons/io'
 import Button from '@/components/ui/Button'
 // import Dropdown from '@/components/ui/Dropdown'
@@ -17,7 +17,13 @@ import { TbCloudDownload, TbCloudUpload, TbMenu2 } from 'react-icons/tb'
 
 import useReusableTable from '../hooks/useReusableTable'
 
-const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
+const ReusableTableActionTools = ({
+    onAddNew,
+    actionTools
+}: {
+    onAddNew?: () => void,
+    actionTools?: ReactNode
+}) => {
     const navigate = useNavigate()
     const { entityList, tableData, setTableData } = useReusableTable()
 
@@ -71,31 +77,31 @@ const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
                     title="Bulk Action"
                     renderTitle={<Button variant="default">Bulk Action</Button>}
                 >
-                    <Dropdown.Item onClick={() => {}}>Select All</Dropdown.Item>
+                    <Dropdown.Item onClick={() => { }}>Select All</Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Clear Selection
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Mark as Active
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Mark as Inactive
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Assign to Group
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Export Selected
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>Share</Dropdown.Item>
+                    <Dropdown.Item onClick={() => { }}>Share</Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Delete Selected
                     </Dropdown.Item>
                 </Dropdown>
@@ -226,21 +232,8 @@ const ReusableTableActionTools = ({ onAddNew }: { onAddNew?: () => void }) => {
                                     }
                                 />
                             </div>
-                            {/* 6. Column Toggle */}
                             <div className="flex flex-col gap-3">
-                                {/* <h6 className="text-gray-500 uppercase text-xs tracking-wider">
-                                View
-                            </h6> */}
-                                <Button
-                                    block
-                                    variant="default"
-                                    icon={
-                                        <PiTextColumnsThin className="text-xl" />
-                                    }
-                                    className="justify-start"
-                                >
-                                    Columns
-                                </Button>
+                                {actionTools}
                             </div>
                         </div>
 

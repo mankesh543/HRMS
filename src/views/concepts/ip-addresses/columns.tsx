@@ -99,9 +99,5 @@ export const ipAddressesColumns = (
             header: 'Status',
             accessorKey: 'status',
         },
-        {
-            header: 'Remark',
-            accessorKey: 'remark',
-        },
     ]
 }

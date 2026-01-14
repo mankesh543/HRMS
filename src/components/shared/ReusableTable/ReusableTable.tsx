@@ -5,15 +5,18 @@ import ReusableTableActionTools from './components/ReusableTableActionTools'
 import ReusableTableTableTools from './components/ReusableTableTableTools'
 import ReusableTableSelected from './components/ReusableTableSelected'
 import type { ColumnDef } from '@/components/shared/DataTable'
+import type { ReactNode } from 'react'
 
-const ReusableTable = ({
+const ReusableTable = <T,>({
     title,
     columns,
     onAddNew,
+    actionTools,
 }: {
     title: string
-    columns: ColumnDef<any>[]
+    columns: ColumnDef<T>[]
     onAddNew?: () => void
+    actionTools?: ReactNode
 }) => {
     return (
         <>
@@ -22,11 +25,14 @@ const ReusableTable = ({
                     <div className="flex flex-col gap-4">
                         <div className="relative flex flex-row items-center justify-between gap-2">
                             <h3 className="truncate min-w-0">{title}</h3>
-                            <ReusableTableActionTools onAddNew={onAddNew} />
+                            <ReusableTableActionTools
+                                onAddNew={onAddNew}
+                                actionTools={actionTools}
+                            />
                         </div>
-                        <ReusableTableTableTools />
+                        <ReusableTableTableTools actionTools={actionTools} />
                         <ReusableTableTable
-                            columns={columns}
+                            columns={columns as any}
                         />
                     </div>
                 </AdaptiveCard>
