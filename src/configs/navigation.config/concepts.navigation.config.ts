@@ -60,7 +60,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     {
                         key: 'concepts.organization.client-company',
                         path: `${CONCEPTS_PREFIX_PATH}/organization/client-company`,
-                        title: 'Client Company',
+                        title: 'Company',
                         translateKey: 'nav.conceptsOrganization.clientCompany',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
@@ -68,7 +68,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         meta: {
                             description: {
                                 translateKey:
-                                    'nav.conceptsOrganization.clientCompanyDesc',
+                                    'nav.conceptsOrganization.CompanyDesc',
                                 label: 'Manage your client companies',
                             },
                         },
@@ -77,7 +77,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     {
                         key: 'concepts.organization.client-location',
                         path: `${CONCEPTS_PREFIX_PATH}/organization/client-location`,
-                        title: 'Client Location',
+                        title: 'Location',
                         translateKey: 'nav.conceptsOrganization.clientLocation',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
@@ -85,7 +85,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         meta: {
                             description: {
                                 translateKey:
-                                    'nav.conceptsOrganization.clientLocationDesc',
+                                    'nav.conceptsOrganization.LocationDesc',
                                 label: 'Manage your client locations',
                             },
                         },
@@ -94,16 +94,16 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     {
                         key: 'concepts.organization.client-sub-location',
                          path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`,
-                        title: 'Client SubLocation',
+                        title: 'SubLocation',
                         translateKey:
-                            'nav.conceptsOrganization.clientSubLocation',
+                            'nav.conceptsOrganization.SubLocation',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
                             description: {
                                 translateKey:
-                                    'nav.conceptsOrganization.clientSubLocationDesc',
+                                    'nav.conceptsOrganization.SubLocationDesc',
                                 label: 'Manage your client subLocations',
                             },
                         },
@@ -134,7 +134,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             {
                 key: 'concepts.users',
                path: `${CONCEPTS_PREFIX_PATH}/users`,
-                title: 'Users',
+                title: 'Team',
                 translateKey: 'nav.users',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,

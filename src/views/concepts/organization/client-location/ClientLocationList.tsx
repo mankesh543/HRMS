@@ -37,7 +37,7 @@ const ClientLocationList = () => {
 
     return (
         <ReusableTable
-            title="Client Location"
+            title="Location"
             columns={filteredColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-location/create`)}
             actionTools={

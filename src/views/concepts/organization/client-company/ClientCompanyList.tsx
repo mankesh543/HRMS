@@ -37,7 +37,7 @@ const ClientCompanyList = () => {
 
     return (
         <ReusableTable
-            title="Client Company"
+            title="Company"
             columns={filteredColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/create`)}
             actionTools={

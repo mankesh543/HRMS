@@ -70,12 +70,12 @@ export const userColumns = (
             // accessorKey: '#',
         },
         {
-            header: 'User No.',
-            accessorKey: 'userNo',
+            header: 'Team No.',
+            accessorKey: 'teamNo',
         },
         {
-            header: 'User Name',
-            accessorKey: 'userName',
+            header: 'Team Name',
+            accessorKey: 'teamName',
         },
         {
             header: 'Email',
