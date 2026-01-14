@@ -39,7 +39,7 @@ const UsersList = () => {
 
     return (
         <ReusableTable
-            title="Users"
+            title="Teams"
             columns={filteredColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/users/create`)}
             actionTools={

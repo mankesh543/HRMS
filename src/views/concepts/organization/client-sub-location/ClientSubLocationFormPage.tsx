@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
@@ -8,7 +8,8 @@ import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 type FormMode = 'create' | 'view' | 'edit'
 
 const ClientSubLocationFormPage = () => {
-    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
+    const { id } = useParams<{ id?: string }>()   
+    const location = useLocation()             
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -16,7 +17,12 @@ const ClientSubLocationFormPage = () => {
         {}
     )
 
-    const formMode: FormMode = mode ?? 'create'
+    const formMode: FormMode = location.pathname.includes('/edit/')
+        ? 'edit'
+        : location.pathname.includes('/view/')
+        ? 'view'
+        : 'create'
+
     const subLocationConfig = FORM_CONFIG_MAP.clientSubLocation
 
     /* ================= FETCH ================= */
@@ -26,7 +32,6 @@ const ClientSubLocationFormPage = () => {
 
         setLoading(true)
 
-        // TODO: replace with API
         setTimeout(() => {
             setDefaultValues({
                 name: 'Sector 62',
@@ -54,7 +59,9 @@ const ClientSubLocationFormPage = () => {
         navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`)
     }
 
-    const pageTitle = "SubLocation"
+    /* ================= TITLE ================= */
+    // ❗ title static
+    const pageTitle = 'SubLocation'
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>

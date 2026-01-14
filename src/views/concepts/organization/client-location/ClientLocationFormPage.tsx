@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
@@ -7,7 +7,8 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 type FormMode = 'create' | 'view' | 'edit'
 
 const ClientLocationFormPage = () => {
-    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
+    const { id } = useParams<{ id?: string }>()   // ✅ mode hata diya
+    const location = useLocation()                // ✅ add
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -15,7 +16,13 @@ const ClientLocationFormPage = () => {
         {}
     )
 
-    const formMode: FormMode = mode ?? 'create'
+    // ✅ mode URL se detect
+    const formMode: FormMode = location.pathname.includes('/edit/')
+        ? 'edit'
+        : location.pathname.includes('/view/')
+        ? 'view'
+        : 'create'
+
     const locationConfig = FORM_CONFIG_MAP.clientLocation
 
     /* ================= FETCH ================= */
@@ -25,7 +32,6 @@ const ClientLocationFormPage = () => {
 
         setLoading(true)
 
-        // TODO: replace with API
         setTimeout(() => {
             setDefaultValues({
                 name: 'Noida Office',
@@ -53,7 +59,9 @@ const ClientLocationFormPage = () => {
         navigate('/concepts/organization/client-location')
     }
 
-    const pageTitle = "Client Location"
+    /* ================= TITLE ================= */
+    // ❗ title static
+    const pageTitle = 'Client Location'
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>
