@@ -186,13 +186,14 @@ export const apiMe = async (): Promise<User> => {
     })
 
     const payload = response.data || response
+    const userData = payload.user || payload
 
     // Map backend user to frontend User type
-    const role = payload.role === 'EMPLOYEE' ? 'USER' : payload.role
+    const role = userData.role === 'EMPLOYEE' ? 'USER' : userData.role
     return {
-        userId: payload.id,
-        email: payload.email,
-        userName: `${payload.firstName || ''} ${payload.lastName || ''}`.trim(),
+        userId: userData.id,
+        email: userData.email,
+        userName: `${userData.firstName || ''} ${userData.lastName || ''}`.trim(),
         authority: role ? [role] : [],
         avatar: '',
     }
