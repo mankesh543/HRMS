@@ -11,7 +11,6 @@ export const clientGroupFormConfig = {
     title: 'Create Client Group',
     submitLabel: 'Create Client Group',
     fields: [
-        // { name: 'groupNo', label: 'Group No', type: 'text', colSpan: 1 },
         { name: 'groupName', label: 'Group Name', type: 'text', colSpan: 1 },
         { name: 'groupCode', label: 'Group Code', type: 'text', colSpan: 1 },
         {
@@ -29,6 +28,16 @@ export const clientGroupFormConfig = {
             ],
         },
         {
+            name: 'status',
+            label: 'Status',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Active', value: 'ACTIVE' },
+                { label: 'Inactive', value: 'INACTIVE' },
+            ],
+        },
+        {
             name: 'remark',
             label: 'Remark',
             type: 'textarea',
@@ -37,10 +46,11 @@ export const clientGroupFormConfig = {
         },
     ] as FormFieldConfig[],
     validationSchema: z.object({
-        groupNo: z.string().min(1, 'Group No is required'),
+
         groupName: z.string().min(1, 'Group Name is required'),
         groupCode: z.string().min(1, 'Group Code is required'),
         country: z.string().min(1, 'Country is required'),
+        status: z.string().optional(),
         remark: z.string().optional(),
     }),
 }

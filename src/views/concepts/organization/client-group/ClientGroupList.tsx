@@ -6,6 +6,8 @@ import { clientGroupColumns } from './columns'
 import type { ClientGroupRow } from './columns'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
+import { apiGetClientGroups } from '@/services/ClientGroupService'
+
 const ClientGroupList = () => {
     const navigate = useNavigate()
 
@@ -13,9 +15,13 @@ const ClientGroupList = () => {
         () =>
             clientGroupColumns({
                 onEdit: (row: ClientGroupRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group/edit/${row.id}`),
+                    navigate(
+                        `${CONCEPTS_PREFIX_PATH}/organization/client-group/edit/${row.id}`,
+                    ),
                 onView: (row: ClientGroupRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group/view/${row.id}`),
+                    navigate(
+                        `${CONCEPTS_PREFIX_PATH}/organization/client-group/view/${row.id}`,
+                    ),
             }),
         [navigate],
     )
@@ -39,7 +45,13 @@ const ClientGroupList = () => {
         <ReusableTable
             title="Client Group"
             columns={filteredColumns}
-            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group/create`)}
+            onAddNew={() =>
+                navigate(
+                    `${CONCEPTS_PREFIX_PATH}/organization/client-group/create`,
+                )
+            }
+            fetchData={apiGetClientGroups}
+            swrKey="client-groups"
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

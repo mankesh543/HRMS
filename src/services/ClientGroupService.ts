@@ -20,7 +20,7 @@ export type ClientGroup = {
 }
 
 export type CreateClientGroupPayload = {
-    groupNo: string
+    groupNo?: string
     groupName: string
     groupCode: string
     country: string
@@ -34,6 +34,8 @@ export type ClientGroupListParams = {
     limit?: number
     search?: string
     status?: ClientGroupStatus
+    sortBy?: string
+    sortOrder?: 'asc' | 'desc'
 }
 
 export type ClientGroupListResponse = {
@@ -80,12 +82,34 @@ export type ChangeStatusPayload = {
  * Get all client groups (paginated, searchable, filterable)
  */
 export const apiGetClientGroups = async (
-    params?: ClientGroupListParams,
+    params?: any,
 ): Promise<ClientGroupListResponse> => {
+    const mappedParams: any = { ...params }
+
+    if ('pageIndex' in mappedParams) {
+        if (mappedParams.pageIndex) mappedParams.page = mappedParams.pageIndex
+        delete mappedParams.pageIndex
+    }
+    if ('pageSize' in mappedParams) {
+        if (mappedParams.pageSize) mappedParams.limit = mappedParams.pageSize
+        delete mappedParams.pageSize
+    }
+    if ('query' in mappedParams) {
+        if (mappedParams.query) mappedParams.search = mappedParams.query
+        delete mappedParams.query
+    }
+    if ('sort' in mappedParams) {
+        if (mappedParams.sort && mappedParams.sort.key) {
+            mappedParams.sortBy = mappedParams.sort.key
+            mappedParams.sortOrder = mappedParams.sort.order
+        }
+        delete mappedParams.sort
+    }
+
     return ApiService.fetchDataWithAxios<ClientGroupListResponse>({
         url: endpointConfig.clientGroups,
         method: 'get',
-        params,
+        params: mappedParams,
     })
 }
 
