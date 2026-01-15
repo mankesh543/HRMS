@@ -9,12 +9,12 @@ export type AppConfig = {
 }
 
 const appConfig: AppConfig = {
-    apiPrefix: '/api',
+    apiPrefix: '/api/v1',
     authenticatedEntryPath: '/dashboards/ecommerce',
     unAuthenticatedEntryPath: '/sign-in',
     locale: 'en',
-    accessTokenPersistStrategy: 'localStorage',
-    enableMock: true,
+    accessTokenPersistStrategy: (import.meta.env.VITE_ACCESS_TOKEN_PERSIST_STRATEGY as 'localStorage' | 'sessionStorage' | 'cookies') || 'localStorage',
+    enableMock: import.meta.env.VITE_ENABLE_MOCK === 'true', // Enabled by environment variable
     activeNavTranslation: true,
 }
 

@@ -12,8 +12,12 @@ type EntityRow = Record<string, unknown>
 
 const ReusableTableTable = ({
     columns,
+    fetchData,
+    swrKey,
 }: {
     columns: ColumnDef<EntityRow>[]
+    fetchData?: any
+    swrKey?: string
 }) => {
     const {
         entityList,
@@ -24,7 +28,7 @@ const ReusableTableTable = ({
         setSelectAllCustomer,
         setSelectedCustomer,
         selectedCustomer,
-    } = useReusableTable()
+    } = useReusableTable(fetchData, swrKey)
 
     const handleSetTableData = (data: TableQueries) => {
         setTableData(data)

@@ -6,11 +6,11 @@ import {
     marketingData,
 } from '../data/dashboardData'
 
-mock.onGet(`/api/dashboard/ecommerce`).reply(() => {
+mock.onGet(/\/dashboard\/ecommerce/).reply(() => {
     return [200, eCommerceData]
 })
 
-mock.onGet(`/api/dashboard/project`).reply(() => {
+mock.onGet(/\/dashboard\/project/).reply(() => {
     const resp = {
         ...projectData,
     }
@@ -18,12 +18,12 @@ mock.onGet(`/api/dashboard/project`).reply(() => {
     return [200, resp]
 })
 
-mock.onGet(`/api/dashboard/analytic`).reply(() => {
+mock.onGet(/\/dashboard\/analytic/).reply(() => {
     const resp = { ...analyticsData }
 
     return [200, resp]
 })
 
-mock.onGet(`/api/dashboard/marketing`).reply(() => {
+mock.onGet(/\/dashboard\/marketing/).reply(() => {
     return [200, marketingData]
 })

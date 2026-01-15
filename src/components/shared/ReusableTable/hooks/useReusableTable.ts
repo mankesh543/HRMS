@@ -4,7 +4,10 @@ import { useReusableTableStore } from '../store/ReusableTableStore'
 import type { GetReusableTableResponse } from '../types'
 import type { TableQueries } from '@/@types/common'
 
-export default function UseReusableTable() {
+export default function useReusableTable(
+    fetchData = apiGetCustomersList,
+    swrKey = '/api/customers',
+) {
     const {
         tableData,
         filterData,
@@ -16,18 +19,17 @@ export default function UseReusableTable() {
     } = useReusableTableStore((state) => state)
 
     const { data, error, isLoading, mutate } = useSWR(
-        ['/api/customers', { ...tableData, ...filterData }],
+        [swrKey, { ...tableData, ...filterData }],
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         ([_, params]) =>
-            apiGetCustomersList<GetReusableTableResponse, TableQueries>(params),
+            fetchData(params as any),
         {
             revalidateOnFocus: false,
         },
     )
 
-    const entityList = data?.list || []
-
-    const entityListTotal = data?.total || 0
+    const entityList = data?.data?.data || data?.list || data?.data || []
+    const entityListTotal = data?.data?.meta?.total || data?.total || data?.meta?.total || 0
 
     return {
         entityList,

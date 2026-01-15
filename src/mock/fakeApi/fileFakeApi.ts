@@ -6,7 +6,7 @@ const directoryList = fileListData.filter(
 )
 const directoryIdList = directoryList.map((directory) => directory.id)
 
-mock.onGet(`/api/files`).reply((config) => {
+mock.onGet(/\/files/).reply((config) => {
     const { id } = config.params
     let list = fileListData
     let filesIncluded: string[] = []

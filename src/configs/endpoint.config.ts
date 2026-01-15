@@ -1,15 +1,24 @@
-export const apiPrefix = '/api'
+export const apiPrefix = '/api/v1'
 
 const endpointConfig = {
-    signIn: '/sign-in',
-    signOut: '/sign-out',
-    signUp: '/sign-up',
-    forgotPassword: '/forgot-password',
-    resetPassword: '/reset-password',
+    // Authentication endpoints
+    signIn: '/auth/login',
+    signOut: '/auth/logout',
+    signUp: '/auth/register',
+    verifyOtp: '/auth/verify-otp',
+    verifyLogin: '/auth/verify-login',
+    forgotPassword: '/auth/forgot-password',
+    resetPassword: '/auth/reset-password',
+    refreshToken: '/auth/refresh',
+    me: '/auth/profile',
 
-    // ✅ ADD THESE (for Nest auth + OTP)
-    verifyOtp: '/verify-otp',
-    me: '/me',
+    // Client Group endpoints
+    clientGroups: '/client-groups',
+    clientGroupsActive: '/client-groups/active',
+    clientGroupsBulkCreate: '/client-groups/bulk/create',
+    clientGroupsBulkUpdate: '/client-groups/bulk/update',
+    clientGroupsBulkDelete: '/client-groups/bulk/delete',
+    clientGroupsUploadExcel: '/client-groups/upload/excel',
 }
 
 export default endpointConfig

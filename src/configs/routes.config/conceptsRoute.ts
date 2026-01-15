@@ -310,6 +310,62 @@ const conceptsRoute: Routes = [
         },
     },
 
+    // Client Groups Routes (New Backend-Connected Module) ----------------------------------------------
+
+    {
+        key: 'concepts.client-groups',
+        path: `${CONCEPTS_PREFIX_PATH}/client-groups`,
+        component: lazy(
+            () => import('@/views/concepts/client-groups/ClientGroupsList'),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'gutterless',
+        },
+    },
+    {
+        key: 'concepts.client-groups.create',
+        path: `${CONCEPTS_PREFIX_PATH}/client-groups/create`,
+        component: lazy(
+            () =>
+                import(
+                    '@/views/concepts/client-groups/ClientGroupFormPage'
+                ),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'concepts.client-groups.view',
+        path: `${CONCEPTS_PREFIX_PATH}/client-groups/view/:id`,
+        component: lazy(
+            () =>
+                import(
+                    '@/views/concepts/client-groups/ClientGroupFormPage'
+                ),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'concepts.client-groups.edit',
+        path: `${CONCEPTS_PREFIX_PATH}/client-groups/edit/:id`,
+        component: lazy(
+            () =>
+                import(
+                    '@/views/concepts/client-groups/ClientGroupFormPage'
+                ),
+        ),
+        authority: [ADMIN, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+
     // Group Routes ----------------------------------------------
 
     {

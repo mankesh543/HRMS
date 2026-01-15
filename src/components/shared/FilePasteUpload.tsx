@@ -190,9 +190,9 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
           {isDragging ? 'Drop your files here' : 'Upload your files'}
         </h3>
 
-        <p className="text-sm text-gray-600 mb-4">
+        {/* <p className="text-sm text-gray-600 mb-4">
           {isDragging ? 'Release to upload' : 'Drag & drop files or click to browse'}
-        </p>
+        </p> */}
 
         <div className="flex flex-col gap-2 text-xs text-gray-500">
           {accept && (
@@ -212,12 +212,12 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
           </div>
         </div>
 
-        <div className="mt-5 pt-4 border-t border-gray-200 w-full flex items-center justify-center gap-2 text-xs text-gray-500">
+        {/* <div className="mt-5 pt-4 border-t border-gray-200 w-full flex items-center justify-center gap-2 text-xs text-gray-500">
           <span>💡 Quick tip:</span>
           <span>Press</span>
           <kbd className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-semibold shadow-sm">Ctrl + V</kbd>
           <span>to paste files</span>
-        </div>
+        </div> */}
       </div>
 
       {/* File Grid – Professional Layout */}

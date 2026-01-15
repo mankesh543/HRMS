@@ -38,7 +38,7 @@ const DynamicForm = ({
     }, [defaultValues, reset])
 
     return (
-        <Form onSubmit={handleSubmit(onSubmit)}>
+        <Form onSubmit={handleSubmit(onSubmit, (e) => console.log('Form Validation Errors:', e))}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {config.map((field) => {
                     const colSpanClass =

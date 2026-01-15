@@ -1,0 +1,265 @@
+import ApiService from './ApiService'
+import endpointConfig from '@/configs/endpoint.config'
+
+/* =========================================================
+   Types - Client Group
+========================================================= */
+
+export type ClientGroupStatus = 'ACTIVE' | 'INACTIVE'
+
+export type ClientGroup = {
+    id: string
+    groupNo: string
+    groupName: string
+    groupCode: string
+    country: string
+    status: ClientGroupStatus
+    remark?: string
+    createdAt: string
+    updatedAt: string
+}
+
+export type CreateClientGroupPayload = {
+    groupNo?: string
+    groupName: string
+    groupCode: string
+    country: string
+    remark?: string
+}
+
+export type UpdateClientGroupPayload = Partial<CreateClientGroupPayload>
+
+export type ClientGroupListParams = {
+    page?: number
+    limit?: number
+    search?: string
+    status?: ClientGroupStatus
+    sortBy?: string
+    sortOrder?: 'asc' | 'desc'
+}
+
+export type ClientGroupListResponse = {
+    data: ClientGroup[]
+    meta: {
+        total: number
+        page: number
+        limit: number
+        totalPages: number
+    }
+}
+
+export type BulkCreatePayload = {
+    groups: CreateClientGroupPayload[]
+}
+
+export type BulkUpdatePayload = {
+    groups: Array<{ id: string } & UpdateClientGroupPayload>
+}
+
+export type BulkDeletePayload = {
+    ids: string[]
+}
+
+export type BulkOperationResponse = {
+    success: number
+    failed: number
+    results: Array<{
+        success: boolean
+        data?: ClientGroup
+        error?: string
+    }>
+}
+
+export type ChangeStatusPayload = {
+    status: ClientGroupStatus
+}
+
+/* =========================================================
+   CLIENT GROUP APIs
+========================================================= */
+
+/**
+ * Get all client groups (paginated, searchable, filterable)
+ */
+export const apiGetClientGroups = async (
+    params?: any,
+): Promise<ClientGroupListResponse> => {
+    const mappedParams: any = { ...params }
+
+    if ('pageIndex' in mappedParams) {
+        if (mappedParams.pageIndex) mappedParams.page = mappedParams.pageIndex
+        delete mappedParams.pageIndex
+    }
+    if ('pageSize' in mappedParams) {
+        if (mappedParams.pageSize) mappedParams.limit = mappedParams.pageSize
+        delete mappedParams.pageSize
+    }
+    if ('query' in mappedParams) {
+        if (mappedParams.query) mappedParams.search = mappedParams.query
+        delete mappedParams.query
+    }
+    if ('sort' in mappedParams) {
+        if (mappedParams.sort && mappedParams.sort.key) {
+            mappedParams.sortBy = mappedParams.sort.key
+            mappedParams.sortOrder = mappedParams.sort.order
+        }
+        delete mappedParams.sort
+    }
+
+    return ApiService.fetchDataWithAxios<ClientGroupListResponse>({
+        url: endpointConfig.clientGroups,
+        method: 'get',
+        params: mappedParams,
+    })
+}
+
+/**
+ * Get active client groups only
+ */
+export const apiGetActiveClientGroups = async (): Promise<ClientGroup[]> => {
+    return ApiService.fetchDataWithAxios<ClientGroup[]>({
+        url: endpointConfig.clientGroupsActive,
+        method: 'get',
+    })
+}
+
+/**
+ * Get single client group by ID
+ */
+export const apiGetClientGroupById = async (
+    id: string,
+): Promise<ClientGroup> => {
+    return ApiService.fetchDataWithAxios<ClientGroup>({
+        url: `${endpointConfig.clientGroups}/${id}`,
+        method: 'get',
+    })
+}
+
+/**
+ * Get single client group by code
+ */
+export const apiGetClientGroupByCode = async (
+    code: string,
+): Promise<ClientGroup> => {
+    return ApiService.fetchDataWithAxios<ClientGroup>({
+        url: `${endpointConfig.clientGroups}/by-code/${code}`,
+        method: 'get',
+    })
+}
+
+/**
+ * Create new client group
+ */
+export const apiCreateClientGroup = async (
+    data: CreateClientGroupPayload,
+): Promise<ClientGroup> => {
+    return ApiService.fetchDataWithAxios<ClientGroup>({
+        url: endpointConfig.clientGroups,
+        method: 'post',
+        data,
+    })
+}
+
+/**
+ * Update existing client group
+ */
+export const apiUpdateClientGroup = async (
+    id: string,
+    data: UpdateClientGroupPayload,
+): Promise<ClientGroup> => {
+    return ApiService.fetchDataWithAxios<ClientGroup>({
+        url: `${endpointConfig.clientGroups}/${id}`,
+        method: 'put',
+        data,
+    })
+}
+
+/**
+ * Delete client group (soft delete)
+ */
+export const apiDeleteClientGroup = async (id: string): Promise<void> => {
+    return ApiService.fetchDataWithAxios({
+        url: `${endpointConfig.clientGroups}/${id}`,
+        method: 'delete',
+    })
+}
+
+/**
+ * Change client group status
+ */
+export const apiChangeClientGroupStatus = async (
+    id: string,
+    data: ChangeStatusPayload,
+): Promise<ClientGroup> => {
+    return ApiService.fetchDataWithAxios<ClientGroup>({
+        url: `${endpointConfig.clientGroups}/${id}/status`,
+        method: 'patch',
+        data,
+    })
+}
+
+/* =========================================================
+   BULK OPERATIONS
+========================================================= */
+
+/**
+ * Bulk create client groups
+ */
+export const apiBulkCreateClientGroups = async (
+    data: BulkCreatePayload,
+): Promise<BulkOperationResponse> => {
+    return ApiService.fetchDataWithAxios<BulkOperationResponse>({
+        url: endpointConfig.clientGroupsBulkCreate,
+        method: 'post',
+        data,
+    })
+}
+
+/**
+ * Bulk update client groups
+ */
+export const apiBulkUpdateClientGroups = async (
+    data: BulkUpdatePayload,
+): Promise<BulkOperationResponse> => {
+    return ApiService.fetchDataWithAxios<BulkOperationResponse>({
+        url: endpointConfig.clientGroupsBulkUpdate,
+        method: 'put',
+        data,
+    })
+}
+
+/**
+ * Bulk delete client groups
+ */
+export const apiBulkDeleteClientGroups = async (
+    data: BulkDeletePayload,
+): Promise<BulkOperationResponse> => {
+    return ApiService.fetchDataWithAxios<BulkOperationResponse>({
+        url: endpointConfig.clientGroupsBulkDelete,
+        method: 'delete',
+        data,
+    })
+}
+
+/* =========================================================
+   EXCEL UPLOAD
+========================================================= */
+
+/**
+ * Upload Excel file to create multiple client groups
+ */
+export const apiUploadClientGroupsExcel = async (
+    file: File,
+): Promise<BulkOperationResponse> => {
+    const formData = new FormData()
+    formData.append('file', file)
+
+    return ApiService.fetchDataWithAxios<BulkOperationResponse>({
+        url: endpointConfig.clientGroupsUploadExcel,
+        method: 'post',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    })
+}

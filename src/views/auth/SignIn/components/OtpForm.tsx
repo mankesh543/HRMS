@@ -39,14 +39,23 @@ const OtpForm = (props: OtpFormProps) => {
         resolver: zodResolver(validationSchema),
     })
 
-    const { verifyOtp } = useAuth()
+    const { authStep, verifyLoginOtp, verifyRegistrationOtp } = useAuth()
 
     const onVerifyOtp = async (values: OtpFormSchema) => {
         if (disableSubmit) return
 
         setSubmitting(true)
 
-        const result = await verifyOtp(values)
+        let result
+
+        if (authStep === 'OTP_LOGIN') {
+            result = await verifyLoginOtp(values)
+        } else if (authStep === 'OTP_REGISTRATION') {
+            result = await verifyRegistrationOtp(values)
+        } else {
+            // Fallback or error
+            result = { success: false, message: 'Invalid authentication step' }
+        }
 
         if (!result.success) {
             setMessage?.(result.message || 'Invalid OTP')

@@ -12,16 +12,7 @@ export const initialTableData: TableQueries = {
     },
 }
 
-export const initialFilterData = {
-    purchasedProducts: '',
-    purchaseChannel: [
-        'Retail Stores',
-        'Online Retailers',
-        'Resellers',
-        'Mobile Apps',
-        'Direct Sales',
-    ],
-}
+export const initialFilterData = {} as Filter
 
 export type reusableTableState = {
     tableData: TableQueries

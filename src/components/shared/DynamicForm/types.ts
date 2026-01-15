@@ -11,8 +11,7 @@ export type FieldType =
     | 'date'
     | 'checkbox'
     | 'radio'
-
-
+    | 'file-paste'
 
 export interface SelectOption {
     label: string
@@ -25,6 +24,7 @@ export interface FormFieldConfig {
     type: FieldType
     placeholder?: string
     options?: SelectOption[]
+    loadOptions?: string
     colSpan?: 1 | 2
     disabled?: boolean
     rows?: number

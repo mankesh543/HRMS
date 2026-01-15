@@ -12,11 +12,15 @@ const ReusableTable = <T,>({
     columns,
     onAddNew,
     actionTools,
+    fetchData,
+    swrKey,
 }: {
     title: string
     columns: ColumnDef<T>[]
     onAddNew?: () => void
     actionTools?: ReactNode
+    fetchData?: any
+    swrKey?: string
 }) => {
     return (
         <>
@@ -33,6 +37,8 @@ const ReusableTable = <T,>({
                         <ReusableTableTableTools actionTools={actionTools} />
                         <ReusableTableTable
                             columns={columns as any}
+                            fetchData={fetchData}
+                            swrKey={swrKey}
                         />
                     </div>
                 </AdaptiveCard>

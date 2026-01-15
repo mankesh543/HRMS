@@ -3,16 +3,20 @@ import { useNavigate } from 'react-router'
 import AuthContext, {
     AuthStep,
     SignInPayload,
+    SignUpPayload,
     VerifyOtpPayload,
     AuthResponse,
 } from './AuthContext'
 import appConfig from '@/configs/app.config'
 import { useSessionUser, useToken } from '@/store/authStore'
 import {
+    apiRegister,
+    apiVerifyRegistrationOtp,
     apiLogin,
-    apiVerifyOtp,
+    apiVerifyLoginOtp,
     apiLogout,
     apiMe,
+    LogoutPayload,
 } from '@/services/AuthService'
 import { REDIRECT_URL_KEY } from '@/constants/app.constant'
 import type { ReactNode } from 'react'
@@ -36,7 +40,9 @@ function AuthProvider({ children }: AuthProviderProps) {
     const [authStep, setAuthStep] = useState<AuthStep>('LOGIN')
     const [authenticated, setAuthenticated] = useState<boolean>(false)
     const [loading, setLoading] = useState<boolean>(true)
-    const [tempToken, setTempToken] = useState<string | null>(null)
+    const [currentEmail, setCurrentEmail] = useState<string | null>(null)
+    const [sessionId, setSessionId] = useState<string | null>(null)
+    const [refreshToken, setRefreshToken] = useState<string | null>(null)
     const [user, setLocalUser] = useState<User | null>(null)
 
     /* ---------- Restore session on refresh ---------- */
@@ -57,7 +63,7 @@ function AuthProvider({ children }: AuthProviderProps) {
                 setLocalUser(res)
 
                 setUser(res)
-                setSessionSignedIn(true) // ✅ CRITICAL
+                setSessionSignedIn(true)
             })
             .catch(() => {
                 handleSignOut()
@@ -76,26 +82,118 @@ function AuthProvider({ children }: AuthProviderProps) {
         )
     }
 
-    /* ---------- STEP 1: Email + Password ---------- */
+    /* ========================================================
+       REGISTRATION FLOW (2-STEP)
+    ======================================================== */
+
+    /**
+     * REGISTRATION STEP 1: Submit registration details
+     * Backend sends OTP but does NOT create user yet
+     */
+    const signUp = async (
+        payload: SignUpPayload,
+    ): Promise<AuthResponse> => {
+        try {
+            const resp = await apiRegister(payload)
+
+            setCurrentEmail(payload.email)
+            setAuthStep('OTP_REGISTRATION')
+
+            return {
+                success: true,
+                message: resp.message || 'OTP sent to your email/phone',
+            }
+        } catch (error: any) {
+            return {
+                success: false,
+                message:
+                    error?.response?.data?.message ||
+                    'Unable to register',
+            }
+        }
+    }
+
+    /**
+     * REGISTRATION STEP 2: Verify OTP
+     * Creates user and saves trusted IP
+     */
+    const verifyRegistrationOtp = async (
+        payload: VerifyOtpPayload,
+    ): Promise<AuthResponse> => {
+        if (!currentEmail) {
+            return {
+                success: false,
+                message: 'Registration session expired',
+            }
+        }
+
+        try {
+            const resp = await apiVerifyRegistrationOtp({
+                email: currentEmail,
+                otp: payload.otp,
+            })
+
+            // Registration successful, redirect to login
+            setAuthStep('LOGIN')
+            setCurrentEmail(null)
+            navigate('/sign-in')
+
+            return {
+                success: true,
+                message: resp.message || 'Registration successful! Please login.',
+            }
+        } catch (error: any) {
+            return {
+                success: false,
+                message:
+                    error?.response?.data?.message ||
+                    'Invalid OTP',
+            }
+        }
+    }
+
+    /* ========================================================
+       LOGIN FLOW (2-STEP + IP VALIDATION)
+    ======================================================== */
+
+    /**
+     * LOGIN STEP 1: Email + Password
+     * Backend validates credentials and sends login OTP
+     */
     const signIn = async (
         payload: SignInPayload,
     ): Promise<AuthResponse> => {
         try {
-            const resp = await apiLogin(payload)
+            // Auto-login for Mock mode (Bypass OTP screen & Fix Race Condition)
+            if (appConfig.enableMock) {
+                const resp = await apiVerifyLoginOtp({
+                    email: payload.email,
+                    otp: '000000',
+                })
 
-            if (resp.step === 'OTP_REQUIRED') {
-                setTempToken(resp.tempToken)
-                setAuthStep('OTP')
+                if (resp.user?.authority && resp.user.authority.length > 0) {
+                    setToken(resp.accessToken)
+                    setAuthenticated(true)
+                    setAuthStep('AUTHENTICATED')
+                    setLocalUser(resp.user)
+                    setUser(resp.user)
+                    setSessionSignedIn(true)
 
-                return {
-                    success: true,
-                    message: 'OTP required',
+                    setTimeout(() => {
+                        redirectAfterLogin()
+                    }, 100)
+
+                    return { success: true }
                 }
             }
 
+            const resp = await apiLogin(payload)
+            setCurrentEmail(payload.email)
+            setAuthStep('OTP_LOGIN')
+
             return {
-                success: false,
-                message: 'Unexpected login response',
+                success: true,
+                message: resp.message || 'OTP sent to your email/phone',
             }
         } catch (error: any) {
             return {
@@ -107,19 +205,25 @@ function AuthProvider({ children }: AuthProviderProps) {
         }
     }
 
-    /* ---------- STEP 2: OTP Verification ---------- */
-    const verifyOtp = async (
+    /**
+     * LOGIN STEP 2: OTP Verification + IP Validation
+     * Backend checks OTP AND validates IP matches trusted IP
+     */
+    const verifyLoginOtp = async (
         payload: VerifyOtpPayload,
     ): Promise<AuthResponse> => {
-        if (!tempToken) {
+        if (!currentEmail) {
             return {
                 success: false,
-                message: 'OTP session expired',
+                message: 'Login session expired',
             }
         }
 
         try {
-            const resp = await apiVerifyOtp(payload, tempToken)
+            const resp = await apiVerifyLoginOtp({
+                email: currentEmail,
+                otp: payload.otp,
+            })
 
             if (!resp.user?.authority || resp.user.authority.length === 0) {
                 return {
@@ -128,24 +232,29 @@ function AuthProvider({ children }: AuthProviderProps) {
                 }
             }
 
+            // Store tokens and session
             setToken(resp.accessToken)
+            setRefreshToken(resp.refreshToken)
+            setSessionId(resp.sessionId)
+
             setAuthenticated(true)
             setAuthStep('AUTHENTICATED')
-            setTempToken(null)
+            setCurrentEmail(null)
 
             setLocalUser(resp.user)
             setUser(resp.user)
-            setSessionSignedIn(true) // ✅ THIS FIXES ACCESS-DENIED
+            setSessionSignedIn(true)
 
             redirectAfterLogin()
 
             return { success: true }
         } catch (error: any) {
+            // Handle IP mismatch error specifically
+            const errorMessage = error?.response?.data?.message || 'Invalid OTP'
+
             return {
                 success: false,
-                message:
-                    error?.response?.data?.message ||
-                    'Invalid OTP',
+                message: errorMessage,
             }
         }
     }
@@ -153,13 +262,18 @@ function AuthProvider({ children }: AuthProviderProps) {
     /* ---------- Logout ---------- */
     const handleSignOut = async () => {
         try {
-            await apiLogout()
+            if (sessionId) {
+                const logoutPayload: LogoutPayload = { sessionId }
+                await apiLogout(logoutPayload)
+            }
         } finally {
             clearToken()
             setSessionSignedIn(false)
             setAuthenticated(false)
             setAuthStep('LOGIN')
-            setTempToken(null)
+            setCurrentEmail(null)
+            setSessionId(null)
+            setRefreshToken(null)
             setLocalUser(null)
             navigate('/')
         }
@@ -175,8 +289,11 @@ function AuthProvider({ children }: AuthProviderProps) {
                 authenticated,
                 authStep,
                 user,
+                currentEmail,
+                signUp,
+                verifyRegistrationOtp,
                 signIn,
-                verifyOtp,
+                verifyLoginOtp,
                 signOut: handleSignOut,
             }}
         >
