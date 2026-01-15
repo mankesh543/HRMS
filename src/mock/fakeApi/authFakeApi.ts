@@ -1,7 +1,8 @@
 import { mock } from '../MockAdapter'
 import { signInUserData } from '../data/authData'
 
-mock.onPost(`/sign-in`).reply((config) => {
+// Mock Login Step 1
+mock.onPost(/\/auth\/login/).reply((config) => {
     const data = JSON.parse(config.data as string) as {
         email: string
         password: string
@@ -14,64 +15,68 @@ mock.onPost(`/sign-in`).reply((config) => {
     )
 
     if (user) {
-        return new Promise(function (resolve) {
-            setTimeout(function () {
-                resolve([
-                    201,
-                    {
-                        user,
-                        token: 'wVYrxaeNa9OxdnULvde1Au5m5w63',
-                    },
-                ])
-            }, 800)
-        })
+        return [200, { message: 'OTP sent (Mock)', email }]
     }
 
     return [401, { message: 'Invalid email or password!' }]
 })
 
-mock.onPost(`/sign-up`).reply((config) => {
+// Mock Login Step 2 (Verify OTP)
+mock.onPost(/\/auth\/verify-login/).reply((config) => {
     const data = JSON.parse(config.data as string) as {
         email: string
-        password: string
-        userName: string
+        otp: string
     }
 
-    const { email, userName } = data
+    const { email } = data
+    const user = signInUserData.find((u) => u.email === email)
 
-    const emailUsed = signInUserData.some((user) => user.email === email)
-    const newUser = {
-        avatar: '/img/avatars/thumb-1.jpg',
-        userName,
-        email,
-        authority: ['admin', 'user'],
-    }
-
-    return new Promise(function (resolve) {
-        setTimeout(function () {
-            if (emailUsed) {
-                resolve([400, { message: 'User already exist!' }])
-            }
-
-            resolve([
-                201,
-                {
-                    user: newUser,
-                    token: 'wVYrxaeNa9OxdnULvde1Au5m5w63',
+    if (user) {
+        return [
+            200,
+            {
+                accessToken: 'mock-access-token',
+                refreshToken: 'mock-refresh-token',
+                sessionId: 'mock-session-id',
+                user: {
+                    id: user.id,
+                    email: user.email,
+                    firstName: user.accountUserName || 'Admin',
+                    lastName: '',
+                    role: user.authority.includes('admin') ? 'ADMIN' : 'USER',
                 },
-            ])
-        }, 800)
-    })
+            },
+        ]
+    }
+
+    return [400, { message: 'Invalid OTP' }]
 })
 
-mock.onPost(`/reset-password`).reply(() => {
+// Mock Profile (Restore session on refresh)
+mock.onGet(/\/auth\/profile/).reply(() => {
+    const user = signInUserData[0]
+    return [
+        200,
+        {
+            user: {
+                id: user.id,
+                email: user.email,
+                firstName: user.accountUserName || 'Admin',
+                lastName: '',
+                role: user.authority.includes('admin') ? 'ADMIN' : 'USER',
+            },
+        },
+    ]
+})
+
+mock.onPost(/\/auth\/reset-password/).reply(() => {
     return [200, true]
 })
 
-mock.onPost(`/forgot-password`).reply(() => {
+mock.onPost(/\/auth\/forgot-password/).reply(() => {
     return [200, true]
 })
 
-mock.onPost(`/sign-out`).reply(() => {
+mock.onPost(/\/auth\/logout/).reply(() => {
     return [200, true]
 })

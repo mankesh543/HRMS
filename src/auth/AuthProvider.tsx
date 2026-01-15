@@ -164,8 +164,30 @@ function AuthProvider({ children }: AuthProviderProps) {
         payload: SignInPayload,
     ): Promise<AuthResponse> => {
         try {
-            const resp = await apiLogin(payload)
+            // Auto-login for Mock mode (Bypass OTP screen & Fix Race Condition)
+            if (appConfig.enableMock) {
+                const resp = await apiVerifyLoginOtp({
+                    email: payload.email,
+                    otp: '000000',
+                })
 
+                if (resp.user?.authority && resp.user.authority.length > 0) {
+                    setToken(resp.accessToken)
+                    setAuthenticated(true)
+                    setAuthStep('AUTHENTICATED')
+                    setLocalUser(resp.user)
+                    setUser(resp.user)
+                    setSessionSignedIn(true)
+
+                    setTimeout(() => {
+                        redirectAfterLogin()
+                    }, 100)
+
+                    return { success: true }
+                }
+            }
+
+            const resp = await apiLogin(payload)
             setCurrentEmail(payload.email)
             setAuthStep('OTP_LOGIN')
 

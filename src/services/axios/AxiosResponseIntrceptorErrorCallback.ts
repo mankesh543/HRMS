@@ -18,6 +18,11 @@ const AxiosResponseIntrceptorErrorCallback = (
 
     // Token expired / invalid / session timeout
     if (unauthorizedCode.includes(status)) {
+        // 💡 In mock mode, don't force logout on 401 since we might be hitting real endpoints with fake tokens
+        if (appConfig.enableMock) {
+            console.warn('Mock mode: Unauthorized error ignored to prevent login loop.')
+            return
+        }
         forceLogout()
         return
     }

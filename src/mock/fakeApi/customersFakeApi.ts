@@ -6,7 +6,7 @@ import { mock } from '../MockAdapter'
 import { userDetailData } from '../data/usersData'
 import { customerActivityLog } from '../data/logData'
 
-mock.onGet(`/api/customers`).reply((config) => {
+mock.onGet(/^\/customers$/).reply((config) => {
     const { pageIndex, pageSize, sort, query } = config.params
 
     const { order, key } = sort
@@ -48,18 +48,13 @@ mock.onGet(`/api/customers`).reply((config) => {
     })
 })
 
-mock.onGet(new RegExp(`/api/customers/*`)).reply(function (config) {
+mock.onGet(/^\/customers\//).reply(function (config) {
     const id = config.url?.split('/')[2]
-
     const user = userDetailData.find((user) => user.id === id)
-
-    if (!user) {
-        return [404, {}]
-    }
-
+    if (!user) return [404, {}]
     return [200, user]
 })
 
-mock.onGet(new RegExp(`/api/customer/log`)).reply(() => {
+mock.onGet(/^\/customer\/log/).reply(() => {
     return [200, customerActivityLog]
 })

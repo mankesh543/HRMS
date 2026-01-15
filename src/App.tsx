@@ -5,11 +5,23 @@ import Views from '@/views'
 import appConfig from './configs/app.config'
 import './locales'
 
-if (appConfig.enableMock) {
-    import('./mock')
-}
+import { useState, useEffect } from 'react'
 
 function App() {
+    const [mockReady, setMockReady] = useState(!appConfig.enableMock)
+
+    useEffect(() => {
+        if (appConfig.enableMock) {
+            import('./mock').then(() => {
+                setMockReady(true)
+            })
+        }
+    }, [])
+
+    if (!mockReady) {
+        return null // or a loading spinner
+    }
+
     return (
         <Theme>
             <AuthProvider>
