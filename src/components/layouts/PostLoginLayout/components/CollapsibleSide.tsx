@@ -7,6 +7,7 @@ import Search from '@/components/template/Search'
 import Notification from '@/components/template/Notification'
 import UserProfileDropdown from '@/components//template/UserProfileDropdown'
 import SidePanel from '@/components//template/SidePanel'
+import ShareApp from '@/components/template/ShareApp'
 import LayoutBase from '@/components//template/LayoutBase'
 import useResponsive from '@/utils/hooks/useResponsive'
 import { LAYOUT_COLLAPSIBLE_SIDE } from '@/constants/theme.constant'
@@ -36,6 +37,7 @@ const CollapsibleSide = ({ children }: CommonProps) => {
                             <>
                                 {/* <LanguageSelector /> */}
                                 <Notification />
+                                <ShareApp />
                                 <SidePanel />
                                 <UserProfileDropdown hoverable={false} />
                             </>
