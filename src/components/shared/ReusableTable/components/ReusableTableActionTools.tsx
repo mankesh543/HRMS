@@ -12,6 +12,8 @@ import ReusableTableTableFilter from './ReusableTableTableFilter'
 // import { PiTextColumnsThin } from 'react-icons/pi'
 import Dropdown from '@/components/ui/Dropdown'
 import Drawer from '@/components/ui/Drawer'
+import { GoMultiSelect } from "react-icons/go";
+
 
 import { TbCloudDownload, TbCloudUpload, TbMenu2 } from 'react-icons/tb'
 
@@ -75,7 +77,7 @@ const ReusableTableActionTools = ({
                 <Dropdown
                     trigger="click"
                     title="Bulk Action"
-                    renderTitle={<Button variant="default">Bulk Action</Button>}
+                    renderTitle={<Button variant="default" icon={<GoMultiSelect/>}>Bulk Action</Button>}
                 >
                     <Dropdown.Item onClick={() => { }}>Select All</Dropdown.Item>
 
