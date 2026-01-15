@@ -1,29 +1,73 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
-import appConfig from '@/configs/app.config'
 import type { User } from '@/@types/auth'
 
 /* =========================================================
-   Types – Backend driven (NestJS friendly)
+   Types – Backend driven (NestJS + OTP + IP Validation)
 ========================================================= */
 
+// Registration Step 1: Submit registration details
+export type RegisterPayload = {
+    email: string
+    password: string
+    firstName: string
+    lastName: string
+    phoneNumber: string
+    otpChannel: 'EMAIL' | 'SMS'
+}
+
+export type RegisterResponse = {
+    message: string
+    email: string
+}
+
+// Registration Step 2: Verify OTP (creates user + saves trusted IP)
+export type VerifyRegistrationOtpPayload = {
+    email: string
+    otp: string
+}
+
+export type VerifyRegistrationOtpResponse = {
+    message: string
+    userId: string
+}
+
+// Login Step 1: Submit credentials
 export type LoginPayload = {
     email: string
     password: string
 }
 
 export type LoginResponse = {
-    step: 'OTP_REQUIRED'
-    tempToken: string
+    message: string
+    email: string
 }
 
-export type VerifyOtpPayload = {
+// Login Step 2: Verify login OTP + IP validation
+export type VerifyLoginOtpPayload = {
+    email: string
     otp: string
 }
 
-export type VerifyOtpResponse = {
+export type VerifyLoginOtpResponse = {
     accessToken: string
+    refreshToken: string
+    sessionId: string
     user: User
+}
+
+// Token refresh
+export type RefreshTokenPayload = {
+    refreshToken: string
+}
+
+export type RefreshTokenResponse = {
+    accessToken: string
+}
+
+// Logout
+export type LogoutPayload = {
+    sessionId: string
 }
 
 export type ForgotPasswordPayload = {
@@ -36,116 +80,137 @@ export type ResetPasswordPayload = {
 }
 
 /* =========================================================
-   Client Meta (IP + Device)
-   Backend (NestJS) can validate / override
-========================================================= */
-
-const getClientMeta = () => ({
-    ip: window.location.hostname,
-    userAgent: navigator.userAgent,
-})
-
-/* =========================================================
-   MOCK DATA (DEV ONLY – SAFE)
-========================================================= */
-
-const mockUser: User = {
-    userId: '1',
-    email: 'admin-01@Investation Team.com',
-    authority: ['USER', 'ADMIN'],
-}
-
-/* =========================================================
-   AUTH APIs
+   AUTH APIs - REGISTRATION FLOW (2-STEP)
 ========================================================= */
 
 /**
- * STEP 1: Email + Password
+ * REGISTRATION STEP 1: Submit registration details
+ * Backend sends OTP but does NOT create user yet
+ */
+export const apiRegister = async (
+    data: RegisterPayload,
+): Promise<RegisterResponse> => {
+    return ApiService.fetchDataWithAxios<RegisterResponse>({
+        url: endpointConfig.signUp,
+        method: 'post',
+        data,
+    })
+}
+
+/**
+ * REGISTRATION STEP 2: Verify OTP & Create User
+ * This creates the user and saves the current IP as trusted IP
+ */
+export const apiVerifyRegistrationOtp = async (
+    data: VerifyRegistrationOtpPayload,
+): Promise<VerifyRegistrationOtpResponse> => {
+    return ApiService.fetchDataWithAxios<VerifyRegistrationOtpResponse>({
+        url: endpointConfig.verifyOtp,
+        method: 'post',
+        data,
+    })
+}
+
+/* =========================================================
+   AUTH APIs - LOGIN FLOW (2-STEP + IP VALIDATION)
+========================================================= */
+
+/**
+ * LOGIN STEP 1: Submit email + password
+ * Backend validates credentials and sends login OTP
  */
 export const apiLogin = async (
     data: LoginPayload,
 ): Promise<LoginResponse> => {
-    if (appConfig.enableMock) {
-        await new Promise((r) => setTimeout(r, 500))
-        return {
-            step: 'OTP_REQUIRED',
-            tempToken: 'mock-temp-token',
-        }
-    }
-
     return ApiService.fetchDataWithAxios<LoginResponse>({
         url: endpointConfig.signIn,
         method: 'post',
-        data: {
-            ...data,
-            meta: getClientMeta(),
-        },
+        data,
     })
 }
 
 /**
- * STEP 2: OTP Verification
+ * LOGIN STEP 2: Verify login OTP + IP validation
+ * Backend checks OTP AND validates that current IP matches trusted IP
+ * Returns tokens and session only if IP matches
  */
-export const apiVerifyOtp = async (
-    data: VerifyOtpPayload,
-    tempToken: string,
-): Promise<VerifyOtpResponse> => {
-    if (appConfig.enableMock) {
-        await new Promise((r) => setTimeout(r, 500))
-
-        if (data.otp !== '123456') {
-            throw new Error('Invalid OTP')
-        }
-
-        return {
-            accessToken: 'mock-access-token',
-            user: mockUser,
-        }
-    }
-
-    return ApiService.fetchDataWithAxios<VerifyOtpResponse>({
-        url: endpointConfig.verifyOtp,
+export const apiVerifyLoginOtp = async (
+    data: VerifyLoginOtpPayload,
+): Promise<VerifyLoginOtpResponse> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.verifyLogin,
         method: 'post',
-        data: {
-            ...data,
-            meta: getClientMeta(),
+        data,
+    })
+
+    const payload = response.data || response
+
+    // Map backend response to frontend User type
+    const role = payload.user.role === 'EMPLOYEE' ? 'USER' : payload.user.role
+    return {
+        ...payload,
+        user: {
+            userId: payload.user.id,
+            email: payload.user.email,
+            userName: `${payload.user.firstName || ''} ${payload.user.lastName || ''}`.trim(),
+            authority: role ? [role] : [],
+            avatar: '',
         },
-        headers: {
-            Authorization: `Bearer ${tempToken}`,
-        },
+    }
+}
+
+/* =========================================================
+   TOKEN & SESSION MANAGEMENT
+========================================================= */
+
+/**
+ * Refresh access token using refresh token
+ */
+export const apiRefreshToken = async (
+    data: RefreshTokenPayload,
+): Promise<RefreshTokenResponse> => {
+    return ApiService.fetchDataWithAxios<RefreshTokenResponse>({
+        url: endpointConfig.refreshToken,
+        method: 'post',
+        data,
     })
 }
 
 /**
- * Restore session (page refresh)
+ * Get current user profile (restore session on refresh)
  */
 export const apiMe = async (): Promise<User> => {
-    if (appConfig.enableMock) {
-        await new Promise((r) => setTimeout(r, 300))
-        return mockUser
-    }
-
-    return ApiService.fetchDataWithAxios<User>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.me,
         method: 'get',
     })
+
+    const payload = response.data || response
+
+    // Map backend user to frontend User type
+    const role = payload.role === 'EMPLOYEE' ? 'USER' : payload.role
+    return {
+        userId: payload.id,
+        email: payload.email,
+        userName: `${payload.firstName || ''} ${payload.lastName || ''}`.trim(),
+        authority: role ? [role] : [],
+        avatar: '',
+    }
 }
 
 /**
- * Logout
+ * Logout - requires sessionId
  */
-export const apiLogout = async (): Promise<void> => {
-    if (appConfig.enableMock) return
-
+export const apiLogout = async (data: LogoutPayload): Promise<void> => {
     return ApiService.fetchDataWithAxios({
         url: endpointConfig.signOut,
         method: 'post',
+        data,
     })
 }
 
 /* =========================================================
-   PASSWORD RECOVERY (Nest will handle later)
-   UI-safe placeholders (NO Firebase)
+   PASSWORD RECOVERY
 ========================================================= */
 
 /**
@@ -154,11 +219,6 @@ export const apiLogout = async (): Promise<void> => {
 export const apiForgotPassword = async <T = boolean>(
     data: ForgotPasswordPayload,
 ): Promise<T> => {
-    if (appConfig.enableMock) {
-        await new Promise((r) => setTimeout(r, 400))
-        return true as T
-    }
-
     return ApiService.fetchDataWithAxios<T>({
         url: endpointConfig.forgotPassword,
         method: 'post',
@@ -172,11 +232,6 @@ export const apiForgotPassword = async <T = boolean>(
 export const apiResetPassword = async <T = boolean>(
     data: ResetPasswordPayload,
 ): Promise<T> => {
-    if (appConfig.enableMock) {
-        await new Promise((r) => setTimeout(r, 400))
-        return true as T
-    }
-
     return ApiService.fetchDataWithAxios<T>({
         url: endpointConfig.resetPassword,
         method: 'post',

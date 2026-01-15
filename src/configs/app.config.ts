@@ -9,12 +9,12 @@ export type AppConfig = {
 }
 
 const appConfig: AppConfig = {
-    apiPrefix: '/api',
+    apiPrefix: import.meta.env.VITE_API_BASE_URL + '/api/v1' || 'http://localhost:3000/api/v1',
     authenticatedEntryPath: '/dashboards/ecommerce',
     unAuthenticatedEntryPath: '/sign-in',
     locale: 'en',
-    accessTokenPersistStrategy: 'localStorage',
-    enableMock: true,
+    accessTokenPersistStrategy: (import.meta.env.VITE_ACCESS_TOKEN_PERSIST_STRATEGY as 'localStorage' | 'sessionStorage' | 'cookies') || 'localStorage',
+    enableMock: true, // Enabled for Hybrid mode (Mock Dashboards + Real Auth)
     activeNavTranslation: true,
 }
 

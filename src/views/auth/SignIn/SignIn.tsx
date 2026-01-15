@@ -36,12 +36,12 @@ export const SignInBase = ({
 
             <div className="mb-10 text-center">
                 <h2 className="mb-2">
-                    {authStep === 'OTP'
+                    {authStep === 'OTP_LOGIN'
                         ? 'Verify OTP'
                         : 'Welcome back!'}
                 </h2>
                 <p className="font-semibold heading-text">
-                    {authStep === 'OTP'
+                    {authStep === 'OTP_LOGIN'
                         ? 'Please enter the OTP sent to you'
                         : 'Please enter your credentials to sign in!'}
                 </p>
@@ -73,7 +73,7 @@ export const SignInBase = ({
             )}
 
             {/* STEP 2: OTP */}
-            {authStep === 'OTP' && (
+            {authStep === 'OTP_LOGIN' && (
                 <OtpForm
                     disableSubmit={disableSubmit}
                     setMessage={setMessage}

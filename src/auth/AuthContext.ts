@@ -3,15 +3,25 @@ import type { User } from '@/@types/auth'
 
 /**
  * Auth steps for multi-factor authentication
- * LOGIN  -> email + password
- * OTP    -> otp verification
- * AUTH   -> fully authenticated
+ * LOGIN             -> email + password (login or registration)
+ * OTP_REGISTRATION  -> OTP verification for registration
+ * OTP_LOGIN         -> OTP verification for login
+ * AUTHENTICATED     -> fully authenticated
  */
-export type AuthStep = 'LOGIN' | 'OTP' | 'AUTHENTICATED'
+export type AuthStep = 'LOGIN' | 'OTP_REGISTRATION' | 'OTP_LOGIN' | 'AUTHENTICATED'
 
 export type SignInPayload = {
     email: string
     password: string
+}
+
+export type SignUpPayload = {
+    email: string
+    password: string
+    firstName: string
+    lastName: string
+    phoneNumber: string
+    otpChannel: 'EMAIL' | 'SMS'
 }
 
 export type VerifyOtpPayload = {
@@ -27,17 +37,31 @@ export type AuthContextType = {
     authenticated: boolean
     authStep: AuthStep
     user: User | null
+    currentEmail: string | null
 
     /**
-     * Step 1: email + password
-     * Backend decides if OTP is required
+     * Registration Step 1: Submit registration details
+     * Backend sends OTP but does NOT create user yet
+     */
+    signUp: (payload: SignUpPayload) => Promise<AuthResponse>
+
+    /**
+     * Registration Step 2: Verify OTP
+     * Creates user and saves trusted IP
+     */
+    verifyRegistrationOtp: (payload: VerifyOtpPayload) => Promise<AuthResponse>
+
+    /**
+     * Login Step 1: email + password
+     * Backend validates credentials and sends login OTP
      */
     signIn: (payload: SignInPayload) => Promise<AuthResponse>
 
     /**
-     * Step 2: OTP verification
+     * Login Step 2: OTP verification + IP validation
+     * Backend checks OTP AND validates IP matches trusted IP
      */
-    verifyOtp: (payload: VerifyOtpPayload) => Promise<AuthResponse>
+    verifyLoginOtp: (payload: VerifyOtpPayload) => Promise<AuthResponse>
 
     /**
      * Logout user
@@ -56,10 +80,13 @@ const AuthContext = createContext<AuthContextType>({
     authenticated: false,
     authStep: 'LOGIN',
     user: null,
+    currentEmail: null,
 
+    signUp: defaultAsyncHandler,
+    verifyRegistrationOtp: defaultAsyncHandler,
     signIn: defaultAsyncHandler,
-    verifyOtp: defaultAsyncHandler,
-    signOut: () => {},
+    verifyLoginOtp: defaultAsyncHandler,
+    signOut: () => { },
 })
 
 export default AuthContext

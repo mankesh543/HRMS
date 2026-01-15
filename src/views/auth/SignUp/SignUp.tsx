@@ -4,6 +4,8 @@ import SignUpForm from './components/SignUpForm'
 import ActionLink from '@/components/shared/ActionLink'
 import useTimeOutMessage from '@/utils/hooks/useTimeOutMessage'
 import { useThemeStore } from '@/store/themeStore'
+import useAuth from '@/auth/useAuth'
+import OtpForm from '@/views/auth/SignIn/components/OtpForm' // Reusing the unified OTP form
 
 type SignUpProps = {
     disableSubmit?: boolean
@@ -18,6 +20,8 @@ export const SignUpBase = ({
 
     const mode = useThemeStore((state) => state.mode)
 
+    const { authStep } = useAuth()
+
     return (
         <>
             <div className="mb-8">
@@ -29,9 +33,13 @@ export const SignUpBase = ({
                 />
             </div>
             <div className="mb-8">
-                <h3 className="mb-1">Sign Up</h3>
+                <h3 className="mb-1">
+                    {authStep === 'OTP_REGISTRATION' ? 'Verify OTP' : 'Sign Up'}
+                </h3>
                 <p className="font-semibold heading-text">
-                    And lets get started with your free trial
+                    {authStep === 'OTP_REGISTRATION'
+                        ? 'Please enter the OTP sent to your email/phone'
+                        : 'And lets get started with your free trial'}
                 </p>
             </div>
             {message && (
@@ -39,19 +47,29 @@ export const SignUpBase = ({
                     <span className="break-all">{message}</span>
                 </Alert>
             )}
-            <SignUpForm disableSubmit={disableSubmit} setMessage={setMessage} />
-            <div>
-                <div className="mt-6 text-center">
-                    <span>Already have an account? </span>
-                    <ActionLink
-                        to={signInUrl}
-                        className="heading-text font-bold"
-                        themeColor={false}
-                    >
-                        Sign in
-                    </ActionLink>
+
+            {authStep === 'LOGIN' && (
+                <SignUpForm disableSubmit={disableSubmit} setMessage={setMessage} />
+            )}
+
+            {authStep === 'OTP_REGISTRATION' && (
+                <OtpForm disableSubmit={disableSubmit} setMessage={setMessage} />
+            )}
+
+            {authStep === 'LOGIN' && (
+                <div>
+                    <div className="mt-6 text-center">
+                        <span>Already have an account? </span>
+                        <ActionLink
+                            to={signInUrl}
+                            className="heading-text font-bold"
+                            themeColor={false}
+                        >
+                            Sign in
+                        </ActionLink>
+                    </div>
                 </div>
-            </div>
+            )}
         </>
     )
 }

@@ -11,27 +11,25 @@ export const clientGroupFormConfig = {
     title: 'Create Client Group',
     submitLabel: 'Create Client Group',
     fields: [
-        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1 },
-        { name: 'code', label: 'Group Code', type: 'text', colSpan: 1 },
+        // { name: 'groupNo', label: 'Group No', type: 'text', colSpan: 1 },
+        { name: 'groupName', label: 'Group Name', type: 'text', colSpan: 1 },
+        { name: 'groupCode', label: 'Group Code', type: 'text', colSpan: 1 },
         {
             name: 'country',
             label: 'Country',
             type: 'select',
             colSpan: 1,
             loadOptions: 'country',
-        },
-        {
-            name: 'status',
-            label: 'Status ',
-            type: 'select',
-            colSpan: 1,
             options: [
-                { label: 'Active', value: 'active' },
-                { label: 'Inactive', value: 'inactive' },
+                { label: 'India', value: 'india' },
+                { label: 'United States', value: 'us' },
+                { label: 'United Kingdom', value: 'uk' },
+                { label: 'Canada', value: 'canada' },
+                { label: 'Australia', value: 'australia' },
             ],
         },
         {
-            name: 'note',
+            name: 'remark',
             label: 'Remark',
             type: 'textarea',
             colSpan: 2,
@@ -39,11 +37,11 @@ export const clientGroupFormConfig = {
         },
     ] as FormFieldConfig[],
     validationSchema: z.object({
-        name: z.string().min(1),
-        code: z.string().min(1),
-        country: z.string().min(1),
-        status: z.string(),
-        note: z.string().optional(),
+        groupNo: z.string().min(1, 'Group No is required'),
+        groupName: z.string().min(1, 'Group Name is required'),
+        groupCode: z.string().min(1, 'Group Code is required'),
+        country: z.string().min(1, 'Country is required'),
+        remark: z.string().optional(),
     }),
 }
 
