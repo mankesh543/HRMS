@@ -7,15 +7,15 @@ import {
 } from '../data/chatData'
 import { userDetailData } from '../data/usersData'
 
-mock.onGet(`/api/chats`).reply(() => {
+mock.onGet(/\/chats/).reply(() => {
     return [200, chatList]
 })
 
-mock.onGet(`/api/conversation`).reply(() => {
+mock.onGet(/\/conversation$/).reply(() => {
     return [200, chatList]
 })
 
-mock.onGet(new RegExp(`/api/conversation*`)).reply((config) => {
+mock.onGet(/\/conversation\//).reply((config) => {
     const urlSegment = config.url?.split('/')
     const id = urlSegment?.[(urlSegment?.length || 0) - 1]
     const conversation = conversationList.find(
@@ -29,7 +29,7 @@ mock.onGet(new RegExp(`/api/conversation*`)).reply((config) => {
     return [200, conversation]
 })
 
-mock.onGet(`/api/contacts`).reply(() => {
+mock.onGet(/\/contacts$/).reply(() => {
     const contactsId = ['4', '8', '6', '3', '2', '9']
     const contacts = userDetailData.filter(
         (user) => !contactsId.includes(user.id),
@@ -37,7 +37,7 @@ mock.onGet(`/api/contacts`).reply(() => {
     return [200, contacts]
 })
 
-mock.onGet(new RegExp(`/api/contacts*`)).reply((config) => {
+mock.onGet(/\/contacts\//).reply((config) => {
     const urlSegment = config.url?.split('/')
     const id = urlSegment?.[(urlSegment?.length || 0) - 1]
 

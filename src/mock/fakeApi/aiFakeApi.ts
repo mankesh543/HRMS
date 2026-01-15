@@ -3,11 +3,11 @@ import { chatHistoryData, imageData, generatedImageData } from '../data/aiData'
 import uniqueId from 'lodash/uniqueId'
 import dayjs from 'dayjs'
 
-mock.onGet(`/api/ai/chat/history`).reply(() => {
+mock.onGet(/\/ai\/chat\/history/).reply(() => {
     return [200, chatHistoryData]
 })
 
-mock.onPost(`/api/ai/chat`).reply((config) => {
+mock.onPost(/\/ai\/chat/).reply((config) => {
     const { prompt } = JSON.parse(config.data as string) as { prompt: string }
 
     const userPrompt = prompt.toLocaleLowerCase()
@@ -27,7 +27,7 @@ mock.onPost(`/api/ai/chat`).reply((config) => {
 
     let content =
         responseContents.regular[
-            Math.floor(Math.random() * responseContents.regular.length)
+        Math.floor(Math.random() * responseContents.regular.length)
         ]
 
     if (userPrompt.includes('title')) {
@@ -63,7 +63,7 @@ mock.onPost(`/api/ai/chat`).reply((config) => {
     })
 })
 
-mock.onGet(`/api/ai/images`).reply((config) => {
+mock.onGet(/\/ai\/images/).reply((config) => {
     const { index, itemCount = 4 } = config.params
 
     let loadable = true
@@ -81,7 +81,7 @@ mock.onGet(`/api/ai/images`).reply((config) => {
     return [200, response]
 })
 
-mock.onPost(`/api/ai/images`).reply((config) => {
+mock.onPost(/\/ai\/images/).reply((config) => {
     const { prompt } = JSON.parse(config.data as string) as { prompt: string }
 
     const imageSet = generatedImageData[

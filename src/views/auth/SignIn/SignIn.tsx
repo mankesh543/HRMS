@@ -84,14 +84,14 @@ export const SignInBase = ({
             {authStep === 'LOGIN' && (
                 <div>
                     <div className="mt-6 text-center">
-                        <span>{`Don't have an account yet?`} </span>
+                        {/* <span>{`Don't have an account yet?`} </span>
                         <ActionLink
                             to={signUpUrl}
                             className="heading-text font-bold"
                             themeColor={false}
                         >
                             Contact Admin
-                        </ActionLink>
+                        </ActionLink> */}
                     </div>
                 </div>
             )}

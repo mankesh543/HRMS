@@ -1,7 +1,7 @@
 import { mock } from '../MockAdapter'
 import { mailData } from '../data/mailData'
 
-mock.onGet(`/api/mails`).reply((config) => {
+mock.onGet(/\/mails$/).reply((config) => {
     const { category, label } = config.params
     let response = mailData
 
@@ -16,7 +16,7 @@ mock.onGet(`/api/mails`).reply((config) => {
     return [200, response]
 })
 
-mock.onGet(new RegExp(`/api/mails/*`)).reply(function (config) {
+mock.onGet(/\/mails\//).reply(function (config) {
     const urlSegment = config.url?.split('/')
     const id = urlSegment?.[(urlSegment?.length || 0) - 1]
     const mail = mailData.find((mail) => mail.id === id)
