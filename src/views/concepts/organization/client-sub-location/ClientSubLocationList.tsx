@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { clientSubLocationColumns } from './columns'
 import type { ClientSubLocationRow } from './columns'
-import { CLIENT_SUB_LOCATION_ROUTES } from '@/constants/route.constant'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 const ClientSubLocationList = () => {
     const navigate = useNavigate()
@@ -13,9 +13,9 @@ const ClientSubLocationList = () => {
         () =>
             clientSubLocationColumns({
                 onEdit: (row: ClientSubLocationRow) =>
-                    navigate(CLIENT_SUB_LOCATION_ROUTES.edit(row.id)),
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/edit/${row.id}`),
                 onView: (row: ClientSubLocationRow) =>
-                    navigate(CLIENT_SUB_LOCATION_ROUTES.view(row.id)),
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/view/${row.id}`),
             }),
         [navigate],
     )
@@ -37,9 +37,9 @@ const ClientSubLocationList = () => {
 
     return (
         <ReusableTable
-            title="Client Sub Location"
+            title="SubLocation"
             columns={filteredColumns}
-            onAddNew={() => navigate(CLIENT_SUB_LOCATION_ROUTES.create)}
+            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/create`)}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

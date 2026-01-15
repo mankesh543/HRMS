@@ -3,11 +3,13 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 type FormMode = 'create' | 'view' | 'edit'
 
 const GroupFormPage = () => {
-    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
+    const { id } = useParams<{ id?: string }>()  
+    const location = useLocation()                
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -15,7 +17,12 @@ const GroupFormPage = () => {
         {}
     )
 
-    const formMode: FormMode = mode ?? 'create'
+    const formMode: FormMode = location.pathname.includes('/edit/')
+        ? 'edit'
+        : location.pathname.includes('/view/')
+        ? 'view'
+        : 'create'
+
     const groupConfig = FORM_CONFIG_MAP.group
 
     /* ================= FETCH ================= */
@@ -25,7 +32,6 @@ const GroupFormPage = () => {
 
         setLoading(true)
 
-        // TODO: API
         setTimeout(() => {
             setDefaultValues({
                 name: 'Admin Group',
@@ -50,10 +56,12 @@ const GroupFormPage = () => {
             console.log('Update group', id, values)
         }
 
-        navigate('/concepts/groups')
+        navigate(`${CONCEPTS_PREFIX_PATH}/groups`)
     }
 
-    const pageTitle = "Group"
+    /* ================= TITLE ================= */
+    // ❗ title static
+    const pageTitle = 'Group'
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>

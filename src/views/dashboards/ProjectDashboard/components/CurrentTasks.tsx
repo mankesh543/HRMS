@@ -53,7 +53,7 @@ const CurrentTasks = ({ data, title ,endpoint}: CurrentTasksProps) => {
         <Card>
             <div className="flex items-center justify-between">
                 <h4>{title}</h4>
-                <Link to="/concepts/projects/tasks">
+                <Link to={`${endpoint}/create`}>
                     <Button asElement="div" size="sm">
                         Add tasks
                     </Button>

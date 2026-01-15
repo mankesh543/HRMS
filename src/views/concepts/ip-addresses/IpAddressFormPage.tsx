@@ -1,23 +1,27 @@
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 type FormMode = 'create' | 'view' | 'edit'
 
-// type RouteParams = {
-//     id?: string
-// }
-
 const IpAddressFormPage = () => {
-    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
+    const { id } = useParams<{ id?: string }>()   // ✅ mode hata diya
+    const location = useLocation()                // ✅ add
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
     const [defaultValues, setDefaultValues] = useState<Record<string, any>>({})
 
-    const formMode: FormMode = mode ?? 'create'
+    // ✅ mode URL se detect
+    const formMode: FormMode = location.pathname.includes('/edit/')
+        ? 'edit'
+        : location.pathname.includes('/view/')
+        ? 'view'
+        : 'create'
+
     const config = FORM_CONFIG_MAP.ipAddress
 
     /* ================= FETCH (VIEW / EDIT) ================= */
@@ -26,7 +30,6 @@ const IpAddressFormPage = () => {
         if (formMode !== 'create' && id) {
             setLoading(true)
 
-            // 🔴 Replace with real API
             setTimeout(() => {
                 setDefaultValues({
                     ip: '192.168.1.1',
@@ -54,17 +57,15 @@ const IpAddressFormPage = () => {
                 console.log('UPDATE IP ADDRESS', id, values)
             }
 
-            navigate('/concepts/ip-addresses')
+            navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses`)
         } finally {
             setLoading(false)
         }
     }
 
     /* ================= TITLE ================= */
-
-    const title = "IP Address"
-
-    /* ================= RENDER ================= */
+    // ❗ title static
+    const title = 'IP Address'
 
     return (
         <StandardFormLayout title={title} mode={formMode}>

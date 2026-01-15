@@ -7,10 +7,7 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 type FormMode = 'create' | 'view' | 'edit'
 
 const TaskFormPage = () => {
-    const { mode, id } = useParams<{
-        mode: FormMode
-        id?: string
-    }>()
+    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -21,26 +18,22 @@ const TaskFormPage = () => {
     const formMode: FormMode = mode ?? 'create'
     const taskConfig = FORM_CONFIG_MAP.task
 
-    /* ================= FETCH ================= */
+    /* ================= FETCH (VIEW / EDIT) ================= */
 
     useEffect(() => {
         if (formMode === 'create' || !id) return
 
         setLoading(true)
 
-        // TODO: replace with real API
+        // TODO: replace with API
         setTimeout(() => {
             setDefaultValues({
-                taskNo: 'T-110011',
-                taskTitle: 'Initial Task Setup',
-                createdBy: 'Admin',
-                assignedTo: 'User A',
-                workingBy: 'User B',
+                assignedTo: 'user_1',
+                taskTitle: 'Sample Task',
+                deadline: new Date().toISOString().split('T')[0],
                 priority: 'medium',
-                taskStatus: 'open',
-                project: 'HRMS',
-                additionalNote: 'Initial task note',
-                remark: '',
+                project: 'project_1',
+                remark: 'Sample remark for the task.',
             })
             setLoading(false)
         }, 300)
@@ -59,22 +52,21 @@ const TaskFormPage = () => {
             console.log('Update task', id, values)
         }
 
-        // after submit → back to dashboard / task list
-        navigate('/dashboard/project')
+        navigate('/dashboards/project')
     }
 
     /* ================= TITLE ================= */
 
     const pageTitle = "Task"
 
+    /* ================= RENDER ================= */
+
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={taskConfig.fields}
                 validationSchema={
-                    formMode === 'view'
-                        ? undefined
-                        : taskConfig.validationSchema
+                    formMode === 'view' ? undefined : taskConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={

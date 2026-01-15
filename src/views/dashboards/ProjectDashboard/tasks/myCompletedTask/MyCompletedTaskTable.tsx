@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
-import { TASK_ROUTES } from '@/constants/route.constant'
+import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 
 const MyCompletedTaskTable = () => {
     const navigate = useNavigate()
@@ -12,8 +12,8 @@ const MyCompletedTaskTable = () => {
     const allColumns = useMemo(
         () =>
             taskColumns({
-                onEdit: (row: TaskRow) => navigate(TASK_ROUTES.edit(row.id)),
-                onView: (row: TaskRow) => navigate(TASK_ROUTES.view(row.id)),
+                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/edit/${row.id}`),
+                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/view/${row.id}`),
             }),
         [navigate],
     )
@@ -37,7 +37,7 @@ const MyCompletedTaskTable = () => {
         <ReusableTable
             title="My Completed Tasks"
             columns={filteredColumns}
-            onAddNew={() => navigate(TASK_ROUTES.create)}
+            onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/create`)}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

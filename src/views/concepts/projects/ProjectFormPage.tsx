@@ -3,11 +3,13 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 type FormMode = 'create' | 'view' | 'edit'
 
 const ProjectFormPage = () => {
-    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
+    const { id } = useParams<{ id?: string }>()     // ✅ mode hata diya
+    const location = useLocation()                  // ✅ add
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -15,7 +17,13 @@ const ProjectFormPage = () => {
         {}
     )
 
-    const formMode: FormMode = mode ?? 'create'
+    // ✅ mode URL se detect
+    const formMode: FormMode = location.pathname.includes('/edit/')
+        ? 'edit'
+        : location.pathname.includes('/view/')
+        ? 'view'
+        : 'create'
+
     const projectConfig = FORM_CONFIG_MAP.project
 
     /* ================= FETCH (VIEW / EDIT) ================= */
@@ -25,7 +33,6 @@ const ProjectFormPage = () => {
 
         setLoading(true)
 
-        // TODO: replace with API
         setTimeout(() => {
             setDefaultValues({
                 name: 'HRMS Revamp',
@@ -50,14 +57,12 @@ const ProjectFormPage = () => {
             console.log('Update project', id, values)
         }
 
-        navigate('/concepts/projects')
+        navigate(`${CONCEPTS_PREFIX_PATH}/projects`)
     }
 
     /* ================= TITLE ================= */
-
-    const pageTitle = "Project"
-
-    /* ================= RENDER ================= */
+    // ❗ title static
+    const pageTitle = 'Project'
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>

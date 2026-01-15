@@ -5,6 +5,7 @@ import { Form, FormItem } from '@/components/ui/Form'
 import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import Button from '@/components/ui/Button'
+import FilePasteUpload from '../FilePasteUpload'
 import { DynamicCreateFormProps } from './types'
 
 const DynamicForm = ({
@@ -56,11 +57,11 @@ const DynamicForm = ({
                                     name={field.name}
                                     control={control}
                                     render={({ field: controllerField }) => {
+                                        // 🔹 SELECT
                                         if (field.type === 'select') {
                                             return (
                                                 <Select
                                                     options={field.options}
-                                                    {...controllerField}
                                                     value={field.options?.find(
                                                         (option) =>
                                                             option.value ===
@@ -82,6 +83,23 @@ const DynamicForm = ({
                                             )
                                         }
 
+                                        // 🔹 FILE PASTE UPLOAD (NEW)
+                                        if (field.type === 'file-paste') {
+                                            return (
+                                                <FilePasteUpload
+                                                    value={
+                                                        controllerField.value ||
+                                                        []
+                                                    }
+                                                    onChange={
+                                                        controllerField.onChange
+                                                    }
+                                                    multiple
+                                                />
+                                            )
+                                        }
+
+                                        // 🔹 INPUT / TEXTAREA
                                         return (
                                             <Input
                                                 {...controllerField}

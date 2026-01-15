@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 type FormMode = 'create' | 'view' | 'edit'
 
 const ClientCompanyFormPage = () => {
-    const { mode, id } = useParams<{
-        mode: FormMode
-        id?: string
-    }>()
+    const { id } = useParams<{ id?: string }>()   // ✅ mode hata diya
+    const location = useLocation()                // ✅ add
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -18,7 +17,13 @@ const ClientCompanyFormPage = () => {
         {}
     )
 
-    const formMode: FormMode = mode ?? 'create'
+    // ✅ mode URL se detect
+    const formMode: FormMode = location.pathname.includes('/edit/')
+        ? 'edit'
+        : location.pathname.includes('/view/')
+        ? 'view'
+        : 'create'
+
     const clientCompanyConfig = FORM_CONFIG_MAP.clientCompany
 
     /* ================= FETCH ================= */
@@ -28,7 +33,6 @@ const ClientCompanyFormPage = () => {
 
         setLoading(true)
 
-        // TODO: replace with API
         setTimeout(() => {
             setDefaultValues({
                 name: 'Acme Corp',
@@ -53,10 +57,13 @@ const ClientCompanyFormPage = () => {
             console.log('Update client company', id, values)
         }
 
-        navigate('/concepts/organization/client-company')
+        // ✅ string interpolation fix
+        navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company`)
     }
 
-    const pageTitle = "Client Company"
+    /* ================= TITLE ================= */
+    // ❗ title static
+    const pageTitle = 'Client Company'
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>

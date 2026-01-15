@@ -446,7 +446,12 @@ export const taskFormConfig = {
                 { label: 'High', value: 'high' },
             ],
         },
-        { name: 'attachment', label: 'Attachment', type: 'text', colSpan: 2 },
+        {
+            name: 'attachment',
+            label: 'Attachment',
+            type: 'file-paste',
+            colSpan: 2,
+        },
         { name: 'project', label: 'Project', type: 'select', colSpan: 1 },
         { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],

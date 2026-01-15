@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { userColumns } from './columns'
 import type { UserRow } from './columns'
-import { USER_ROUTES } from '@/constants/route.constant'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 const UsersList = () => {
     const navigate = useNavigate()
@@ -13,10 +13,10 @@ const UsersList = () => {
         () =>
             userColumns({
                 onEdit: (row: UserRow) => {
-                    navigate(USER_ROUTES.edit(row.id))
+                    navigate(`${CONCEPTS_PREFIX_PATH}/users/edit/${row.id}`)
                 },
                 onView: (row: UserRow) => {
-                    navigate(USER_ROUTES.view(row.id))
+                    navigate(`${CONCEPTS_PREFIX_PATH}/users/view/${row.id}`)
                 },
             }),
         [navigate],
@@ -39,9 +39,9 @@ const UsersList = () => {
 
     return (
         <ReusableTable
-            title="Users"
+            title="Teams"
             columns={filteredColumns}
-            onAddNew={() => navigate(USER_ROUTES.create)}
+            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/users/create`)}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

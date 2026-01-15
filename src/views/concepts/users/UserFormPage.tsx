@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
@@ -7,7 +7,8 @@ import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 type FormMode = 'create' | 'view' | 'edit'
 
 const UserFormPage = () => {
-    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
+    const { id } = useParams<{ id?: string }>()   // ✅ mode hata diya
+    const location = useLocation()                // ✅ add
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -15,7 +16,13 @@ const UserFormPage = () => {
         {}
     )
 
-    const formMode: FormMode = mode ?? 'create'
+    // ✅ mode URL se detect
+    const formMode: FormMode = location.pathname.includes('/edit/')
+        ? 'edit'
+        : location.pathname.includes('/view/')
+        ? 'view'
+        : 'create'
+
     const userConfig = FORM_CONFIG_MAP.user
 
     /* ================= FETCH (VIEW / EDIT) ================= */
@@ -25,7 +32,6 @@ const UserFormPage = () => {
 
         setLoading(true)
 
-        // TODO: replace with API
         setTimeout(() => {
             setDefaultValues({
                 name: 'John Doe',
@@ -57,17 +63,17 @@ const UserFormPage = () => {
     }
 
     /* ================= TITLE ================= */
-
-    const pageTitle = "User"
-
-    /* ================= RENDER ================= */
+    // ❗ title static
+    const pageTitle = 'Team'
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={userConfig.fields}
                 validationSchema={
-                    formMode === 'view' ? undefined : userConfig.validationSchema
+                    formMode === 'view'
+                        ? undefined
+                        : userConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={

@@ -4,16 +4,16 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
-import { TASK_ROUTES } from '@/constants/route.constant'
+import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 
-const TeamPendingTaskTable = () => {
+const ReviewMyTaskTable = () => {
     const navigate = useNavigate()
 
     const allColumns = useMemo(
         () =>
             taskColumns({
-                onEdit: (row: TaskRow) => navigate(TASK_ROUTES.edit(row.id)),
-                onView: (row: TaskRow) => navigate(TASK_ROUTES.view(row.id)),
+                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/review-my/edit/${row.id}`),
+                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/review-my/view/${row.id}`),
             }),
         [navigate],
     )
@@ -35,9 +35,9 @@ const TeamPendingTaskTable = () => {
 
     return (
         <ReusableTable
-            title="Team Pending Tasks"
+            title="Review My Tasks"
             columns={filteredColumns}
-            onAddNew={() => navigate(TASK_ROUTES.create)}
+            onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/review-my/create`)}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}
@@ -49,4 +49,4 @@ const TeamPendingTaskTable = () => {
     )
 }
 
-export default TeamPendingTaskTable
+export default ReviewMyTaskTable

@@ -3,7 +3,7 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { ipAddressesColumns } from './columns'
 import { useNavigate } from 'react-router-dom'
-import { IP_ADDRESS_ROUTES } from '@/constants/route.constant'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 const IpAddressesList = () => {
     const navigate = useNavigate()
@@ -11,8 +11,8 @@ const IpAddressesList = () => {
     const allColumns = useMemo(
         () =>
             ipAddressesColumns({
-                onEdit: (row) => navigate(IP_ADDRESS_ROUTES.edit(row.id)),
-                onView: (row) => navigate(IP_ADDRESS_ROUTES.view(row.id)),
+                onEdit: (row) => navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses/edit/${row.id}`),
+                onView: (row) => navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses/view/${row.id}`),
             }),
         [navigate],
     )
@@ -36,7 +36,7 @@ const IpAddressesList = () => {
         <ReusableTable
             title="IP Address"
             columns={filteredColumns}
-            onAddNew={() => navigate(IP_ADDRESS_ROUTES.create)}
+            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses/create`)}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

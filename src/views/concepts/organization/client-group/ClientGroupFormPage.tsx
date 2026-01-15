@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 type FormMode = 'create' | 'view' | 'edit'
 
 const ClientGroupFormPage = () => {
-    const { mode, id } = useParams<{ mode: FormMode; id?: string }>()
+    const { id } = useParams<{ id?: string }>()
+    const location = useLocation()               
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
@@ -15,7 +17,13 @@ const ClientGroupFormPage = () => {
         {}
     )
 
-    const formMode: FormMode = mode ?? 'create'
+    // ✅ mode URL se detect
+    const formMode: FormMode = location.pathname.includes('/edit/')
+        ? 'edit'
+        : location.pathname.includes('/view/')
+        ? 'view'
+        : 'create'
+
     const groupConfig = FORM_CONFIG_MAP.clientGroup
 
     /* ================= FETCH ================= */
@@ -25,7 +33,6 @@ const ClientGroupFormPage = () => {
 
         setLoading(true)
 
-        // TODO: API
         setTimeout(() => {
             setDefaultValues({
                 name: 'Enterprise Clients',
@@ -51,10 +58,13 @@ const ClientGroupFormPage = () => {
             console.log('Update client group', id, values)
         }
 
-        navigate('/concepts/organization/client-group')
+        // ✅ string interpolation fix
+        navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
     }
 
-    const pageTitle = "Client Group"
+    /* ================= TITLE ================= */
+    // ❗ title static
+    const pageTitle = 'Client Group'
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>
