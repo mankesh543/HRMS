@@ -56,11 +56,29 @@ export default defineConfig({
         ],
         share_target: {
           action: '/share-target',
-          method: 'GET',
+          method: 'POST',
+          enctype: 'multipart/form-data',
           params: {
             title: 'title',
             text: 'text',
-            url: 'url'
+            url: 'url',
+            files: [
+              {
+                name: 'shared_files',
+                accept: [
+                  'image/*',
+                  'video/*',
+                  'audio/*',
+                  '.pdf',
+                  '.txt',
+                  '.doc',
+                  '.docx',
+                  '.csv',
+                  '.xlsx',
+                  '.zip'
+                ]
+              }
+            ]
           }
         }
       },
