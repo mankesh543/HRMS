@@ -104,11 +104,21 @@ function AuthProvider({ children }: AuthProviderProps) {
                 message: resp.message || 'OTP sent to your email/phone',
             }
         } catch (error: any) {
+            const errorMessage = error?.response?.data?.message || 'Unable to register'
+
+            // Check for debug OTP in error message
+            if (errorMessage.includes('your OTP is')) {
+                setCurrentEmail(payload.email)
+                setAuthStep('OTP_REGISTRATION')
+                return {
+                    success: true,
+                    message: errorMessage
+                }
+            }
+
             return {
                 success: false,
-                message:
-                    error?.response?.data?.message ||
-                    'Unable to register',
+                message: errorMessage,
             }
         }
     }
