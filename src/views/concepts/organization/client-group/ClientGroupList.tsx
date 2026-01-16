@@ -6,7 +6,9 @@ import { clientGroupColumns } from './columns'
 import type { ClientGroupRow } from './columns'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
-import { apiGetClientGroups } from '@/services/ClientGroupService'
+import { toast, Notification } from '@/components/ui'
+import { mutate } from 'swr'
+import { apiGetClientGroups, apiUploadClientGroupsExcel } from '@/services/ClientGroupService'
 
 const ClientGroupList = () => {
     const navigate = useNavigate()
@@ -41,6 +43,28 @@ const ClientGroupList = () => {
         [allColumns, visibleColumns],
     )
 
+    const handleUpload = async (file: File) => {
+        try {
+            const response = await apiUploadClientGroupsExcel(file)
+            if (response) {
+                toast.push(
+                    <Notification title="Success" type="success">
+                        Successfully uploaded {response.success} records!
+                    </Notification>
+                )
+                // Refresh the table data without reload
+                mutate('client-groups')
+            }
+        } catch (error: any) {
+            console.error('Upload error details:', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error?.response?.data?.message || 'Upload failed'}
+                </Notification>
+            )
+        }
+    }
+
     return (
         <ReusableTable
             title="Client Group"
@@ -52,6 +76,7 @@ const ClientGroupList = () => {
             }
             fetchData={apiGetClientGroups}
             swrKey="client-groups"
+            onUpload={handleUpload}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

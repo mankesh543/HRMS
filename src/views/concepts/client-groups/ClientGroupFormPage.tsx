@@ -43,15 +43,23 @@ const ClientGroupFormPage = () => {
         const fetchClientGroup = async () => {
             setLoading(true)
             try {
-                const data = await apiGetClientGroupById(id)
+                const response: any = await apiGetClientGroupById(id)
+
+                // 💡 Nestor wrapper unwrap: Backend returns { success, message, data, path }
+                const data = response.data || response
+
+                console.log('[FORM_DEBUG] Fetched data:', data)
+
                 setDefaultValues({
-                    groupNo: data.groupNo,
-                    groupName: data.groupName,
-                    groupCode: data.groupCode,
-                    country: data.country,
+                    groupNo: data.groupNo || '',
+                    groupName: data.groupName || '',
+                    groupCode: data.groupCode || '',
+                    country: data.country || '',
+                    status: data.status || 'ACTIVE',
                     remark: data.remark || '',
                 })
             } catch (error: any) {
+                console.error('[FORM_ERROR] Failed to fetch:', error)
                 toast.push(
                     <Notification type="danger" title="Error">
                         {error?.response?.data?.message || 'Failed to fetch client group'}

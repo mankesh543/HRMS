@@ -11,6 +11,13 @@ export const clientGroupFormConfig = {
     title: 'Create Client Group',
     submitLabel: 'Create Client Group',
     fields: [
+        // {
+        //     name: 'groupNo',
+        //     label: 'Group No',
+        //     type: 'text',
+        //     colSpan: 1,
+        //     disabled: true,
+        // },
         { name: 'groupName', label: 'Group Name', type: 'text', colSpan: 1 },
         { name: 'groupCode', label: 'Group Code', type: 'text', colSpan: 1 },
         {

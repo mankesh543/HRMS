@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react'
 import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import toast from '@/components/ui/toast'
 import Notification from '@/components/ui/Notification'
-import { apiCreateClientGroup, CreateClientGroupPayload } from '@/services/ClientGroupService'
+import {
+    apiGetClientGroupById,
+    apiCreateClientGroup,
+    apiUpdateClientGroup,
+    type CreateClientGroupPayload,
+    type UpdateClientGroupPayload,
+} from '@/services/ClientGroupService'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
@@ -34,19 +40,39 @@ const ClientGroupFormPage = () => {
     useEffect(() => {
         if (formMode === 'create' || !id) return
 
-        setLoading(true)
+        const fetchClientGroup = async () => {
+            setLoading(true)
+            try {
+                const response: any = await apiGetClientGroupById(id)
 
-        setTimeout(() => {
-            setDefaultValues({
-                name: 'Enterprise Clients',
-                code: 'ENT-01',
-                country: 'India',
-                status: 'active',
-                note: 'High value clients',
-            })
-            setLoading(false)
-        }, 300)
-    }, [formMode, id])
+                // 💡 Nestor wrapper unwrap
+                const data = response.data || response
+
+                console.log('[FORM_DEBUG] Fetched data for organization module:', data)
+
+                setDefaultValues({
+                    groupNo: data.groupNo || '',
+                    groupName: data.groupName || '',
+                    groupCode: data.groupCode || '',
+                    country: data.country || '',
+                    status: data.status || 'ACTIVE',
+                    remark: data.remark || '',
+                })
+            } catch (error: any) {
+                console.error('[FORM_ERROR] Failed to fetch:', error)
+                toast.push(
+                    <Notification title={'Error'} type="danger">
+                        {error?.response?.data?.message || 'Failed to fetch client group'}
+                    </Notification>,
+                )
+                navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        fetchClientGroup()
+    }, [formMode, id, navigate])
 
     /* ================= SUBMIT ================= */
 
@@ -60,18 +86,22 @@ const ClientGroupFormPage = () => {
                         Client Group created successfully
                     </Notification>,
                 )
-                navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
             }
 
-            // Placeholder for Edit
             if (formMode === 'edit' && id) {
-                console.log('Update client group', id, values)
-                navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
+                await apiUpdateClientGroup(id, values as UpdateClientGroupPayload)
+                toast.push(
+                    <Notification title={'Success'} type="success">
+                        Client Group updated successfully
+                    </Notification>,
+                )
             }
+
+            navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
         } catch (error: any) {
             toast.push(
                 <Notification title={'Error'} type="danger">
-                    {error.message || 'Failed to create client group'}
+                    {error?.response?.data?.message || error.message || 'Operation failed'}
                 </Notification>,
             )
         } finally {

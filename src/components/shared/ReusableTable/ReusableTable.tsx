@@ -14,6 +14,8 @@ const ReusableTable = <T,>({
     actionTools,
     fetchData,
     swrKey,
+    onUpload,
+    onDownload,
 }: {
     title: string
     columns: ColumnDef<T>[]
@@ -21,6 +23,8 @@ const ReusableTable = <T,>({
     actionTools?: ReactNode
     fetchData?: any
     swrKey?: string
+    onUpload?: (file: File) => void
+    onDownload?: () => void
 }) => {
     return (
         <>
@@ -30,8 +34,14 @@ const ReusableTable = <T,>({
                         <div className="relative flex flex-row items-center justify-between gap-2">
                             <h3 className="truncate min-w-0">{title}</h3>
                             <ReusableTableActionTools
+                                title={title}
                                 onAddNew={onAddNew}
                                 actionTools={actionTools}
+                                onUpload={onUpload}
+                                onDownload={onDownload}
+                                columns={columns as any}
+                                fetchData={fetchData}
+                                swrKey={swrKey}
                             />
                         </div>
                         <ReusableTableTableTools actionTools={actionTools} />

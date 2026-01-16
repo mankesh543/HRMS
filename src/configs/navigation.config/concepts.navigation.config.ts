@@ -5,7 +5,7 @@ import {
 } from '@/constants/navigation.constant'
 import { ADMIN, USER } from '@/constants/roles.constant'
 import type { NavigationTree } from '@/@types/navigation'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { CONCEPTS_PREFIX_PATH , DASHBOARDS_PREFIX_PATH} from '@/constants/route.constant'
 
 const conceptsNavigationConfig: NavigationTree[] = [
     {
@@ -42,7 +42,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'concepts.organization.client-group',
-                       path: `${CONCEPTS_PREFIX_PATH}/organization/client-group`,
+                        path: `${CONCEPTS_PREFIX_PATH}/organization/client-group`,
                         title: 'Client Group',
                         translateKey: 'nav.conceptsOrganization.clientGroup',
                         icon: '',
@@ -93,10 +93,9 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'concepts.organization.client-sub-location',
-                         path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`,
+                        path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`,
                         title: 'SubLocation',
-                        translateKey:
-                            'nav.conceptsOrganization.SubLocation',
+                        translateKey: 'nav.conceptsOrganization.SubLocation',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
@@ -133,7 +132,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             // User Module ---------------------------------------------------------
             {
                 key: 'concepts.users',
-               path: `${CONCEPTS_PREFIX_PATH}/users`,
+                path: `${CONCEPTS_PREFIX_PATH}/users`,
                 title: 'Team',
                 translateKey: 'nav.users',
                 icon: '',
@@ -179,6 +178,110 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     description: {
                         translateKey: 'nav.ipAddressesDesc',
                         label: 'Manage your IP addresses',
+                    },
+                },
+                subMenu: [],
+            },
+
+            /* ================= PROJECT → TASKS (NAV ONLY) ================= */
+
+            {
+                key: 'dashboard.project.tasks.myPending',
+                path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending`,
+                title: 'My Pending Tasks',
+                translateKey: 'nav.myPendingTasks',
+                icon: '',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [ADMIN, USER],
+                meta: {
+                    description: {
+                        translateKey: 'nav.myPendingTasksDesc',
+                        label: 'My pending tasks',
+                    },
+                },
+                subMenu: [],
+            },
+
+            {
+                key: 'dashboard.project.tasks.myCompleted',
+                path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed`,
+                title: 'My Completed Tasks',
+                translateKey: 'nav.myCompletedTasks',
+                icon: '',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [ADMIN, USER],
+                meta: {
+                    description: {
+                        translateKey: 'nav.myCompletedTasksDesc',
+                        label: 'My completed tasks',
+                    },
+                },
+                subMenu: [],
+            },
+
+            {
+                key: 'dashboard.project.tasks.teamPending',
+                path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending`,
+                title: 'Team Pending Tasks',
+                translateKey: 'nav.teamPendingTasks',
+                icon: '',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [ADMIN, USER],
+                meta: {
+                    description: {
+                        translateKey: 'nav.teamPendingTasksDesc',
+                        label: 'Team pending tasks',
+                    },
+                },
+                subMenu: [],
+            },
+
+            {
+                key: 'dashboard.project.tasks.teamCompleted',
+                path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-completed`,
+                title: 'Team Completed Tasks',
+                translateKey: 'nav.teamCompletedTasks',
+                icon: '',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [ADMIN, USER],
+                meta: {
+                    description: {
+                        translateKey: 'nav.teamCompletedTasksDesc',
+                        label: 'Team completed tasks',
+                    },
+                },
+                subMenu: [],
+            },
+
+            {
+                key: 'dashboard.project.tasks.reviewMy',
+                path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/review-my`,
+                title: 'Review My Tasks',
+                translateKey: 'nav.reviewMyTasks',
+                icon: '',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [ADMIN, USER],
+                meta: {
+                    description: {
+                        translateKey: 'nav.reviewMyTasksDesc',
+                        label: 'Tasks to review by me',
+                    },
+                },
+                subMenu: [],
+            },
+
+            {
+                key: 'dashboard.project.tasks.reviewTeam',
+                path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/review-team`,
+                title: 'Review Team Tasks',
+                translateKey: 'nav.reviewTeamTasks',
+                icon: '',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [ADMIN, USER],
+                meta: {
+                    description: {
+                        translateKey: 'nav.reviewTeamTasksDesc',
+                        label: 'Team tasks to review',
                     },
                 },
                 subMenu: [],
@@ -285,7 +388,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
 
-             {
+            {
                 key: 'concepts.ai',
                 path: '',
                 title: 'AI',

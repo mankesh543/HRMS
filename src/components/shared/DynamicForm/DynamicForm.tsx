@@ -32,7 +32,8 @@ const DynamicForm = ({
     })
 
     useEffect(() => {
-        if (defaultValues) {
+        if (defaultValues && Object.keys(defaultValues).length > 0) {
+            console.log('[DYNAMIC_FORM_DEBUG] Resetting with:', defaultValues)
             reset(defaultValues)
         }
     }, [defaultValues, reset])

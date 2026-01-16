@@ -24,6 +24,7 @@ export type CreateClientGroupPayload = {
     groupName: string
     groupCode: string
     country: string
+    status?: ClientGroupStatus
     remark?: string
 }
 
@@ -257,7 +258,7 @@ export const apiUploadClientGroupsExcel = async (
     return ApiService.fetchDataWithAxios<BulkOperationResponse>({
         url: endpointConfig.clientGroupsUploadExcel,
         method: 'post',
-        data: formData,
+        data: formData as any,
         headers: {
             'Content-Type': 'multipart/form-data',
         },

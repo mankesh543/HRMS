@@ -28,7 +28,7 @@ const ReusableTableTable = ({
         setSelectAllCustomer,
         setSelectedCustomer,
         selectedCustomer,
-    } = useReusableTable(fetchData, swrKey)
+    } = useReusableTable(fetchData, swrKey || 'default-table')
 
     const handleSetTableData = (data: TableQueries) => {
         setTableData(data)
@@ -57,7 +57,7 @@ const ReusableTableTable = ({
     }
 
     const handleRowSelect = (checked: boolean, row: EntityRow) => {
-        setSelectedCustomer(checked, row)
+        setSelectedCustomer(checked, row as any)
     }
 
     const handleAllRowSelect = (
@@ -66,16 +66,34 @@ const ReusableTableTable = ({
     ) => {
         if (checked) {
             const originalRows = rows.map((row) => row.original)
-            setSelectAllCustomer(originalRows)
+            setSelectAllCustomer(originalRows as any)
         } else {
             setSelectAllCustomer([])
         }
     }
 
+    const finalColumns = [
+        {
+            header: '#',
+            id: 'row_index',
+            cell: (props: any) => {
+                const { pageIndex, pageSize } = tableData
+                return (
+                    <span>
+                        {((pageIndex as number) - 1) * (pageSize as number) +
+                            props.row.index +
+                            1}
+                    </span>
+                )
+            },
+        },
+        ...columns.filter((col) => col.header !== '#'),
+    ]
+
     return (
         <DataTable
             selectable
-            columns={columns}
+            columns={finalColumns as any}
             data={entityList}
             noData={!isLoading && entityList.length === 0}
             loading={isLoading}
@@ -86,7 +104,7 @@ const ReusableTableTable = ({
             }}
             checkboxChecked={(row) =>
                 selectedCustomer.some(
-                    (selected) => selected.id === (row as any).id,
+                    (selected) => (selected as any).id === (row as any).id || (selected as any)._id === (row as any)._id,
                 )
             }
             onPaginationChange={handlePaginationChange}

@@ -29,7 +29,9 @@ const AxiosResponseIntrceptorErrorCallback = (
 
     // Permission issue
     if (status === 403) {
-        redirectToAccessDenied()
+        // redirectToAccessDenied()
+        console.error('Access Denied (403): User lacks permission for this action.')
+        console.error('Error Details:', error.response?.data)
     }
 }
 

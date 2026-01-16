@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router'
 import { CSVLink } from 'react-csv'
 import Papa, { ParseResult } from 'papaparse'
-import { ReactNode, useRef, ChangeEvent, useState } from 'react'
+import { ReactNode, useRef, ChangeEvent, useState, useMemo } from 'react'
 import { IoMdAdd } from 'react-icons/io'
 import Button from '@/components/ui/Button'
 // import Dropdown from '@/components/ui/Dropdown'
@@ -20,14 +20,50 @@ import { TbCloudDownload, TbCloudUpload, TbMenu2 } from 'react-icons/tb'
 import useReusableTable from '../hooks/useReusableTable'
 
 const ReusableTableActionTools = ({
+    title,
     onAddNew,
-    actionTools
+    actionTools,
+    onUpload,
+    onDownload,
+    columns,
+    fetchData,
+    swrKey
 }: {
+    title?: string,
     onAddNew?: () => void,
-    actionTools?: ReactNode
+    actionTools?: ReactNode,
+    onUpload?: (file: File) => void,
+    onDownload?: () => void,
+    columns?: any[],
+    fetchData?: any,
+    swrKey?: string
 }) => {
     const navigate = useNavigate()
-    const { entityList, tableData, setTableData } = useReusableTable()
+    const { entityList, tableData, setTableData } = useReusableTable(fetchData, swrKey || 'default-table')
+
+    const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.csv`
+
+    const cleanData = useMemo(() => {
+        if (!entityList || !columns) return []
+
+        return entityList.map((row: any, index: number) => {
+            const newRow: any = {}
+
+            // Add Row Number (#)
+            const { pageIndex, pageSize } = tableData
+            newRow['#'] = ((pageIndex as number) - 1) * (pageSize as number) + index + 1
+
+            columns.forEach((col: any) => {
+                if (typeof col.header === 'string' && col.header !== '#' && col.header !== 'Action') {
+                    const key = col.accessorKey || col.id
+                    if (key) {
+                        newRow[col.header] = row[key] || '-'
+                    }
+                }
+            })
+            return newRow
+        })
+    }, [entityList, columns, tableData])
 
     const [drawerIsOpen, setDrawerIsOpen] = useState(false)
 
@@ -42,16 +78,20 @@ const ReusableTableActionTools = ({
         const file = e.target.files?.[0]
         if (!file) return
 
-        Papa.parse<Record<string, unknown>>(file, {
-            header: true,
-            skipEmptyLines: true,
-            complete: (result: ParseResult<Record<string, unknown>>) => {
-                console.log('Uploaded CSV data:', result.data)
-            },
-            error: (err: any) => {
-                console.error('CSV parse error:', err)
-            },
-        })
+        if (onUpload) {
+            onUpload(file)
+        } else {
+            Papa.parse<Record<string, unknown>>(file, {
+                header: true,
+                skipEmptyLines: true,
+                complete: (result: ParseResult<Record<string, unknown>>) => {
+                    console.log('Uploaded CSV data:', result.data)
+                },
+                error: (err: any) => {
+                    console.error('CSV parse error:', err)
+                },
+            })
+        }
 
         e.target.value = ''
     }
@@ -77,7 +117,7 @@ const ReusableTableActionTools = ({
                 <Dropdown
                     trigger="click"
                     title="Bulk Action"
-                    renderTitle={<Button variant="default" icon={<GoMultiSelect/>}>Bulk Action</Button>}
+                    renderTitle={<Button variant="default" icon={<GoMultiSelect />}>Bulk Action</Button>}
                 >
                     <Dropdown.Item onClick={() => { }}>Select All</Dropdown.Item>
 
@@ -116,14 +156,24 @@ const ReusableTableActionTools = ({
                     Upload
                 </Button>
 
-                <CSVLink filename="customerList.csv" data={entityList}>
+                {onDownload ? (
                     <Button
                         variant="default"
                         icon={<TbCloudDownload className="text-xl" />}
+                        onClick={onDownload}
                     >
                         Download
                     </Button>
-                </CSVLink>
+                ) : (
+                    <CSVLink filename={filename} data={cleanData}>
+                        <Button
+                            variant="default"
+                            icon={<TbCloudDownload className="text-xl" />}
+                        >
+                            Download
+                        </Button>
+                    </CSVLink>
+                )}
 
                 <Button
                     variant="solid"
@@ -168,38 +218,48 @@ const ReusableTableActionTools = ({
                                     Upload
                                 </Button>
 
-                                <CSVLink
-                                    filename="customerList.csv"
-                                    data={entityList}
-                                    className="w-full"
-                                >
+                                {onDownload ? (
                                     <Button
                                         block
                                         variant="default"
-                                        icon={
-                                            <TbCloudDownload className="text-xl" />
-                                        }
+                                        icon={<TbCloudDownload className="text-xl" />}
+                                        onClick={onDownload}
                                         className="justify-start"
                                     >
                                         Download
                                     </Button>
-                                </CSVLink>
+                                ) : (
+                                    <CSVLink
+                                        filename={filename}
+                                        data={cleanData}
+                                        className="w-full"
+                                    >
+                                        <Button
+                                            block
+                                            variant="default"
+                                            icon={<TbCloudDownload className="text-xl" />}
+                                            className="justify-start"
+                                        >
+                                            Download
+                                        </Button>
+                                    </CSVLink>
+                                )}
                             </div>
 
-                            <Button
-                                block
-                                variant="solid"
-                                icon={<IoMdAdd className="text-xl" />}
-                                onClick={() => {
-                                    setDrawerIsOpen(false)
-                                    navigate(
-                                        '/concepts/customers/customer-create',
-                                    )
-                                }}
-                                className="justify-start"
-                            >
-                                Add new
-                            </Button>
+                            {onAddNew && (
+                                <Button
+                                    block
+                                    variant="solid"
+                                    icon={<IoMdAdd className="text-xl" />}
+                                    onClick={() => {
+                                        setDrawerIsOpen(false)
+                                        onAddNew()
+                                    }}
+                                    className="justify-start"
+                                >
+                                    Add new
+                                </Button>
+                            )}
                         </div>
 
                         {/* 4. Filter Section */}
@@ -234,7 +294,7 @@ const ReusableTableActionTools = ({
                                     }
                                 />
                             </div>
-                                {actionTools}
+                            {actionTools}
                         </div>
 
                         {/* <hr className="border-gray-200 dark:border-gray-700" /> */}
@@ -247,7 +307,7 @@ const ReusableTableActionTools = ({
             <input
                 ref={fileInputRef}
                 type="file"
-                accept=".csv"
+                accept=".csv, .xlsx, .xls"
                 hidden
                 onChange={handleFileChange}
             />

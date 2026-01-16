@@ -5,8 +5,8 @@ import type { GetReusableTableResponse } from '../types'
 import type { TableQueries } from '@/@types/common'
 
 export default function useReusableTable(
-    fetchData = apiGetCustomersList,
-    swrKey = '/api/customers',
+    fetchData: any,
+    swrKey: string,
 ) {
     const {
         tableData,
