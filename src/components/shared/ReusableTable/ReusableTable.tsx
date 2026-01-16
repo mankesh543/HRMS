@@ -6,6 +6,7 @@ import ReusableTableTableTools from './components/ReusableTableTableTools'
 import ReusableTableSelected from './components/ReusableTableSelected'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import type { ReactNode } from 'react'
+import type { Entity } from './types'
 
 const ReusableTable = <T,>({
     title,
@@ -16,6 +17,7 @@ const ReusableTable = <T,>({
     swrKey,
     onUpload,
     onDownload,
+    onDelete,
 }: {
     title: string
     columns: ColumnDef<T>[]
@@ -25,6 +27,7 @@ const ReusableTable = <T,>({
     swrKey?: string
     onUpload?: (file: File) => void
     onDownload?: () => void
+    onDelete?: (items: Entity[]) => Promise<void>
 }) => {
     return (
         <>
@@ -53,7 +56,7 @@ const ReusableTable = <T,>({
                     </div>
                 </AdaptiveCard>
             </Container>
-            <ReusableTableSelected />
+            <ReusableTableSelected onDelete={onDelete} />
         </>
     )
 }

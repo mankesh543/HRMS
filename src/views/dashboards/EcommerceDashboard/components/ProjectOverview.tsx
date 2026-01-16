@@ -13,7 +13,7 @@ type StatisticCardProps = {
     value: number
 }
 
-type ProjectOverview = {
+type ProjectOverviewProps = {
     data: Project
 }
 
@@ -47,7 +47,7 @@ const StatisticCard = ({
     )
 }
 
-const ProjectOverview = ({ data }: ProjectOverview) => {
+const ProjectOverview = ({ data }: ProjectOverviewProps) => {
     return (
         <Card>
             <div className="flex items-center justify-between">

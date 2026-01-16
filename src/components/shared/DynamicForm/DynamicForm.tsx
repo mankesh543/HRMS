@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Form, FormItem } from '@/components/ui/Form'
@@ -17,6 +18,7 @@ const DynamicForm = ({
     loading = false,
     mode = 'create',
 }: DynamicCreateFormProps) => {
+    const navigate = useNavigate()
     const isViewMode = mode === 'view'
 
     const {
@@ -128,7 +130,15 @@ const DynamicForm = ({
             </div>
 
             {!isViewMode && (
-                <div className="flex justify-end mt-6">
+                <div className="flex justify-end gap-2 mt-6">
+                    <Button
+                        variant="default"
+                        type="button"
+                        onClick={() => navigate(-1)}
+                        disabled={loading}
+                    >
+                        Cancel
+                    </Button>
                     <Button variant="solid" type="submit" loading={loading}>
                         {submitButtonLabel}
                     </Button>

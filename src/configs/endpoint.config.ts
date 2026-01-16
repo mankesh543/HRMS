@@ -17,7 +17,7 @@ const endpointConfig = {
     clientGroupsActive: '/client-groups/active',
     clientGroupsBulkCreate: '/client-groups/bulk/create',
     clientGroupsBulkUpdate: '/client-groups/bulk/update',
-    clientGroupsBulkDelete: '/client-groups/bulk/delete',
+    clientGroupsBulkDelete: '/client-groups/bulk/delete-records',
     clientGroupsUploadExcel: '/client-groups/upload/excel',
 }
 

@@ -68,7 +68,22 @@ export type Order = {
     totalAmount: number
 }
 
+export type Project = {
+    ongoingProject: number
+    projectCompleted: number
+    upcomingProject: number
+}
+
+export type Task = {
+    id: string
+    title: string
+    createdAt: string | number
+    deadline: string | number
+    checked?: boolean
+}
+
 export type GetEcommerceDashboardResponse = {
+    projectOverview?: Project
     statisticData: StatisticData
     recentOrders: Order[]
     salesTarget: SalesTargetData

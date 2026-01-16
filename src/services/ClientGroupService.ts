@@ -237,7 +237,7 @@ export const apiBulkDeleteClientGroups = async (
 ): Promise<BulkOperationResponse> => {
     return ApiService.fetchDataWithAxios<BulkOperationResponse>({
         url: endpointConfig.clientGroupsBulkDelete,
-        method: 'delete',
+        method: 'post',
         data,
     })
 }

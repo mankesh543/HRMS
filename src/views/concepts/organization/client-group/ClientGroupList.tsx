@@ -8,7 +8,7 @@ import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 import { toast, Notification } from '@/components/ui'
 import { mutate } from 'swr'
-import { apiGetClientGroups, apiUploadClientGroupsExcel } from '@/services/ClientGroupService'
+import { apiGetClientGroups, apiUploadClientGroupsExcel, apiBulkDeleteClientGroups } from '@/services/ClientGroupService'
 
 const ClientGroupList = () => {
     const navigate = useNavigate()
@@ -52,13 +52,21 @@ const ClientGroupList = () => {
         try {
             const response = await apiUploadClientGroupsExcel(file)
             if (response) {
-                toast.push(
-                    <Notification title="Success" type="success">
-                        Successfully uploaded {response.success} records!
-                    </Notification>
-                )
-                // Refresh the table data without reload
-                mutate('client-groups')
+                if (response) {
+                    const type = response.failed > 0 ? 'warning' : 'success'
+                    const title = response.failed > 0 ? 'Upload Completed with Issues' : 'Success'
+
+                    toast.push(
+                        <Notification title={title} type={type}>
+                            <div>
+                                <p>Successfully uploaded: {response.success}</p>
+                                {response.failed > 0 && <p>Failed/Duplicate: {response.failed}</p>}
+                            </div>
+                        </Notification>
+                    )
+                    // Refresh the table data without reload
+                    mutate('client-groups')
+                }
             }
         } catch (error: any) {
             console.error('Upload error details:', error)
@@ -67,6 +75,30 @@ const ClientGroupList = () => {
                     {error?.response?.data?.message || 'Upload failed'}
                 </Notification>
             )
+        }
+    }
+
+    const handleDelete = async (items: any[]) => {
+        try {
+            const ids = items.map((item) => item.id)
+            const response = await apiBulkDeleteClientGroups({ ids })
+
+            if (response && (response.success > 0 || response.results?.length > 0)) {
+                toast.push(
+                    <Notification title="Success" type="success">
+                        Deleted {response.success} items successfully.
+                    </Notification>
+                )
+                // ReusableTableSelected calls mutate with new list, 
+                // but we also trigger SWR revalidation to be safe/sync
+                mutate('client-groups')
+            }
+        } catch (error: any) {
+            // Let ReusableTableSelected handle specific UI error states if needed,
+            // or we can handle it here. 
+            // Currently ReusableTableSelected shows a generic error toast if promise rejects.
+            console.error('Delete error:', error)
+            throw error
         }
     }
 
@@ -82,6 +114,7 @@ const ClientGroupList = () => {
             fetchData={apiGetClientGroups}
             swrKey="client-groups"
             onUpload={handleUpload}
+            onDelete={handleDelete}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

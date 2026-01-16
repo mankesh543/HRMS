@@ -10,8 +10,13 @@ import RichTextEditor from '@/components/shared/RichTextEditor'
 import ConfirmDialog from '@/components/shared/ConfirmDialog'
 import useReusableTable from '../hooks/useReusableTable'
 import { TbChecks } from 'react-icons/tb'
+import type { Entity } from '../types'
 
-const ReusableTableSelected = () => {
+type ReusableTableSelectedProps = {
+    onDelete?: (items: Entity[]) => Promise<void>
+}
+
+const ReusableTableSelected = ({ onDelete }: ReusableTableSelectedProps) => {
     const {
         selectedCustomer,
         entityList,
@@ -23,6 +28,7 @@ const ReusableTableSelected = () => {
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false)
     const [sendMessageDialogOpen, setSendMessageDialogOpen] = useState(false)
     const [sendMessageLoading, setSendMessageLoading] = useState(false)
+    const [isDeleting, setIsDeleting] = useState(false)
 
     const handleDelete = () => {
         setDeleteConfirmationOpen(true)
@@ -32,21 +38,37 @@ const ReusableTableSelected = () => {
         setDeleteConfirmationOpen(false)
     }
 
-    const handleConfirmDelete = () => {
-        const newEntityList = entityList.filter((customer) => {
-            return !selectedCustomer.some(
-                (selected) => selected.id === customer.id,
+    const handleConfirmDelete = async () => {
+        setIsDeleting(true)
+        try {
+            if (onDelete) {
+                await onDelete(selectedCustomer as Entity[])
+            }
+
+            const newEntityList = entityList.filter((customer) => {
+                return !selectedCustomer.some(
+                    (selected) => selected.id === customer.id,
+                )
+            })
+            setSelectAllCustomer([])
+            mutate(
+                {
+                    list: newEntityList,
+                    total: entityListTotal - selectedCustomer.length,
+                },
+                false,
             )
-        })
-        setSelectAllCustomer([])
-        mutate(
-            {
-                list: newEntityList,
-                total: entityListTotal - selectedCustomer.length,
-            },
-            false,
-        )
-        setDeleteConfirmationOpen(false)
+            setDeleteConfirmationOpen(false)
+        } catch (error) {
+            console.error('Delete failed:', error)
+            toast.push(
+                <Notification type="danger" title="Error">
+                    Failed to delete selected items
+                </Notification>,
+            )
+        } finally {
+            setIsDeleting(false)
+        }
     }
 
     const handleSend = () => {
@@ -98,6 +120,7 @@ const ReusableTableSelected = () => {
                                         'border-error ring-1 ring-error text-error hover:border-error hover:ring-error hover:text-error'
                                     }
                                     onClick={handleDelete}
+                                    loading={isDeleting}
                                 >
                                     Delete
                                 </Button>
@@ -119,6 +142,11 @@ const ReusableTableSelected = () => {
                 isOpen={deleteConfirmationOpen}
                 type="danger"
                 title="Remove customers"
+                confirmButtonProps={{
+                    loading: isDeleting,
+                    variant: 'solid',
+                    customColorClass: () => 'bg-red-600 hover:bg-red-500 text-white'
+                }}
                 onClose={handleCancel}
                 onRequestClose={handleCancel}
                 onCancel={handleCancel}

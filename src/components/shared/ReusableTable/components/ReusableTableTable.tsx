@@ -102,11 +102,19 @@ const ReusableTableTable = ({
                 pageIndex: tableData.pageIndex as number,
                 pageSize: tableData.pageSize as number,
             }}
-            checkboxChecked={(row) =>
-                selectedCustomer.some(
-                    (selected) => (selected as any).id === (row as any).id || (selected as any)._id === (row as any)._id,
+            checkboxChecked={(row) => {
+                const rowId = (row as any).id || (row as any)._id
+                if (!rowId) {
+                    console.warn('[ReusableTable] Row missing ID:', row)
+                    return false
+                }
+                return selectedCustomer.some(
+                    (selected) => {
+                        const selectedId = (selected as any).id || (selected as any)._id
+                        return selectedId === rowId
+                    }
                 )
-            }
+            }}
             onPaginationChange={handlePaginationChange}
             onSelectChange={handleSelectChange}
             onSort={handleSort}
