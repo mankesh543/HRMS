@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { 
-  HiOutlineUpload, HiX, HiEye, HiPhotograph, HiFilm, HiDocument 
+import {
+  HiOutlineUpload, HiX, HiEye, HiPhotograph, HiFilm, HiDocument
 } from 'react-icons/hi';
 import { TbFileText } from 'react-icons/tb';
 
@@ -51,7 +51,7 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
     if (!valid.length) return;
 
     setFiles(prev => {
-      const updated = multiple 
+      const updated = multiple
         ? [...prev, ...valid].slice(0, maxFiles)
         : valid.slice(0, 1);
 
@@ -67,7 +67,7 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
       if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
-      
+
       const items = e.clipboardData?.items;
       if (!items) return;
 
@@ -116,8 +116,8 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
   };
 
   const getFileIcon = (type: string) => {
-    if (type.startsWith('image/'))  return <HiPhotograph className="h-5 w-5 text-blue-500" />;
-    if (type.startsWith('video/'))  return <HiFilm className="h-5 w-5 text-purple-500" />;
+    if (type.startsWith('image/')) return <HiPhotograph className="h-5 w-5 text-blue-500" />;
+    if (type.startsWith('video/')) return <HiFilm className="h-5 w-5 text-purple-500" />;
     if (type === 'application/pdf') return <TbFileText className="h-5 w-5 text-red-500" />;
     return <HiDocument className="h-5 w-5 text-gray-500" />;
   };
@@ -155,20 +155,20 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
         </div>
       )}
 
-      {/* Drop Zone - Professional */}
+      {/* Drop Zone - Compact */}
       <div
         onDrop={handleDrop}
         onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onClick={() => !disabled && inputRef.current?.click()}
         className={`
-          relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed 
-          px-8 py-12 text-center transition-all duration-300 cursor-pointer
-          ${disabled 
-            ? 'opacity-50 cursor-not-allowed border-gray-300 bg-gray-50' 
-            : isDragging 
-              ? 'border-blue-600 bg-gradient-to-br from-blue-50 to-indigo-50 shadow-lg scale-[1.02] ring-4 ring-blue-100' 
-              : 'border-gray-300 hover:border-blue-500 hover:bg-gradient-to-br hover:from-blue-50/50 hover:to-indigo-50/50 hover:shadow-md'
+          relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed 
+          px-6 py-6 text-center transition-all duration-300 cursor-pointer
+          ${disabled
+            ? 'opacity-50 cursor-not-allowed border-gray-300 bg-gray-50'
+            : isDragging
+              ? 'border-blue-600 bg-gradient-to-br from-blue-50 to-indigo-50 shadow-md scale-[1.01] ring-2 ring-blue-100'
+              : 'border-gray-300 hover:border-blue-500 hover:bg-gradient-to-br hover:from-blue-50/50 hover:to-indigo-50/50'
           }
         `}
       >
@@ -182,26 +182,16 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
           disabled={disabled}
         />
 
-        <div className={`mb-4 p-4 rounded-full ${isDragging ? 'bg-blue-100' : 'bg-gray-100'} transition-colors duration-300`}>
-          <HiOutlineUpload className={`h-10 w-10 ${isDragging ? 'text-blue-600' : 'text-gray-500'} transition-colors duration-300`} />
+        <div className={`mb-2 p-2.5 rounded-full ${isDragging ? 'bg-blue-100' : 'bg-gray-100'} transition-colors duration-300`}>
+          <HiOutlineUpload className={`h-6 w-6 ${isDragging ? 'text-blue-600' : 'text-gray-500'} transition-colors duration-300`} />
         </div>
 
-        <h3 className="text-lg font-semibold text-gray-900 mb-1">
+        <h3 className="text-base font-semibold text-gray-900 mb-1">
           {isDragging ? 'Drop your files here' : 'Upload your files'}
         </h3>
 
-        {/* <p className="text-sm text-gray-600 mb-4">
-          {isDragging ? 'Release to upload' : 'Drag & drop files or click to browse'}
-        </p> */}
-
-        <div className="flex flex-col gap-2 text-xs text-gray-500">
-          {accept && (
-            <div className="flex items-center justify-center gap-1.5">
-              <span className="font-medium">Supported formats:</span>
-              <span className="text-gray-600">{accept.replace(/,/g, ', ')}</span>
-            </div>
-          )}
-          <div className="flex items-center justify-center gap-3">
+        <div className="flex flex-col gap-1 text-xs text-gray-500">
+          <div className="flex items-center justify-center gap-2">
             <span>Max size: <strong className="text-gray-700">{formatSize(maxFileSize)}</strong></span>
             {multiple && (
               <>
@@ -211,13 +201,6 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
             )}
           </div>
         </div>
-
-        {/* <div className="mt-5 pt-4 border-t border-gray-200 w-full flex items-center justify-center gap-2 text-xs text-gray-500">
-          <span>💡 Quick tip:</span>
-          <span>Press</span>
-          <kbd className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-semibold shadow-sm">Ctrl + V</kbd>
-          <span>to paste files</span>
-        </div> */}
       </div>
 
       {/* File Grid – Professional Layout */}
@@ -240,61 +223,28 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="flex flex-wrap gap-2">
             {files.map((file, idx) => {
               const isImage = file.type.startsWith('image/');
-              const previewUrl = isImage ? URL.createObjectURL(file) : null;
 
               return (
                 <div
                   key={idx}
                   onClick={() => openPreview(file)}
-                  className={`
-                    group relative flex flex-col rounded-xl border border-gray-200 bg-white 
-                    hover:border-blue-400 hover:shadow-lg transition-all duration-200 
-                    overflow-hidden cursor-pointer h-40
-                  `}
+                  className="group inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white hover:border-blue-400 hover:bg-blue-50/50 transition-all duration-200 cursor-pointer max-w-xs"
                 >
-                  {/* Preview area */}
-                  <div className="h-24 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative overflow-hidden">
-                    {isImage && previewUrl ? (
-                      <img
-                        src={previewUrl}
-                        alt={file.name}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                      />
-                    ) : (
-                      <div className="text-gray-400 transition-transform duration-300 group-hover:scale-110">
-                        {getFileIcon(file.type)}
-                      </div>
-                    )}
-
-                    {/* Overlay with icon */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-                      <div className="transform translate-y-2 group-hover:translate-y-0 transition-transform duration-200">
-                        <HiEye className="h-7 w-7 text-white drop-shadow-lg" />
-                      </div>
-                    </div>
-
-                    {/* Remove button */}
-                    {!disabled && (
-                      <button
-                        onClick={e => removeFile(idx, e)}
-                        className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 backdrop-blur-sm hover:bg-red-50 text-gray-600 hover:text-red-600 transition-all shadow-md hover:shadow-lg opacity-0 group-hover:opacity-100"
-                        title="Remove file"
-                      >
-                        <HiX className="h-4 w-4" />
-                      </button>
-                    )}
+                  {/* File Icon */}
+                  <div className="flex-shrink-0">
+                    {getFileIcon(file.type)}
                   </div>
 
-                  {/* Info section */}
-                  <div className="flex-1 px-4 py-3 flex flex-col justify-center bg-white">
-                    <p className="text-sm font-semibold text-gray-900 truncate mb-0.5">
+                  {/* File Info */}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate group-hover:text-blue-700 transition-colors">
                       {file.name}
                     </p>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-500 font-medium">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-gray-500">
                         {formatSize(file.size)}
                       </span>
                       <span className="text-gray-300">•</span>
@@ -303,6 +253,22 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
                       </span>
                     </div>
                   </div>
+
+                  {/* View Icon (on hover) */}
+                  <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <HiEye className="h-4 w-4 text-blue-500" />
+                  </div>
+
+                  {/* Remove Button */}
+                  {!disabled && (
+                    <button
+                      onClick={e => removeFile(idx, e)}
+                      className="flex-shrink-0 p-1 rounded-full hover:bg-red-50 text-gray-400 hover:text-red-600 transition-all"
+                      title="Remove file"
+                    >
+                      <HiX className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
               );
             })}
