@@ -105,17 +105,6 @@ function AuthProvider({ children }: AuthProviderProps) {
             }
         } catch (error: any) {
             const errorMessage = error?.response?.data?.message || 'Unable to register'
-
-            // Check for debug OTP in error message
-            if (errorMessage.includes('your OTP is')) {
-                setCurrentEmail(payload.email)
-                setAuthStep('OTP_REGISTRATION')
-                return {
-                    success: true,
-                    message: errorMessage
-                }
-            }
-
             return {
                 success: false,
                 message: errorMessage,
