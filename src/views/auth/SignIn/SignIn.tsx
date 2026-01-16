@@ -30,7 +30,7 @@ export const SignInBase = ({
                     type="streamline"
                     mode={mode}
                     imgClass="mx-auto"
-                    logoWidth={500}
+                    logoWidth="min(100%, 280px)"
                 />
             </div>
 

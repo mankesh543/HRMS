@@ -80,10 +80,10 @@ const _UserDropdown = () => {
                     eventKey={item.label}
                     className="px-0"
                 >
-                    <Link className="flex h-full w-full px-2" to={item.path}>
-                        <span className="flex gap-2 items-center w-full">
-                            <span className="text-xl">{item.icon}</span>
-                            <span>{item.label}</span>
+                    <Link className="flex h-full w-full px-4 py-2" to={item.path}>
+                        <span className="flex gap-3 items-center w-full">
+                            <span className="text-2xl opacity-80">{item.icon}</span>
+                            <span className="font-semibold text-gray-700 dark:text-gray-200">{item.label}</span>
                         </span>
                     </Link>
                 </Dropdown.Item>
@@ -91,13 +91,15 @@ const _UserDropdown = () => {
             <Dropdown.Item variant="divider" />
             <Dropdown.Item
                 eventKey="Sign Out"
-                className="gap-2"
+                className="gap-3 px-4 py-2"
                 onClick={handleSignOut}
             >
-                <span className="text-xl">
-                    <PiSignOutDuotone />
-                </span>
-                <span>Sign Out</span>
+                <Link className="flex items-center gap-3 w-full" to="#">
+                    <span className="text-2xl opacity-80">
+                        <PiSignOutDuotone />
+                    </span>
+                    <span className="font-semibold text-gray-700 dark:text-gray-200">Sign Out</span>
+                </Link>
             </Dropdown.Item>
         </Dropdown>
     )

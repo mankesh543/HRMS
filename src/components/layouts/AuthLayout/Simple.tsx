@@ -11,13 +11,13 @@ const Simple = ({ children, content, ...rest }: SimpleProps) => {
     return (
         <div className="h-full bg-white dark:bg-gray-800">
             <Container className="flex flex-col flex-auto items-center justify-center min-w-0 h-full">
-                <div className="min-w-[320px] md:min-w-[400px] max-w-[400px]">
+                <div className="w-full max-w-[400px] px-4">
                     <div>
                         {content}
                         {children
                             ? cloneElement(children as ReactElement, {
-                                  ...rest,
-                              })
+                                ...rest,
+                            })
                             : null}
                     </div>
                 </div>
