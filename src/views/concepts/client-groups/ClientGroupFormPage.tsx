@@ -51,7 +51,6 @@ const ClientGroupFormPage = () => {
                 console.log('[FORM_DEBUG] Fetched data:', data)
 
                 setDefaultValues({
-                    groupNo: data.groupNo || '',
                     groupName: data.groupName || '',
                     groupCode: data.groupCode || '',
                     country: data.country || '',
@@ -74,6 +73,25 @@ const ClientGroupFormPage = () => {
 
         fetchClientGroup()
     }, [formMode, id, navigate])
+
+    /* ================= HANDLE COPY MODE ================= */
+
+    useEffect(() => {
+        if (formMode !== 'create') return
+
+        const copyFrom = (location.state as any)?.copyFrom
+        if (!copyFrom) return
+
+        console.log('[COPY_MODE] Pre-filling form with:', copyFrom)
+
+        setDefaultValues({
+            groupName: copyFrom.groupName || '',
+            groupCode: copyFrom.groupCode || '',
+            country: copyFrom.country || '',
+            status: 'ACTIVE', // Reset to default
+            remark: copyFrom.remark || '',
+        })
+    }, [formMode, location.state])
 
     /* ================= SUBMIT HANDLER ================= */
 

@@ -1,5 +1,5 @@
 import Tooltip from '@/components/ui/Tooltip'
-import { TbPencil, TbEye } from 'react-icons/tb'
+import { TbPencil, TbEye, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 /* ================= ROW TYPE ================= */
@@ -17,6 +17,7 @@ export type ClientSubLocationRow = {
 type ClientSubLocationTableActions = {
     onEdit?: (row: ClientSubLocationRow) => void
     onView?: (row: ClientSubLocationRow) => void
+    onCopy?: (row: ClientSubLocationRow) => void
 }
 
 /* ================= COLUMNS ================= */
@@ -25,7 +26,7 @@ type ClientSubLocationTableActions = {
 export const clientSubLocationColumns = (
     actions: ClientSubLocationTableActions
 ): ColumnDef<ClientSubLocationRow>[] => {
-    const { onEdit, onView } = actions
+    const { onEdit, onView, onCopy } = actions
 
     return [
         {
@@ -59,6 +60,18 @@ export const clientSubLocationColumns = (
                                 </button>
                             </Tooltip>
                         )}
+
+                        {onCopy && (
+                            <Tooltip title="Copy">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer hover:text-primary"
+                                    onClick={() => onCopy(data)}
+                                >
+                                    <TbCopy />
+                                </button>
+                            </Tooltip>
+                        )}
                     </div>
                 )
             },
@@ -79,7 +92,7 @@ export const clientSubLocationColumns = (
             header: 'SubLocation Code',
             accessorKey: 'code',
         },
-        
+
         {
             header: 'Location Name',
             accessorKey: 'state',

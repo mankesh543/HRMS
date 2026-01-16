@@ -1,5 +1,5 @@
 import Tooltip from '@/components/ui/Tooltip'
-import { TbPencil, TbEye, TbTrash } from 'react-icons/tb'
+import { TbPencil, TbEye, TbTrash, TbCopy } from 'react-icons/tb'
 import Badge from '@/components/ui/Badge'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import type { ClientGroup } from '@/services/ClientGroupService'
@@ -9,6 +9,7 @@ import type { ClientGroup } from '@/services/ClientGroupService'
 type ClientGroupTableActions = {
     onEdit?: (row: ClientGroup) => void
     onView?: (row: ClientGroup) => void
+    onCopy?: (row: ClientGroup) => void
     onDelete?: (row: ClientGroup) => void
 }
 
@@ -17,7 +18,7 @@ type ClientGroupTableActions = {
 export const clientGroupColumns = (
     actions: ClientGroupTableActions
 ): ColumnDef<ClientGroup>[] => {
-    const { onEdit, onView, onDelete } = actions
+    const { onEdit, onView, onCopy, onDelete } = actions
 
     return [
         {
@@ -48,6 +49,18 @@ export const clientGroupColumns = (
                                     onClick={() => onEdit(data)}
                                 >
                                     <TbPencil />
+                                </button>
+                            </Tooltip>
+                        )}
+
+                        {onCopy && (
+                            <Tooltip title="Copy">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer hover:text-primary"
+                                    onClick={() => onCopy(data)}
+                                >
+                                    <TbCopy />
                                 </button>
                             </Tooltip>
                         )}

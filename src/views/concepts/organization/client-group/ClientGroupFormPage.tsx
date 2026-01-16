@@ -74,6 +74,24 @@ const ClientGroupFormPage = () => {
         fetchClientGroup()
     }, [formMode, id, navigate])
 
+    /* ================= HANDLE COPY MODE ================= */
+
+    useEffect(() => {
+        if (formMode !== 'create') return
+        const copyFrom = (location.state as any)?.copyFrom
+        if (!copyFrom) return
+
+        console.log('[COPY_MODE] Organization Client Group - Pre-filling:', copyFrom)
+
+        setDefaultValues({
+            groupName: copyFrom.name || copyFrom.groupName || '',
+            groupCode: copyFrom.code || copyFrom.groupCode || '',
+            country: copyFrom.country || '',
+            status: 'ACTIVE',
+            remark: copyFrom.note || copyFrom.remark || '',
+        })
+    }, [formMode, location.state])
+
     /* ================= SUBMIT ================= */
 
     const handleSubmit = async (values: unknown) => {

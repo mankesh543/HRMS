@@ -21,8 +21,8 @@ const ClientCompanyFormPage = () => {
     const formMode: FormMode = location.pathname.includes('/edit/')
         ? 'edit'
         : location.pathname.includes('/view/')
-        ? 'view'
-        : 'create'
+            ? 'view'
+            : 'create'
 
     const clientCompanyConfig = FORM_CONFIG_MAP.clientCompany
 
@@ -43,6 +43,26 @@ const ClientCompanyFormPage = () => {
             setLoading(false)
         }, 300)
     }, [formMode, id])
+
+    /* ================= HANDLE COPY MODE ================= */
+
+    useEffect(() => {
+        if (formMode !== 'create') return
+
+        const copyFrom = (location.state as any)?.copyFrom
+        if (!copyFrom) return
+
+        console.log('[COPY_MODE] Client Company - Pre-filling form with:', copyFrom)
+
+        setDefaultValues({
+            name: copyFrom.name || copyFrom.companyName || '',
+            code: copyFrom.code || copyFrom.companyCode || '',
+            group: copyFrom.group || copyFrom.groupName || '',
+            address: copyFrom.address || '',
+            status: 'active',
+            note: copyFrom.note || copyFrom.remark || '',
+        })
+    }, [formMode, location.state])
 
     /* ================= SUBMIT ================= */
 

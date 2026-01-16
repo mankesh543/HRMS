@@ -16,6 +16,10 @@ const ClientCompanyList = () => {
                     navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/edit/${row.id}`),
                 onView: (row: ClientCompanyRow) =>
                     navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/view/${row.id}`),
+                onCopy: (row: ClientCompanyRow) =>
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/create`, {
+                        state: { copyFrom: row }
+                    }),
             }),
         [navigate],
     )

@@ -83,6 +83,11 @@ const ClientGroupsList = () => {
                 onView: (row: ClientGroup) => {
                     navigate(`${CONCEPTS_PREFIX_PATH}/client-groups/view/${row.id}`)
                 },
+                onCopy: (row: ClientGroup) => {
+                    navigate(`${CONCEPTS_PREFIX_PATH}/client-groups/create`, {
+                        state: { copyFrom: row }
+                    })
+                },
                 onDelete: (row: ClientGroup) => {
                     setItemToDelete(row)
                     setDeleteDialogOpen(true)

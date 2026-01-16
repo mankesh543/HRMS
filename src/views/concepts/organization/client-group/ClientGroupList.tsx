@@ -24,6 +24,11 @@ const ClientGroupList = () => {
                     navigate(
                         `${CONCEPTS_PREFIX_PATH}/organization/client-group/view/${row.id}`,
                     ),
+                onCopy: (row: ClientGroupRow) =>
+                    navigate(
+                        `${CONCEPTS_PREFIX_PATH}/organization/client-group/create`,
+                        { state: { copyFrom: row } }
+                    ),
             }),
         [navigate],
     )

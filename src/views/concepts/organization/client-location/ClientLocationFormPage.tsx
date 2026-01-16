@@ -20,8 +20,8 @@ const ClientLocationFormPage = () => {
     const formMode: FormMode = location.pathname.includes('/edit/')
         ? 'edit'
         : location.pathname.includes('/view/')
-        ? 'view'
-        : 'create'
+            ? 'view'
+            : 'create'
 
     const locationConfig = FORM_CONFIG_MAP.clientLocation
 
@@ -42,6 +42,23 @@ const ClientLocationFormPage = () => {
             setLoading(false)
         }, 300)
     }, [formMode, id])
+
+    /* ================= HANDLE COPY MODE ================= */
+
+    useEffect(() => {
+        if (formMode !== 'create') return
+        const copyFrom = (location.state as any)?.copyFrom
+        if (!copyFrom) return
+
+        setDefaultValues({
+            name: copyFrom.name || copyFrom.locationName || '',
+            code: copyFrom.code || copyFrom.locationCode || '',
+            company: copyFrom.company || copyFrom.companyName || '',
+            address: copyFrom.address || '',
+            status: 'active',
+            note: copyFrom.note || copyFrom.remark || '',
+        })
+    }, [formMode, location.state])
 
     /* ================= SUBMIT ================= */
 

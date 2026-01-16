@@ -1,5 +1,5 @@
 import Tooltip from '@/components/ui/Tooltip'
-import { TbPencil, TbEye } from 'react-icons/tb'
+import { TbPencil, TbEye, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 /* ================= ROW TYPE ================= */
@@ -20,6 +20,7 @@ export type UserRow = {
 type UserTableActions = {
     onEdit?: (row: UserRow) => void
     onView?: (row: UserRow) => void
+    onCopy?: (row: UserRow) => void
 }
 
 /* ================= COLUMN FACTORY ================= */
@@ -27,7 +28,7 @@ type UserTableActions = {
 export const userColumns = (
     actions: UserTableActions
 ): ColumnDef<UserRow>[] => {
-    const { onEdit, onView } = actions
+    const { onEdit, onView, onCopy } = actions
 
     return [
         {
@@ -58,6 +59,18 @@ export const userColumns = (
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />
+                                </button>
+                            </Tooltip>
+                        )}
+
+                        {onCopy && (
+                            <Tooltip title="Copy">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer hover:text-primary"
+                                    onClick={() => onCopy(data)}
+                                >
+                                    <TbCopy />
                                 </button>
                             </Tooltip>
                         )}
