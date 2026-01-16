@@ -6,7 +6,7 @@ import AxiosRequestIntrceptorConfigCallback from './AxiosRequestIntrceptorConfig
 import type { AxiosError, InternalAxiosRequestConfig } from 'axios'
 
 const AxiosBase = axios.create({
-    baseURL: appConfig.apiPrefix,
+    baseURL: `${appConfig.apiBaseUrl}${appConfig.apiPrefix}`,
     timeout: 60000,
     withCredentials: true, // 🔐 future httpOnly cookies support
 })
