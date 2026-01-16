@@ -11,10 +11,6 @@ const ApiService = {
 
             AxiosBase.request({
                 ...config,
-                headers: {
-                    ...config.headers,
-                    ...(token && { Authorization: `Bearer ${token}` }),
-                },
             })
                 .then((response) => {
                     resolve(response.data as Response)

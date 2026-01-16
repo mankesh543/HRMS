@@ -9,9 +9,18 @@ export type AppConfig = {
     activeNavTranslation: boolean
 }
 
+const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL as string) || ''
+const apiPrefix = '/api/v1'
+
+// Clean trailing slash and check if prefix already exists
+let apiBaseUrl = rawBaseUrl.replace(/\/+$/, '')
+if (apiBaseUrl && apiBaseUrl.endsWith(apiPrefix)) {
+    apiBaseUrl = apiBaseUrl.replace(apiPrefix, '')
+}
+
 const appConfig: AppConfig = {
-    apiPrefix: '/api/v1',
-    apiBaseUrl: (import.meta.env.VITE_API_BASE_URL as string) || '',
+    apiPrefix,
+    apiBaseUrl,
     authenticatedEntryPath: '/dashboards/ecommerce',
     unAuthenticatedEntryPath: '/sign-in',
     locale: 'en',

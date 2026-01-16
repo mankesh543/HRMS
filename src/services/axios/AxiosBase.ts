@@ -5,10 +5,14 @@ import AxiosResponseIntrceptorErrorCallback from './AxiosResponseIntrceptorError
 import AxiosRequestIntrceptorConfigCallback from './AxiosRequestIntrceptorConfigCallback'
 import type { AxiosError, InternalAxiosRequestConfig } from 'axios'
 
+const baseURL = appConfig.apiBaseUrl
+    ? `${appConfig.apiBaseUrl}${appConfig.apiPrefix}`
+    : appConfig.apiPrefix
+
 const AxiosBase = axios.create({
-    baseURL: `${appConfig.apiBaseUrl}${appConfig.apiPrefix}`,
+    baseURL,
     timeout: 60000,
-    withCredentials: true, // 🔐 future httpOnly cookies support
+    withCredentials: true,
 })
 
 /* ---------- REQUEST INTERCEPTOR ---------- */

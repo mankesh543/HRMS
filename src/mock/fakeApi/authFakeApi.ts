@@ -3,6 +3,16 @@ import { signInUserData } from '../data/authData'
 import appConfig from '@/configs/app.config'
 
 if (appConfig.enableMock) {
+    // Mock Register Step 1
+    mock.onPost(/\/auth\/register/).reply((config) => {
+        const { email } = JSON.parse(config.data as string)
+        return [200, { message: 'OTP sent (Mock)', email }]
+    })
+
+    // Mock Register Step 2 (Verify OTP)
+    mock.onPost(/\/auth\/verify-otp/).reply(() => {
+        return [200, { message: 'User registered successfully (Mock)', userId: 'mock-user-id' }]
+    })
 
     // Mock Login Step 1
     mock.onPost(/\/auth\/login/).reply((config) => {

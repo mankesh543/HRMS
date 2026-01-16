@@ -21,10 +21,7 @@ const AxiosRequestIntrceptorConfigCallback = (
         accessToken = sessionStorage.getItem(TOKEN_NAME_IN_STORAGE)
     }
 
-    // ✅ DO NOT overwrite headers object
-    if (!config.headers) {
-        config.headers = {}
-    }
+    // Headers are managed by Axios interceptor
 
     if (accessToken) {
         config.headers[REQUEST_HEADER_AUTH_KEY] =
@@ -32,12 +29,8 @@ const AxiosRequestIntrceptorConfigCallback = (
     }
 
     /**
-     * Client meta headers (SAFE)
-     * Backend should NOT blindly trust these
+     * Client meta headers removed to prevent CORS preflight issues
      */
-    config.headers['X-Client-Host'] = window.location.hostname
-    config.headers['X-User-Agent'] = navigator.userAgent
-
     return config
 }
 
