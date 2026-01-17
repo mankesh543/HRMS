@@ -21,8 +21,8 @@ const ReviewMyTaskFormPage = () => {
     const formMode: FormMode = location.pathname.includes('/edit/')
         ? 'edit'
         : location.pathname.includes('/view/')
-        ? 'view'
-        : 'create'
+            ? 'view'
+            : 'create'
 
     const taskConfig = FORM_CONFIG_MAP.task
 
@@ -63,7 +63,7 @@ const ReviewMyTaskFormPage = () => {
             console.log('Update task', id, values)
         }
 
-        navigate(`${DASHBOARDS_PREFIX_PATH}/project`)
+        navigate(-1)
     }
 
     /* ================= TITLE ================= */

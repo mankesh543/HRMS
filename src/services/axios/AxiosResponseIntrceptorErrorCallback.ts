@@ -20,9 +20,20 @@ const AxiosResponseIntrceptorErrorCallback = (
     if (unauthorizedCode.includes(status)) {
         // 💡 In mock mode, don't force logout on 401 since we might be hitting real endpoints with fake tokens
         if (appConfig.enableMock) {
-            console.warn('Mock mode: Unauthorized error ignored to prevent login loop.')
+            console.warn(
+                'Mock mode: Unauthorized error ignored to prevent login loop.',
+            )
             return
         }
+
+        // 💡 IMPORTANT: If we are on the login page, don't force logout on 401.
+        // Doing so causes a page refresh, which prevents the user from seeing their error message (e.g., "Invalid password").
+        const isLoginPage =
+            window.location.pathname === appConfig.unAuthenticatedEntryPath
+        if (isLoginPage) {
+            return
+        }
+
         forceLogout()
         return
     }

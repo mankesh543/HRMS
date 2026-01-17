@@ -17,8 +17,8 @@ const MyCompletedTaskFormPage = () => {
     const formMode: FormMode = location.pathname.includes('/edit/')
         ? 'edit'
         : location.pathname.includes('/view/')
-        ? 'view'
-        : 'create'
+            ? 'view'
+            : 'create'
 
     /* ================= STATE ================= */
 
@@ -67,7 +67,7 @@ const MyCompletedTaskFormPage = () => {
             console.log('Update task', id, values)
         }
 
-        navigate(`${DASHBOARDS_PREFIX_PATH}/project`)
+        navigate(-1)
     }
 
     /* ================= TITLE ================= */
@@ -91,8 +91,8 @@ const MyCompletedTaskFormPage = () => {
                     formMode === 'edit'
                         ? 'Save Changes'
                         : formMode === 'create'
-                        ? 'Create Task'
-                        : undefined
+                            ? 'Create Task'
+                            : undefined
                 }
                 mode={formMode}
                 loading={loading}

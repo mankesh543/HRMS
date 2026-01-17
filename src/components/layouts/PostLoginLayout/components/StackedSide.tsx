@@ -39,7 +39,7 @@ const StackedSide = ({ children }: CommonProps) => {
                             </>
                         }
                     />
-                    <div className="h-full flex flex-auto flex-col">
+                    <div className="flex flex-auto flex-col">
                         {children}
                     </div>
                 </div>

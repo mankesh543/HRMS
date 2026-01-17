@@ -44,8 +44,8 @@ const StandardFormLayout = ({
                     </div>
                 )}
             </div>
-            <AdaptiveCard className="h-full">
-                <div className="flex flex-auto h-full">
+            <AdaptiveCard>
+                <div className="flex flex-auto">
                     {larger.lg && (
                         <div className="w-[200px] xl:w-[280px]">
                             <ShellMenu

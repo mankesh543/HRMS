@@ -111,7 +111,7 @@ export const PageContainerFooter = ({
     if (!footer) return null
 
     return (
-        <Footer className={className} pageContainerType={pageContainerType} />
+        <Footer className={classNames('mb-4', className)} pageContainerType={pageContainerType} />
     )
 }
 
@@ -126,7 +126,7 @@ const PageContainer = (props: PageContainerProps) => {
     const { type: layoutType } = useLayout()
     const { pageContainerReassemble } = useLayout()
 
-    const defaultClass = 'h-full flex flex-auto flex-col justify-between'
+    const defaultClass = 'flex flex-auto flex-col justify-between'
     const pageContainerDefaultClass =
         'page-container relative h-full flex flex-auto flex-col'
     const pageContainerGutterClass = `${PAGE_CONTAINER_GUTTER_X} ${PAGE_CONTAINER_GUTTER_Y}`
@@ -152,21 +152,21 @@ const PageContainer = (props: PageContainerProps) => {
                     className={classNames(
                         defaultClass,
                         pageBackgroundType === 'plain' &&
-                            'bg-white dark:bg-gray-900',
+                        'bg-white dark:bg-gray-900',
                     )}
                 >
-                    <main className="h-full">
+                    <main className="flex-auto flex flex-col">
                         <div
                             className={classNames(
                                 pageContainerDefaultClass,
                                 pageContainerType !== 'gutterless' &&
-                                    pageContainerGutterClass,
+                                pageContainerGutterClass,
                                 pageContainerType === 'contained' &&
-layoutType  !== LAYOUT_TOP_BAR_CLASSIC &&
-pageContainerType === 'contained' &&
-layoutType  !== LAYOUT_BLANK &&
-'container mx-auto'
-,
+                                layoutType !== LAYOUT_TOP_BAR_CLASSIC &&
+                                pageContainerType === 'contained' &&
+                                layoutType !== LAYOUT_BLANK &&
+                                'container mx-auto'
+                                ,
                                 !footer && 'pb-0 sm:pb-0 md:pb-0',
                             )}
                         >

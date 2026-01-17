@@ -44,7 +44,7 @@ const ContentOverlay = ({ children }: CommonProps) => {
                             header?.title ? '-mt-60' : '-mt-60 sm:-mt-40',
                         )}
                     >
-                        <main className="h-full">
+                        <main className="flex-auto flex flex-col">
                             <div className="dark container mx-auto relative">
                                 <PageContainerHeader
                                     {...header}

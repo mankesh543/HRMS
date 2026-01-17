@@ -105,7 +105,8 @@ const TeamPendingTaskFormPage = () => {
             console.log('Update task', id, values)
         }
 
-        navigate(`${DASHBOARDS_PREFIX_PATH}/project`)
+        // Go back to the previous page (Dashboard or List)
+        navigate(-1)
     }
 
     /* ================= TITLE ================= */
@@ -127,10 +128,7 @@ const TeamPendingTaskFormPage = () => {
     /* ================= BACK / CANCEL ================= */
 
     const handleBack = () => {
-        // If we came from a PWA share (implied if we are in create mode and just landed here), 
-        // we should probably go to the list view instead of history.back() which might not exist or be the empty tab.
-        // For safety, let's always go to the list view in this specific form when cancelling.
-        navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending`)
+        navigate(-1)
     }
 
     /* ================= RENDER ================= */

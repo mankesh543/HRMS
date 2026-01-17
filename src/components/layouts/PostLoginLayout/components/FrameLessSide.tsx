@@ -44,17 +44,17 @@ const FrameLessSide = ({ children }: CommonProps) => {
                         defaultClass,
                         'rounded-2xl',
                         pageBackgroundType === 'plain' &&
-                            'bg-white dark:bg-gray-900',
+                        'bg-white dark:bg-gray-900',
                     )}
                 >
-                    <main className="h-full">
+                    <main className="flex-auto flex flex-col">
                         <div
                             className={classNames(
                                 pageContainerDefaultClass,
                                 pageContainerType !== 'gutterless' &&
-                                    pageContainerGutterClass,
+                                pageContainerGutterClass,
                                 pageContainerType === 'contained' &&
-                                    'container mx-auto',
+                                'container mx-auto',
                                 !footer && 'pb-0 sm:pb-0 md:pb-0',
                             )}
                         >
@@ -110,7 +110,7 @@ const FrameLessSide = ({ children }: CommonProps) => {
                                 </>
                             }
                         />
-                        <div className="h-full flex flex-auto flex-col">
+                        <div className="flex flex-auto flex-col">
                             {children}
                         </div>
                     </div>
