@@ -96,9 +96,10 @@ const ClientGroupList = () => {
                     )
                 } else {
                     toast.push(
-                        <Notification title="Processing Complete" type="info">
+                        <Notification title="Upload Failed" type="danger">
                             <div>
-                                <p>No records valid for creation found.</p>
+                                <p className="font-bold">File processed but no data found.</p>
+                                <p className="text-sm mt-1">Please ensure the file is a valid Excel/CSV and follows the correct template.</p>
                             </div>
                         </Notification>
                     )
@@ -106,16 +107,18 @@ const ClientGroupList = () => {
 
                 // Refresh the table data
                 mutate('client-groups')
+            } else {
+                throw new Error('No response received from server.')
             }
         } catch (error: any) {
             console.error('Upload catch error:', error)
-            const errorMessage = error?.response?.data?.message || error.message || 'Upload failed';
+            // const errorMessage = error?.response?.data?.message || error.message || 'Upload failed';
 
             toast.push(
                 <Notification title="Upload Error" type="danger" duration={10000}>
                     <div className="text-sm">
-                        <p className="font-bold">{errorMessage}</p>
-                        <p className="mt-1">Please ensure your Excel file matches the template.</p>
+                        {/* <p className="font-bold">{errorMessage}</p> */}
+                        <p className="mt-1">Invalid Format</p>
                     </div>
                 </Notification>
             )
