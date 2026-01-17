@@ -58,7 +58,7 @@ const ProjectOverview = ({ data }: ProjectOverviewProps) => {
                     </Button>
                 </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl mt-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 rounded-2xl mt-4">
                 <StatisticCard
                     title="Ongoing project"
                     className="bg-sky-100 dark:bg-sky/75"
@@ -70,6 +70,12 @@ const ProjectOverview = ({ data }: ProjectOverviewProps) => {
                     className="bg-emerald-100 dark:bg-emerald/75"
                     value={data.projectCompleted}
                     icon={<TbCopyCheck />}
+                />
+                <StatisticCard
+                    title="Upcoming project"
+                    className="bg-purple-100 dark:bg-purple/75"
+                    value={data.upcomingProject}
+                    icon={<TbArrowDownToArc />}
                 />
                 <StatisticCard
                     title="Upcoming project"

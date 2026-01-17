@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Checkbox from '@/components/ui/Checkbox'
@@ -6,9 +7,13 @@ import {
     TbPencil,
     TbTrash,
     TbChevronLeft,
-    TbChevronRight
+    TbChevronRight,
+    TbEye
 } from 'react-icons/tb'
 import dayjs from 'dayjs'
+import { useNavigate } from 'react-router-dom'
+
+import Pagination from '@/components/ui/Pagination'
 
 export type Task = {
     id: string
@@ -22,22 +27,71 @@ type TaskTableProps = {
     title: string
     data: Task[]
     count: number
+    pagingData?: {
+        total: number
+        pageIndex: number
+        pageSize: number
+    }
+    createTaskRoute?: string
+    viewAllRoute?: string
 }
 
-const TaskTable = ({ title, data, count }: TaskTableProps) => {
+const TaskTable = ({
+    title,
+    data,
+    count,
+    pagingData = { total: count, pageIndex: 1, pageSize: 10 },
+    createTaskRoute,
+    viewAllRoute
+}: TaskTableProps) => {
+
+    const navigate = useNavigate()
+    const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
+
+    const handleSelectAll = (checked: boolean) => {
+        if (checked) {
+            setSelectedTaskIds(data.map(task => task.id))
+        } else {
+            setSelectedTaskIds([])
+        }
+    }
+
+    const handleSelectOne = (checked: boolean, taskId: string) => {
+        if (checked) {
+            setSelectedTaskIds(prev => [...prev, taskId])
+        } else {
+            setSelectedTaskIds(prev => prev.filter(id => id !== taskId))
+        }
+    }
+
+    const allSelected = data.length > 0 && selectedTaskIds.length === data.length
+    const someSelected = selectedTaskIds.length > 0 && selectedTaskIds.length < data.length
+
     return (
         <Card className="mb-4" bodyClass="p-0 overflow-hidden border-none shadow-sm">
-            {/* Header Section - Theme Primary Background */}
-            <div className="bg-primary px-4 py-3 flex items-center justify-between gap-4">
-                <h5 className="font-bold text-white text-base sm:text-lg">
+            {/* Header Section - Theme Light Background */}
+            <div className="bg-primary-subtle px-4 py-3 flex items-center justify-between gap-4 rounded-t-lg">
+                <h5 className="font-bold text-primary-deep text-base sm:text-lg">
                     {title} ({count})
                 </h5>
                 <div className="flex items-center gap-2">
+                    {viewAllRoute && (
+                        <Button
+                            size="sm"
+                            variant="plain"
+                            className="bg-white shadow-sm text-primary-deep text-xs hover:bg-gray-50 focus:bg-gray-50"
+                            icon={<TbEye />}
+                            onClick={() => navigate(viewAllRoute)}
+                        >
+                            View All
+                        </Button>
+                    )}
                     <Button
                         size="sm"
                         variant="plain"
                         className="bg-white shadow-sm text-primary hover:bg-gray-50 focus:bg-gray-50"
                         icon={<TbPlus />}
+                        onClick={() => createTaskRoute && navigate(createTaskRoute)}
                     />
                 </div>
             </div>
@@ -45,7 +99,12 @@ const TaskTable = ({ title, data, count }: TaskTableProps) => {
             {/* Content Section */}
             <div className="p-3 sm:p-4 bg-white dark:bg-gray-900">
                 <div className="flex items-center gap-2 mb-4 px-1">
-                    <Checkbox id={`select-all-${title}`} />
+                    <Checkbox
+                        id={`select-all-${title}`}
+                        checked={allSelected}
+                        indeterminate={someSelected}
+                        onChange={(checked) => handleSelectAll(checked as boolean)}
+                    />
                     <label
                         htmlFor={`select-all-${title}`}
                         className="text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer select-none"
@@ -58,11 +117,14 @@ const TaskTable = ({ title, data, count }: TaskTableProps) => {
                     {data.map((task) => (
                         <div
                             key={task.id}
-                            className="flex items-start sm:items-center p-3 bg-[#F8F9FB] dark:bg-gray-800/30 rounded-lg group transition-colors hover:bg-[#F1F5F9] dark:hover:bg-gray-800/50"
+                            className={`flex items-start sm:items-center p-3 rounded-lg group transition-colors ${selectedTaskIds.includes(task.id) ? 'bg-primary-subtle dark:bg-primary/10' : 'bg-[#F8F9FB] dark:bg-gray-800/30 hover:bg-[#F1F5F9] dark:hover:bg-gray-800/50'}`}
                         >
                             {/* Checkbox */}
                             <div className="mr-3 sm:mr-4 pt-1 sm:pt-0">
-                                <Checkbox />
+                                <Checkbox
+                                    checked={selectedTaskIds.includes(task.id)}
+                                    onChange={(checked) => handleSelectOne(checked as boolean, task.id)}
+                                />
                             </div>
 
                             {/* Task Content Layout */}
@@ -90,12 +152,14 @@ const TaskTable = ({ title, data, count }: TaskTableProps) => {
                                     variant="plain"
                                     icon={<TbPencil className="text-red-400 text-lg hover:text-red-600 transition-colors" />}
                                     className="p-1 h-auto w-auto min-h-0 min-w-0"
+                                    onClick={() => viewAllRoute && navigate(`${viewAllRoute}/edit/${task.id}`)}
                                 />
                                 <Button
                                     size="sm"
                                     variant="plain"
                                     icon={<TbTrash className="text-red-400 text-lg hover:text-red-600 transition-colors" />}
                                     className="p-1 h-auto w-auto min-h-0 min-w-0"
+                                    onClick={() => viewAllRoute && navigate(`${viewAllRoute}/delete/${task.id}`)}
                                 />
                             </div>
                         </div>
@@ -103,20 +167,14 @@ const TaskTable = ({ title, data, count }: TaskTableProps) => {
                 </div>
             </div>
 
-            {/* Footer / Pagination - Dynamic Theme Based */}
+            {/* Footer / Pagination - Global Component */}
             <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900">
-                <div className="flex items-center gap-2">
-                    <Button
-                        size="xs"
-                        className="bg-primary-subtle text-primary border-none p-1.5 min-h-0 rounded-md hover:bg-opacity-80 transition-all font-bold"
-                        icon={<TbChevronLeft className="text-xl" />}
-                    />
-                    <Button
-                        size="xs"
-                        className="bg-primary-subtle text-primary border-none p-1.5 min-h-0 rounded-md hover:bg-opacity-80 transition-all font-bold"
-                        icon={<TbChevronRight className="text-xl" />}
-                    />
-                </div>
+                <Pagination
+                    currentPage={pagingData.pageIndex}
+                    total={pagingData.total}
+                    pageSize={pagingData.pageSize}
+                    onChange={() => { }}
+                />
             </div>
         </Card>
     )

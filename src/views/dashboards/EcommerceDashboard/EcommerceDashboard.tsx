@@ -64,31 +64,43 @@ const SalesDashboard = () => {
                             title="My Pending Tasks"
                             count={28}
                             data={mockTasks}
+                            createTaskRoute="/dashboards/project/tasks/my-pending/create"
+                            viewAllRoute="/dashboards/project/tasks/my-pending"
                         />
                         <TaskTable
                             title="My Completed Tasks"
                             count={15}
                             data={mockTasks}
+                            createTaskRoute="/dashboards/project/tasks/my-completed/create"
+                            viewAllRoute="/dashboards/project/tasks/my-completed"
                         />
                         <TaskTable
                             title="Team Pending Tasks"
                             count={42}
                             data={mockTasks}
+                            createTaskRoute="/dashboards/project/tasks/team-pending/create"
+                            viewAllRoute="/dashboards/project/tasks/team-pending"
                         />
                         <TaskTable
                             title="Team Completed Tasks"
                             count={30}
                             data={mockTasks}
+                            createTaskRoute="/dashboards/project/tasks/team-completed/create"
+                            viewAllRoute="/dashboards/project/tasks/team-completed"
                         />
                         <TaskTable
                             title="Review My Tasks"
                             count={8}
                             data={mockTasks}
+                            createTaskRoute="/dashboards/project/tasks/review-my/create"
+                            viewAllRoute="/dashboards/project/tasks/review-my"
                         />
                         <TaskTable
                             title="Review Team Tasks"
                             count={12}
                             data={mockTasks}
+                            createTaskRoute="/dashboards/project/tasks/review-team/create"
+                            viewAllRoute="/dashboards/project/tasks/review-team"
                         />
                     </div>
                 </div>

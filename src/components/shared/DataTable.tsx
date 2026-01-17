@@ -310,8 +310,8 @@ function DataTable<T>(props: DataTableProps<T>) {
                 return Math.max(max, text.length)
             }, headerLen)
 
-            // Safely estimate width: ~7.2px per char + 32px padding/buffers (matching px-4)
-            widths[columnId] = Math.max(col.getSize(), maxChars * 7.2 + 32)
+            // Safely estimate width: ~7.8px per char + 32px padding/buffers (precise fit)
+            widths[columnId] = Math.max(col.getSize(), maxChars * 7.8 + 32)
         })
         return widths
     }, [table, data])
