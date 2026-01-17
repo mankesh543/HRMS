@@ -5,7 +5,7 @@
     border-spacing: 0;
 
     >thead {
-      @apply bg-primary-subtle dark:bg-primary overflow-hidden;
+      @apply bg-primary-subtle dark:bg-primary;
 
       >tr {
         >th {
@@ -54,7 +54,7 @@
     border-spacing: 0;
 
     .thead {
-      @apply bg-primary-subtle dark:bg-primary overflow-hidden;
+      @apply bg-primary-subtle dark:bg-primary;
 
       .tr {
         .th {
