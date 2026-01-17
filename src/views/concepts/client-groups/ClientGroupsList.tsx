@@ -197,13 +197,28 @@ const ClientGroupsList = () => {
             setLoading(true)
             const response = await apiUploadClientGroupsExcel(file)
 
-            toast.push(
-                <Notification type="success" title="Upload Successful">
-                    {response.success} client group(s) created successfully
-                    {response.failed > 0 && ` (${response.failed} failed)`}
-                </Notification>,
-                { placement: 'top-center' }
-            )
+            if (response.failed > 0 && response.success === 0) {
+                toast.push(
+                    <Notification type="danger" title="Upload Failed">
+                        {response.failed} record(s) failed to upload. Please check the file format.
+                    </Notification>,
+                    { placement: 'top-center' }
+                )
+            } else if (response.failed > 0) {
+                toast.push(
+                    <Notification type="warning" title="Partial Success">
+                        {response.success} created, but {response.failed} failed. Check errors.
+                    </Notification>,
+                    { placement: 'top-center' }
+                )
+            } else {
+                toast.push(
+                    <Notification type="success" title="Upload Successful">
+                        {response.success} client group(s) created successfully
+                    </Notification>,
+                    { placement: 'top-center' }
+                )
+            }
 
             // Refresh the table and jump to page 1 to see new data
             setCurrentPage(1)

@@ -9,10 +9,9 @@ type Layouts = Record<
     LazyExoticComponent<<T extends CommonProps>(props: T) => JSX.Element>
 >
 
-// Determine layout type based on current day of the week
+// Determine layout selection based on unique day index to ensure strict rotation
+// Uses epoch days so it never repeats the same layout twice in a row (unlike getDay() which repeats on Sat->Sun)
 const layoutOrder: LayoutType[] = ['simple', 'split', 'side']
-const currentLayoutType: LayoutType =
-    layoutOrder[new Date().getDay() % layoutOrder.length] 
 
 const layouts: Layouts = {
     simple: lazy(() => import('./Simple')),
@@ -21,7 +20,12 @@ const layouts: Layouts = {
 }
 
 const AuthLayout = ({ children }: CommonProps) => {
-    const Layout = useMemo(() => layouts[currentLayoutType], [])
+    const Layout = useMemo(() => {
+        const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24))
+        const layoutType = layoutOrder[dayIndex % layoutOrder.length]
+        return layouts[layoutType]
+    }, [])
+
     return <Layout>{children}</Layout>
 }
 

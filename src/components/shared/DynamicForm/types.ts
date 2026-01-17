@@ -40,4 +40,5 @@ export interface DynamicCreateFormProps {
 
     /** 👇 THIS WAS MISSING */
     mode?: 'create' | 'edit' | 'view'
+    onCancel?: () => void
 }

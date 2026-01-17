@@ -12,6 +12,7 @@ interface StandardFormLayoutProps {
     activeView?: ShellView
     onViewChange?: (view: ShellView) => void
     mode?: string
+    onBack?: () => void
 }
 
 const StandardFormLayout = ({
@@ -19,7 +20,8 @@ const StandardFormLayout = ({
     children,
     activeView = 'profile',
     onViewChange,
-    mode
+    mode,
+    onBack
 }: StandardFormLayoutProps) => {
     const { larger } = useResponsive()
     const navigate = useNavigate()
@@ -34,7 +36,7 @@ const StandardFormLayout = ({
                             variant="plain"
                             size="sm"
                             icon={<TbArrowLeft className="text-xl" />}
-                            onClick={() => navigate(-1)}
+                            onClick={() => onBack ? onBack() : navigate(-1)}
                         />
                         <h3 className="text-[#171717] text-xl font-bold">
                             {mode.charAt(0).toUpperCase() + mode.slice(1)}

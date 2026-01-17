@@ -1,13 +1,29 @@
-import { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useMemo, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
 import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
+import { toast, Notification } from '@/components/ui'
 
 const TeamPendingTaskTable = () => {
     const navigate = useNavigate()
+
+    const location = useLocation()
+
+    useEffect(() => {
+        const params = new URLSearchParams(location.search)
+        if (params.get('action') === 'shared') {
+            toast.push(
+                <Notification title="File Shared" type="success">
+                    File received from external app. Redirecting to task creation...
+                </Notification>
+            )
+            // Redirect to create page to handle the file
+            navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/create`)
+        }
+    }, [location.search, navigate])
 
     const allColumns = useMemo(
         () =>

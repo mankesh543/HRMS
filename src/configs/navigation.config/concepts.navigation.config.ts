@@ -5,7 +5,7 @@ import {
 } from '@/constants/navigation.constant'
 import { ADMIN, USER } from '@/constants/roles.constant'
 import type { NavigationTree } from '@/@types/navigation'
-import { CONCEPTS_PREFIX_PATH , DASHBOARDS_PREFIX_PATH} from '@/constants/route.constant'
+import { CONCEPTS_PREFIX_PATH, DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 
 const conceptsNavigationConfig: NavigationTree[] = [
     {
@@ -186,7 +186,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             /* ================= PROJECT → TASKS (NAV ONLY) ================= */
 
             {
-                key: 'dashboard.project.tasks.myPending',
+                key: 'concepts.project.tasks.myPending',
                 path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending`,
                 title: 'My Pending Tasks',
                 translateKey: 'nav.myPendingTasks',
@@ -203,7 +203,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
 
             {
-                key: 'dashboard.project.tasks.myCompleted',
+                key: 'concepts.project.tasks.myCompleted',
                 path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed`,
                 title: 'My Completed Tasks',
                 translateKey: 'nav.myCompletedTasks',
@@ -220,7 +220,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
 
             {
-                key: 'dashboard.project.tasks.teamPending',
+                key: 'concepts.project.tasks.teamPending',
                 path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending`,
                 title: 'Team Pending Tasks',
                 translateKey: 'nav.teamPendingTasks',
@@ -237,7 +237,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
 
             {
-                key: 'dashboard.project.tasks.teamCompleted',
+                key: 'concepts.project.tasks.teamCompleted',
                 path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-completed`,
                 title: 'Team Completed Tasks',
                 translateKey: 'nav.teamCompletedTasks',
@@ -254,7 +254,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
 
             {
-                key: 'dashboard.project.tasks.reviewMy',
+                key: 'concepts.project.tasks.reviewMy',
                 path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/review-my`,
                 title: 'Review My Tasks',
                 translateKey: 'nav.reviewMyTasks',
@@ -271,7 +271,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
 
             {
-                key: 'dashboard.project.tasks.reviewTeam',
+                key: 'concepts.project.tasks.reviewTeam',
                 path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/review-team`,
                 title: 'Review Team Tasks',
                 translateKey: 'nav.reviewTeamTasks',

@@ -17,6 +17,7 @@ const DynamicForm = ({
     submitButtonLabel = 'Create',
     loading = false,
     mode = 'create',
+    onCancel,
 }: DynamicCreateFormProps) => {
     const navigate = useNavigate()
     const isViewMode = mode === 'view'
@@ -52,9 +53,6 @@ const DynamicForm = ({
                             <FormItem
                                 label={field.label}
                                 invalid={Boolean(errors[field.name])}
-                                errorMessage={
-                                    errors[field.name]?.message as string
-                                }
                             >
                                 <Controller
                                     name={field.name}
@@ -134,7 +132,7 @@ const DynamicForm = ({
                     <Button
                         variant="default"
                         type="button"
-                        onClick={() => navigate(-1)}
+                        onClick={() => onCancel ? onCancel() : navigate(-1)}
                         disabled={loading}
                     >
                         Cancel

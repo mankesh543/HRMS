@@ -7,34 +7,35 @@ import type { Theme, LayoutType, Direction } from '@/@types/theme'
    Day-based theme + layout
 ========================= */
 const getDayBasedConfig = () => {
-    const day = new Date().getDay()
+    // Epoch day index (0, 1, 2...) ensuring strict daily rotation
+    const day = Math.floor(Date.now() / (1000 * 60 * 60 * 24))
 
-    // ⚠️ themeSchema = COLOR KEY (NOT light/dark)
-    // '' = default theme (safe, hook handles fallback)
-    const themeMap: Record<number, string> = {
-        1: 'blue',
-        2: 'green',
-        3: 'purple',
-        4: 'orange',
-        5: 'pink',
-        6: 'black', // default
-        0: '', // default
-    }
+    const themePool = [
+        'default', // Blue
+        'dark',    // Black
+        'green',
+        'purple',
+        'orange',
+        'pink'
+    ]
 
-    // LayoutType enum safe (cast intentional)
-    const layoutMap: Record<number, LayoutType> = {
-        1: 'classic' as LayoutType,
-        2: 'stackedSide' as LayoutType,
-        3: 'frameless' as LayoutType,
-        4: 'topbar' as LayoutType,
-        5: 'classic' as LayoutType,
-        6: 'frameless' as LayoutType,
-        0: 'classic' as LayoutType,
-    }
+    // We want a stable but cycling pattern. 
+    // day % length guarantees 0..N-1
+    const themeSchema = themePool[day % themePool.length]
+
+    const layoutPool: LayoutType[] = [
+        'collapsibleSide',
+        'stackedSide',
+        'topBarClassic',
+        'framelessSide',
+        'contentOverlay',
+        'collapsibleSide'
+    ]
+    const layoutType = layoutPool[day % layoutPool.length]
 
     return {
-        themeSchema: themeMap[day],
-        layoutType: layoutMap[day],
+        themeSchema,
+        layoutType,
         day,
     }
 }
@@ -63,7 +64,7 @@ const dayConfig = getDayBasedConfig()
 
 const inititialThemeState: ThemeState = {
     ...themeConfig,
-    themeSchema: dayConfig.themeSchema, // '' allowed (default)
+    themeSchema: dayConfig.themeSchema,
     layout: {
         ...themeConfig.layout,
         type: dayConfig.layoutType,
@@ -83,7 +84,7 @@ export const useThemeStore = create<ThemeState & ThemeAction>()(
             setSchema: (payload) =>
                 set(() => ({
                     themeSchema: payload,
-                    lastAppliedDay: new Date().getDay(),
+                    lastAppliedDay: Math.floor(Date.now() / (1000 * 60 * 60 * 24)),
                 })),
 
             setMode: (payload) => set(() => ({ mode: payload })),
@@ -101,7 +102,7 @@ export const useThemeStore = create<ThemeState & ThemeAction>()(
             setLayout: (payload) =>
                 set((state) => ({
                     layout: { ...state.layout, type: payload },
-                    lastAppliedDay: new Date().getDay(),
+                    lastAppliedDay: Math.floor(Date.now() / (1000 * 60 * 60 * 24)),
                 })),
 
             setPreviousLayout: (payload) =>
@@ -111,6 +112,28 @@ export const useThemeStore = create<ThemeState & ThemeAction>()(
         }),
         {
             name: 'theme',
+            merge: (persistedState: any, currentState) => {
+                const currentDay = Math.floor(Date.now() / (1000 * 60 * 60 * 24))
+                const savedDay = persistedState?.lastAppliedDay
+
+                // If it's a new day, enforce the new daily config 
+                if (savedDay !== currentDay) {
+                    const newConfig = getDayBasedConfig()
+                    return {
+                        ...currentState,
+                        ...persistedState,
+                        ...newConfig, // Overwrite themeSchema and day
+                        layout: {
+                            ...persistedState.layout,
+                            type: newConfig.layoutType // Overwrite layout type
+                        },
+                        lastAppliedDay: currentDay
+                    }
+                }
+
+                // Otherwise use stored state
+                return { ...currentState, ...persistedState }
+            }
         },
     ),
 )

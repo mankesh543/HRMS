@@ -50,29 +50,73 @@ const ClientGroupList = () => {
 
     const handleUpload = async (file: File) => {
         try {
+            console.log('Starting upload for file:', file.name);
             const response = await apiUploadClientGroupsExcel(file)
-            if (response) {
-                if (response) {
-                    const type = response.failed > 0 ? 'warning' : 'success'
-                    const title = response.failed > 0 ? 'Upload Completed with Issues' : 'Success'
 
+            console.log('Upload Response received:', response);
+
+            if (response) {
+                const successCount = Number(response.success) || 0;
+                const failedCount = Number(response.failed) || 0;
+
+                console.log(`Success: ${successCount}, Failed: ${failedCount}`);
+
+                if (failedCount > 0 && successCount === 0) {
                     toast.push(
-                        <Notification title={title} type={type}>
-                            <div>
-                                <p>Successfully uploaded: {response.success}</p>
-                                {response.failed > 0 && <p>Failed/Duplicate: {response.failed}</p>}
+                        <Notification title="Upload Failed" type="danger" duration={10000}>
+                            <div className="text-sm">
+                                <p className="font-bold text-red-600 mb-1">{failedCount} record(s) failed.</p>
+                                <p>No records were created.</p>
+                                <p className="mt-1">Possible issues:</p>
+                                <ul className="list-disc pl-4 mt-1">
+                                    <li>Incorrect File Columns (Need: Group Name, Group Code)</li>
+                                    <li>Invalid Status values (Must be ACTIVE/INACTIVE)</li>
+                                    <li>Duplicate data</li>
+                                </ul>
                             </div>
                         </Notification>
                     )
-                    // Refresh the table data without reload
-                    mutate('client-groups')
+                } else if (failedCount > 0) {
+                    toast.push(
+                        <Notification title="Partial Success" type="warning" duration={7000}>
+                            <div>
+                                <p>Created: {successCount}</p>
+                                <p>Failed: {failedCount}</p>
+                                <p className="text-xs mt-1">Check console for error details.</p>
+                            </div>
+                        </Notification>
+                    )
+                } else if (successCount > 0) {
+                    toast.push(
+                        <Notification title="Upload Successful" type="success">
+                            <div>
+                                <p>Successfully created {successCount} client groups.</p>
+                            </div>
+                        </Notification>
+                    )
+                } else {
+                    toast.push(
+                        <Notification title="Processing Complete" type="info">
+                            <div>
+                                <p>No records valid for creation found.</p>
+                            </div>
+                        </Notification>
+                    )
                 }
+
+                // Refresh the table data
+                mutate('client-groups')
             }
         } catch (error: any) {
-            console.error('Upload error details:', error)
+            console.error('Upload catch error:', error)
+            const errorMessage = error?.response?.data?.message || error.message || 'Upload failed';
+
             toast.push(
-                <Notification title="Error" type="danger">
-                    {error?.response?.data?.message || 'Upload failed'}
+                <Notification title="Upload Error" type="danger" duration={10000}>
+                    <div className="text-sm">
+                        <p className="font-bold">{errorMessage}</p>
+                        <p className="mt-1">Please ensure your Excel file matches the template.</p>
+                    </div>
                 </Notification>
             )
         }
