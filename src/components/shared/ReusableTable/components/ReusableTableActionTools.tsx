@@ -39,7 +39,7 @@ const ReusableTableActionTools = ({
     swrKey?: string
 }) => {
     const navigate = useNavigate()
-    const { entityList, tableData, setTableData } = useReusableTable(fetchData, swrKey || 'default-table')
+    const { entityList, tableData, setTableData, mutate } = useReusableTable(fetchData, swrKey || 'default-table')
 
     const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.csv`
 
@@ -79,7 +79,9 @@ const ReusableTableActionTools = ({
         if (!file) return
 
         if (onUpload) {
-            onUpload(file)
+            Promise.resolve(onUpload(file)).then(() => {
+                mutate()
+            })
         } else {
             Papa.parse<Record<string, unknown>>(file, {
                 header: true,

@@ -18,8 +18,8 @@ const Pagers = ({
     // pagerClass,
 }: PagersProps) => {
     return (
-        <div className="flex items-center gap-2">  
-            Page {currentPage} of {pageCount}
+        <div className="flex items-center gap-2">
+            Page {pageCount === 0 ? 0 : currentPage} of {pageCount}
         </div>
     )
 }

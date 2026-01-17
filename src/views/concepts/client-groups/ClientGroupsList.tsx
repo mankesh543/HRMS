@@ -127,6 +127,11 @@ const ClientGroupsList = () => {
 
             setDeleteDialogOpen(false)
             setItemToDelete(null)
+
+            // Immediate local update for snappiness
+            setData(prev => prev.filter(item => item.id !== itemToDelete.id))
+            setSelectedRows(prev => prev.filter(item => item.id !== itemToDelete.id))
+
             fetchClientGroups()
         } catch (error: any) {
             toast.push(
@@ -200,7 +205,8 @@ const ClientGroupsList = () => {
                 { placement: 'top-center' }
             )
 
-            // Refresh the table
+            // Refresh the table and jump to page 1 to see new data
+            setCurrentPage(1)
             fetchClientGroups()
         } catch (error: any) {
             toast.push(

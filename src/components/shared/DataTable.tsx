@@ -143,6 +143,7 @@ function DataTable<T>(props: DataTableProps<T>) {
     const { pageSize, pageIndex, total } = pagingData
 
     const [sorting, setSorting] = useState<ColumnSort[] | null>(null)
+    const [rowSelection, setRowSelection] = useState({})
 
     const pageSizeOption = useMemo(
         () =>
@@ -248,8 +249,15 @@ function DataTable<T>(props: DataTableProps<T>) {
         },
         state: {
             sorting: sorting as ColumnSort[],
+            rowSelection,
         },
+        onRowSelectionChange: setRowSelection,
+        autoResetAll: true,
     })
+
+    useEffect(() => {
+        setRowSelection({})
+    }, [data])
 
     const resetSorting = () => {
         table.resetSorting()

@@ -56,7 +56,7 @@ const ReusableTable = <T,>({
                     </div>
                 </AdaptiveCard>
             </Container>
-            <ReusableTableSelected onDelete={onDelete} />
+            <ReusableTableSelected onDelete={onDelete} swrKey={swrKey} fetchData={fetchData} />
         </>
     )
 }

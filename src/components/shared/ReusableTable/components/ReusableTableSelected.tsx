@@ -14,16 +14,18 @@ import type { Entity } from '../types'
 
 type ReusableTableSelectedProps = {
     onDelete?: (items: Entity[]) => Promise<void>
+    swrKey?: string
+    fetchData?: any
 }
 
-const ReusableTableSelected = ({ onDelete }: ReusableTableSelectedProps) => {
+const ReusableTableSelected = ({ onDelete, swrKey, fetchData }: ReusableTableSelectedProps) => {
     const {
         selectedCustomer,
         entityList,
         mutate,
         entityListTotal,
         setSelectAllCustomer,
-    } = useReusableTable()
+    } = useReusableTable(fetchData, swrKey || 'default-table')
 
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false)
     const [sendMessageDialogOpen, setSendMessageDialogOpen] = useState(false)
@@ -45,19 +47,14 @@ const ReusableTableSelected = ({ onDelete }: ReusableTableSelectedProps) => {
                 await onDelete(selectedCustomer as Entity[])
             }
 
-            const newEntityList = entityList.filter((customer) => {
+            const newEntityList = entityList.filter((customer: any) => {
                 return !selectedCustomer.some(
                     (selected) => selected.id === customer.id,
                 )
             })
             setSelectAllCustomer([])
-            mutate(
-                {
-                    list: newEntityList,
-                    total: entityListTotal - selectedCustomer.length,
-                },
-                false,
-            )
+            // Full revalidation to ensure server sync
+            await mutate()
             setDeleteConfirmationOpen(false)
         } catch (error) {
             console.error('Delete failed:', error)
