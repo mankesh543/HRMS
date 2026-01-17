@@ -22,16 +22,14 @@ const Badge = (props: BadgeProps) => {
         ...rest
     } = props
 
-    const badgeBaseClass =
-        'rounded-full text-xs font-semibold bg-error text-white'
-
     const dot = typeof content !== 'number' && typeof content !== 'string'
 
     const badgeClass = classNames(
         dot
             ? 'badge-dot w-3 h-3 border border-white dark:border-gray-900'
             : 'badge px-2 py-1 min-w-6',
-        badgeBaseClass,
+        'rounded-full text-xs font-semibold text-white',
+        !innerClass?.includes('bg-') && 'bg-error',
         innerClass,
     )
 

@@ -154,7 +154,7 @@ export const apiVerifyLoginOtp = async (
             email: payload.user.email,
             userName: `${payload.user.firstName || ''} ${payload.user.lastName || ''}`.trim(),
             authority: role ? [role] : [],
-            avatar: '',
+            avatar: payload.user.avatar,
         },
     }
 }
@@ -195,7 +195,7 @@ export const apiMe = async (): Promise<User> => {
         email: userData.email,
         userName: `${userData.firstName || ''} ${userData.lastName || ''}`.trim(),
         authority: role ? [role] : [],
-        avatar: '',
+        avatar: userData.avatar,
     }
 }
 

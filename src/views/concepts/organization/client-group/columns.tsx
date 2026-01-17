@@ -33,6 +33,8 @@ export const clientGroupColumns = (
         {
             id: 'action',
             header: 'Action',
+            size: 130,
+            minSize: 130,
             cell: ({ row }) => {
                 const data = row.original
 

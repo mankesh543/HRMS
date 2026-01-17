@@ -12,7 +12,10 @@ const NotificationToggle = ({
     return (
         <div className={classNames('text-2xl', className)}>
             {dot ? (
-                <Badge badgeStyle={{ top: '3px', right: '6px' }}>
+                <Badge
+                    badgeStyle={{ top: '3px', right: '6px' }}
+                    innerClass="bg-primary"
+                >
                     <PiBellDuotone />
                 </Badge>
             ) : (
