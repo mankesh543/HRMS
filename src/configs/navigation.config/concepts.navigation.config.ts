@@ -3,7 +3,7 @@ import {
     NAV_ITEM_TYPE_COLLAPSE,
     NAV_ITEM_TYPE_ITEM,
 } from '@/constants/navigation.constant'
-import { ADMIN, USER } from '@/constants/roles.constant'
+import { ADMIN, USER, SUPER_ADMIN, MANAGER, HR } from '@/constants/roles.constant'
 import type { NavigationTree } from '@/@types/navigation'
 import { CONCEPTS_PREFIX_PATH, DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 
@@ -31,7 +31,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.conceptsOrganization.organization',
                 icon: '',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey:
@@ -47,7 +47,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.conceptsOrganization.clientGroup',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                         meta: {
                             description: {
                                 translateKey:
@@ -64,7 +64,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.conceptsOrganization.clientCompany',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                         meta: {
                             description: {
                                 translateKey:
@@ -81,7 +81,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.conceptsOrganization.clientLocation',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                         meta: {
                             description: {
                                 translateKey:
@@ -98,7 +98,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.conceptsOrganization.SubLocation',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                         meta: {
                             description: {
                                 translateKey:
@@ -119,7 +119,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.projects',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.projectsDesc',
@@ -137,7 +137,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.users',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.usersDesc',
@@ -155,7 +155,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.groups',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.groupsDesc',
@@ -173,7 +173,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.ipAddresses',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.ipAddressesDesc',
@@ -192,7 +192,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.myPendingTasks',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.myPendingTasksDesc',
@@ -209,7 +209,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.myCompletedTasks',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.myCompletedTasksDesc',
@@ -226,7 +226,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.teamPendingTasks',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.teamPendingTasksDesc',
@@ -243,7 +243,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.teamCompletedTasks',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.teamCompletedTasksDesc',
@@ -260,7 +260,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.reviewMyTasks',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.reviewMyTasksDesc',
@@ -277,7 +277,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.reviewTeamTasks',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.reviewTeamTasksDesc',
@@ -296,7 +296,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.conceptsAccount.account',
                 icon: '',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.conceptsAccount.accountDesc',
@@ -311,7 +311,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.conceptsAccount.activityLog',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                         meta: {
                             description: {
                                 translateKey:
@@ -330,7 +330,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.calendar',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.calendarDesc',
@@ -346,7 +346,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.fileManager',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.fileManagerDesc',
@@ -362,7 +362,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.mail',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.mailDesc',
@@ -378,7 +378,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.chat',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.chatDesc',
@@ -395,7 +395,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.conceptsAi.ai',
                 icon: '',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
                         translateKey: 'nav.conceptsAi.aiDesc',
@@ -410,7 +410,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.conceptsAi.chat',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                         meta: {
                             description: {
                                 translateKey: 'nav.conceptsAi.chatDesc',
@@ -426,7 +426,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.conceptsAi.image',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                         meta: {
                             description: {
                                 translateKey: 'nav.conceptsAi.imageDesc',

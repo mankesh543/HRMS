@@ -1,2 +1,6 @@
+export const SUPER_ADMIN = 'SUPER_ADMIN'
 export const ADMIN = 'ADMIN'
+export const MANAGER = 'MANAGER'
+export const HR = 'HR'
+export const EMPLOYEE = 'EMPLOYEE'
 export const USER = 'USER'
