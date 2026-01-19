@@ -1,12 +1,20 @@
 import { Button } from '@/components/ui'
-import useReusableTable from '../hooks/useReusableTable'
+import { useReusableTableStore } from '../store/ReusableTableStore'
 import ReusableTableSearch from './ReusableTableSearch'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
 import cloneDeep from 'lodash/cloneDeep'
 import { ReactNode } from 'react'
 
-const ReusableTableTableTools = ({ actionTools }: { actionTools?: ReactNode }) => {
-    const { tableData, setTableData } = useReusableTable()
+const ReusableTableTableTools = ({
+    actionTools,
+    columns,
+    swrKey
+}: {
+    actionTools?: ReactNode,
+    columns?: any[],
+    swrKey?: string
+}) => {
+    const { tableData, setTableData } = useReusableTableStore((state) => state)
 
     const handleInputChange = (val: string) => {
         const newTableData = cloneDeep(tableData)
@@ -26,7 +34,7 @@ const ReusableTableTableTools = ({ actionTools }: { actionTools?: ReactNode }) =
             <ReusableTableSearch onInputChange={handleInputChange} />
             <div className="hidden md:flex gap-2">
                 {actionTools}
-                <ReusableTableTableFilter />
+                <ReusableTableTableFilter columns={columns} swrKey={swrKey} />
             </div>
         </div>
     )

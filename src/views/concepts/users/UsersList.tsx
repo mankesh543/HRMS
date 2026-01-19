@@ -41,6 +41,7 @@ const UsersList = () => {
         <ReusableTable
             title="Teams"
             columns={filteredColumns}
+            filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/users/create`)}
             actionTools={
                 <ColumnSelector

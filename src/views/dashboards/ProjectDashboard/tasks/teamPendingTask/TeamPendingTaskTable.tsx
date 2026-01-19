@@ -7,6 +7,8 @@ import type { TaskRow } from '../taskTableColumns'
 import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 import { toast, Notification } from '@/components/ui'
 
+import { apiGetProjectTasks } from '@/services/ProjectService'
+
 const TeamPendingTaskTable = () => {
     const navigate = useNavigate()
 
@@ -21,7 +23,11 @@ const TeamPendingTaskTable = () => {
                 </Notification>
             )
             // Redirect to create page to handle the file
-            navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/create`)
+            // Use replace: true to prevent back button loop
+            navigate(
+                `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/create?origin=shared`,
+                { replace: true },
+            )
         }
     }, [location.search, navigate])
 
@@ -53,6 +59,8 @@ const TeamPendingTaskTable = () => {
         <ReusableTable
             title="Team Pending Tasks"
             columns={filteredColumns}
+            fetchData={apiGetProjectTasks}
+            swrKey="team-pending-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/create`)}
             actionTools={
                 <ColumnSelector

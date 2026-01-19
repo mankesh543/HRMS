@@ -36,6 +36,7 @@ const IpAddressesList = () => {
         <ReusableTable
             title="IP Address"
             columns={filteredColumns}
+            filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses/create`)}
             actionTools={
                 <ColumnSelector

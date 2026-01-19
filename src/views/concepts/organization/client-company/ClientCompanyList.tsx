@@ -43,6 +43,7 @@ const ClientCompanyList = () => {
         <ReusableTable
             title="Company"
             columns={filteredColumns}
+            filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/create`)}
             actionTools={
                 <ColumnSelector

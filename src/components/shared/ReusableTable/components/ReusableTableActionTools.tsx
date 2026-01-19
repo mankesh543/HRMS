@@ -270,7 +270,7 @@ const ReusableTableActionTools = ({
                                 Filter
                             </h6> */}
                             <div onClick={() => setDrawerIsOpen(false)}>
-                                <ReusableTableTableFilter />
+                                <ReusableTableTableFilter columns={columns} swrKey={swrKey} />
                             </div>
                         </div>
                         {/* <hr className="border-gray-200 dark:border-gray-700" /> */}

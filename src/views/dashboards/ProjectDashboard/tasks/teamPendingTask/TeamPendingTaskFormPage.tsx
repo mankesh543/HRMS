@@ -31,15 +31,6 @@ const TeamPendingTaskFormPage = () => {
 
     /* ================= FETCH ================= */
 
-    /* ================= IMPORT UTILS ================= */
-    // Ideally this import should be at the top, but for replace logic simplicity:
-    // (See step description - I will add import at top in a separate operation if needed, or assume I can't easily. 
-    // Actually, I should just modify the effect here and add the import in a separate tool call if replace_file_content doesn't support adding imports easily without replacing whole file.
-    // Wait, replacing lines 1-54 is huge. I'll just rewrite the useEffect block and manualy add the import at the top in a separate block if I can, or just replace the whole file content block I requested.)
-
-    // Let's assume I can add the logic here and I will add the import in the next step or this one if I target the top. 
-    // I'll target the useEffect and then add the import at the top.
-
     useEffect(() => {
         const loadInitialData = async () => {
             if (formMode !== 'create' && id) {
@@ -105,30 +96,28 @@ const TeamPendingTaskFormPage = () => {
             console.log('Update task', id, values)
         }
 
-        // Go back to the previous page (Dashboard or List)
-        navigate(-1)
+        // Handle PWA share fallback or use history back
+        const params = new URLSearchParams(location.search)
+        if (params.get('origin') === 'shared') {
+            navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending`)
+        } else {
+            navigate(-1)
+        }
     }
 
     /* ================= TITLE ================= */
 
-    const pageTitle =
-        formMode === 'create'
-            ? 'Team Pending Task'
-            : formMode === 'edit'
-                ? 'Team Pending Task'
-                : 'Team Pending Task'
-
-    /* ================= DEBUG (optional, 1 console) */
-    console.log({
-        path: location.pathname,
-        id,
-        formMode,
-    })
+    const pageTitle = 'Team Pending Task'
 
     /* ================= BACK / CANCEL ================= */
 
     const handleBack = () => {
-        navigate(-1)
+        const params = new URLSearchParams(location.search)
+        if (params.get('origin') === 'shared') {
+            navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending`)
+        } else {
+            navigate(-1)
+        }
     }
 
     /* ================= RENDER ================= */

@@ -11,6 +11,7 @@ import type { Entity } from './types'
 const ReusableTable = <T,>({
     title,
     columns,
+    filterColumns,
     onAddNew,
     actionTools,
     fetchData,
@@ -21,6 +22,7 @@ const ReusableTable = <T,>({
 }: {
     title: string
     columns: ColumnDef<T>[]
+    filterColumns?: ColumnDef<T>[]
     onAddNew?: () => void
     actionTools?: ReactNode
     fetchData?: any
@@ -42,12 +44,16 @@ const ReusableTable = <T,>({
                                 actionTools={actionTools}
                                 onUpload={onUpload}
                                 onDownload={onDownload}
-                                columns={columns as any}
+                                columns={(filterColumns || columns) as any}
                                 fetchData={fetchData}
                                 swrKey={swrKey}
                             />
                         </div>
-                        <ReusableTableTableTools actionTools={actionTools} />
+                        <ReusableTableTableTools
+                            actionTools={actionTools}
+                            columns={(filterColumns || columns) as any}
+                            swrKey={swrKey}
+                        />
                         <ReusableTableTable
                             columns={columns as any}
                             fetchData={fetchData}

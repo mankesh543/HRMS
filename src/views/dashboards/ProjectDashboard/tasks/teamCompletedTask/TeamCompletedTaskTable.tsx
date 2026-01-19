@@ -5,6 +5,7 @@ import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
 import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
+import { apiGetProjectTasks } from '@/services/ProjectService'
 
 const TeamCompletedTaskTable = () => {
     const navigate = useNavigate()
@@ -37,6 +38,8 @@ const TeamCompletedTaskTable = () => {
         <ReusableTable
             title="Team Completed Tasks"
             columns={filteredColumns}
+            fetchData={apiGetProjectTasks}
+            swrKey="team-completed-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-completed/create`)}
             actionTools={
                 <ColumnSelector

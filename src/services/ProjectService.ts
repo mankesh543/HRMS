@@ -42,10 +42,11 @@ export async function apiGetProjectMembers<T>() {
     })
 }
 
-export async function apiGetProjectTasks<T>() {
+export async function apiGetProjectTasks<T>(params?: any) {
     return ApiService.fetchDataWithAxios<T>({
         url: '/projects/tasks',
         method: 'get',
+        params
     })
 }
 

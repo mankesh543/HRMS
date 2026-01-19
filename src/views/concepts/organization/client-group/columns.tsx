@@ -6,11 +6,14 @@ import type { ColumnDef } from '@/components/shared/DataTable'
 
 export type ClientGroupRow = {
     id: string
-    name?: string
-    code?: string
+    groupNo?: string
+    groupName?: string
+    groupCode?: string
     country?: string
     status?: string
-    note?: string
+    remark?: string
+    createdAt?: string
+    updatedAt?: string
 }
 
 /* ================= ACTIONS ================= */
@@ -81,31 +84,38 @@ export const clientGroupColumns = (
         },
         {
             header: '#',
-            // accessorKey: '#',
+            id: 'row_index',
+            cell: ({ row }) => row.index + 1,
         },
         {
             header: 'Group No',
+            id: 'groupNo',
             accessorKey: 'groupNo',
         },
         {
             header: 'Group Name',
+            id: 'groupName',
             accessorKey: 'groupName',
         },
         {
             header: 'Group Code',
+            id: 'groupCode',
             accessorKey: 'groupCode',
         },
 
         {
             header: 'Country',
+            id: 'country',
             accessorKey: 'country',
         },
         {
             header: 'Status',
+            id: 'status',
             accessorKey: 'status',
         },
         {
             header: 'Remark',
+            id: 'remark',
             accessorKey: 'remark',
         },
     ]

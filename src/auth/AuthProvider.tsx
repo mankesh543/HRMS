@@ -187,6 +187,35 @@ function AuthProvider({ children }: AuthProviderProps) {
             }
 
             const resp = await apiLogin(payload)
+
+            // CHECK FOR DIRECT LOGIN (OTP DISABLED)
+            // If backend returned tokens directly, complete the login process here
+            if (resp.otpSkipped && resp.accessToken && resp.user) {
+                if (resp.user.authority && resp.user.authority.length > 0) {
+                    setToken(resp.accessToken)
+                    setRefreshToken(resp.refreshToken || '')
+                    setSessionId(resp.sessionId || '')
+
+                    setAuthenticated(true)
+                    setAuthStep('AUTHENTICATED')
+                    setLocalUser(resp.user)
+                    setUser(resp.user)
+                    setSessionSignedIn(true)
+
+                    setTimeout(() => {
+                        redirectAfterLogin()
+                    }, 100)
+
+                    return { success: true }
+                } else {
+                    return {
+                        success: false,
+                        message: 'Access denied: No role assigned',
+                    }
+                }
+            }
+
+            // Standard Flow: OTP sent
             setCurrentEmail(payload.email)
             setAuthStep('OTP_LOGIN')
 

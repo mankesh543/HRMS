@@ -52,8 +52,42 @@ mock.onGet(`/api/projects/scrum-board/members`).reply(() => {
     ]
 })
 
-mock.onGet(`/api/projects/tasks`).reply(() => {
-    return [200, tasksData]
+mock.onGet(`/api/projects/tasks`).reply((config) => {
+    const { query, ...restParams } = config.params || {}
+
+    // Flatten the grouped tasksData into a single list
+    let allTasks: any[] = []
+    Object.values(tasksData).forEach((tasks: any) => {
+        allTasks = [...allTasks, ...tasks]
+    })
+
+    let filteredTasks = [...allTasks]
+
+    if (query) {
+        const lowerQuery = query.toLowerCase()
+        filteredTasks = filteredTasks.filter(
+            (task) =>
+                Object.values(task).some(val =>
+                    typeof val === 'string' && val.toLowerCase().includes(lowerQuery)
+                ) ||
+                (task.assignee?.name?.toLowerCase().includes(lowerQuery))
+        )
+    }
+
+    // Generic Field Filtering
+    const technicalParams = ['page', 'limit', 'search', 'query', 'sortBy', 'sortOrder', 'pageIndex', 'pageSize', 'sort']
+    Object.keys(restParams).forEach(key => {
+        const filterValue = restParams[key]
+        if (filterValue && !technicalParams.includes(key)) {
+            filteredTasks = filteredTasks.filter(item => {
+                const itemValue = (item as any)[key]
+                if (itemValue === undefined || itemValue === null) return false
+                return String(itemValue).toLowerCase().includes(String(filterValue).toLowerCase())
+            })
+        }
+    })
+
+    return [200, filteredTasks]
 })
 
 mock.onGet(/\/api\/projects\/tasks\/\d+/).reply(function () {

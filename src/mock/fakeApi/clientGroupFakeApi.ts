@@ -25,16 +25,32 @@ if (appConfig.enableMock) {
         }
 
         // Default: List with pagination
-        const { page = 1, limit = 10, search } = config.params || {}
+        const { page = 1, limit = 10, search, query, ...restParams } = config.params || {}
 
         let filteredData = [...clientGroupData]
 
-        if (search) {
+        const searchTerm = (query || search)?.toLowerCase()
+
+        if (searchTerm) {
             filteredData = filteredData.filter(item =>
-                item.groupName.toLowerCase().includes(search.toLowerCase()) ||
-                item.groupCode.toLowerCase().includes(search.toLowerCase())
+                Object.values(item).some(val =>
+                    String(val).toLowerCase().includes(searchTerm)
+                )
             )
         }
+
+        // Generic Field Filtering
+        const technicalParams = ['page', 'limit', 'search', 'query', 'sortBy', 'sortOrder', 'pageIndex', 'pageSize', 'sort']
+        Object.keys(restParams).forEach(key => {
+            const filterValue = restParams[key]
+            if (filterValue && !technicalParams.includes(key)) {
+                filteredData = filteredData.filter(item => {
+                    const itemValue = (item as any)[key]
+                    if (itemValue === undefined || itemValue === null) return false
+                    return String(itemValue).toLowerCase().includes(String(filterValue).toLowerCase())
+                })
+            }
+        })
 
         const total = filteredData.length
         const totalPages = Math.ceil(total / limit)

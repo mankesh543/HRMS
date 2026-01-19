@@ -153,6 +153,7 @@ const ClientGroupList = () => {
         <ReusableTable
             title="Client Group"
             columns={filteredColumns}
+            filterColumns={allColumns}
             onAddNew={() =>
                 navigate(
                     `${CONCEPTS_PREFIX_PATH}/organization/client-group/create`,

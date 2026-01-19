@@ -41,6 +41,7 @@ const ProjectList = () => {
         <ReusableTable
             title="Projects"
             columns={filteredColumns}
+            filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/projects/create`)}
             actionTools={
                 <ColumnSelector

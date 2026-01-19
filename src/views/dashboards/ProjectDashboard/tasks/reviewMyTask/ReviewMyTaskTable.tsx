@@ -5,6 +5,7 @@ import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
 import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
+import { apiGetProjectTasks } from '@/services/ProjectService'
 
 const ReviewMyTaskTable = () => {
     const navigate = useNavigate()
@@ -37,6 +38,8 @@ const ReviewMyTaskTable = () => {
         <ReusableTable
             title="Review My Tasks"
             columns={filteredColumns}
+            fetchData={apiGetProjectTasks}
+            swrKey="review-my-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/review-my/create`)}
             actionTools={
                 <ColumnSelector

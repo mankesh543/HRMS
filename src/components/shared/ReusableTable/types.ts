@@ -44,10 +44,7 @@ export type GetReusableTableResponse = {
     total: number
 }
 
-export type Filter = {
-    purchasedProducts: string
-    purchaseChannel: Array<string>
-}
+export type Filter = Record<string, any>
 
 export type Entity = {
     id: string

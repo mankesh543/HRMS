@@ -37,6 +37,7 @@ const GroupList = () => {
         <ReusableTable
             title="Groups"
             columns={filteredColumns}
+            filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/groups/create`)}
             actionTools={
                 <ColumnSelector

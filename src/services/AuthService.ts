@@ -41,6 +41,11 @@ export type LoginPayload = {
 export type LoginResponse = {
     message: string
     email: string
+    otpSkipped?: boolean
+    accessToken?: string
+    refreshToken?: string
+    sessionId?: string
+    user?: any
 }
 
 // Login Step 2: Verify login OTP + IP validation
@@ -118,15 +123,37 @@ export const apiVerifyRegistrationOtp = async (
 /**
  * LOGIN STEP 1: Submit email + password
  * Backend validates credentials and sends login OTP
+ * IF OTP is disabled, backend returns tokens directly
  */
 export const apiLogin = async (
     data: LoginPayload,
 ): Promise<LoginResponse> => {
-    return ApiService.fetchDataWithAxios<LoginResponse>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.signIn,
         method: 'post',
         data,
     })
+
+    const payload = response.data || response
+
+    // If OTP was skipped, backend returned tokens and user (indicated by presence of accessToken)
+    // We need to map the user object to match frontend structure (same as verifyLoginOtp)
+    if (payload.accessToken && payload.user) {
+        const role = payload.user.role === 'EMPLOYEE' ? 'USER' : payload.user.role
+        return {
+            ...payload,
+            otpSkipped: true, // Manually set this so AuthProvider knows to skip OTP
+            user: {
+                userId: payload.user.id,
+                email: payload.user.email,
+                userName: `${payload.user.firstName || ''} ${payload.user.lastName || ''}`.trim(),
+                authority: role ? [role] : [],
+                avatar: payload.user.avatar,
+            },
+        }
+    }
+
+    return payload
 }
 
 /**
