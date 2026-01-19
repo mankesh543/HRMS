@@ -1,15 +1,20 @@
 import Tooltip from '@/components/ui/Tooltip'
-import { TbPencil, TbEye } from 'react-icons/tb'
+import { TbPencil, TbEye, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 /* ================= ROW TYPE ================= */
 
 export type GroupRow = {
     id: string
-    name?: string
-    subLocation?: string
-    project?: string
-    note?: string
+    groupName: string
+    groupCode: string
+    groupNo: string
+    status: string
+    remark?: string
+    clientGroup?: { groupName: string }
+    company?: { companyName: string }
+    location?: { locationName: string }
+    subLocation?: { subLocationName: string }
 }
 
 /* ================= ACTIONS ================= */
@@ -17,15 +22,15 @@ export type GroupRow = {
 type GroupTableActions = {
     onEdit?: (row: GroupRow) => void
     onView?: (row: GroupRow) => void
+    onCopy?: (row: GroupRow) => void
 }
 
 /* ================= COLUMNS ================= */
-/* 🔴 NAME SAME: groupColumns */
 
 export const groupColumns = (
     actions: GroupTableActions
 ): ColumnDef<GroupRow>[] => {
-    const { onEdit, onView } = actions
+    const { onEdit, onView, onCopy } = actions
 
     return [
         {
@@ -47,7 +52,6 @@ export const groupColumns = (
                                 </button>
                             </Tooltip>
                         )}
-
                         {onView && (
                             <Tooltip title="View">
                                 <button
@@ -59,13 +63,25 @@ export const groupColumns = (
                                 </button>
                             </Tooltip>
                         )}
+                        {onCopy && (
+                            <Tooltip title="Copy">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onCopy(data)}
+                                >
+                                    <TbCopy />
+                                </button>
+                            </Tooltip>
+                        )}
                     </div>
                 )
             },
         },
         {
             header: '#',
-            // accessorKey: '#',
+            id: 'rowNumber',
+            cell: ({ row }) => row.index + 1
         },
         {
             header: 'Group No.',
@@ -79,22 +95,22 @@ export const groupColumns = (
             header: 'Group Code',
             accessorKey: 'groupCode',
         },
-        
+
         {
             header: 'Client Group',
-            accessorKey: 'clientGroup',
+            accessorKey: 'clientGroupName',
         },
         {
             header: 'Company',
-            accessorKey: 'company',
+            accessorKey: 'companyName',
         },
         {
             header: 'Location',
-            accessorKey: 'location',
+            accessorKey: 'locationName',
         },
         {
             header: 'SubLocation',
-            accessorKey: 'subLocation',
+            accessorKey: 'subLocationName',
         },
         {
             header: 'Status',

@@ -83,7 +83,7 @@ export const SignInBase = ({
             {/* NO OAuth, NO signup for HRMS */}
             {authStep === 'LOGIN' && (
                 <div>
-                    {/* <div className="mt-6 text-center">
+                    <div className="mt-6 text-center">
                         <span>{`Don't have an account yet?`} </span>
                         <ActionLink
                             to={signUpUrl}
@@ -92,7 +92,7 @@ export const SignInBase = ({
                         >
                             Contact Admin
                         </ActionLink>
-                    </div> */}
+                    </div>
                 </div>
             )}
         </>

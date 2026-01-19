@@ -1,16 +1,20 @@
 import Tooltip from '@/components/ui/Tooltip'
-import { TbPencil, TbEye } from 'react-icons/tb'
+import { TbPencil, TbEye, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 /* ================= ROW TYPE ================= */
 
 export type IpAddressRow = {
     id: string
-    ip: string
-    name: string
-    subLocation: string
+    ipAddress: string
+    ipAddressName: string
+    ipAddressNo: string
     status: string
-    note?: string
+    remark?: string
+    clientGroup?: { groupName: string }
+    company?: { companyName: string }
+    location?: { locationName: string }
+    subLocation?: { subLocationName: string }
 }
 
 /* ================= ACTION HANDLERS ================= */
@@ -18,6 +22,7 @@ export type IpAddressRow = {
 type IpAddressTableActions = {
     onEdit?: (row: IpAddressRow) => void
     onView?: (row: IpAddressRow) => void
+    onCopy?: (row: IpAddressRow) => void
 }
 
 /* ================= COLUMN FACTORY ================= */
@@ -25,7 +30,7 @@ type IpAddressTableActions = {
 export const ipAddressesColumns = (
     actions: IpAddressTableActions
 ): ColumnDef<IpAddressRow>[] => {
-    const { onEdit, onView } = actions
+    const { onEdit, onView, onCopy } = actions
 
     return [
         {
@@ -47,7 +52,6 @@ export const ipAddressesColumns = (
                                 </button>
                             </Tooltip>
                         )}
-
                         {onView && (
                             <Tooltip title="View">
                                 <button
@@ -59,45 +63,61 @@ export const ipAddressesColumns = (
                                 </button>
                             </Tooltip>
                         )}
+                        {onCopy && (
+                            <Tooltip title="Copy">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onCopy(data)}
+                                >
+                                    <TbCopy />
+                                </button>
+                            </Tooltip>
+                        )}
                     </div>
                 )
             },
         },
         {
             header: '#',
-            // accessorKey: '#',
+            id: 'rowNumber',
+            cell: ({ row }) => row.index + 1
         },
         {
             header: 'IP Address No.',
-            accessorKey: 'ipAddressNo',
+            accessorKey: 'ipNo',
         },
         {
             header: 'IP Address',
             accessorKey: 'ipAddress',
         },
         {
-            header: 'IP Adress Name',
+            header: 'IP Address Name',
             accessorKey: 'ipAddressName',
         },
         {
             header: 'Client Group',
-            accessorKey: 'clientGroup',
+            accessorKey: 'groupName',
         },
         {
             header: 'Company',
-            accessorKey: 'company',
+            accessorKey: 'companyName',
         },
         {
             header: 'Location',
-            accessorKey: 'location',
+            accessorKey: 'locationName',
         },
         {
             header: 'SubLocation',
-            accessorKey: 'subLocation',
+            accessorKey: 'subLocationName',
         },
         {
             header: 'Status',
             accessorKey: 'status',
+        },
+        {
+            header: 'Remark',
+            accessorKey: 'remark',
         },
     ]
 }

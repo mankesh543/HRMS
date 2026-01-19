@@ -6,13 +6,18 @@ import type { ColumnDef } from '@/components/shared/DataTable'
 
 export type UserRow = {
     id: string
-    name: string
-    email: string
-    phone: string
-    subLocation: string
+    teamNo: string
+    teamName: string
+    email?: string
+    phone?: string
+    taskAssignPermission?: boolean
+    groupName?: string
+    companyName?: string
+    locationName?: string
+    subLocationName?: string
     status: string
     loginMethod: string
-    address: string
+    remark?: string
 }
 
 /* ================= ACTION HANDLERS ================= */
@@ -80,7 +85,8 @@ export const userColumns = (
         },
         {
             header: '#',
-            // accessorKey: '#',
+            id: 'row_index',
+            cell: ({ row }) => row.index + 1,
         },
         {
             header: 'Team No.',
@@ -100,23 +106,24 @@ export const userColumns = (
         },
         {
             header: 'Task Assign',
-            accessorKey: 'taskAssign',
+            accessorKey: 'taskAssignPermission',
+            cell: ({ row }) => (row.original.taskAssignPermission ? 'Yes' : 'No'),
         },
         {
             header: 'Client Group',
-            accessorKey: 'clientGroup',
+            accessorKey: 'groupName',
         },
         {
             header: 'Company',
-            accessorKey: 'company',
+            accessorKey: 'companyName',
         },
         {
             header: 'Location',
-            accessorKey: 'location',
+            accessorKey: 'locationName',
         },
         {
             header: 'SubLocation',
-            accessorKey: 'subLocation',
+            accessorKey: 'subLocationName',
         },
         {
             header: 'Status',
@@ -125,14 +132,6 @@ export const userColumns = (
         {
             header: 'Login Method',
             accessorKey: 'loginMethod',
-        },
-        {
-            header: 'Location',
-            accessorKey: 'location',
-        },
-        {
-            header: 'Last Active',
-            accessorKey: 'lastActive',
         },
         {
             header: 'Remark',

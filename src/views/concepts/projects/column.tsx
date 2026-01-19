@@ -1,15 +1,20 @@
 import Tooltip from '@/components/ui/Tooltip'
-import { TbPencil, TbEye } from 'react-icons/tb'
+import { TbPencil, TbEye, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 /* ================= ROW TYPE ================= */
 
 export type ProjectRow = {
     id: string
-    name: string
-    subLocation: string
-    timeline: string
-    note?: string
+    projectName: string
+    projectNo: string
+    subLocation?: {
+        subLocationName: string
+    }
+    deadline?: string
+    priority: string
+    status: string
+    remark?: string
 }
 
 /* ================= ACTION HANDLERS ================= */
@@ -17,6 +22,7 @@ export type ProjectRow = {
 type ProjectTableActions = {
     onEdit?: (row: ProjectRow) => void
     onView?: (row: ProjectRow) => void
+    onCopy?: (row: ProjectRow) => void
 }
 
 /* ================= COLUMN FACTORY ================= */
@@ -24,7 +30,7 @@ type ProjectTableActions = {
 export const projectColumns = (
     actions: ProjectTableActions
 ): ColumnDef<ProjectRow>[] => {
-    const { onEdit, onView } = actions
+    const { onEdit, onView, onCopy } = actions
 
     return [
         {
@@ -46,7 +52,6 @@ export const projectColumns = (
                                 </button>
                             </Tooltip>
                         )}
-
                         {onView && (
                             <Tooltip title="View">
                                 <button
@@ -58,13 +63,25 @@ export const projectColumns = (
                                 </button>
                             </Tooltip>
                         )}
+                        {onCopy && (
+                            <Tooltip title="Copy">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer"
+                                    onClick={() => onCopy(data)}
+                                >
+                                    <TbCopy />
+                                </button>
+                            </Tooltip>
+                        )}
                     </div>
                 )
             },
         },
         {
             header: '#',
-            // accessorKey: '#',
+            id: 'rowNumber',
+            cell: ({ row }) => row.index + 1
         },
         {
             header: 'Project No.',
@@ -79,8 +96,17 @@ export const projectColumns = (
             accessorKey: 'subLocationName',
         },
         {
+            header: 'Location Name',
+            accessorKey: 'locationName',
+        },
+        {
+            header: 'Company Name',
+            accessorKey: 'companyName',
+        },
+        {
             header: 'Deadline',
             accessorKey: 'deadline',
+            cell: ({ row }) => row.original.deadline ? new Date(row.original.deadline).toLocaleDateString() : '-'
         },
         {
             header: 'Status',

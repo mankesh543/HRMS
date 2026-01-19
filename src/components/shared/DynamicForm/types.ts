@@ -41,4 +41,5 @@ export interface DynamicCreateFormProps {
     /** 👇 THIS WAS MISSING */
     mode?: 'create' | 'edit' | 'view'
     onCancel?: () => void
+    onFieldChange?: (fieldName: string, value: any, methods: { setValue: any, getValues: any }) => void
 }

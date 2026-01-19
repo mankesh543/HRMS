@@ -4,82 +4,237 @@ import StandardFormLayout from '@/components/layouts/StandardFormLayout/Standard
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import {
+    apiGetSubLocationById,
+    apiCreateSubLocation,
+    apiUpdateSubLocation,
+} from '@/services/SubLocationService'
+import { apiGetActiveClientGroups } from '@/services/ClientGroupService'
+import { apiGetClientCompanies } from '@/services/ClientCompanyService'
+import { apiGetClientLocations, apiGetActiveClientLocations } from '@/services/ClientLocationService'
+import { toast } from '@/components/ui'
+import { Notification } from '@/components/ui'
 
 type FormMode = 'create' | 'view' | 'edit'
 
 const ClientSubLocationFormPage = () => {
-    const { id } = useParams<{ id?: string }>()   
-    const location = useLocation()             
+    const { id } = useParams<{ id?: string }>()
+    const locationRoute = useLocation()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
-    const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>(
-        {}
-    )
+    const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({})
+    const [fields, setFields] = useState(FORM_CONFIG_MAP.clientSubLocation.fields)
 
-    const formMode: FormMode = location.pathname.includes('/edit/')
+    const formMode: FormMode = locationRoute.pathname.includes('/edit/')
         ? 'edit'
-        : location.pathname.includes('/view/')
-        ? 'view'
-        : 'create'
+        : locationRoute.pathname.includes('/view/')
+            ? 'view'
+            : 'create'
 
-    const subLocationConfig = FORM_CONFIG_MAP.clientSubLocation
+    const clientSubLocationConfig = FORM_CONFIG_MAP.clientSubLocation
 
-    /* ================= FETCH ================= */
+    // --- Field Fetchers ---
+    const fetchGroups = async () => {
+        try {
+            const resp: any = await apiGetActiveClientGroups()
+            const data = resp.data?.data || resp.data || resp
+            const groups = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
+            const options = groups.map((g: any) => ({
+                label: `${g.groupName} (${g.groupCode})`,
+                value: g.id,
+            }))
+            setFields((prev) => prev.map((f) => (f.name === 'clientGroup' ? { ...f, options } : f)))
+        } catch (e) {
+            console.error('Groups Fetch Error', e)
+        }
+    }
 
+    const fetchCompanies = async (groupId: string) => {
+        try {
+            const resp: any = await apiGetClientCompanies({ groupId, status: 'ACTIVE', limit: 1000 })
+            const data = resp.data?.data || resp.data || resp
+            const companies = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
+            const options = companies.map((c: any) => ({
+                label: `${c.companyName} (${c.companyCode})`,
+                value: c.id,
+            }))
+            setFields((prev) => prev.map((f) => (f.name === 'company' ? { ...f, options } : f)))
+        } catch (e) {
+            console.error('Companies Fetch Error', e)
+        }
+    }
+
+    const fetchLocations = async (companyId: string) => {
+        try {
+            const response: any = await apiGetClientLocations({ companyId, status: 'ACTIVE', limit: 1000 })
+            const data = response.data?.data || response.data || response
+            const locations = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
+
+            const options = locations.map((l: any) => ({
+                label: `${l.locationName} (${l.locationCode})`,
+                value: l.id,
+            }))
+            setFields((prev) => prev.map((f) => (f.name === 'location' ? { ...f, options } : f)))
+        } catch (error) {
+            console.error('Failed to fetch locations', error)
+        }
+    }
+
+    // Initial Load
+    useEffect(() => {
+        fetchGroups()
+    }, [])
+
+    const handleFieldChange = (fieldName: string, value: any, { setValue }: any) => {
+        if (fieldName === 'clientGroup') {
+            setValue('company', '')
+            setValue('location', '')
+            setFields((prev) =>
+                prev.map((f) =>
+                    ['company', 'location'].includes(f.name) ? { ...f, options: [] } : f
+                )
+            )
+            if (value) fetchCompanies(value)
+        }
+
+        if (fieldName === 'company') {
+            setValue('location', '')
+            setFields((prev) =>
+                prev.map((f) => (f.name === 'location' ? { ...f, options: [] } : f))
+            )
+            if (value) fetchLocations(value)
+        }
+    }
+
+    // Fetch Data for Edit/View & Pre-load Options
     useEffect(() => {
         if (formMode === 'create' || !id) return
 
-        setLoading(true)
+        const fetchData = async () => {
+            setLoading(true)
+            try {
+                const response: any = await apiGetSubLocationById(id)
+                const data = response.data || response
+                // Pre-load options
+                if (data.location?.company?.group?.id) {
+                    await fetchGroups()
+                    await fetchCompanies(data.location.company.group.id)
+                    await fetchLocations(data.location.companyId)
+                }
 
-        setTimeout(() => {
+                setDefaultValues({
+                    name: data.subLocationName,
+                    code: data.subLocationCode,
+                    clientGroup: data.location?.company?.group?.id,
+                    company: data.location?.companyId,
+                    location: data.locationId,
+                    address: data.address,
+                    status: data.status,
+                    note: data.remark,
+                })
+            } catch (error) {
+                console.error('Failed to fetch sub location', error)
+                toast.push(
+                    <Notification title="Error" type="danger">
+                        Failed to load Sub Location
+                    </Notification>
+                )
+                navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`)
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        fetchData()
+    }, [formMode, id, navigate])
+
+    // Handle Copy Mode
+    useEffect(() => {
+        if (formMode !== 'create') return
+        const copyFrom = (locationRoute.state as any)?.copyFrom
+        if (!copyFrom) return
+
+        const loadCopyOptions = async () => {
+            if (copyFrom.location?.company?.group?.id) {
+                await fetchGroups()
+                await fetchCompanies(copyFrom.location.company.group.id)
+                await fetchLocations(copyFrom.location.companyId)
+            }
+
             setDefaultValues({
-                name: 'Sector 62',
-                code: 'SEC-62',
-                city: 'Noida',
-                state: 'UP',
+                name: copyFrom.subLocationName,
+                code: copyFrom.subLocationCode,
+                clientGroup: copyFrom.location?.company?.group?.id,
+                company: copyFrom.location?.companyId,
+                location: copyFrom.locationId,
+                address: copyFrom.address,
+                status: copyFrom.status,
+                note: copyFrom.remark,
             })
-            setLoading(false)
-        }, 300)
-    }, [formMode, id])
+        }
+        loadCopyOptions()
+    }, [formMode, locationRoute.state])
 
-    /* ================= SUBMIT ================= */
-
-    const handleSubmit = (values: unknown) => {
+    const handleSubmit = async (values: any) => {
         setLoading(true)
+        try {
+            const payload = {
+                subLocationName: values.name,
+                subLocationCode: values.code,
+                companyId: values.company,
+                locationId: values.location,
+                address: values.address,
+                status: values.status,
+                remark: values.note,
+            }
 
-        if (formMode === 'create') {
-            console.log('Create client sub location', values)
+            if (formMode === 'create') {
+                await apiCreateSubLocation(payload as any)
+                toast.push(
+                    <Notification title="Success" type="success">
+                        Client Sub Location created successfully
+                    </Notification>
+                )
+            } else if (formMode === 'edit' && id) {
+                await apiUpdateSubLocation(id, payload as any)
+                toast.push(
+                    <Notification title="Success" type="success">
+                        Client Sub Location updated successfully
+                    </Notification>
+                )
+            }
+            navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`)
+        } catch (error: any) {
+            console.error('Submit failed', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error?.response?.data?.message || 'Failed to submit'}
+                </Notification>
+            )
+        } finally {
+            setLoading(false)
         }
-
-        if (formMode === 'edit' && id) {
-            console.log('Update client sub location', id, values)
-        }
-
-        navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`)
     }
 
-    /* ================= TITLE ================= */
-    // ❗ title static
-    const pageTitle = 'SubLocation'
-
     return (
-        <StandardFormLayout title={pageTitle} mode={formMode}>
+        <StandardFormLayout title={clientSubLocationConfig.title} mode={formMode}>
             <DynamicForm
-                config={subLocationConfig.fields}
+                config={fields}
                 validationSchema={
                     formMode === 'view'
                         ? undefined
-                        : subLocationConfig.validationSchema
+                        : clientSubLocationConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
                     formMode === 'edit'
                         ? 'Save Changes'
-                        : 'Create Client Sub Location'
+                        : clientSubLocationConfig.submitLabel
                 }
                 mode={formMode}
                 loading={loading}
+                onFieldChange={handleFieldChange}
                 onSubmit={handleSubmit}
             />
         </StandardFormLayout>

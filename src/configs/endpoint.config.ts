@@ -19,6 +19,62 @@ const endpointConfig = {
     clientGroupsBulkUpdate: '/client-groups/bulk/update',
     clientGroupsBulkDelete: '/client-groups/bulk/delete-records',
     clientGroupsUploadExcel: '/client-groups/upload/excel',
+
+    // Client Company endpoints
+    clientCompanies: '/client-companies',
+    clientCompaniesActive: '/client-companies/active',
+    clientCompaniesBulkCreate: '/client-companies/bulk/create',
+    clientCompaniesBulkUpdate: '/client-companies/bulk/update',
+    clientCompaniesBulkDelete: '/client-companies/bulk/delete-records',
+    clientCompaniesUploadExcel: '/client-companies/upload/excel',
+
+    // Client Location endpoints
+    clientLocations: '/client-locations',
+    clientLocationsActive: '/client-locations/active',
+    clientLocationsBulkCreate: '/client-locations/bulk/create',
+    clientLocationsBulkUpdate: '/client-locations/bulk/update',
+    clientLocationsBulkDelete: '/client-locations/bulk/delete-records',
+    clientLocationsUploadExcel: '/client-locations/upload/excel',
+
+    // Sub Location endpoints
+    subLocations: '/sub-locations',
+    subLocationsActive: '/sub-locations/active',
+    subLocationsBulkCreate: '/sub-locations/bulk/create',
+    subLocationsBulkUpdate: '/sub-locations/bulk/update',
+    subLocationsBulkDelete: '/sub-locations/bulk/delete-records',
+    subLocationsUploadExcel: '/sub-locations/upload/excel',
+
+    // Project endpoints
+    projects: '/projects',
+    projectsActive: '/projects/active',
+    projectsBulkCreate: '/projects/bulk/create',
+    projectsBulkUpdate: '/projects/bulk/update',
+    projectsBulkDelete: '/projects/bulk/delete-records',
+    projectsUploadExcel: '/projects/upload/excel',
+
+    // Team endpoints
+    teams: '/teams',
+    teamsActive: '/teams/active',
+    teamsBulkCreate: '/teams/bulk/create',
+    teamsBulkUpdate: '/teams/bulk/update',
+    teamsBulkDelete: '/teams/bulk/delete-records',
+    teamsUploadExcel: '/teams/upload/excel',
+
+    // Group endpoints
+    groups: '/groups',
+    groupsActive: '/groups/active',
+    groupsBulkCreate: '/groups/bulk/create',
+    groupsBulkUpdate: '/groups/bulk/update',
+    groupsBulkDelete: '/groups/bulk/delete-records',
+    groupsUploadExcel: '/groups/upload/excel',
+
+    // IP Address endpoints
+    ipAddresses: '/ip-addresses',
+    ipAddressesActive: '/ip-addresses/active',
+    ipAddressesBulkCreate: '/ip-addresses/bulk/create',
+    ipAddressesBulkUpdate: '/ip-addresses/bulk/update',
+    ipAddressesBulkDelete: '/ip-addresses/bulk/delete-records',
+    ipAddressesUploadExcel: '/ip-addresses/upload/excel',
 }
 
 export default endpointConfig

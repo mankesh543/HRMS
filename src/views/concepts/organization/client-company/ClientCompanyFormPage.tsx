@@ -4,20 +4,27 @@ import StandardFormLayout from '@/components/layouts/StandardFormLayout/Standard
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import {
+    apiGetClientCompanyById,
+    apiCreateClientCompany,
+    apiUpdateClientCompany,
+} from '@/services/ClientCompanyService'
+import { apiGetActiveClientGroups } from '@/services/ClientGroupService'
+import { toast } from '@/components/ui'
+import { Notification } from '@/components/ui'
 
 type FormMode = 'create' | 'view' | 'edit'
 
 const ClientCompanyFormPage = () => {
-    const { id } = useParams<{ id?: string }>()   // ✅ mode hata diya
-    const location = useLocation()                // ✅ add
+    const { id } = useParams<{ id?: string }>()
+    const location = useLocation()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
-    const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>(
-        {}
-    )
+    const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({})
+    const [fields, setFields] = useState(FORM_CONFIG_MAP.clientCompany.fields)
 
-    // ✅ mode URL se detect
+    // Detect mode from URL
     const formMode: FormMode = location.pathname.includes('/edit/')
         ? 'edit'
         : location.pathname.includes('/view/')
@@ -26,69 +33,133 @@ const ClientCompanyFormPage = () => {
 
     const clientCompanyConfig = FORM_CONFIG_MAP.clientCompany
 
-    /* ================= FETCH ================= */
+    // Fetch Client Groups for Dropdown
+    useEffect(() => {
+        const fetchGroups = async () => {
+            try {
+                const response: any = await apiGetActiveClientGroups()
+                const data = response.data?.data || response.data || response
+                const groups = Array.isArray(data) ? data : []
+                const options = groups.map((g: any) => ({
+                    label: `${g.groupName} (${g.groupCode})`,
+                    value: g.id,
+                }))
 
+                setFields((prevFields) =>
+                    prevFields.map((field) =>
+                        field.name === 'group' ? { ...field, options } : field
+                    )
+                )
+            } catch (error) {
+                console.error('Failed to fetch client groups', error)
+                toast.push(
+                    <Notification title="Error" type="danger">
+                        Failed to load Client Groups
+                    </Notification>
+                )
+            }
+        }
+
+        fetchGroups()
+    }, [])
+
+
+    // Fetch Data for Edit/View
     useEffect(() => {
         if (formMode === 'create' || !id) return
 
-        setLoading(true)
+        const fetchData = async () => {
+            setLoading(true)
+            try {
+                const response: any = await apiGetClientCompanyById(id)
+                const data = response.data || response
+                setDefaultValues({
+                    name: data.companyName,
+                    code: data.companyCode,
+                    group: data.groupId,
+                    address: data.address,
+                    status: data.status,
+                    note: data.remark,
+                })
+            } catch (error) {
+                console.error('Failed to fetch company', error)
+                toast.push(
+                    <Notification title="Error" type="danger">
+                        Failed to load Client Company
+                    </Notification>
+                )
+                navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company`)
+            } finally {
+                setLoading(false)
+            }
+        }
 
-        setTimeout(() => {
-            setDefaultValues({
-                name: 'Acme Corp',
-                code: 'ACM-001',
-                city: 'Metropolis',
-                state: 'NY',
-            })
-            setLoading(false)
-        }, 300)
-    }, [formMode, id])
+        fetchData()
+    }, [formMode, id, navigate])
 
-    /* ================= HANDLE COPY MODE ================= */
 
+    // Handle Copy Mode
     useEffect(() => {
         if (formMode !== 'create') return
 
         const copyFrom = (location.state as any)?.copyFrom
         if (!copyFrom) return
 
-        console.log('[COPY_MODE] Client Company - Pre-filling form with:', copyFrom)
-
         setDefaultValues({
-            name: copyFrom.name || copyFrom.companyName || '',
-            code: copyFrom.code || copyFrom.companyCode || '',
-            group: copyFrom.group || copyFrom.groupName || '',
-            address: copyFrom.address || '',
-            status: 'active',
-            note: copyFrom.note || copyFrom.remark || '',
+            name: copyFrom.companyName,
+            code: copyFrom.companyCode,
+            group: copyFrom.groupId,
+            address: copyFrom.address,
+            status: copyFrom.status,
+            note: copyFrom.remark,
         })
     }, [formMode, location.state])
 
-    /* ================= SUBMIT ================= */
 
-    const handleSubmit = (values: unknown) => {
+    const handleSubmit = async (values: any) => {
         setLoading(true)
+        try {
+            const payload = {
+                companyName: values.name,
+                companyCode: values.code,
+                groupId: values.group,
+                address: values.address,
+                status: values.status,
+                remark: values.note,
+            }
 
-        if (formMode === 'create') {
-            console.log('Create client company', values)
+            if (formMode === 'create') {
+                await apiCreateClientCompany(payload as any)
+                toast.push(
+                    <Notification title="Success" type="success">
+                        Client Company created successfully
+                    </Notification>
+                )
+            } else if (formMode === 'edit' && id) {
+                await apiUpdateClientCompany(id, payload as any)
+                toast.push(
+                    <Notification title="Success" type="success">
+                        Client Company updated successfully
+                    </Notification>
+                )
+            }
+            navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company`)
+        } catch (error: any) {
+            console.error('Submit failed', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error?.response?.data?.message || 'Failed to submit'}
+                </Notification>
+            )
+        } finally {
+            setLoading(false)
         }
-
-        if (formMode === 'edit' && id) {
-            console.log('Update client company', id, values)
-        }
-
-        // ✅ string interpolation fix
-        navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company`)
     }
 
-    /* ================= TITLE ================= */
-    // ❗ title static
-    const pageTitle = 'Client Company'
-
     return (
-        <StandardFormLayout title={pageTitle} mode={formMode}>
+        <StandardFormLayout title={clientCompanyConfig.title} mode={formMode}>
             <DynamicForm
-                config={clientCompanyConfig.fields}
+                config={fields}
                 validationSchema={
                     formMode === 'view'
                         ? undefined
@@ -98,7 +169,7 @@ const ClientCompanyFormPage = () => {
                 submitButtonLabel={
                     formMode === 'edit'
                         ? 'Save Changes'
-                        : 'Create Client Company'
+                        : clientCompanyConfig.submitLabel
                 }
                 mode={formMode}
                 loading={loading}

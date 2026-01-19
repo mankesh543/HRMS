@@ -1,0 +1,238 @@
+import ApiService from './ApiService'
+import endpointConfig from '@/configs/endpoint.config'
+
+export type LocationStatus = 'ACTIVE' | 'INACTIVE'
+
+export type ClientLocation = {
+    id: string
+    locationNo: string
+    locationName: string
+    locationCode: string
+    companyId: string
+    address?: string
+    status: LocationStatus
+    remark?: string
+    createdAt: string
+    updatedAt: string
+    company?: {
+        id: string
+        groupId: string
+        companyName: string
+        companyCode: string
+    }
+}
+
+export type CreateClientLocationPayload = {
+    locationNo?: string
+    locationName: string
+    locationCode: string
+    companyId: string
+    address?: string
+    status?: LocationStatus
+    remark?: string
+}
+
+export type UpdateClientLocationPayload = Partial<CreateClientLocationPayload>
+
+export type ClientLocationListParams = {
+    page?: number
+    limit?: number
+    search?: string
+    status?: LocationStatus
+    companyId?: string
+    sortBy?: string
+    sortOrder?: 'asc' | 'desc'
+}
+
+export type ClientLocationListResponse = {
+    data: ClientLocation[]
+    meta: {
+        total: number
+        page: number
+        limit: number
+        totalPages: number
+    }
+}
+
+export type BulkCreateLocationPayload = {
+    locations: CreateClientLocationPayload[]
+}
+
+export type BulkUpdateLocationPayload = {
+    updates: Array<{ id: string } & UpdateClientLocationPayload>
+}
+
+export type BulkDeleteLocationPayload = {
+    ids: string[]
+}
+
+export type BulkOperationResponse = {
+    success: number
+    failed: number
+    results: any[]
+    errors: any[]
+}
+
+export type ChangeLocationStatusPayload = {
+    status: LocationStatus
+}
+
+/* =========================================================
+   CLIENT LOCATION APIs
+========================================================= */
+
+/* =========================================================
+   CLIENT LOCATION APIs
+========================================================= */
+
+export const apiGetClientLocations = async (
+    params?: any,
+): Promise<ClientLocationListResponse> => {
+    const mappedParams: any = { ...params }
+
+    if ('pageIndex' in mappedParams) {
+        if (mappedParams.pageIndex) mappedParams.page = mappedParams.pageIndex
+        delete mappedParams.pageIndex
+    }
+    if ('pageSize' in mappedParams) {
+        if (mappedParams.pageSize) mappedParams.limit = mappedParams.pageSize
+        delete mappedParams.pageSize
+    }
+    if ('query' in mappedParams) {
+        if (mappedParams.query) mappedParams.search = mappedParams.query
+        delete mappedParams.query
+    }
+    if ('sort' in mappedParams) {
+        if (mappedParams.sort && mappedParams.sort.key) {
+            mappedParams.sortBy = mappedParams.sort.key
+            mappedParams.sortOrder = mappedParams.sort.order
+        }
+        delete mappedParams.sort
+    }
+
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.clientLocations,
+        method: 'get',
+        params: mappedParams,
+    })
+    return response
+}
+
+export const apiGetActiveClientLocations = async (): Promise<ClientLocation[]> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.clientLocationsActive,
+        method: 'get',
+        params: { limit: 1000 },
+    })
+    return response.data || response
+}
+
+export const apiGetClientLocationById = async (
+    id: string,
+): Promise<ClientLocation> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.clientLocations}/${id}`,
+        method: 'get',
+    })
+    return response
+}
+
+export const apiCreateClientLocation = async (
+    data: CreateClientLocationPayload,
+): Promise<ClientLocation> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.clientLocations,
+        method: 'post',
+        data,
+    })
+    return response
+}
+
+export const apiUpdateClientLocation = async (
+    id: string,
+    data: UpdateClientLocationPayload,
+): Promise<ClientLocation> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.clientLocations}/${id}`,
+        method: 'put',
+        data,
+    })
+    return response
+}
+
+export const apiDeleteClientLocation = async (id: string): Promise<void> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.clientLocations}/${id}`,
+        method: 'delete',
+    })
+    return response
+}
+
+export const apiChangeClientLocationStatus = async (
+    id: string,
+    data: ChangeLocationStatusPayload,
+): Promise<ClientLocation> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.clientLocations}/${id}/status`,
+        method: 'patch',
+        data,
+    })
+    return response
+}
+
+/* =========================================================
+   BULK OPERATIONS
+========================================================= */
+
+export const apiBulkCreateClientLocations = async (
+    data: BulkCreateLocationPayload,
+): Promise<BulkOperationResponse> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.clientLocationsBulkCreate,
+        method: 'post',
+        data,
+    })
+    return response
+}
+
+export const apiBulkUpdateClientLocations = async (
+    data: BulkUpdateLocationPayload,
+): Promise<BulkOperationResponse> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.clientLocationsBulkUpdate,
+        method: 'put',
+        data,
+    })
+    return response
+}
+
+export const apiBulkDeleteClientLocations = async (
+    data: BulkDeleteLocationPayload,
+): Promise<BulkOperationResponse> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.clientLocationsBulkDelete,
+        method: 'post',
+        data,
+    })
+    return response
+}
+
+/* =========================================================
+   EXCEL UPLOAD
+========================================================= */
+
+export const apiUploadClientLocationsExcel = async (
+    file: File,
+): Promise<BulkOperationResponse> => {
+    const formData = new FormData()
+    formData.append('file', file)
+
+    return ApiService.fetchDataWithAxios<BulkOperationResponse>({
+        url: endpointConfig.clientLocationsUploadExcel,
+        method: 'post',
+        data: formData as any,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    })
+}

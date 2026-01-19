@@ -82,6 +82,13 @@ export type ChangeStatusPayload = {
 /**
  * Get all client groups (paginated, searchable, filterable)
  */
+/* =========================================================
+   CLIENT GROUP APIs
+========================================================= */
+
+/**
+ * Get all client groups (paginated, searchable, filterable)
+ */
 export const apiGetClientGroups = async (
     params?: any,
 ): Promise<ClientGroupListResponse> => {
@@ -107,21 +114,24 @@ export const apiGetClientGroups = async (
         delete mappedParams.sort
     }
 
-    return ApiService.fetchDataWithAxios<ClientGroupListResponse>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.clientGroups,
         method: 'get',
         params: mappedParams,
     })
+    return response
 }
 
 /**
  * Get active client groups only
  */
 export const apiGetActiveClientGroups = async (): Promise<ClientGroup[]> => {
-    return ApiService.fetchDataWithAxios<ClientGroup[]>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.clientGroupsActive,
         method: 'get',
+        params: { limit: 1000 },
     })
+    return response.data || response
 }
 
 /**
@@ -130,10 +140,11 @@ export const apiGetActiveClientGroups = async (): Promise<ClientGroup[]> => {
 export const apiGetClientGroupById = async (
     id: string,
 ): Promise<ClientGroup> => {
-    return ApiService.fetchDataWithAxios<ClientGroup>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.clientGroups}/${id}`,
         method: 'get',
     })
+    return response
 }
 
 /**
@@ -142,10 +153,11 @@ export const apiGetClientGroupById = async (
 export const apiGetClientGroupByCode = async (
     code: string,
 ): Promise<ClientGroup> => {
-    return ApiService.fetchDataWithAxios<ClientGroup>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.clientGroups}/by-code/${code}`,
         method: 'get',
     })
+    return response
 }
 
 /**
@@ -154,11 +166,12 @@ export const apiGetClientGroupByCode = async (
 export const apiCreateClientGroup = async (
     data: CreateClientGroupPayload,
 ): Promise<ClientGroup> => {
-    return ApiService.fetchDataWithAxios<ClientGroup>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.clientGroups,
         method: 'post',
         data,
     })
+    return response
 }
 
 /**
@@ -168,21 +181,23 @@ export const apiUpdateClientGroup = async (
     id: string,
     data: UpdateClientGroupPayload,
 ): Promise<ClientGroup> => {
-    return ApiService.fetchDataWithAxios<ClientGroup>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.clientGroups}/${id}`,
         method: 'put',
         data,
     })
+    return response
 }
 
 /**
  * Delete client group (soft delete)
  */
 export const apiDeleteClientGroup = async (id: string): Promise<void> => {
-    return ApiService.fetchDataWithAxios({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.clientGroups}/${id}`,
         method: 'delete',
     })
+    return response
 }
 
 /**
@@ -192,11 +207,12 @@ export const apiChangeClientGroupStatus = async (
     id: string,
     data: ChangeStatusPayload,
 ): Promise<ClientGroup> => {
-    return ApiService.fetchDataWithAxios<ClientGroup>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.clientGroups}/${id}/status`,
         method: 'patch',
         data,
     })
+    return response
 }
 
 /* =========================================================
@@ -209,11 +225,12 @@ export const apiChangeClientGroupStatus = async (
 export const apiBulkCreateClientGroups = async (
     data: BulkCreatePayload,
 ): Promise<BulkOperationResponse> => {
-    return ApiService.fetchDataWithAxios<BulkOperationResponse>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.clientGroupsBulkCreate,
         method: 'post',
         data,
     })
+    return response
 }
 
 /**
@@ -222,11 +239,12 @@ export const apiBulkCreateClientGroups = async (
 export const apiBulkUpdateClientGroups = async (
     data: BulkUpdatePayload,
 ): Promise<BulkOperationResponse> => {
-    return ApiService.fetchDataWithAxios<BulkOperationResponse>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.clientGroupsBulkUpdate,
         method: 'put',
         data,
     })
+    return response
 }
 
 /**
@@ -235,11 +253,12 @@ export const apiBulkUpdateClientGroups = async (
 export const apiBulkDeleteClientGroups = async (
     data: BulkDeletePayload,
 ): Promise<BulkOperationResponse> => {
-    return ApiService.fetchDataWithAxios<BulkOperationResponse>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.clientGroupsBulkDelete,
         method: 'post',
         data,
     })
+    return response
 }
 
 /* =========================================================

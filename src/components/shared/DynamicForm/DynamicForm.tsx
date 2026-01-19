@@ -18,6 +18,7 @@ const DynamicForm = ({
     loading = false,
     mode = 'create',
     onCancel,
+    onFieldChange,
 }: DynamicCreateFormProps) => {
     const navigate = useNavigate()
     const isViewMode = mode === 'view'
@@ -26,6 +27,8 @@ const DynamicForm = ({
         handleSubmit,
         reset,
         control,
+        setValue,
+        getValues,
         formState: { errors },
     } = useForm({
         defaultValues,
@@ -68,11 +71,13 @@ const DynamicForm = ({
                                                             option.value ===
                                                             controllerField.value,
                                                     )}
-                                                    onChange={(option: any) =>
-                                                        controllerField.onChange(
-                                                            option?.value,
-                                                        )
-                                                    }
+                                                    onChange={(option: any) => {
+                                                        const newValue = option?.value
+                                                        controllerField.onChange(newValue)
+                                                        if (onFieldChange) {
+                                                            onFieldChange(field.name, newValue, { setValue, getValues })
+                                                        }
+                                                    }}
                                                     placeholder={
                                                         field.placeholder
                                                     }

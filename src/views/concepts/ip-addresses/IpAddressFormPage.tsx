@@ -4,83 +4,270 @@ import StandardFormLayout from '@/components/layouts/StandardFormLayout/Standard
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import {
+    apiGetIpAddressById,
+    apiCreateIpAddress,
+    apiUpdateIpAddress,
+} from '@/services/IpAddressService'
+import { apiGetActiveClientGroups } from '@/services/ClientGroupService'
+import { apiGetClientCompanies } from '@/services/ClientCompanyService'
+import { apiGetClientLocations } from '@/services/ClientLocationService'
+import { apiGetSubLocations } from '@/services/SubLocationService'
+import { toast } from '@/components/ui'
+import { Notification } from '@/components/ui'
 
 type FormMode = 'create' | 'view' | 'edit'
 
 const IpAddressFormPage = () => {
-    const { id } = useParams<{ id?: string }>()   // ✅ mode hata diya
-    const location = useLocation()                // ✅ add
+    const { id } = useParams<{ id?: string }>()
+    const location = useLocation()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
     const [defaultValues, setDefaultValues] = useState<Record<string, any>>({})
+    const [fields, setFields] = useState(FORM_CONFIG_MAP.ipAddress.fields)
 
-    // ✅ mode URL se detect
+    // Detect mode from URL
     const formMode: FormMode = location.pathname.includes('/edit/')
         ? 'edit'
         : location.pathname.includes('/view/')
-        ? 'view'
-        : 'create'
+            ? 'view'
+            : 'create'
 
-    const config = FORM_CONFIG_MAP.ipAddress
+    const ipAddressConfig = FORM_CONFIG_MAP.ipAddress
 
-    /* ================= FETCH (VIEW / EDIT) ================= */
-
-    useEffect(() => {
-        if (formMode !== 'create' && id) {
-            setLoading(true)
-
-            setTimeout(() => {
-                setDefaultValues({
-                    ip: '192.168.1.1',
-                    name: 'Office IP',
-                    sublocation: 'Delhi',
-                    status: 'active',
-                    note: 'Main office network',
-                })
-                setLoading(false)
-            }, 400)
+    // --- Field Fetchers ---
+    const fetchGroups = async () => {
+        try {
+            const resp: any = await apiGetActiveClientGroups()
+            const data = resp.data?.data || resp.data || resp
+            const groups = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
+            const options = groups.map((g: any) => ({
+                label: `${g.groupName} (${g.groupCode})`,
+                value: g.id,
+            }))
+            setFields((prev) => prev.map((f) => (f.name === 'clientGroup' ? { ...f, options } : f)))
+        } catch (e) {
+            console.error('Groups Fetch Error', e)
         }
-    }, [formMode, id])
+    }
 
-    /* ================= SUBMIT ================= */
+    const fetchCompanies = async (groupId: string) => {
+        try {
+            const resp: any = await apiGetClientCompanies({ groupId, status: 'ACTIVE', limit: 1000 })
+            const data = resp.data?.data || resp.data || resp
+            const companies = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
+            const options = companies.map((c: any) => ({
+                label: `${c.companyName} (${c.companyCode})`,
+                value: c.id,
+            }))
+            setFields((prev) => prev.map((f) => (f.name === 'company' ? { ...f, options } : f)))
+        } catch (e) {
+            console.error('Companies Fetch Error', e)
+        }
+    }
+
+    const fetchLocations = async (companyId: string) => {
+        try {
+            const resp: any = await apiGetClientLocations({ companyId, status: 'ACTIVE', limit: 1000 })
+            const data = resp.data?.data || resp.data || resp
+            const locations = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
+            const options = locations.map((l: any) => ({
+                label: `${l.locationName} (${l.locationCode})`,
+                value: l.id,
+            }))
+            setFields((prev) => prev.map((f) => (f.name === 'location' ? { ...f, options } : f)))
+        } catch (e) {
+            console.error('Locations Fetch Error', e)
+        }
+    }
+
+    const fetchSubLocations = async (locationId: string, companyId?: string) => {
+        try {
+            const resp: any = await apiGetSubLocations({ locationId, companyId, status: 'ACTIVE', limit: 1000 })
+            const data = resp.data?.data || resp.data || resp
+            const sublocations = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
+            const options = sublocations.map((s: any) => ({
+                label: `${s.subLocationName} (${s.subLocationCode})`,
+                value: s.id,
+            }))
+            setFields((prev) => prev.map((f) => (f.name === 'sublocation' ? { ...f, options } : f)))
+        } catch (e) {
+            console.error('SubLocations Fetch Error', e)
+        }
+    }
+
+    // Initial Load
+    useEffect(() => {
+        fetchGroups()
+    }, [])
+
+    const handleFieldChange = (fieldName: string, value: any, { setValue, getValues }: any) => {
+        if (fieldName === 'clientGroup') {
+            setValue('company', '')
+            setValue('location', '')
+            setValue('sublocation', '')
+            setFields((prev) =>
+                prev.map((f) =>
+                    ['company', 'location', 'sublocation'].includes(f.name)
+                        ? { ...f, options: [] }
+                        : f
+                )
+            )
+            if (value) fetchCompanies(value)
+        }
+
+        if (fieldName === 'company') {
+            setValue('location', '')
+            setValue('sublocation', '')
+            setFields((prev) =>
+                prev.map((f) =>
+                    ['location', 'sublocation'].includes(f.name) ? { ...f, options: [] } : f
+                )
+            )
+            if (value) fetchLocations(value)
+        }
+
+        if (fieldName === 'location') {
+            setValue('sublocation', '')
+            setFields((prev) =>
+                prev.map((f) => (f.name === 'sublocation' ? { ...f, options: [] } : f))
+            )
+            if (value) {
+                const currentCompanyId = getValues('company')
+                fetchSubLocations(value, currentCompanyId)
+            }
+        }
+    }
+
+    // Fetch Data for Edit/View
+    useEffect(() => {
+        if (formMode === 'create' || !id) return
+
+        const fetchData = async () => {
+            setLoading(true)
+            try {
+                const response: any = await apiGetIpAddressById(id)
+                const data = response.data || response
+
+                // Cascading Fetch
+                if (data.clientGroupId) await fetchCompanies(data.clientGroupId)
+                if (data.companyId) await fetchLocations(data.companyId)
+                if (data.locationId) await fetchSubLocations(data.locationId)
+
+                setDefaultValues({
+                    ip: data.ipAddress,
+                    name: data.ipAddressName,
+                    clientGroup: data.clientGroupId,
+                    company: data.companyId,
+                    location: data.locationId,
+                    sublocation: data.subLocationId,
+                    status: data.status,
+                    note: data.remark,
+                })
+            } catch (error) {
+                console.error('Failed to fetch ip address', error)
+                toast.push(
+                    <Notification title="Error" type="danger">
+                        Failed to load IP Address
+                    </Notification>
+                )
+                navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses`)
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        fetchData()
+    }, [formMode, id, navigate])
+
+    // Handle Copy Mode
+    useEffect(() => {
+        if (formMode !== 'create') return
+        const state = location.state as any
+        const copyFrom = state?.copyFrom
+        if (!copyFrom) return
+
+        const loadCopyData = async () => {
+            if (copyFrom.clientGroupId) await fetchCompanies(copyFrom.clientGroupId)
+            if (copyFrom.companyId) await fetchLocations(copyFrom.companyId)
+            if (copyFrom.locationId) await fetchSubLocations(copyFrom.locationId)
+
+            setDefaultValues({
+                ip: copyFrom.ipAddress,
+                name: copyFrom.ipAddressName,
+                clientGroup: copyFrom.clientGroupId,
+                company: copyFrom.companyId,
+                location: copyFrom.locationId,
+                sublocation: copyFrom.subLocationId,
+                status: copyFrom.status,
+                note: copyFrom.remark,
+            })
+        }
+        loadCopyData()
+    }, [formMode, location.state])
 
     const handleSubmit = async (values: any) => {
         setLoading(true)
-
         try {
+            const payload = {
+                ipAddress: values.ip,
+                ipAddressName: values.name,
+                clientGroupId: values.clientGroup,
+                companyId: values.company,
+                locationId: values.location,
+                subLocationId: values.sublocation,
+                status: values.status,
+                remark: values.note,
+            }
+
             if (formMode === 'create') {
-                console.log('CREATE IP ADDRESS', values)
+                await apiCreateIpAddress(payload as any)
+                toast.push(
+                    <Notification title="Success" type="success">
+                        IP Address created successfully
+                    </Notification>
+                )
+            } else if (formMode === 'edit' && id) {
+                await apiUpdateIpAddress(id, payload as any)
+                toast.push(
+                    <Notification title="Success" type="success">
+                        IP Address updated successfully
+                    </Notification>
+                )
             }
-
-            if (formMode === 'edit' && id) {
-                console.log('UPDATE IP ADDRESS', id, values)
-            }
-
             navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses`)
+        } catch (error: any) {
+            console.error('Submit failed', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error?.response?.data?.message || 'Failed to submit'}
+                </Notification>
+            )
         } finally {
             setLoading(false)
         }
     }
 
-    /* ================= TITLE ================= */
-    // ❗ title static
-    const title = 'IP Address'
-
     return (
-        <StandardFormLayout title={title} mode={formMode}>
+        <StandardFormLayout title={ipAddressConfig.title} mode={formMode}>
             <DynamicForm
-                config={config.fields}
+                config={fields}
                 validationSchema={
-                    formMode === 'view' ? undefined : config.validationSchema
+                    formMode === 'view'
+                        ? undefined
+                        : ipAddressConfig.validationSchema
                 }
                 defaultValues={defaultValues}
-                loading={loading}
-                mode={formMode}
                 submitButtonLabel={
-                    formMode === 'edit' ? 'Save Changes' : 'Add IP Address'
+                    formMode === 'edit'
+                        ? 'Save Changes'
+                        : ipAddressConfig.submitLabel
                 }
+                mode={formMode}
+                loading={loading}
                 onSubmit={handleSubmit}
+                onFieldChange={handleFieldChange}
             />
         </StandardFormLayout>
     )
