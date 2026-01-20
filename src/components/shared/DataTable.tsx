@@ -365,7 +365,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                             <Th
                                 key={header.id}
                                 colSpan={header.colSpan}
-                                className="whitespace-nowrap p-0 border-b border-gray-200 dark:border-gray-700 font-bold text-xs uppercase tracking-wider bg-primary-subtle dark:bg-primary/20"
+                                className="whitespace-nowrap p-0 border-b border-gray-300 dark:border-gray-700 font-bold text-xs uppercase tracking-wider bg-primary-subtle dark:bg-primary/20"
                             >
                                 {header.isPlaceholder ? null : (
                                     <div className={classNames(
@@ -414,11 +414,11 @@ function DataTable<T>(props: DataTableProps<T>) {
 
     return (
         <Loading loading={Boolean(loading && data.length !== 0)} type="cover">
-            <div className="border border-gray-200 dark:border-gray-700 rounded-lg isolate relative">
+            <div className="border border-gray-300 dark:border-gray-700 rounded-lg isolate relative">
                 {stickyHeader && (
                     <div
                         ref={headerRef}
-                        className="sticky top-[64px] z-30 overflow-hidden bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700"
+                        className="sticky top-[64px] z-30 overflow-hidden bg-white dark:bg-gray-800"
                     >
                         <Table
                             {...rest}
@@ -476,7 +476,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                     table
                                         .getRowModel()
                                         .rows.slice(0, pageSize)
-                                        .map((row) => {
+                                        .map((row, index) => {
                                             return (
                                                 <Tr key={row.id}>
                                                     {row
@@ -485,7 +485,10 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                             return (
                                                                 <Td
                                                                     key={cell.id}
-                                                                    className="p-0 border-b border-gray-100 dark:border-gray-700 align-middle"
+                                                                    className={classNames(
+                                                                        'p-0 align-middle',
+                                                                        index !== table.getRowModel().rows.slice(0, pageSize).length - 1 && 'border-b border-gray-300 dark:border-gray-700'
+                                                                    )}
                                                                 >
                                                                     <div
                                                                         className={classNames(
