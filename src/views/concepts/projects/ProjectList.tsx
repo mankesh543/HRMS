@@ -89,56 +89,6 @@ const ProjectList = () => {
         }
     }
 
-    const handleDownloadTemplate = async () => {
-        try {
-            const response = await apiGetProjects({ page: 1, limit: 10000 })
-            if (response && response.data) {
-                const headers = [
-                    '#',
-                    'PROJECT NO',
-                    'PROJECT NAME',
-                    'SUBLOCATION NAME',
-                    'DEADLINE',
-                    'PRIORITY',
-                    'STATUS',
-                    'REMARK',
-                ]
-
-                const csvRows = [headers.join(',')]
-
-                response.data.forEach((item: any, index: number) => {
-                    const row = [
-                        index + 1,
-                        item.projectNo || '',
-                        item.projectName || '',
-                        item.subLocation?.subLocationName || '',
-                        item.deadline ? new Date(item.deadline).toLocaleDateString() : '',
-                        item.priority || '',
-                        item.status || '',
-                        item.remark || '',
-                    ]
-                    csvRows.push(row.map((val) => `"${val}"`).join(','))
-                })
-
-                const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.join('\n')
-                const encodedUri = encodeURI(csvContent)
-                const link = document.createElement('a')
-                link.setAttribute('href', encodedUri)
-                link.setAttribute('download', 'projects_data.csv')
-                document.body.appendChild(link)
-                link.click()
-                document.body.removeChild(link)
-            }
-        } catch (error) {
-            console.error('Failed to download CSV', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    Failed to download CSV
-                </Notification>,
-            )
-        }
-    }
-
     return (
         <ReusableTable
             title="Projects"
@@ -149,7 +99,6 @@ const ProjectList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={handleDownloadTemplate}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

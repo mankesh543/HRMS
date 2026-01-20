@@ -90,66 +90,6 @@ const UsersList = () => {
         }
     }
 
-    const handleDownloadTemplate = async () => {
-        try {
-            const response = await apiGetTeams({ page: 1, limit: 10000 })
-            if (response && response.data) {
-                const headers = [
-                    '#',
-                    'TEAM NO',
-                    'TEAM NAME',
-                    'EMAIL',
-                    'PHONE',
-                    'TASK ASSIGN PERMISSION',
-                    'GROUP NAME',
-                    'COMPANY NAME',
-                    'LOCATION NAME',
-                    'SUBLOCATION NAME',
-                    'LOGIN METHOD',
-                    'STATUS',
-                    'REMARK',
-                ]
-
-                const csvRows = [headers.join(',')]
-
-                response.data.forEach((item: any, index: number) => {
-                    const row = [
-                        index + 1,
-                        item.teamNo || '',
-                        item.teamName || '',
-                        item.email || '',
-                        item.phone || '',
-                        item.taskAssignPermission ? 'TRUE' : 'FALSE',
-                        item.clientGroup?.groupName || '',
-                        item.company?.companyName || '',
-                        item.location?.locationName || '',
-                        item.subLocation?.subLocationName || '',
-                        item.loginMethod || '',
-                        item.status || '',
-                        item.remark || '',
-                    ]
-                    csvRows.push(row.map((val) => `"${val}"`).join(','))
-                })
-
-                const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.join('\n')
-                const encodedUri = encodeURI(csvContent)
-                const link = document.createElement('a')
-                link.setAttribute('href', encodedUri)
-                link.setAttribute('download', 'teams_data.csv')
-                document.body.appendChild(link)
-                link.click()
-                document.body.removeChild(link)
-            }
-        } catch (error) {
-            console.error('Failed to download CSV', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    Failed to download CSV
-                </Notification>,
-            )
-        }
-    }
-
     return (
         <ReusableTable
             title="Teams"
@@ -160,7 +100,6 @@ const UsersList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={handleDownloadTemplate}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

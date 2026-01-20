@@ -86,52 +86,6 @@ const IpAddressesList = () => {
         }
     }
 
-    const handleDownloadTemplate = async () => {
-        try {
-            const response = await apiGetIpAddresses({ page: 1, limit: 10000 })
-            if (response && response.data) {
-                const headers = [
-                    '#',
-                    'IP ADDRESS NO',
-                    'IP ADDRESS',
-                    'IP ADDRESS NAME',
-                    'STATUS',
-                    'REMARK',
-                ]
-
-                const csvRows = [headers.join(',')]
-
-                response.data.forEach((item: any, index: number) => {
-                    const row = [
-                        index + 1,
-                        item.ipAddressNo || '',
-                        item.ipAddress || '',
-                        item.ipAddressName || '',
-                        item.status || '',
-                        item.remark || '',
-                    ]
-                    csvRows.push(row.map((val) => `"${val}"`).join(','))
-                })
-
-                const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.join('\n')
-                const encodedUri = encodeURI(csvContent)
-                const link = document.createElement('a')
-                link.setAttribute('href', encodedUri)
-                link.setAttribute('download', 'ip_addresses_data.csv')
-                document.body.appendChild(link)
-                link.click()
-                document.body.removeChild(link)
-            }
-        } catch (error) {
-            console.error('Failed to download CSV', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    Failed to download CSV
-                </Notification>,
-            )
-        }
-    }
-
     return (
         <ReusableTable
             title="IP Address"
@@ -142,7 +96,6 @@ const IpAddressesList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={handleDownloadTemplate}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

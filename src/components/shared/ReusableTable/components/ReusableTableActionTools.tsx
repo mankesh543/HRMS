@@ -43,6 +43,10 @@ const ReusableTableActionTools = ({
 
     const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.csv`
 
+    const getNestedValue = (obj: any, path: string) => {
+        return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj)
+    }
+
     const cleanData = useMemo(() => {
         if (!entityList || !columns) return []
 
@@ -54,10 +58,12 @@ const ReusableTableActionTools = ({
             newRow['#'] = ((pageIndex as number) - 1) * (pageSize as number) + index + 1
 
             columns.forEach((col: any) => {
-                if (typeof col.header === 'string' && col.header !== '#' && col.header !== 'Action') {
+                const header = col.header
+                if (typeof header === 'string' && header !== '#' && header !== 'Action') {
                     const key = col.accessorKey || col.id
                     if (key) {
-                        newRow[col.header] = row[key] || '-'
+                        const value = getNestedValue(row, key)
+                        newRow[header] = value !== undefined && value !== null ? value : '-'
                     }
                 }
             })

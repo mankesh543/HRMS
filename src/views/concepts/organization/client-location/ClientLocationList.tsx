@@ -88,54 +88,6 @@ const ClientLocationList = () => {
         }
     }
 
-    const handleDownloadTemplate = async () => {
-        try {
-            const response = await apiGetClientLocations({ page: 1, limit: 10000 })
-            const data = response.data || []
-
-
-            const headers = ['#', 'LOCATION NO', 'LOCATION NAME', 'LOCATION CODE', 'COMPANY NAME', 'ADDRESS', 'STATUS', 'REMARK']
-
-            const rows = data.map((item: any, index: number) => [
-                index + 1, // Row number
-                item.locationNo || '',
-                item.locationName || '',
-                item.locationCode || '',
-                item.company?.companyName || '',
-                item.address || '',
-                item.status || '',
-                item.remark || ''
-            ])
-
-            const csvContent = [
-                headers.join(','),
-                ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
-            ].join('\n')
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-            const link = document.createElement('a')
-            const url = URL.createObjectURL(blob)
-            link.setAttribute('href', url)
-            link.setAttribute('download', `client_location_${new Date().toISOString().split('T')[0]}.csv`)
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
-            URL.revokeObjectURL(url)
-
-            toast.push(
-                <Notification title="Success" type="success">
-                    Downloaded {data.length} records
-                </Notification>
-            )
-        } catch (error: any) {
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error?.response?.data?.message || 'Download failed'}
-                </Notification>
-            )
-        }
-    }
-
     return (
         <ReusableTable
             title="Client Location"
@@ -146,7 +98,6 @@ const ClientLocationList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={handleDownloadTemplate}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

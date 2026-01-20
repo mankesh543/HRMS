@@ -86,52 +86,6 @@ const GroupList = () => {
         }
     }
 
-    const handleDownloadTemplate = async () => {
-        try {
-            const response = await apiGetGroups({ page: 1, limit: 10000 })
-            if (response && response.data) {
-                const headers = [
-                    '#',
-                    'GROUP NO',
-                    'GROUP NAME',
-                    'GROUP CODE',
-                    'STATUS',
-                    'REMARK',
-                ]
-
-                const csvRows = [headers.join(',')]
-
-                response.data.forEach((item: any, index: number) => {
-                    const row = [
-                        index + 1,
-                        item.groupNo || '',
-                        item.groupName || '',
-                        item.groupCode || '',
-                        item.status || '',
-                        item.remark || '',
-                    ]
-                    csvRows.push(row.map((val) => `"${val}"`).join(','))
-                })
-
-                const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.join('\n')
-                const encodedUri = encodeURI(csvContent)
-                const link = document.createElement('a')
-                link.setAttribute('href', encodedUri)
-                link.setAttribute('download', 'groups_data.csv')
-                document.body.appendChild(link)
-                link.click()
-                document.body.removeChild(link)
-            }
-        } catch (error) {
-            console.error('Failed to download CSV', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    Failed to download CSV
-                </Notification>,
-            )
-        }
-    }
-
     return (
         <ReusableTable
             title="Groups"
@@ -142,7 +96,6 @@ const GroupList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={handleDownloadTemplate}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

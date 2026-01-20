@@ -89,59 +89,6 @@ const ClientCompanyList = () => {
     }
 
 
-    const handleDownloadTemplate = async () => {
-        try {
-            // Fetch all data
-            const response = await apiGetClientCompanies({ page: 1, limit: 10000 })
-            const data = response.data || []
-
-            // Define headers with # at the start
-            const headers = ['#', 'COMPANY NO', 'COMPANY NAME', 'COMPANY CODE', 'GROUP NAME', 'ADDRESS', 'STATUS', 'REMARK']
-
-            // Map data to CSV rows with row numbers
-            const rows = data.map((item: any, index: number) => [
-                index + 1, // Row number
-                item.companyNo || '',
-                item.companyName || '',
-                item.companyCode || '',
-                item.group?.groupName || '',
-                item.address || '',
-                item.status || '',
-                item.remark || ''
-            ])
-
-            // Create CSV content
-            const csvContent = [
-                headers.join(','),
-                ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
-            ].join('\n')
-
-            // Download
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-            const link = document.createElement('a')
-            const url = URL.createObjectURL(blob)
-            link.setAttribute('href', url)
-            link.setAttribute('download', `client_company_${new Date().toISOString().split('T')[0]}.csv`)
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
-            URL.revokeObjectURL(url)
-
-            toast.push(
-                <Notification title="Success" type="success">
-                    Downloaded {data.length} records
-                </Notification>
-            )
-        } catch (error: any) {
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error?.response?.data?.message || 'Download failed'}
-                </Notification>
-            )
-        }
-    }
-
-
     return (
         <ReusableTable
             title="Client Company"
@@ -152,7 +99,6 @@ const ClientCompanyList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={handleDownloadTemplate}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}
