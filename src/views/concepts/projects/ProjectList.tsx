@@ -12,13 +12,12 @@ import {
 } from '@/services/ProjectService'
 import endpointConfig from '@/configs/endpoint.config'
 import useSWR from 'swr'
-import { useSWRConfig } from 'swr'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
+import { revalidateTable } from '@/utils/revalidate'
 
 const ProjectList = () => {
     const navigate = useNavigate()
-    const { mutate } = useSWRConfig()
     const swrKey = endpointConfig.projects
 
     const allColumns = useMemo(
@@ -62,7 +61,7 @@ const ProjectList = () => {
                     {items.length} records deleted successfully
                 </Notification>
             )
-            mutate(swrKey)
+            revalidateTable(swrKey)
         } catch (error: any) {
             toast.push(
                 <Notification title="Error" type="danger">
@@ -80,7 +79,7 @@ const ProjectList = () => {
                     {response.success} records uploaded successfully
                 </Notification>
             )
-            mutate(swrKey)
+            revalidateTable(swrKey)
         } catch (error: any) {
             toast.push(
                 <Notification title="Error" type="danger">

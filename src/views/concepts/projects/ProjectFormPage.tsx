@@ -15,6 +15,8 @@ import { apiGetClientLocations } from '@/services/ClientLocationService'
 import { apiGetSubLocations, apiGetActiveSubLocations } from '@/services/SubLocationService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
+import { revalidateTable } from '@/utils/revalidate'
+import endpointConfig from '@/configs/endpoint.config'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -240,6 +242,7 @@ const ProjectFormPage = () => {
                     </Notification>
                 )
             }
+            revalidateTable(endpointConfig.projects)
             navigate(`${CONCEPTS_PREFIX_PATH}/projects`)
         } catch (error: any) {
             console.error('Submit failed', error)

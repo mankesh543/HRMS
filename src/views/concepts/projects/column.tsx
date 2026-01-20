@@ -93,15 +93,15 @@ export const projectColumns = (
         },
         {
             header: 'SubLocation Name',
-            accessorKey: 'subLocationName',
+            accessorKey: 'subLocation.subLocationName',
         },
         {
             header: 'Location Name',
-            accessorKey: 'locationName',
+            accessorKey: 'subLocation.location.locationName',
         },
         {
             header: 'Company Name',
-            accessorKey: 'companyName',
+            accessorKey: 'subLocation.location.company.companyName',
         },
         {
             header: 'Deadline',

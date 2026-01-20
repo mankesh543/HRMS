@@ -28,8 +28,13 @@ export default function useReusableTable(
         },
     )
 
-    const entityList = data?.data?.data || data?.list || data?.data || []
-    const entityListTotal = data?.data?.meta?.total || data?.total || data?.meta?.total || 0
+    const entityList = Array.isArray(data)
+        ? data
+        : (data?.data?.data || data?.list || data?.data || [])
+
+    const entityListTotal = Array.isArray(data)
+        ? data.length
+        : (data?.data?.meta?.total || data?.total || data?.meta?.total || 0)
 
     return {
         entityList,
