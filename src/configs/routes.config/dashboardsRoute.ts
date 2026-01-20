@@ -53,7 +53,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.myPending',
+        key: 'concepts.project.tasks.myPending.create',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending/create`,
         component: lazy(
             () =>
@@ -63,7 +63,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.myPending',
+        key: 'concepts.project.tasks.myPending.view',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending/view/:id`,
         component: lazy(
             () =>
@@ -73,7 +73,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.myPending',
+        key: 'concepts.project.tasks.myPending.edit',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending/edit/:id`,
         component: lazy(
             () =>
@@ -95,7 +95,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.myCompleted',
+        key: 'concepts.project.tasks.myCompleted.create',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/create`,
         component: lazy(
             () =>
@@ -105,7 +105,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.myCompleted',
+        key: 'concepts.project.tasks.myCompleted.view',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/view/:id`,
         component: lazy(
             () =>
@@ -115,7 +115,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.myCompleted',
+        key: 'concepts.project.tasks.myCompleted.edit',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/edit/:id`,
         component: lazy(
             () =>
@@ -137,7 +137,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.teamPending',
+        key: 'concepts.project.tasks.teamPending.create',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/create`,
         component: lazy(
             () =>
@@ -147,7 +147,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.teamPending',
+        key: 'concepts.project.tasks.teamPending.view',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/view/:id`,
         component: lazy(
             () =>
@@ -157,7 +157,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.teamPending',
+        key: 'concepts.project.tasks.teamPending.edit',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/edit/:id`,
         component: lazy(
             () =>
@@ -179,7 +179,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.teamCompleted',
+        key: 'concepts.project.tasks.teamCompleted.create',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-completed/create`,
         component: lazy(
             () =>
@@ -189,7 +189,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.teamCompleted',
+        key: 'concepts.project.tasks.teamCompleted.view',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-completed/view/:id`,
         component: lazy(
             () =>
@@ -199,7 +199,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.teamCompleted',
+        key: 'concepts.project.tasks.teamCompleted.edit',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-completed/edit/:id`,
         component: lazy(
             () =>
@@ -221,7 +221,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.reviewMy',
+        key: 'concepts.project.tasks.reviewMy.create',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/review-my/create`,
         component: lazy(
             () =>
@@ -231,7 +231,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.reviewMy',
+        key: 'concepts.project.tasks.reviewMy.view',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/review-my/view/:id`,
         component: lazy(
             () =>
@@ -241,7 +241,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.reviewMy',
+        key: 'concepts.project.tasks.reviewMy.edit',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/review-my/edit/:id`,
         component: lazy(
             () =>
@@ -263,7 +263,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.reviewTeam',
+        key: 'concepts.project.tasks.reviewTeam.create',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/review-team/create`,
         component: lazy(
             () =>
@@ -273,7 +273,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.reviewTeam',
+        key: 'concepts.project.tasks.reviewTeam.view',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/review-team/view/:id`,
         component: lazy(
             () =>
@@ -283,7 +283,7 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'concepts.project.tasks.reviewTeam',
+        key: 'concepts.project.tasks.reviewTeam.edit',
         path: `${DASHBOARDS_PREFIX_PATH}/project/tasks/review-team/edit/:id`,
         component: lazy(
             () =>

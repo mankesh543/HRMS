@@ -252,3 +252,15 @@ export const apiUploadProjectsExcel = async (
         },
     })
 }
+
+export const apiGetProjectTasks = async (
+    params?: any,
+): Promise<any> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.projectsTasks,
+        method: 'get',
+        params,
+    })
+    return response
+}
+

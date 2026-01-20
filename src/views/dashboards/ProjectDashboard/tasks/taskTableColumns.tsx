@@ -13,7 +13,7 @@ export type TaskRow = {
     workingBy?: string
     priority?: string
     additionalNote?: string
-    creatingTime?: stringf
+    creatingTime?: string
     lastUpdateTime?: string
     completeTime?: string
     taskStatus?: string
@@ -133,7 +133,7 @@ export const taskColumns = (
         },
         {
             header: 'Remark',
-            accessorKey: 'remark',
+            accessorKey: 'remarkChat',
         },
     ]
 }

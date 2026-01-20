@@ -75,6 +75,9 @@ const endpointConfig = {
     ipAddressesBulkUpdate: '/ip-addresses/bulk/update',
     ipAddressesBulkDelete: '/ip-addresses/bulk/delete-records',
     ipAddressesUploadExcel: '/ip-addresses/upload/excel',
+
+    // Task endpoints
+    projectsTasks: '/projects/tasks',
 }
 
 export default endpointConfig

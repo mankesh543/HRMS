@@ -8,11 +8,11 @@ import {
 } from '../data/projectsData'
 import { usersData } from '../data/usersData'
 
-mock.onGet(`/api/projects`).reply(() => {
+mock.onGet(new RegExp('/projects$')).reply(() => {
     return [200, projectListData]
 })
 
-mock.onPost(`/api/projects`).reply((request) => {
+mock.onPost(new RegExp('/projects$')).reply((request) => {
     if (request.data.length > 0) {
         projectListData.push(JSON.parse(request.data))
 
@@ -21,7 +21,7 @@ mock.onPost(`/api/projects`).reply((request) => {
     return [400, {}]
 })
 
-mock.onGet(/\/api\/projects\/\d+/).reply(function (config) {
+mock.onGet(new RegExp('/projects/\\d+$')).reply(function (config) {
     const id = config.url?.split('/')[2]
     let project = projectListData.find((product) => product.id === id)
 
@@ -34,11 +34,11 @@ mock.onGet(/\/api\/projects\/\d+/).reply(function (config) {
     return [200, projectDetails]
 })
 
-mock.onGet(`/api/projects/scrum-board`).reply(() => {
+mock.onGet(new RegExp('/projects/scrum-board$')).reply(() => {
     return [200, scrumboardData]
 })
 
-mock.onGet(`/api/projects/scrum-board/members`).reply(() => {
+mock.onGet(new RegExp('/projects/scrum-board/members$')).reply(() => {
     const borderMembersId = ['3', '2', '4', '7', '1', '10', '9']
     const participantMembers = usersData.filter((user) =>
         borderMembersId.includes(user.id),
@@ -52,7 +52,7 @@ mock.onGet(`/api/projects/scrum-board/members`).reply(() => {
     ]
 })
 
-mock.onGet(`/api/projects/tasks`).reply((config) => {
+mock.onGet(new RegExp('/projects/tasks')).reply((config) => {
     const { query, ...restParams } = config.params || {}
 
     // Flatten the grouped tasksData into a single list
@@ -90,6 +90,6 @@ mock.onGet(`/api/projects/tasks`).reply((config) => {
     return [200, filteredTasks]
 })
 
-mock.onGet(/\/api\/projects\/tasks\/\d+/).reply(function () {
+mock.onGet(new RegExp('/projects/tasks/\\d+$')).reply(function () {
     return [200, issueData]
 })
