@@ -261,7 +261,9 @@ const ReusableVerticalFilter = ({
                         }
                     }}
                     className="w-full text-sm h-[38px]"
+                    menuPosition="fixed"
                     menuPlacement="auto"
+                    maxMenuHeight={200}
                     menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                     styles={{
                         menuPortal: (base) => ({ ...base, zIndex: 9999 }),
@@ -332,7 +334,9 @@ const ReusableVerticalFilter = ({
                     }))
                 }}
                 className="w-full text-sm h-[38px]"
+                menuPosition="fixed"
                 menuPlacement="auto"
+                maxMenuHeight={200}
                 menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                 styles={{
                     menuPortal: (base) => ({ ...base, zIndex: 9999 }),
@@ -353,7 +357,7 @@ const ReusableVerticalFilter = ({
     }
 
     return (
-        <div className="flex flex-col bg-white dark:bg-gray-900 overflow-hidden rounded-2xl max-h-[70vh]">
+        <div className="flex flex-col bg-white dark:bg-gray-900 overflow-hidden rounded-2xl max-h-[75vh]">
             {/* Header */}
             <div className="pb-4 border-b border-gray-100 dark:border-gray-800">
                 <div className="flex justify-between items-center">
