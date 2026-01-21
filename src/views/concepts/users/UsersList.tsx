@@ -115,8 +115,8 @@ const UsersList = () => {
                     entityKey="user"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'status', label: 'Status' },
-                        { id: 'clientGroup', label: 'Client Group' },
+                        { id: 'status', label: 'Status', isMulti: true },
+                        { id: 'clientGroup', label: 'Client Group', isMulti: true },
                     ]}
                     otherFields={[
                         { id: 'name', label: 'Team Name' },

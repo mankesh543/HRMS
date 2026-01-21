@@ -122,8 +122,8 @@ const ClientSubLocationList = () => {
                     entityKey="clientSubLocation"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'location', label: 'Location Name' },
-                        { id: 'status', label: 'Status' },
+                        { id: 'location', label: 'Location Name', isMulti: true },
+                        { id: 'status', label: 'Status', isMulti: true },
                     ]}
                     otherFields={[
                         { id: 'name', label: 'SubLocation Name' },

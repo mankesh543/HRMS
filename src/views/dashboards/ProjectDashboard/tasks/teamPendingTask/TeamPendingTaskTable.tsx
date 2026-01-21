@@ -78,8 +78,8 @@ const TeamPendingTaskTable = () => {
                     entityKey="task"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'priority', label: 'Priority' },
-                        { id: 'project', label: 'Project' },
+                        { id: 'priority', label: 'Priority', isMulti: true },
+                        { id: 'project', label: 'Project', isMulti: true },
                     ]}
                     otherFields={[
                         { id: 'taskNo', label: 'Task No.' },
