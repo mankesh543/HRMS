@@ -1,8 +1,5 @@
-import ApiService from './ApiService'
+import { calendarData } from '@/mock/data/calendarData'
 
 export async function apiGetCalendar<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/calendar',
-        method: 'get',
-    })
+    return calendarData as T
 }

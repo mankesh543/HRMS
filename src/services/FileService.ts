@@ -1,11 +1,13 @@
-import ApiService from './ApiService'
+import { fileListData } from '@/mock/data/filesData'
 
 export async function apiGetFiles<T, U extends Record<string, unknown>>(
     params: U,
 ) {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/api/files',
-        method: 'get',
-        params,
-    })
+    return {
+        list: fileListData,
+        directory: [
+            { id: '1', label: 'Home' },
+            { id: '2', label: 'Documents' },
+        ],
+    } as unknown as T
 }

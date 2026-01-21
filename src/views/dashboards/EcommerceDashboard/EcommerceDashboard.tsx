@@ -1,6 +1,4 @@
-import Loading from '@/components/shared/Loading'
-import { apiGetEcommerceDashboard } from '@/services/DashboardService'
-import useSWR from 'swr'
+import { eCommerceData, projectData } from '@/mock/data/dashboardData'
 import type { GetEcommerceDashboardResponse, Project, Task } from './types'
 import ProjectOverview from './components/ProjectOverview'
 import TaskTable from './components/TaskTable'
@@ -41,71 +39,62 @@ const mockProjectOverview: Project = {
 }
 
 const SalesDashboard = () => {
-    const { data, isLoading } = useSWR(
-        ['/api/dashboard/ecommerce'],
-        () => apiGetEcommerceDashboard<GetEcommerceDashboardResponse>(),
-        {
-            revalidateOnFocus: false,
-            revalidateIfStale: false,
-            revalidateOnReconnect: false,
-        },
-    )
+    const data: GetEcommerceDashboardResponse = {
+        ...eCommerceData,
+        projectOverview: projectData.projectOverview
+    }
 
     return (
-        <Loading loading={isLoading}>
-            {data && (
-                <div className="flex flex-col gap-4">
-                    {/* Render Overview Component once at the top */}
-                    <ProjectOverview data={data.projectOverview || mockProjectOverview} />
+        <div className="flex flex-col gap-4">
+            {/* Render Overview Component once at the top */}
+            <ProjectOverview data={data.projectOverview || mockProjectOverview} />
 
-                    {/* Render Reusable Task Table component 6 times with different titles */}
-                    <div className="grid grid-cols-1 gap-4">
-                        <TaskTable
-                            title="My Pending Tasks"
-                            count={28}
-                            data={mockTasks}
-                            createTaskRoute="/dashboards/project/tasks/my-pending/create"
-                            viewAllRoute="/dashboards/project/tasks/my-pending"
-                        />
-                        <TaskTable
-                            title="My Completed Tasks"
-                            count={15}
-                            data={mockTasks}
-                            createTaskRoute="/dashboards/project/tasks/my-completed/create"
-                            viewAllRoute="/dashboards/project/tasks/my-completed"
-                        />
-                        <TaskTable
-                            title="Team Pending Tasks"
-                            count={42}
-                            data={mockTasks}
-                            createTaskRoute="/dashboards/project/tasks/team-pending/create"
-                            viewAllRoute="/dashboards/project/tasks/team-pending"
-                        />
-                        <TaskTable
-                            title="Team Completed Tasks"
-                            count={30}
-                            data={mockTasks}
-                            createTaskRoute="/dashboards/project/tasks/team-completed/create"
-                            viewAllRoute="/dashboards/project/tasks/team-completed"
-                        />
-                        <TaskTable
-                            title="Review My Tasks"
-                            count={8}
-                            data={mockTasks}
-                            createTaskRoute="/dashboards/project/tasks/review-my/create"
-                            viewAllRoute="/dashboards/project/tasks/review-my"
-                        />
-                        <TaskTable
-                            title="Review Team Tasks"
-                            count={12}
-                            data={mockTasks}
-                            createTaskRoute="/dashboards/project/tasks/review-team/create"
-                            viewAllRoute="/dashboards/project/tasks/review-team"
-                        />
-                    </div>
-                </div>
-            )}
-        </Loading>
+            {/* Render Reusable Task Table component 6 times with different titles */}
+            <div className="grid grid-cols-1 gap-4">
+                <TaskTable
+                    title="My Pending Tasks"
+                    count={28}
+                    data={mockTasks}
+                    createTaskRoute="/dashboards/project/tasks/my-pending/create"
+                    viewAllRoute="/dashboards/project/tasks/my-pending"
+                />
+                <TaskTable
+                    title="My Completed Tasks"
+                    count={15}
+                    data={mockTasks}
+                    createTaskRoute="/dashboards/project/tasks/my-completed/create"
+                    viewAllRoute="/dashboards/project/tasks/my-completed"
+                />
+                <TaskTable
+                    title="Team Pending Tasks"
+                    count={42}
+                    data={mockTasks}
+                    createTaskRoute="/dashboards/project/tasks/team-pending/create"
+                    viewAllRoute="/dashboards/project/tasks/team-pending"
+                />
+                <TaskTable
+                    title="Team Completed Tasks"
+                    count={30}
+                    data={mockTasks}
+                    createTaskRoute="/dashboards/project/tasks/team-completed/create"
+                    viewAllRoute="/dashboards/project/tasks/team-completed"
+                />
+                <TaskTable
+                    title="Review My Tasks"
+                    count={8}
+                    data={mockTasks}
+                    createTaskRoute="/dashboards/project/tasks/review-my/create"
+                    viewAllRoute="/dashboards/project/tasks/review-my"
+                />
+                <TaskTable
+                    title="Review Team Tasks"
+                    count={12}
+                    data={mockTasks}
+                    createTaskRoute="/dashboards/project/tasks/review-team/create"
+                    viewAllRoute="/dashboards/project/tasks/review-team"
+                />
+            </div>
+        </div>
     )
 }
 

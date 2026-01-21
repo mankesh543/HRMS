@@ -1,38 +1,18 @@
-import ApiService from './ApiService'
+import { notificationListData, searchQueryPoolData } from '@/mock/data/commonData'
 
 export async function apiGetNotificationCount() {
-    return ApiService.fetchDataWithAxios<{
-        count: number
-    }>({
-        url: '/notification/count',
-        method: 'get',
-    })
+    return {
+        count: notificationListData.filter((n) => !n.readed).length,
+    }
 }
 
 export async function apiGetNotificationList() {
-    return ApiService.fetchDataWithAxios<
-        {
-            id: string
-            target: string
-            description: string
-            date: string
-            image: string
-            type: number
-            location: string
-            locationLabel: string
-            status: string
-            readed: boolean
-        }[]
-    >({
-        url: '/notification/list',
-        method: 'get',
-    })
+    return notificationListData
 }
 
 export async function apiGetSearchResult<T>(params: { query: string }) {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/search/query',
-        method: 'get',
-        params,
-    })
+    const results = searchQueryPoolData.filter((item) =>
+        item.title.toLowerCase().includes(params.query.toLowerCase()),
+    )
+    return results as unknown as T
 }

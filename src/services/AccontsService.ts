@@ -1,54 +1,48 @@
-import ApiService from './ApiService'
+import {
+    profileData,
+    notificationSettingsData,
+    billingSettingsData,
+    intergrationSettingData,
+    roleGroupsData,
+    pricingPlansData,
+} from '@/mock/data/accountsData'
+import { usersData } from '@/mock/data/usersData'
 
 export async function apiGetSettingsProfile<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/setting/profile',
-        method: 'get',
-    })
+    return profileData as T
 }
 
 export async function apiGetSettingsNotification<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/setting/notification',
-        method: 'get',
-    })
+    return notificationSettingsData as T
 }
 
 export async function apiGetSettingsBilling<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/setting/billing',
-        method: 'get',
-    })
+    return billingSettingsData as T
 }
 
 export async function apiGetSettingsIntergration<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/setting/intergration',
-        method: 'get',
-    })
+    return intergrationSettingData as T
 }
 
 export async function apiGetRolesPermissionsUsers<
     T,
     U extends Record<string, unknown>,
 >(params: U) {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/rbac/users',
-        method: 'get',
-        params,
-    })
+    return {
+        data: usersData,
+        meta: {
+            total: usersData.length,
+            page: 1,
+            limit: usersData.length,
+            totalPages: 1,
+        },
+    } as unknown as T
 }
 
 export async function apiGetRolesPermissionsRoles<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/rbac/roles',
-        method: 'get',
-    })
+    return roleGroupsData as T
 }
 
 export async function apiGetPricingPlans<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/pricing',
-        method: 'get',
-    })
+    return pricingPlansData as T
 }

@@ -42,7 +42,7 @@ export type TaskOverviewChart = {
 export type Task = {
     id: string
     name: string
-    dueDate: number
+    dueDate: number | string
     checked: boolean
     progress: string
     priority: string

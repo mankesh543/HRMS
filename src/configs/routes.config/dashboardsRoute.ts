@@ -14,26 +14,6 @@ const dashboardsRoute: Routes = [
         meta: { pageContainerType: 'contained' },
     },
     {
-        key: 'dashboard.marketing',
-        path: `${DASHBOARDS_PREFIX_PATH}/marketing`,
-        component: lazy(() => import('@/views/dashboards/MarketingDashboard')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
-        meta: { pageContainerType: 'contained' },
-    },
-    {
-        key: 'dashboard.analytic',
-        path: `${DASHBOARDS_PREFIX_PATH}/analytic`,
-        component: lazy(() => import('@/views/dashboards/AnalyticDashboard')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
-        meta: {
-            pageContainerType: 'contained',
-            pageBackgroundType: 'plain',
-        },
-    },
-
-    /* ================= PROJECT → TASKS ================= */
-
-    {
         key: 'dashboard.project',
         path: `${DASHBOARDS_PREFIX_PATH}/project`,
         component: lazy(() => import('@/views/dashboards/ProjectDashboard')),

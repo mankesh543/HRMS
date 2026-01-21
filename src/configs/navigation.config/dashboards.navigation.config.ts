@@ -41,27 +41,6 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 subMenu: [],
             },
-
-            // {
-            //     key: 'dashboard.marketing',
-            //     path: `${DASHBOARDS_PREFIX_PATH}/marketing`,
-            //     title: 'Marketing',
-            //     translateKey: 'nav.dashboard.marketing',
-            //     icon: 'dashboardMarketing',
-            //     type: NAV_ITEM_TYPE_ITEM,
-            //     authority: [ADMIN, USER],
-            //     subMenu: [],
-            // },
-            // {
-            //     key: 'dashboard.analytic',
-            //     path: `${DASHBOARDS_PREFIX_PATH}/analytic`,
-            //     title: 'Analytic',
-            //     translateKey: 'nav.dashboard.analytic',
-            //     icon: 'dashboardAnalytic',
-            //     type: NAV_ITEM_TYPE_ITEM,
-            //     authority: [ADMIN, USER],
-            //     subMenu: [],
-            // },
         ],
     },
 ]

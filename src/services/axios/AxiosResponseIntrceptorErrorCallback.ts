@@ -1,17 +1,33 @@
 import type { AxiosError } from 'axios'
 import appConfig from '@/configs/app.config'
 import { useSessionUser } from '@/store/authStore'
-import { TOKEN_NAME_IN_STORAGE } from '@/constants/api.constant'
+import { TOKEN_NAME_IN_STORAGE, REFRESH_TOKEN_NAME_IN_STORAGE } from '@/constants/api.constant'
+import { apiRefreshToken } from '@/services/AuthService'
 
 const unauthorizedCode = [401, 419, 440]
 
+// Flag to prevent multiple simultaneous refresh attempts
+let isRefreshing = false
+let failedQueue: Array<{ resolve: (value?: unknown) => void; reject: (reason?: unknown) => void }> = []
+
+const processQueue = (error: Error | null) => {
+    failedQueue.forEach(prom => {
+        if (error) {
+            prom.reject(error)
+        } else {
+            prom.resolve()
+        }
+    })
+    failedQueue = []
+}
+
 /**
- * 🔐 Global Axios auth error handler
+ * 🔐 Global Axios auth error handler with automatic token refresh
  * (Interceptor-safe, React-free)
  */
-const AxiosResponseIntrceptorErrorCallback = (
+const AxiosResponseIntrceptorErrorCallback = async (
     error: AxiosError<unknown>,
-): void => {
+): Promise<void> => {
     const status = error.response?.status
 
     if (!status) return
@@ -34,8 +50,45 @@ const AxiosResponseIntrceptorErrorCallback = (
             return
         }
 
-        forceLogout()
-        return
+        // 🔄 Attempt to refresh the access token before forcing logout
+        const refreshToken = getRefreshToken()
+
+        if (refreshToken && !isRefreshing) {
+            isRefreshing = true
+
+            try {
+                const response = await apiRefreshToken({ refreshToken })
+                const newAccessToken = response.accessToken
+
+                // Update the access token in storage
+                setAuthToken(newAccessToken)
+
+                // Process any queued requests
+                processQueue(null)
+                isRefreshing = false
+
+                // Retry the original request
+                if (error.config) {
+                    error.config.headers.Authorization = `Bearer ${newAccessToken}`
+                    return Promise.resolve(error.config) as any
+                }
+            } catch (refreshError) {
+                // Refresh failed - force logout
+                processQueue(refreshError as Error)
+                isRefreshing = false
+                forceLogout()
+                return
+            }
+        } else if (isRefreshing) {
+            // If a refresh is already in progress, queue this request
+            return new Promise((resolve, reject) => {
+                failedQueue.push({ resolve, reject })
+            }) as any
+        } else {
+            // No refresh token available - force logout
+            forceLogout()
+            return
+        }
     }
 
     // Permission issue
@@ -47,6 +100,23 @@ const AxiosResponseIntrceptorErrorCallback = (
 }
 
 /* ---------------- Helpers ---------------- */
+
+const getRefreshToken = (): string | null => {
+    const strategy = import.meta.env.VITE_ACCESS_TOKEN_PERSIST_STRATEGY || 'localStorage'
+    if (strategy === 'localStorage') {
+        return localStorage.getItem(REFRESH_TOKEN_NAME_IN_STORAGE)
+    }
+    return sessionStorage.getItem(REFRESH_TOKEN_NAME_IN_STORAGE)
+}
+
+const setAuthToken = (token: string): void => {
+    const strategy = import.meta.env.VITE_ACCESS_TOKEN_PERSIST_STRATEGY || 'localStorage'
+    if (strategy === 'localStorage') {
+        localStorage.setItem(TOKEN_NAME_IN_STORAGE, token)
+    } else {
+        sessionStorage.setItem(TOKEN_NAME_IN_STORAGE, token)
+    }
+}
 
 const forceLogout = () => {
     try {
@@ -60,6 +130,8 @@ const forceLogout = () => {
     // clear token from all storages
     localStorage.removeItem(TOKEN_NAME_IN_STORAGE)
     sessionStorage.removeItem(TOKEN_NAME_IN_STORAGE)
+    localStorage.removeItem(REFRESH_TOKEN_NAME_IN_STORAGE)
+    sessionStorage.removeItem(REFRESH_TOKEN_NAME_IN_STORAGE)
 
     // hard redirect (no router dependency)
     window.location.href =

@@ -1,22 +1,21 @@
-import ApiService from './ApiService'
+import { ordersData, orderDetailsData } from '@/mock/data/ordersData'
 
 export async function apiGetOrderList<T, U extends Record<string, unknown>>(
     params: U,
 ) {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/orders',
-        method: 'get',
-        params,
-    })
+    return {
+        data: ordersData,
+        meta: {
+            total: ordersData.length,
+            page: 1,
+            limit: ordersData.length,
+            totalPages: 1,
+        },
+    } as unknown as T
 }
 
 export async function apiGetOrder<T, U extends Record<string, unknown>>({
     id,
-    ...params
 }: U) {
-    return ApiService.fetchDataWithAxios<T>({
-        url: `/orders/${id}`,
-        method: 'get',
-        params,
-    })
+    return orderDetailsData as T
 }

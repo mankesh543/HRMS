@@ -1,29 +1,9 @@
-import ApiService from './ApiService'
+import { eCommerceData, projectData } from '@/mock/data/dashboardData'
 
 export async function apiGetEcommerceDashboard<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/dashboard/ecommerce',
-        method: 'get',
-    })
+    return eCommerceData as T
 }
 
 export async function apiGetProjectDashboard<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/dashboard/project',
-        method: 'get',
-    })
-}
-
-export async function apiGetAnalyticDashboard<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/dashboard/analytic',
-        method: 'get',
-    })
-}
-
-export async function apiGetMarketingDashboard<T>() {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/dashboard/marketing',
-        method: 'get',
-    })
+    return projectData as T
 }
