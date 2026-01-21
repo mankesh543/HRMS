@@ -537,7 +537,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                     <div
                                                                         className={classNames(
                                                                             (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') ? 'px-2' : 'px-4',
-                                                                            "flex items-center gap-1 min-h-[48px] box-border font-sans w-full",
+                                                                            "flex items-center gap-1 min-h-[48px] box-border font-medium text-[#666666] dark:text-gray-400 antialiased w-full",
                                                                             (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') ? 'justify-center' : 'justify-start',
                                                                             cell.column.id !== 'select' && cell.column.id !== '#' && cell.column.id !== 'row_index' && cell.column.id !== 'id' && "overflow-hidden"
                                                                         )}
