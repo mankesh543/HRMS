@@ -4,7 +4,7 @@ import type { Entity, Filter } from '../types'
 
 export const initialTableData: TableQueries = {
     pageIndex: 1,
-    pageSize: 10,
+    pageSize: 25,
     query: '',
     sort: {
         order: '',

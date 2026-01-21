@@ -40,7 +40,7 @@ const TaskTable = ({
     title,
     data,
     count,
-    pagingData = { total: count, pageIndex: 1, pageSize: 10 },
+    pagingData = { total: count, pageIndex: 1, pageSize: 25 },
     createTaskRoute,
     viewAllRoute
 }: TaskTableProps) => {

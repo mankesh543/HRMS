@@ -124,7 +124,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         onPaginationChange,
         onSelectChange,
         onSort,
-        pageSizes = [10, 25, 50, 100],
+        pageSizes = [25, 100, 500, 1000],
         selectable = false,
         skeletonAvatarProps,
         pagingData = {
