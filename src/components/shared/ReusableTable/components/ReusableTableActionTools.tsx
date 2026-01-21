@@ -4,20 +4,15 @@ import Papa, { ParseResult } from 'papaparse'
 import { ReactNode, useRef, ChangeEvent, useState, useMemo } from 'react'
 import { IoMdAdd } from 'react-icons/io'
 import Button from '@/components/ui/Button'
-// import Dropdown from '@/components/ui/Dropdown'
-// import DropdownItem from '@/components/ui/Dropdown/DropdownItem'
 import Select from '@/components/ui/Select'
 import cloneDeep from 'lodash/cloneDeep'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
-// import { PiTextColumnsThin } from 'react-icons/pi'
 import Dropdown from '@/components/ui/Dropdown'
 import Drawer from '@/components/ui/Drawer'
 import { GoMultiSelect } from "react-icons/go";
-
-
-import { TbCloudDownload, TbCloudUpload, TbMenu2 } from 'react-icons/tb'
-
+import { TbCloudDownload, TbCloudUpload, TbMenu2, TbFilter } from 'react-icons/tb'
 import useReusableTable from '../hooks/useReusableTable'
+import Dialog from '@/components/ui/Dialog'
 
 const ReusableTableActionTools = ({
     title,
@@ -27,7 +22,8 @@ const ReusableTableActionTools = ({
     onDownload,
     columns,
     fetchData,
-    swrKey
+    swrKey,
+    sideFilter,
 }: {
     title?: string,
     onAddNew?: () => void,
@@ -36,7 +32,8 @@ const ReusableTableActionTools = ({
     onDownload?: () => void,
     columns?: any[],
     fetchData?: any,
-    swrKey?: string
+    swrKey?: string,
+    sideFilter?: (onClose: () => void) => ReactNode,
 }) => {
     const navigate = useNavigate()
     const { entityList, tableData, setTableData, mutate } = useReusableTable(fetchData, swrKey || 'default-table')
@@ -72,6 +69,7 @@ const ReusableTableActionTools = ({
     }, [entityList, columns, tableData])
 
     const [drawerIsOpen, setDrawerIsOpen] = useState(false)
+    const [filterIsOpen, setFilterIsOpen] = useState(false)
 
     const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -209,12 +207,7 @@ const ReusableTableActionTools = ({
                     title="Menu"
                 >
                     <div className="flex flex-col gap-6 py-2">
-                        {/* 1-3. Main Actions */}
                         <div className="flex flex-col gap-3">
-                            {/* <h6 className="text-gray-500 uppercase text-xs tracking-wider">
-                                Actions
-                            </h6> */}
-
                             <div className="flex gap-2">
                                 <Button
                                     block
@@ -270,23 +263,32 @@ const ReusableTableActionTools = ({
                             )}
                         </div>
 
-                        {/* 4. Filter Section */}
                         <div className="flex flex-col gap-3">
-                            {/* <h6 className="text-gray-500 uppercase text-xs tracking-wider">
-                                Filter
-                            </h6> */}
                             <div onClick={() => setDrawerIsOpen(false)}>
-                                <ReusableTableTableFilter columns={columns} swrKey={swrKey} />
+                                {sideFilter ? (
+                                    <Button
+                                        block
+                                        variant="default"
+                                        icon={<TbFilter />}
+                                        onClick={() => {
+                                            setDrawerIsOpen(false)
+                                            // Trigger the same dialog logic? 
+                                            // For simplicity, I'll just let the TableTools button handle it on mobile.
+                                            // Or I can add a local state here too.
+                                            setFilterIsOpen(true)
+                                        }}
+                                        className="justify-start"
+                                    >
+                                        Filter
+                                    </Button>
+                                ) : (
+                                    <ReusableTableTableFilter columns={columns} swrKey={swrKey} />
+                                )}
                             </div>
                         </div>
-                        {/* <hr className="border-gray-200 dark:border-gray-700" /> */}
-                        {/* ------------------------------------------------------------------------------------- */}
+
                         <div className="flex gap-2">
-                            {/* 5. Page Size */}
                             <div className="flex flex-col gap-3 w-full">
-                                {/* <h6 className="text-gray-500 uppercase text-xs tracking-wider">
-                                Page Size
-                            </h6> */}
                                 <Select
                                     size="md"
                                     isSearchable={false}
@@ -304,13 +306,20 @@ const ReusableTableActionTools = ({
                             </div>
                             {actionTools}
                         </div>
-
-                        {/* <hr className="border-gray-200 dark:border-gray-700" /> */}
-
-                        {/* <hr className="border-gray-200 dark:border-gray-700" /> */}
                     </div>
                 </Drawer>
             </div>
+
+            <Dialog
+                isOpen={filterIsOpen}
+                onClose={() => setFilterIsOpen(false)}
+                onRequestClose={() => setFilterIsOpen(false)}
+                width={500}
+            >
+                <div className="p-0">
+                    {typeof sideFilter === 'function' ? sideFilter(() => setFilterIsOpen(false)) : sideFilter}
+                </div>
+            </Dialog>
 
             <input
                 ref={fileInputRef}

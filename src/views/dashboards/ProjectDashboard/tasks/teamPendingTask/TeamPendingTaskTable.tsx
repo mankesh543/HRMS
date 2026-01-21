@@ -6,13 +6,14 @@ import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
 import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 import { toast, Notification } from '@/components/ui'
-
 import { apiGetProjectTasks } from '@/services/ProjectService'
+import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 const TeamPendingTaskTable = () => {
     const navigate = useNavigate()
-
     const location = useLocation()
+    const { setFilterData, setTableData, tableData } = useReusableTableStore()
 
     useEffect(() => {
         const params = new URLSearchParams(location.search)
@@ -55,6 +56,16 @@ const TeamPendingTaskTable = () => {
         [allColumns, visibleColumns],
     )
 
+    const handleFilterChange = (filters: Record<string, any>) => {
+        setFilterData(filters)
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
+    const handleReset = () => {
+        setFilterData({})
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
     return (
         <ReusableTable
             title="Team Pending Tasks"
@@ -62,6 +73,23 @@ const TeamPendingTaskTable = () => {
             fetchData={apiGetProjectTasks}
             swrKey="team-pending-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/create`)}
+            sideFilter={(onClose: any) => (
+                <ReusableVerticalFilter
+                    entityKey="task"
+                    mainFields={[
+                        { id: 'priority', label: 'Priority' },
+                        { id: 'project', label: 'Project' },
+                    ]}
+                    otherFields={[
+                        { id: 'taskNo', label: 'Task No.' },
+                        { id: 'taskTitle', label: 'Task Title' },
+                        { id: 'assignedTo', label: 'Assigned To' },
+                    ]}
+                    onFilterChange={handleFilterChange}
+                    onReset={handleReset}
+                    onClose={onClose}
+                />
+            )}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

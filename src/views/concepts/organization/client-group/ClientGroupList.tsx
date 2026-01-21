@@ -9,6 +9,8 @@ import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 import { toast, Notification } from '@/components/ui'
 import { mutate } from 'swr'
 import { apiGetClientGroups, apiUploadClientGroupsExcel, apiBulkDeleteClientGroups } from '@/services/ClientGroupService'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import ReusableVerticalFilter, { FilterField } from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 
 const ClientGroupList = () => {
     const navigate = useNavigate()
@@ -149,6 +151,19 @@ const ClientGroupList = () => {
         }
     }
 
+    const { setFilterData, setTableData, tableData } = useReusableTableStore()
+
+
+    const handleFilterChange = (filters: Record<string, any>) => {
+        setFilterData(filters)
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
+    const handleReset = () => {
+        setFilterData({})
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
     return (
         <ReusableTable
             title="Client Group"
@@ -163,6 +178,24 @@ const ClientGroupList = () => {
             swrKey="client-groups"
             onUpload={handleUpload}
             onDelete={handleDelete}
+            sideFilter={(onClose: any) => (
+                <ReusableVerticalFilter
+                    entityKey="clientGroup"
+                    mainFields={[
+                        { id: 'country', label: 'Country' },
+                        { id: 'status', label: 'Status' },
+                    ]}
+                    otherFields={[
+                        { id: 'groupName', label: 'Group Name' },
+                        { id: 'groupCode', label: 'Group Code' },
+                        { id: 'groupNo', label: 'Group Number' },
+                        { id: 'remark', label: 'Remark' },
+                    ]}
+                    onFilterChange={handleFilterChange}
+                    onReset={handleReset}
+                    onClose={onClose}
+                />
+            )}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

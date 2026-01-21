@@ -3,18 +3,23 @@ import { useReusableTableStore } from '../store/ReusableTableStore'
 import ReusableTableSearch from './ReusableTableSearch'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
 import cloneDeep from 'lodash/cloneDeep'
-import { ReactNode } from 'react'
+import { ReactNode, useState } from 'react'
+import { TbFilter } from 'react-icons/tb'
+import Dialog from '@/components/ui/Dialog'
 
 const ReusableTableTableTools = ({
     actionTools,
     columns,
-    swrKey
+    swrKey,
+    sideFilter
 }: {
     actionTools?: ReactNode,
     columns?: any[],
-    swrKey?: string
+    swrKey?: string,
+    sideFilter?: (onClose: () => void) => ReactNode
 }) => {
     const { tableData, setTableData } = useReusableTableStore((state) => state)
+    const [filterIsOpen, setFilterIsOpen] = useState(false)
 
     const handleInputChange = (val: string) => {
         const newTableData = cloneDeep(tableData)
@@ -30,11 +35,37 @@ const ReusableTableTableTools = ({
     }
 
     return (
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 w-full">
             <ReusableTableSearch onInputChange={handleInputChange} />
-            <div className="hidden md:flex gap-2">
-                {actionTools}
-                <ReusableTableTableFilter columns={columns} swrKey={swrKey} />
+            <div className="flex items-center gap-2">
+                <div className="hidden md:flex gap-2">
+                    {actionTools}
+                </div>
+
+                {sideFilter ? (
+                    <>
+                        <Button
+                            icon={<TbFilter />}
+                            onClick={() => setFilterIsOpen(true)}
+                        >
+                            Filter
+                        </Button>
+                        <Dialog
+                            isOpen={filterIsOpen}
+                            onClose={() => setFilterIsOpen(false)}
+                            onRequestClose={() => setFilterIsOpen(false)}
+                            width={500}
+                        >
+                            <div className="p-0">
+                                {typeof sideFilter === 'function' ? sideFilter(() => setFilterIsOpen(false)) : sideFilter}
+                            </div>
+                        </Dialog>
+                    </>
+                ) : (
+                    <div className="hidden md:flex gap-2">
+                        <ReusableTableTableFilter columns={columns} swrKey={swrKey} />
+                    </div>
+                )}
             </div>
         </div>
     )

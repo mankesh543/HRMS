@@ -15,10 +15,14 @@ import useSWR from 'swr'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import { revalidateTable } from '@/utils/revalidate'
+import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 const ProjectList = () => {
     const navigate = useNavigate()
     const swrKey = endpointConfig.projects
+
+    const { setFilterData, setTableData, tableData } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -89,6 +93,16 @@ const ProjectList = () => {
         }
     }
 
+    const handleFilterChange = (filters: Record<string, any>) => {
+        setFilterData(filters)
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
+    const handleReset = () => {
+        setFilterData({})
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
     return (
         <ReusableTable
             title="Projects"
@@ -99,6 +113,26 @@ const ProjectList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            sideFilter={(onClose: any) => (
+                <ReusableVerticalFilter
+                    entityKey="project"
+                    mainFields={[
+                        { id: 'status', label: 'Status' },
+                        { id: 'priority', label: 'Priority' },
+                    ]}
+                    otherFields={[
+                        { id: 'name', label: 'Project Name' },
+                        { id: 'clientGroup', label: 'Client Group' },
+                        { id: 'company', label: 'Company' },
+                        { id: 'location', label: 'Location Name' },
+                        { id: 'sublocation', label: 'SubLocation Name' },
+                        { id: 'note', label: 'Remark' },
+                    ]}
+                    onFilterChange={handleFilterChange}
+                    onReset={handleReset}
+                    onClose={onClose}
+                />
+            )}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

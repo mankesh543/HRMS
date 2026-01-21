@@ -6,9 +6,12 @@ import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
 import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 import { apiGetProjectTasks } from '@/services/ProjectService'
+import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 const TeamCompletedTaskTable = () => {
     const navigate = useNavigate()
+    const { setFilterData, setTableData, tableData } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -34,6 +37,16 @@ const TeamCompletedTaskTable = () => {
         [allColumns, visibleColumns],
     )
 
+    const handleFilterChange = (filters: Record<string, any>) => {
+        setFilterData(filters)
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
+    const handleReset = () => {
+        setFilterData({})
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
     return (
         <ReusableTable
             title="Team Completed Tasks"
@@ -41,6 +54,23 @@ const TeamCompletedTaskTable = () => {
             fetchData={apiGetProjectTasks}
             swrKey="team-completed-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-completed/create`)}
+            sideFilter={(onClose: any) => (
+                <ReusableVerticalFilter
+                    entityKey="task"
+                    mainFields={[
+                        { id: 'priority', label: 'Priority' },
+                        { id: 'project', label: 'Project' },
+                    ]}
+                    otherFields={[
+                        { id: 'taskNo', label: 'Task No.' },
+                        { id: 'taskTitle', label: 'Task Title' },
+                        { id: 'assignedTo', label: 'Assigned To' },
+                    ]}
+                    onFilterChange={handleFilterChange}
+                    onReset={handleReset}
+                    onClose={onClose}
+                />
+            )}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

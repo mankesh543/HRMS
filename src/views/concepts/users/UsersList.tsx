@@ -15,11 +15,15 @@ import useSWR from 'swr'
 import { useSWRConfig } from 'swr'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
+import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 const UsersList = () => {
     const navigate = useNavigate()
     const { mutate } = useSWRConfig()
     const swrKey = endpointConfig.teams
+
+    const { setFilterData, setTableData, tableData } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -90,6 +94,16 @@ const UsersList = () => {
         }
     }
 
+    const handleFilterChange = (filters: Record<string, any>) => {
+        setFilterData(filters)
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
+    const handleReset = () => {
+        setFilterData({})
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
     return (
         <ReusableTable
             title="Teams"
@@ -100,6 +114,29 @@ const UsersList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            sideFilter={(onClose: any) => (
+                <ReusableVerticalFilter
+                    entityKey="user"
+                    mainFields={[
+                        { id: 'status', label: 'Status' },
+                        { id: 'clientGroup', label: 'Client Group' },
+                    ]}
+                    otherFields={[
+                        { id: 'name', label: 'Team Name' },
+                        { id: 'email', label: 'Email' },
+                        { id: 'phone', label: 'Phone' },
+                        { id: 'company', label: 'Company' },
+                        { id: 'location', label: 'Location' },
+                        { id: 'sublocation', label: 'SubLocation' },
+                        { id: 'taskAssignPermission', label: 'Task Permission' },
+                        { id: 'loginMethod', label: 'Login Method' },
+                        { id: 'note', label: 'Remark' },
+                    ]}
+                    onFilterChange={handleFilterChange}
+                    onReset={handleReset}
+                    onClose={onClose}
+                />
+            )}
             actionTools={
                 <ColumnSelector
                     columns={allColumns}

@@ -19,6 +19,7 @@ const ReusableTable = <T,>({
     onUpload,
     onDownload,
     onDelete,
+    sideFilter,
 }: {
     title: string
     columns: ColumnDef<T>[]
@@ -30,6 +31,7 @@ const ReusableTable = <T,>({
     onUpload?: (file: File) => void
     onDownload?: () => void
     onDelete?: (items: Entity[]) => Promise<void>
+    sideFilter?: (onClose: () => void) => ReactNode
 }) => {
     return (
         <>
@@ -53,6 +55,7 @@ const ReusableTable = <T,>({
                             actionTools={actionTools}
                             columns={(filterColumns || columns) as any}
                             swrKey={swrKey}
+                            sideFilter={sideFilter}
                         />
                         <ReusableTableTable
                             columns={columns as any}
