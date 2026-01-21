@@ -41,7 +41,7 @@ export const clientLocationColumns = (
                             <Tooltip title="Edit">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer"
+                                    className="text-xl cursor-pointer hover:text-primary"
                                     onClick={() => onEdit(data)}
                                 >
                                     <TbPencil />
@@ -53,7 +53,7 @@ export const clientLocationColumns = (
                             <Tooltip title="View">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer"
+                                    className="text-xl cursor-pointer hover:text-primary"
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />

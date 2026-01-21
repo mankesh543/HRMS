@@ -37,7 +37,7 @@ export const userColumns = (
 
     return [
         {
-            id: 'actions',
+            id: 'action',
             header: 'Action',
             cell: ({ row }) => {
                 const data = row.original
@@ -48,7 +48,7 @@ export const userColumns = (
                             <Tooltip title="Edit">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer"
+                                    className="text-xl cursor-pointer hover:text-primary"
                                     onClick={() => onEdit(data)}
                                 >
                                     <TbPencil />
@@ -60,7 +60,7 @@ export const userColumns = (
                             <Tooltip title="View">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer"
+                                    className="text-xl cursor-pointer hover:text-primary"
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />

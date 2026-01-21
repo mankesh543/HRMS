@@ -45,7 +45,7 @@ export const groupColumns = (
                             <Tooltip title="Edit">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer"
+                                    className="text-xl cursor-pointer hover:text-primary"
                                     onClick={() => onEdit(data)}
                                 >
                                     <TbPencil />
@@ -56,7 +56,7 @@ export const groupColumns = (
                             <Tooltip title="View">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer"
+                                    className="text-xl cursor-pointer hover:text-primary"
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />
@@ -67,7 +67,7 @@ export const groupColumns = (
                             <Tooltip title="Copy">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer"
+                                    className="text-xl cursor-pointer hover:text-primary"
                                     onClick={() => onCopy(data)}
                                 >
                                     <TbCopy />
