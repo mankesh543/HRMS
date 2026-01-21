@@ -214,6 +214,14 @@ const ReusableVerticalFilter = ({
         }
     }, [dynamicRows, mainFields])
 
+    const handleRemoveRow = (key: string) => {
+        setDynamicRows((prev) => {
+            if (prev.length <= 1) {
+                return [{ key: Math.random().toString(36).substr(2, 9), fieldId: null }]
+            }
+            return prev.filter((r) => r.key !== key)
+        })
+    }
 
     const renderFieldInput = (field: FilterField) => {
         const value = filterValues[field.id]
@@ -260,7 +268,7 @@ const ReusableVerticalFilter = ({
                             handleValueChange(field.id, opt?.value)
                         }
                     }}
-                    className="w-full text-sm h-[38px]"
+                    className="w-full"
                     menuPosition="fixed"
                     menuPlacement="auto"
                     maxMenuHeight={200}
@@ -308,7 +316,7 @@ const ReusableVerticalFilter = ({
                 value={value || ''}
                 onPaste={(e) => handlePaste(e as any, field.id)}
                 onChange={(e) => handleValueChange(field.id, e.target.value)}
-                className="w-full text-sm h-[38px]"
+                className="w-full"
                 autoFocus={false}
             />
         )
@@ -333,7 +341,7 @@ const ReusableVerticalFilter = ({
                         return row
                     }))
                 }}
-                className="w-full text-sm h-[38px]"
+                className="w-full"
                 menuPosition="fixed"
                 menuPlacement="auto"
                 maxMenuHeight={200}
@@ -397,43 +405,33 @@ const ReusableVerticalFilter = ({
                     Others
                 </p>
 
-                <div className="flex flex-col">
-                    {dynamicRows.map((row, index) => (
-                        <>
-                            <div key={row.key} className={`grid grid-cols-1 sm:grid-cols-2 gap-2 items-center ${index !== dynamicRows.length - 1 ? '!mb-4' : ''}`}>
-                                {/* Left: Field Selector */}
-                                <div>
-                                    {renderFieldSelector(row.key, row.fieldId)}
-                                </div>
-
-                                {/* Right: Field Input */}
-                                <div>
-                                    {row.fieldId ? (
-                                        renderFieldInput(otherFields.find(f => f.id === row.fieldId)!)
-                                    ) : (
-                                        <Input
-                                            size="sm"
-                                            placeholder="Enter Value..."
-                                            disabled
-                                            className="w-full text-sm bg-gray-50 dark:bg-gray-800 h-[38px]"
-                                        />
-                                    )}
-                                </div>
-
-
+                <div className="flex flex-col gap-3">
+                    {dynamicRows.map((row) => (
+                        <div key={row.key} className="flex gap-2 items-center">
+                            <div className="flex-1">
+                                {renderFieldSelector(row.key, row.fieldId)}
                             </div>
-                            <div className="flex sm:hidden border-t border-dashed border-gray-200 dark:border-gray-800 my-2" />
-                        </>
 
+                            <div className="flex-1">
+                                {row.fieldId ? (
+                                    renderFieldInput(otherFields.find(f => f.id === row.fieldId)!)
+                                ) : (
+                                    <Input
+                                        size="sm"
+                                        placeholder="Enter Value..."
+                                        disabled
+                                        className="w-full bg-gray-50 dark:bg-gray-800"
+                                    />
+                                )}
+                            </div>
+                        </div>
                     ))}
 
-
-
                     <div
-                        className="mt-5 font-semibold flex gap-2 items-center text-primary cursor-pointer hover:text-primary-600 transition-colors w-fit"
+                        className="mt-2 font-semibold flex gap-2 items-center text-primary cursor-pointer hover:text-primary-600 transition-colors w-fit text-sm"
                         onClick={handleAddRow}
                     >
-                        <FaPlus /> Add More
+                        <FaPlus size={12} /> Add More
                     </div>
                 </div>
             </div>
