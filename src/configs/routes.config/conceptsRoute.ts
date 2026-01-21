@@ -313,10 +313,10 @@ const conceptsRoute: Routes = [
     // Client Groups Routes (New Backend-Connected Module) ----------------------------------------------
 
     {
-        key: 'concepts.client-groups',
-        path: `${CONCEPTS_PREFIX_PATH}/client-groups`,
+        key: 'concepts.organization.client-group',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-group`,
         component: lazy(
-            () => import('@/views/concepts/client-groups/ClientGroupsList'),
+            () => import('@/views/concepts/organization/client-group/ClientGroupList'),
         ),
         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
         meta: {
@@ -324,12 +324,12 @@ const conceptsRoute: Routes = [
         },
     },
     {
-        key: 'concepts.client-groups.create',
-        path: `${CONCEPTS_PREFIX_PATH}/client-groups/create`,
+        key: 'concepts.organization.client-group.create',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-group/create`,
         component: lazy(
             () =>
                 import(
-                    '@/views/concepts/client-groups/ClientGroupFormPage'
+                    '@/views/concepts/organization/client-group/ClientGroupFormPage'
                 ),
         ),
         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
@@ -338,12 +338,12 @@ const conceptsRoute: Routes = [
         },
     },
     {
-        key: 'concepts.client-groups.view',
-        path: `${CONCEPTS_PREFIX_PATH}/client-groups/view/:id`,
+        key: 'concepts.organization.client-group.view',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-group/view/:id`,
         component: lazy(
             () =>
                 import(
-                    '@/views/concepts/client-groups/ClientGroupFormPage'
+                    '@/views/concepts/organization/client-group/ClientGroupFormPage'
                 ),
         ),
         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
@@ -352,12 +352,12 @@ const conceptsRoute: Routes = [
         },
     },
     {
-        key: 'concepts.client-groups.edit',
-        path: `${CONCEPTS_PREFIX_PATH}/client-groups/edit/:id`,
+        key: 'concepts.organization.client-group.edit',
+        path: `${CONCEPTS_PREFIX_PATH}/organization/client-group/edit/:id`,
         component: lazy(
             () =>
                 import(
-                    '@/views/concepts/client-groups/ClientGroupFormPage'
+                    '@/views/concepts/organization/client-group/ClientGroupFormPage'
                 ),
         ),
         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
