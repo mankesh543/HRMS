@@ -3,7 +3,7 @@ import Button from '@/components/ui/Button'
 import Dialog from '@/components/ui/Dialog'
 import Checkbox from '@/components/ui/Checkbox'
 import Input from '@/components/ui/Input'
-import { PiTextColumnsThin } from 'react-icons/pi'
+import { PiTextColumnsBold } from 'react-icons/pi'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 type ColumnSelectorProps<T> = {
@@ -62,7 +62,7 @@ const ColumnSelector = <T,>({
     return (
         <>
             <Button
-                icon={<PiTextColumnsThin className="text-xl" />}
+                icon={<PiTextColumnsBold className="text-xl" />}
                 onClick={() => openDialog()}
                 className='w-full md:p-3'
             >

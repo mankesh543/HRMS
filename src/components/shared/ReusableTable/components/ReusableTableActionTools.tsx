@@ -123,7 +123,7 @@ const ReusableTableActionTools = ({
                 <Dropdown
                     trigger="click"
                     title="Bulk Action"
-                    renderTitle={<Button variant="default" icon={<GoMultiSelect />}>Bulk Action</Button>}
+                    renderTitle={<Button variant="default" icon={<GoMultiSelect />}>Bulk Action &#9660;</Button>}
                 >
                     <Dropdown.Item onClick={() => { }}>Select All</Dropdown.Item>
 

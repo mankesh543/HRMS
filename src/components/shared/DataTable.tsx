@@ -124,7 +124,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         onPaginationChange,
         onSelectChange,
         onSort,
-        pageSizes = [10, 25, 50, 100],
+        pageSizes = [25, 100, 500, 1000],
         selectable = false,
         skeletonAvatarProps,
         pagingData = {
@@ -537,7 +537,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                     <div
                                                                         className={classNames(
                                                                             (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') ? 'px-2' : 'px-4',
-                                                                            "flex items-center gap-1 min-h-[48px] box-border text-gray-600 dark:text-gray-300 w-full",
+                                                                            "flex items-center gap-1 min-h-[48px] box-border font-sans w-full",
                                                                             (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') ? 'justify-center' : 'justify-start',
                                                                             cell.column.id !== 'select' && cell.column.id !== '#' && cell.column.id !== 'row_index' && cell.column.id !== 'id' && "overflow-hidden"
                                                                         )}

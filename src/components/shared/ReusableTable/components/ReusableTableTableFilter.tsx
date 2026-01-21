@@ -17,11 +17,13 @@ interface ReusableTableTableFilterProps {
 
 const ReusableTableTableFilter = ({ columns, swrKey }: ReusableTableTableFilterProps) => {
     const [dialogIsOpen, setIsOpen] = useState(false)
+    const [searchTerm, setSearchTerm] = useState('')
 
     // Using store directly to avoid triggering fetch with null
     const { tableData, filterData, setFilterData, setTableData } = useReusableTableStore((state) => state)
 
     const openDialog = () => {
+        setSearchTerm('')
         setIsOpen(true)
     }
 
@@ -43,6 +45,14 @@ const ReusableTableTableFilter = ({ columns, swrKey }: ReusableTableTableFilterP
             )
         })
     }, [columns])
+
+    // Filter columns based on search term
+    const filteredColumns = useMemo(() => {
+        return filterableColumns.filter((col: any) => {
+            const header = (col.header || '').toLowerCase()
+            return header.includes(searchTerm.toLowerCase())
+        })
+    }, [filterableColumns, searchTerm])
 
     // Generate dynamic validation schema based on columns
     const dynamicValidationSchema = useMemo(() => {
@@ -91,6 +101,15 @@ const ReusableTableTableFilter = ({ columns, swrKey }: ReusableTableTableFilterP
         setIsOpen(false)
     }
 
+    const onReset = () => {
+        reset({
+            query: '',
+            _activeFilters: [],
+        })
+        setFilterData({})
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
     return (
         <>
             <Button
@@ -104,153 +123,109 @@ const ReusableTableTableFilter = ({ columns, swrKey }: ReusableTableTableFilterP
                 isOpen={dialogIsOpen}
                 onClose={onDialogClose}
                 onRequestClose={onDialogClose}
-                width={600}
             >
-                <div className="flex flex-col gap-1 mb-6">
-                    <h4>Advanced Filter</h4>
-                    <p className="text-sm text-gray-500">
-                        Filter table rows by specific field values or across
-                        selected columns.
-                    </p>
-                </div>
+                <div className="flex flex-col h-full">
+                    <h4 className="mb-4">Advanced Filter</h4>
 
-                <Form onSubmit={handleSubmit(onSubmit)}>
-                    <div className="max-h-[60vh] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-200">
-                        {/* Global Search Section */}
-                        <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700">
-                            <h6 className="mb-3 text-xs uppercase tracking-wider text-gray-500 font-bold">
-                                Global Search
-                            </h6>
+                    <Form onSubmit={handleSubmit(onSubmit)}>
+                        {/* Search Box */}
+                        <div className="mb-6">
+                            <p className="font-semibold mb-2 text-gray-500 uppercase text-xs tracking-wider">
+                                Search Filters
+                            </p>
+                            <Input
+                                placeholder="Search filter name..."
+                                value={searchTerm}
+                                onChange={e => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+
+                        {/* Filter List */}
+                        <p className="font-semibold mb-4 text-gray-500 uppercase text-xs tracking-wider">
+                            Filter List
+                        </p>
+
+                        <div className="max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
                             <FormItem className="mb-0">
                                 <Controller
-                                    name="query"
+                                    name="_activeFilters"
                                     control={control}
                                     render={({ field }) => (
-                                        <Input
-                                            type="text"
-                                            autoComplete="off"
-                                            placeholder="Search anything..."
-                                            prefix={
-                                                <TbFilter className="text-lg opacity-50" />
-                                            }
-                                            {...field}
-                                        />
+                                        <div className="flex flex-col gap-3">
+                                            {filteredColumns.map((col: any) => {
+                                                const id = col.id || col.accessorKey
+                                                const isSelected = (field.value || []).includes(id)
+
+                                                return (
+                                                    <div key={id} className="flex flex-col">
+                                                        <Checkbox
+                                                            checked={isSelected}
+                                                            onChange={(checked) => {
+                                                                const currentValue = field.value || []
+                                                                if (checked) {
+                                                                    field.onChange([...currentValue, id])
+                                                                } else {
+                                                                    field.onChange(currentValue.filter((v: string) => v !== id))
+                                                                }
+                                                            }}
+                                                            className="justify-between flex-row-reverse heading-text"
+                                                        >
+                                                            <span className="font-semibold text-gray-700">
+                                                                {col.header}
+                                                            </span>
+                                                        </Checkbox>
+
+                                                        {isSelected && (
+                                                            <div className="mt-2 ml-8 animate-in fade-in slide-in-from-top-1 duration-200">
+                                                                <Controller
+                                                                    name={id}
+                                                                    control={control}
+                                                                    render={({ field: inputField }) => (
+                                                                        <Input
+                                                                            size="sm"
+                                                                            placeholder={`Enter ${col.header}...`}
+                                                                            {...inputField}
+                                                                        />
+                                                                    )}
+                                                                />
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )
+                                            })}
+                                        </div>
                                     )}
                                 />
                             </FormItem>
+                            {filteredColumns.length === 0 && (
+                                <div className="text-center py-4 text-gray-400">
+                                    No filters found matching "{searchTerm}"
+                                </div>
+                            )}
                         </div>
 
-                        {/* Column Specific Filters */}
-                        <div className="flex flex-col gap-6">
-                            <div>
-                                <h6 className="mb-4 text-xs uppercase tracking-wider text-gray-500 font-bold">
-                                    Search by Fields
-                                </h6>
-                                <div className="grid grid-cols-1 gap-y-4">
-                                    <FormItem className="mb-0">
-                                        <Controller
-                                            name="_activeFilters"
-                                            control={control}
-                                            render={({ field }) => (
-                                                <Checkbox.Group
-                                                    className="grid grid-cols-2 gap-4"
-                                                    {...field}
-                                                >
-                                                    {filterableColumns.map((col: any) => {
-                                                        const id =
-                                                            col.id ||
-                                                            col.accessorKey
-                                                        const isSelected =
-                                                            activeFilters.includes(
-                                                                id,
-                                                            )
-                                                        return (
-                                                            <div
-                                                                key={id}
-                                                                className={`p-3 rounded-lg border transition-all ${isSelected
-                                                                    ? 'border-primary bg-primary/5'
-                                                                    : 'border-gray-200 dark:border-gray-700'
-                                                                    }`}
-                                                            >
-                                                                <Checkbox
-                                                                    value={
-                                                                        id
-                                                                    }
-                                                                    className="w-full flex-row-reverse justify-between heading-text"
-                                                                >
-                                                                    <span className="text-sm font-medium">
-                                                                        {
-                                                                            col.header
-                                                                        }
-                                                                    </span>
-                                                                </Checkbox>
-
-                                                                {isSelected && (
-                                                                    <div className="mt-3 animate-in fade-in slide-in-from-top-1 duration-200">
-                                                                        <Controller
-                                                                            name={
-                                                                                id
-                                                                            }
-                                                                            control={
-                                                                                control
-                                                                            }
-                                                                            render={({
-                                                                                field: inputField,
-                                                                            }) => (
-                                                                                <Input
-                                                                                    size="sm"
-                                                                                    placeholder={`Enter ${col.header}...`}
-                                                                                    autoFocus
-                                                                                    {...inputField}
-                                                                                />
-                                                                            )}
-                                                                        />
-                                                                    </div>
-                                                                )}
-                                                            </div>
-                                                        )
-                                                    },
-                                                    )}
-                                                </Checkbox.Group>
-                                            )}
-                                        />
-                                    </FormItem>
-                                </div>
+                        <div className="flex justify-between items-center mt-6 pt-4 border-t border-gray-100 dark:border-gray-700">
+                            <Button
+                                type="button"
+                                variant="plain"
+                                onClick={onReset}
+                            >
+                                Reset
+                            </Button>
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    type="button"
+                                    onClick={onDialogClose}
+                                >
+                                    Cancel
+                                </Button>
+                                <Button type="submit" variant="solid">
+                                    Apply
+                                </Button>
                             </div>
                         </div>
-                    </div>
-
-                    <div className="flex justify-end items-center gap-3 mt-8 pt-4 border-t border-gray-100 dark:border-gray-700">
-                        <Button
-                            type="button"
-                            variant="plain"
-                            onClick={() => {
-                                reset({
-                                    query: '',
-                                    _activeFilters: [],
-                                })
-                                setFilterData({})
-                                setTableData({ ...tableData, pageIndex: 1 })
-                            }}
-                        >
-                            Reset All
-                        </Button>
-                        <Button
-                            type="button"
-                            onClick={onDialogClose}
-                            className="min-w-[100px]"
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            type="submit"
-                            variant="solid"
-                            className="min-w-[100px]"
-                        >
-                            Apply Filters
-                        </Button>
-                    </div>
-                </Form>
+                    </Form>
+                </div>
             </Dialog>
         </>
     )
