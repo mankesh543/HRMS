@@ -10,19 +10,31 @@ const FilterDemoPage = () => {
             id: 'country',
             label: 'Select Country',
             type: 'select',
+            isMulti: true,
             options: [
                 { label: 'India', value: 'india' },
                 { label: 'USA', value: 'usa' },
                 { label: 'UK', value: 'uk' },
+                { label: 'Canada', value: 'canada' },
+                { label: 'Australia', value: 'australia' },
+                { label: 'Germany', value: 'germany' },
+                { label: 'France', value: 'france' },
+                { label: 'Japan', value: 'japan' },
             ],
         },
         {
             id: 'status',
             label: 'Select Status',
             type: 'select',
+            isMulti: true,
             options: [
                 { label: 'Active', value: 'active' },
                 { label: 'Inactive', value: 'inactive' },
+                { label: 'Pending', value: 'pending' },
+                { label: 'Expired', value: 'expired' },
+                { label: 'On Hold', value: 'on-hold' },
+                { label: 'Deleted', value: 'deleted' },
+                { label: 'Archived', value: 'archived' },
             ],
         },
     ]
@@ -45,6 +57,29 @@ const FilterDemoPage = () => {
             label: 'Location',
             type: 'text',
             placeholder: 'e.g. Mumbai, Delhi',
+        },
+        {
+            id: 'ipAddress',
+            label: 'IP Address',
+            type: 'text',
+            placeholder: 'e.g. 192.168.1.1',
+        },
+        {
+            id: 'projectCode',
+            label: 'Project Code',
+            type: 'text',
+            placeholder: 'e.g. PRJ-001',
+        },
+        {
+            id: 'clientType',
+            label: 'Client Type',
+            type: 'select',
+            isMulti: true,
+            options: [
+                { label: 'Enterprise', value: 'enterprise' },
+                { label: 'SMB', value: 'smb' },
+                { label: 'Start-up', value: 'startup' },
+            ],
         },
     ]
 

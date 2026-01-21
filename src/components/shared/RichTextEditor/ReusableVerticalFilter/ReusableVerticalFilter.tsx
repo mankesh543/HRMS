@@ -11,6 +11,7 @@ import {
     FormEntityKey,
 } from '@/configs/formFieldsSchema.config'
 import { FaPlus } from 'react-icons/fa'
+import { components } from 'react-select'
 
 export interface FilterField {
     id: string
@@ -30,6 +31,50 @@ interface ReusableVerticalFilterProps {
     entityKey?: FormEntityKey
     defaultValues?: Record<string, any>
 }
+
+const CustomOption = (props: any) => {
+    const isMulti = props.selectProps.isMulti
+
+    return (
+        <components.Option {...props}>
+            <div className="flex items-center gap-2">
+                {isMulti && (
+                    <Checkbox
+                        checked={props.isSelected}
+                        onChange={() => { }}
+                        className="pointer-events-none"
+                    />
+                )}
+                <span className="text-sm">{props.label}</span>
+            </div>
+        </components.Option>
+    )
+}
+
+const CustomValueContainer = ({ children, ...props }: any) => {
+    const { getValue, hasValue, isMulti } = props
+    const selectedCount = getValue().length
+
+    if (!isMulti || !hasValue) {
+        return (
+            <components.ValueContainer {...props}>
+                {children}
+            </components.ValueContainer>
+        )
+    }
+
+    return (
+        <components.ValueContainer {...props}>
+            <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                {selectedCount} Selected
+            </span>
+            {/* Typically children[1] is the input/placeholder container in react-select inside ValueContainer */}
+            {Array.isArray(children) ? children[1] : children}
+        </components.ValueContainer>
+    )
+}
+
+const CustomMultiValue = () => null
 
 const ReusableVerticalFilter = ({
     mainFields,
@@ -65,8 +110,8 @@ const ReusableVerticalFilter = ({
                 fieldId: f.id,
             }))
         }
-        // Default to first available field if exists
-        return [{ key: Math.random().toString(36).substr(2, 9), fieldId: otherFields[0]?.id || null }]
+        // Default to no field selected
+        return [{ key: Math.random().toString(36).substr(2, 9), fieldId: null }]
     })
 
     // Maintain active/checked fields logic for backward compatibility or internal tracking
@@ -147,7 +192,7 @@ const ReusableVerticalFilter = ({
     const handleAddRow = () => {
         setDynamicRows((prev) => [
             ...prev,
-            { key: Math.random().toString(36).substr(2, 9), fieldId: otherFields[0]?.id || null },
+            { key: Math.random().toString(36).substr(2, 9), fieldId: null },
         ])
     }
 
@@ -178,6 +223,16 @@ const ReusableVerticalFilter = ({
             (formFieldConfig?.type === 'select' ? 'select' : 'text')
         const options = field.options || formFieldConfig?.options || []
         const isMulti = field.isMulti || false
+        // Sort options if multi-select: selected options first
+        const sortedOptions = isMulti
+            ? [...options].sort((a, b) => {
+                const aSelected =
+                    Array.isArray(value) && value.includes(a.value)
+                const bSelected =
+                    Array.isArray(value) && value.includes(b.value)
+                return Number(bSelected) - Number(aSelected)
+            })
+            : options
 
         if (type === 'select') {
             return (
@@ -185,7 +240,7 @@ const ReusableVerticalFilter = ({
                     isMulti={isMulti}
                     size="sm"
                     placeholder={`Select ${field.label}...`}
-                    options={options}
+                    options={sortedOptions}
                     value={
                         isMulti
                             ? options?.filter(
@@ -210,9 +265,36 @@ const ReusableVerticalFilter = ({
                     menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                     styles={{
                         menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                        placeholder: (base) => ({ ...base, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }),
-                        singleValue: (base) => ({ ...base, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })
+                        placeholder: (base) => ({
+                            ...base,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                        }),
+                        singleValue: (base) => ({
+                            ...base,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                        }),
+                        option: (base, state) => ({
+                            ...base,
+                            backgroundColor: state.isFocused ? '#f3f4f6' : 'transparent',
+                            color: 'inherit',
+                            cursor: 'pointer',
+                            '&:active': {
+                                backgroundColor: '#e5e7eb',
+                            },
+                        }),
                     }}
+                    components={{
+                        Option: CustomOption,
+                        ValueContainer: CustomValueContainer,
+                        MultiValue: CustomMultiValue,
+                    }}
+                    closeMenuOnSelect={!isMulti}
+                    hideSelectedOptions={false}
+                    blurInputOnSelect={!isMulti}
                 />
             )
         }
@@ -255,14 +337,23 @@ const ReusableVerticalFilter = ({
                 styles={{
                     menuPortal: (base) => ({ ...base, zIndex: 9999 }),
                     placeholder: (base) => ({ ...base, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }),
-                    singleValue: (base) => ({ ...base, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })
+                    singleValue: (base) => ({ ...base, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }),
+                    option: (base, state) => ({
+                        ...base,
+                        backgroundColor: state.isFocused ? '#f3f4f6' : 'transparent',
+                        color: 'inherit',
+                        cursor: 'pointer',
+                        '&:active': {
+                            backgroundColor: '#e5e7eb',
+                        },
+                    }),
                 }}
             />
         )
     }
 
     return (
-        <div className="flex flex-col bg-white dark:bg-gray-900 overflow-hidden rounded-2xl max-h-[80vh]">
+        <div className="flex flex-col bg-white dark:bg-gray-900 overflow-hidden rounded-2xl max-h-[70vh]">
             {/* Header */}
             <div className="pb-4 border-b border-gray-100 dark:border-gray-800">
                 <div className="flex justify-between items-center">

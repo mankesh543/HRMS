@@ -116,8 +116,8 @@ const ProjectList = () => {
                     entityKey="project"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'status', label: 'Status' },
-                        { id: 'priority', label: 'Priority' },
+                        { id: 'status', label: 'Status', isMulti: true },
+                        { id: 'priority', label: 'Priority', isMulti: true },
                     ]}
                     otherFields={[
                         { id: 'name', label: 'Project Name' },
