@@ -11,7 +11,7 @@ const baseURL = appConfig.apiBaseUrl
 
 const AxiosBase = axios.create({
     baseURL,
-    timeout: 60000,
+    timeout: 600000,
     withCredentials: true,
 })
 

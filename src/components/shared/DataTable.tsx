@@ -318,7 +318,7 @@ function DataTable<T>(props: DataTableProps<T>) {
             // Use provided size if explicitly set, otherwise use calculated content width
             widths[columnId] = col.columnDef.size && col.columnDef.size !== 150
                 ? col.columnDef.size
-                : Math.max(columnId === '#' || columnId === 'id' ? 70 : 50, contentWidth)
+                : Math.max(columnId === '#' || columnId === 'id' || columnId === 'row_index' ? 70 : 50, contentWidth)
         })
         return widths
     }, [table.getState().columnVisibility, data])
@@ -396,8 +396,10 @@ function DataTable<T>(props: DataTableProps<T>) {
                                 >
                                     {header.isPlaceholder ? null : (
                                         <div className={classNames(
-                                            'px-4 flex items-center justify-start gap-1 w-full min-h-[48px] box-border text-primary dark:text-blue-400',
-                                            header.column.id !== 'select' && 'overflow-hidden',
+                                            (header.column.id === '#' || header.column.id === 'row_index' || header.column.id === 'id') ? 'px-2' : 'px-4',
+                                            'flex items-center gap-1 w-full min-h-[48px] box-border text-primary dark:text-blue-400',
+                                            (header.column.id === '#' || header.column.id === 'row_index' || header.column.id === 'id') ? 'justify-center' : 'justify-start',
+                                            header.column.id !== 'select' && header.column.id !== '#' && header.column.id !== 'row_index' && header.column.id !== 'id' && 'overflow-hidden',
                                             header.column.getCanSort() &&
                                             'cursor-pointer select-none',
                                             loading &&
@@ -405,7 +407,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                         )}
                                             onClick={header.column.getToggleSortingHandler()}
                                         >
-                                            <div className={classNames('flex items-center gap-1 w-full', header.column.id !== 'select' && 'overflow-hidden')}>
+                                            <div className={classNames('flex items-center gap-1 w-full', header.column.id !== 'select' && header.column.id !== '#' && header.column.id !== 'row_index' && header.column.id !== 'id' && 'overflow-hidden', (header.column.id === '#' || header.column.id === 'row_index' || header.column.id === 'id') && 'justify-center')}>
                                                 {header.column.id === 'select' ? (
                                                     <div className="flex items-center justify-center w-full">
                                                         {flexRender(
@@ -534,12 +536,14 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                 >
                                                                     <div
                                                                         className={classNames(
-                                                                            "px-4 flex items-center justify-start gap-1 min-h-[48px] box-border text-gray-600 dark:text-gray-300 w-full",
-                                                                            cell.column.id !== 'select' && "overflow-hidden"
+                                                                            (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') ? 'px-2' : 'px-4',
+                                                                            "flex items-center gap-1 min-h-[48px] box-border text-gray-600 dark:text-gray-300 w-full",
+                                                                            (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') ? 'justify-center' : 'justify-start',
+                                                                            cell.column.id !== 'select' && cell.column.id !== '#' && cell.column.id !== 'row_index' && cell.column.id !== 'id' && "overflow-hidden"
                                                                         )}
                                                                         title={cell.column.id !== 'select' ? String(cell.getValue() || '') : undefined}
                                                                     >
-                                                                        <div className={classNames("flex items-center gap-1 w-full", cell.column.id !== 'select' && "overflow-hidden")}>
+                                                                        <div className={classNames("flex items-center gap-1 w-full", cell.column.id !== 'select' && cell.column.id !== '#' && cell.column.id !== 'row_index' && cell.column.id !== 'id' && "overflow-hidden", (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') && 'justify-center')}>
                                                                             {cell.column.id === 'select' ? (
                                                                                 <div className="flex items-center justify-center w-full">
                                                                                     {flexRender(
