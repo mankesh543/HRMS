@@ -310,15 +310,15 @@ function DataTable<T>(props: DataTableProps<T>) {
                 return Math.max(max, text.length)
             }, headerLen)
 
-            // Professional balanced width: ~9px per char + 32px buffer
+            // Professional balanced width: ~9.5px per char + 32px buffer
             const paddingBuffer = 32
             const sorterSpace = col.getCanSort() ? 28 : 0
-            const contentWidth = maxChars * 9 + paddingBuffer + sorterSpace
+            const contentWidth = maxChars * 9.5 + paddingBuffer + sorterSpace
 
             // Use provided size if explicitly set, otherwise use calculated content width
             widths[columnId] = col.columnDef.size && col.columnDef.size !== 150
                 ? col.columnDef.size
-                : Math.max(50, contentWidth)
+                : Math.max(columnId === '#' || columnId === 'id' ? 70 : 50, contentWidth)
         })
         return widths
     }, [table.getState().columnVisibility, data])
@@ -389,7 +389,10 @@ function DataTable<T>(props: DataTableProps<T>) {
                                 <Th
                                     key={header.id}
                                     colSpan={header.colSpan}
-                                    className="whitespace-nowrap p-0 border-b border-gray-300 dark:border-gray-700 font-bold text-xs uppercase tracking-wider bg-primary-subtle dark:bg-primary/20"
+                                    className={classNames(
+                                        "whitespace-nowrap p-0 border-b border-gray-300 dark:border-gray-700 font-bold text-xs uppercase tracking-wider bg-primary-subtle dark:bg-primary/20",
+                                        header.column.getIsFirstColumn() && "rounded-tl-lg"
+                                    )}
                                 >
                                     {header.isPlaceholder ? null : (
                                         <div className={classNames(
@@ -431,7 +434,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                 </Th>
                             )
                         })}
-                    <Th className="bg-primary-subtle dark:bg-primary/20 border-b border-gray-300 dark:border-gray-700" />
+                    <Th className="bg-primary-subtle dark:bg-primary/20 border-b border-gray-300 dark:border-gray-700 rounded-tr-lg" />
                 </Tr>
             ))}
         </THead>
@@ -443,7 +446,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                 {stickyHeader && (
                     <div
                         ref={headerRef}
-                        className="sticky top-[64px] z-30 overflow-hidden bg-white dark:bg-gray-800"
+                        className="sticky top-[64px] z-30 overflow-hidden bg-white dark:bg-gray-800 rounded-t-lg"
                     >
                         <Table
                             {...rest}
@@ -461,7 +464,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                 )}
                 <div
                     ref={bodyRef}
-                    className="overflow-x-auto relative"
+                    className="overflow-x-auto relative rounded-b-lg"
                 >
                     <Table
                         {...rest}
@@ -513,18 +516,20 @@ function DataTable<T>(props: DataTableProps<T>) {
                                     table
                                         .getRowModel()
                                         .rows.slice(0, pageSize)
-                                        .map((row, index) => {
+                                        .map((row, index, allRows) => {
+                                            const isLastRow = index === allRows.length - 1
                                             return (
                                                 <Tr key={row.id}>
                                                     {row
                                                         .getVisibleCells()
-                                                        .map((cell) => {
+                                                        .map((cell, cellIndex) => {
                                                             return (
                                                                 <Td
                                                                     key={cell.id}
                                                                     className={classNames(
                                                                         'p-0 align-middle',
-                                                                        index !== table.getRowModel().rows.slice(0, pageSize).length - 1 && 'border-b border-gray-300 dark:border-gray-700'
+                                                                        !isLastRow && 'border-b border-gray-300 dark:border-gray-700',
+                                                                        isLastRow && cellIndex === 0 && 'rounded-bl-lg'
                                                                     )}
                                                                 >
                                                                     <div
@@ -560,7 +565,8 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                     <Td
                                                         className={classNames(
                                                             'p-0 align-middle',
-                                                            index !== table.getRowModel().rows.slice(0, pageSize).length - 1 && 'border-b border-gray-300 dark:border-gray-700'
+                                                            !isLastRow && 'border-b border-gray-300 dark:border-gray-700',
+                                                            isLastRow && 'rounded-br-lg'
                                                         )}
                                                     />
                                                 </Tr>
