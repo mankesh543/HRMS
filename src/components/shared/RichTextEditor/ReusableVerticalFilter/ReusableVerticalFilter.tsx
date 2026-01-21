@@ -208,7 +208,11 @@ const ReusableVerticalFilter = ({
                     className="w-full text-sm h-[38px]"
                     menuPlacement="auto"
                     menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
-                    styles={{ menuPortal: (base) => ({ ...base, zIndex: 9999 }) }}
+                    styles={{
+                        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+                        placeholder: (base) => ({ ...base, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }),
+                        singleValue: (base) => ({ ...base, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })
+                    }}
                 />
             )
         }
@@ -248,7 +252,11 @@ const ReusableVerticalFilter = ({
                 className="w-full text-sm h-[38px]"
                 menuPlacement="auto"
                 menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
-                styles={{ menuPortal: (base) => ({ ...base, zIndex: 9999 }) }}
+                styles={{
+                    menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+                    placeholder: (base) => ({ ...base, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }),
+                    singleValue: (base) => ({ ...base, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })
+                }}
             />
         )
     }
