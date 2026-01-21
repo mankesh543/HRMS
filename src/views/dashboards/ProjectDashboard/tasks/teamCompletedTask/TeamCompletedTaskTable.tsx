@@ -54,9 +54,10 @@ const TeamCompletedTaskTable = () => {
             fetchData={apiGetProjectTasks}
             swrKey="team-completed-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-completed/create`)}
-            sideFilter={(onClose: any) => (
+            sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="task"
+                    defaultValues={defaultValues}
                     mainFields={[
                         { id: 'priority', label: 'Priority' },
                         { id: 'project', label: 'Project' },

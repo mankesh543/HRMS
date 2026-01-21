@@ -54,9 +54,10 @@ const ReviewMyTaskTable = () => {
             fetchData={apiGetProjectTasks}
             swrKey="review-my-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/review-my/create`)}
-            sideFilter={(onClose: any) => (
+            sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="task"
+                    defaultValues={defaultValues}
                     mainFields={[
                         { id: 'priority', label: 'Priority' },
                         { id: 'project', label: 'Project' },

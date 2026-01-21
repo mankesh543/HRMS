@@ -89,10 +89,54 @@ export type ChangeGroupStatusPayload = {
 export const apiGetGroups = async (
     params?: any,
 ): Promise<GroupListResponse> => {
+    const mappedParams: any = { ...params }
+
+    if ('pageIndex' in mappedParams) {
+        if (mappedParams.pageIndex) mappedParams.page = mappedParams.pageIndex
+        delete mappedParams.pageIndex
+    }
+    if ('pageSize' in mappedParams) {
+        if (mappedParams.pageSize) mappedParams.limit = mappedParams.pageSize
+        delete mappedParams.pageSize
+    }
+    if ('query' in mappedParams) {
+        if (mappedParams.query) mappedParams.search = mappedParams.query
+        delete mappedParams.query
+    }
+    if ('sort' in mappedParams) {
+        if (mappedParams.sort && mappedParams.sort.key) {
+            mappedParams.sortBy = mappedParams.sort.key
+            mappedParams.sortOrder = mappedParams.sort.order
+        }
+        delete mappedParams.sort
+    }
+
+    // Filter Mapping
+    if (mappedParams.clientGroup) {
+        mappedParams.clientGroupId = mappedParams.clientGroup
+        delete mappedParams.clientGroup
+    }
+    if (mappedParams.company) {
+        mappedParams.companyId = mappedParams.company
+        delete mappedParams.company
+    }
+    if (mappedParams.location) {
+        mappedParams.locationId = mappedParams.location
+        delete mappedParams.location
+    }
+    if (mappedParams.sublocation) {
+        mappedParams.subLocationId = mappedParams.sublocation
+        delete mappedParams.sublocation
+    }
+    if (mappedParams.name) {
+        mappedParams.groupName = mappedParams.name
+        delete mappedParams.name
+    }
+
     return ApiService.fetchDataWithAxios<GroupListResponse>({
         url: endpointConfig.groups,
         method: 'get',
-        params,
+        params: mappedParams,
     })
 }
 

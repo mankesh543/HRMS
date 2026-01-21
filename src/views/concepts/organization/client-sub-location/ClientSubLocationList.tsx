@@ -93,7 +93,12 @@ const ClientSubLocationList = () => {
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {
-        setFilterData(filters)
+        const mappedFilters = { ...filters }
+        if (mappedFilters.location) {
+            mappedFilters.locationId = mappedFilters.location
+            delete mappedFilters.location
+        }
+        setFilterData(mappedFilters)
         setTableData({ ...tableData, pageIndex: 1 })
     }
 
@@ -112,9 +117,10 @@ const ClientSubLocationList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            sideFilter={(onClose: any) => (
+            sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="clientSubLocation"
+                    defaultValues={defaultValues}
                     mainFields={[
                         { id: 'location', label: 'Location Name' },
                         { id: 'status', label: 'Status' },

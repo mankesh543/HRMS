@@ -110,6 +110,24 @@ export const apiGetClientLocations = async (
         delete mappedParams.sort
     }
 
+    // Filter Mapping
+    if (mappedParams.company) {
+        mappedParams.companyId = mappedParams.company
+        delete mappedParams.company
+    }
+    if (mappedParams.name) {
+        mappedParams.locationName = mappedParams.name
+        delete mappedParams.name
+    }
+    if (mappedParams.code) {
+        mappedParams.locationCode = mappedParams.code
+        delete mappedParams.code
+    }
+    if (mappedParams.note) {
+        mappedParams.remark = mappedParams.note
+        delete mappedParams.note
+    }
+
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.clientLocations,
         method: 'get',

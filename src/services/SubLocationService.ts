@@ -122,6 +122,32 @@ export const apiGetSubLocations = async (
         delete mappedParams.sort
     }
 
+    // Filter Mapping
+    if (mappedParams.location) {
+        mappedParams.locationId = mappedParams.location
+        delete mappedParams.location
+    }
+    if (mappedParams.company) {
+        mappedParams.companyId = mappedParams.company
+        delete mappedParams.company
+    }
+    if (mappedParams.clientGroup) {
+        mappedParams.clientGroupId = mappedParams.clientGroup
+        delete mappedParams.clientGroup
+    }
+    if (mappedParams.name) {
+        mappedParams.subLocationName = mappedParams.name
+        delete mappedParams.name
+    }
+    if (mappedParams.code) {
+        mappedParams.subLocationCode = mappedParams.code
+        delete mappedParams.code
+    }
+    if (mappedParams.note) {
+        mappedParams.remark = mappedParams.note
+        delete mappedParams.note
+    }
+
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.subLocations,
         method: 'get',

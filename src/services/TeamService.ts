@@ -122,6 +122,32 @@ export const apiGetTeams = async (
         delete mappedParams.sort
     }
 
+    // Filter Mapping
+    if (mappedParams.clientGroup) {
+        mappedParams.clientGroupId = mappedParams.clientGroup
+        delete mappedParams.clientGroup
+    }
+    if (mappedParams.company) {
+        mappedParams.companyId = mappedParams.company
+        delete mappedParams.company
+    }
+    if (mappedParams.location) {
+        mappedParams.locationId = mappedParams.location
+        delete mappedParams.location
+    }
+    if (mappedParams.sublocation) {
+        mappedParams.subLocationId = mappedParams.sublocation
+        delete mappedParams.sublocation
+    }
+    if (mappedParams.name) {
+        mappedParams.teamName = mappedParams.name
+        delete mappedParams.name
+    }
+    if (mappedParams.note) {
+        mappedParams.remark = mappedParams.note
+        delete mappedParams.note
+    }
+
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.teams,
         method: 'get',

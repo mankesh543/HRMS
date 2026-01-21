@@ -11,8 +11,6 @@ import {
     apiUploadIpAddressesExcel,
 } from '@/services/IpAddressService'
 import endpointConfig from '@/configs/endpoint.config'
-import useSWR from 'swr'
-import { useSWRConfig } from 'swr'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
@@ -20,10 +18,8 @@ import { useReusableTableStore } from '@/components/shared/ReusableTable/store/R
 
 const IpAddressesList = () => {
     const navigate = useNavigate()
-    const { mutate } = useSWRConfig()
+    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
     const swrKey = endpointConfig.ipAddresses
-
-    const { setFilterData, setTableData, tableData } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -62,7 +58,7 @@ const IpAddressesList = () => {
                     {items.length} records deleted successfully
                 </Notification>
             )
-            mutate(swrKey)
+            triggerRefresh()
         } catch (error: any) {
             toast.push(
                 <Notification title="Error" type="danger">
@@ -80,7 +76,7 @@ const IpAddressesList = () => {
                     {response.success} records uploaded successfully
                 </Notification>
             )
-            mutate(swrKey)
+            triggerRefresh()
         } catch (error: any) {
             toast.push(
                 <Notification title="Error" type="danger">
@@ -110,9 +106,10 @@ const IpAddressesList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            sideFilter={(onClose: any) => (
+            sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="ipAddress"
+                    defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status' },
                         { id: 'clientGroup', label: 'Client Group' },

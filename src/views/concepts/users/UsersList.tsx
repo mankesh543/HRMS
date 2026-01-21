@@ -11,8 +11,6 @@ import {
     apiUploadTeamsExcel,
 } from '@/services/TeamService'
 import endpointConfig from '@/configs/endpoint.config'
-import useSWR from 'swr'
-import { useSWRConfig } from 'swr'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
@@ -20,10 +18,8 @@ import { useReusableTableStore } from '@/components/shared/ReusableTable/store/R
 
 const UsersList = () => {
     const navigate = useNavigate()
-    const { mutate } = useSWRConfig()
+    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
     const swrKey = endpointConfig.teams
-
-    const { setFilterData, setTableData, tableData } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -66,7 +62,7 @@ const UsersList = () => {
                     {items.length} records deleted successfully
                 </Notification>
             )
-            mutate(swrKey)
+            triggerRefresh()
         } catch (error: any) {
             toast.push(
                 <Notification title="Error" type="danger">
@@ -84,7 +80,7 @@ const UsersList = () => {
                     {response.success} records uploaded successfully
                 </Notification>
             )
-            mutate(swrKey)
+            triggerRefresh()
         } catch (error: any) {
             toast.push(
                 <Notification title="Error" type="danger">
@@ -114,9 +110,10 @@ const UsersList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            sideFilter={(onClose: any) => (
+            sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="user"
+                    defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status' },
                         { id: 'clientGroup', label: 'Client Group' },

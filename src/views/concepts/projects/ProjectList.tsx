@@ -11,10 +11,8 @@ import {
     apiUploadProjectsExcel,
 } from '@/services/ProjectService'
 import endpointConfig from '@/configs/endpoint.config'
-import useSWR from 'swr'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
-import { revalidateTable } from '@/utils/revalidate'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
@@ -22,7 +20,7 @@ const ProjectList = () => {
     const navigate = useNavigate()
     const swrKey = endpointConfig.projects
 
-    const { setFilterData, setTableData, tableData } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -65,7 +63,7 @@ const ProjectList = () => {
                     {items.length} records deleted successfully
                 </Notification>
             )
-            revalidateTable(swrKey)
+            triggerRefresh()
         } catch (error: any) {
             toast.push(
                 <Notification title="Error" type="danger">
@@ -83,7 +81,7 @@ const ProjectList = () => {
                     {response.success} records uploaded successfully
                 </Notification>
             )
-            revalidateTable(swrKey)
+            triggerRefresh()
         } catch (error: any) {
             toast.push(
                 <Notification title="Error" type="danger">
@@ -113,9 +111,10 @@ const ProjectList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            sideFilter={(onClose: any) => (
+            sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="project"
+                    defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status' },
                         { id: 'priority', label: 'Priority' },

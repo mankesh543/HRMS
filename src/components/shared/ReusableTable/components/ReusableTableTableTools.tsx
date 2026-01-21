@@ -16,9 +16,9 @@ const ReusableTableTableTools = ({
     actionTools?: ReactNode,
     columns?: any[],
     swrKey?: string,
-    sideFilter?: (onClose: () => void) => ReactNode
+    sideFilter?: (onClose: () => void, currentFilters: Record<string, any>) => ReactNode
 }) => {
-    const { tableData, setTableData } = useReusableTableStore((state) => state)
+    const { tableData, setTableData, filterData } = useReusableTableStore((state) => state)
     const [filterIsOpen, setFilterIsOpen] = useState(false)
 
     const handleInputChange = (val: string) => {
@@ -57,7 +57,7 @@ const ReusableTableTableTools = ({
                             width={500}
                         >
                             <div className="p-0">
-                                {typeof sideFilter === 'function' ? sideFilter(() => setFilterIsOpen(false)) : sideFilter}
+                                {typeof sideFilter === 'function' ? sideFilter(() => setFilterIsOpen(false), filterData) : sideFilter}
                             </div>
                         </Dialog>
                     </>

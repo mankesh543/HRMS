@@ -109,6 +109,24 @@ export const apiGetClientCompanies = async (
         delete mappedParams.sort
     }
 
+    // Filter Mapping
+    if (mappedParams.group) {
+        mappedParams.groupId = mappedParams.group
+        delete mappedParams.group
+    }
+    if (mappedParams.name) {
+        mappedParams.companyName = mappedParams.name
+        delete mappedParams.name
+    }
+    if (mappedParams.code) {
+        mappedParams.companyCode = mappedParams.code
+        delete mappedParams.code
+    }
+    if (mappedParams.note) {
+        mappedParams.remark = mappedParams.note
+        delete mappedParams.note
+    }
+
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.clientCompanies,
         method: 'get',

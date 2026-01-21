@@ -108,7 +108,7 @@ const ClientGroupList = () => {
                 }
 
                 // Refresh the table data
-                mutate('client-groups')
+                triggerRefresh()
             } else {
                 throw new Error('No response received from server.')
             }
@@ -140,7 +140,7 @@ const ClientGroupList = () => {
                 )
                 // ReusableTableSelected calls mutate with new list, 
                 // but we also trigger SWR revalidation to be safe/sync
-                mutate('client-groups')
+                triggerRefresh()
             }
         } catch (error: any) {
             // Let ReusableTableSelected handle specific UI error states if needed,
@@ -151,7 +151,7 @@ const ClientGroupList = () => {
         }
     }
 
-    const { setFilterData, setTableData, tableData } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
 
 
     const handleFilterChange = (filters: Record<string, any>) => {
@@ -178,9 +178,10 @@ const ClientGroupList = () => {
             swrKey="client-groups"
             onUpload={handleUpload}
             onDelete={handleDelete}
-            sideFilter={(onClose: any) => (
+            sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="clientGroup"
+                    defaultValues={defaultValues}
                     mainFields={[
                         { id: 'country', label: 'Country' },
                         { id: 'status', label: 'Status' },

@@ -31,7 +31,7 @@ const ReusableTable = <T,>({
     onUpload?: (file: File) => void
     onDownload?: () => void
     onDelete?: (items: Entity[]) => Promise<void>
-    sideFilter?: (onClose: () => void) => ReactNode
+    sideFilter?: (onClose: () => void, currentFilters: any) => ReactNode
 }) => {
     return (
         <>

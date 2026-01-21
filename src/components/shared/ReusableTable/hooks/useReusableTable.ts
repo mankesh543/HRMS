@@ -1,7 +1,6 @@
-import { apiGetCustomersList } from '@/services/CustomersService'
 import useSWR from 'swr'
-import { useReusableTableStore } from '../store/ReusableTableStore'
-import type { GetReusableTableResponse } from '../types'
+import { useEffect, useRef } from 'react'
+import { useReusableTableStore, initialFilterData, initialTableData } from '../store/ReusableTableStore'
 import type { TableQueries } from '@/@types/common'
 
 export default function useReusableTable(
@@ -16,10 +15,23 @@ export default function useReusableTable(
         setSelectedCustomer,
         setSelectAllCustomer,
         setFilterData,
+        refreshCount,
     } = useReusableTableStore((state) => state)
 
+    const prevSwrKeyRef = useRef(swrKey)
+
+    useEffect(() => {
+        // Only reset if the swrKey actually changes (i.e. navigating between different list views)
+        if (prevSwrKeyRef.current !== swrKey) {
+            setFilterData(initialFilterData)
+            setTableData(initialTableData)
+            prevSwrKeyRef.current = swrKey
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [swrKey])
+
     const { data, error, isLoading, mutate } = useSWR(
-        [swrKey, { ...tableData, ...filterData }],
+        [swrKey, { ...tableData, ...filterData }, refreshCount],
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         ([_, params]) =>
             fetchData(params as any),

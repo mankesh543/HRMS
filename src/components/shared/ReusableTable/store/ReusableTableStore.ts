@@ -18,6 +18,7 @@ export type reusableTableState = {
     tableData: TableQueries
     filterData: Filter
     selectedCustomer: Partial<Entity>[]
+    refreshCount: number
 }
 
 type reusableTableAction = {
@@ -25,12 +26,14 @@ type reusableTableAction = {
     setTableData: (payload: TableQueries) => void
     setSelectedCustomer: (checked: boolean, customer: Entity) => void
     setSelectAllCustomer: (customer: Entity[]) => void
+    triggerRefresh: () => void
 }
 
 const initialState: reusableTableState = {
     tableData: initialTableData,
     filterData: initialFilterData,
     selectedCustomer: [],
+    refreshCount: 0,
 }
 
 export const useReusableTableStore = create<
@@ -39,6 +42,7 @@ export const useReusableTableStore = create<
     ...initialState,
     setFilterData: (payload) => set(() => ({ filterData: payload })),
     setTableData: (payload) => set(() => ({ tableData: payload })),
+    triggerRefresh: () => set((state) => ({ refreshCount: state.refreshCount + 1 })),
     setSelectedCustomer: (checked, row) =>
         set((state) => {
             const prevData = state.selectedCustomer

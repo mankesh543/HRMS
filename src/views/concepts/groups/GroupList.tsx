@@ -91,7 +91,24 @@ const GroupList = () => {
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {
-        setFilterData(filters)
+        const mappedFilters = { ...filters }
+        if (mappedFilters.clientGroup) {
+            mappedFilters.clientGroupId = mappedFilters.clientGroup
+            delete mappedFilters.clientGroup
+        }
+        if (mappedFilters.company) {
+            mappedFilters.companyId = mappedFilters.company
+            delete mappedFilters.company
+        }
+        if (mappedFilters.location) {
+            mappedFilters.locationId = mappedFilters.location
+            delete mappedFilters.location
+        }
+        if (mappedFilters.sublocation) {
+            mappedFilters.subLocationId = mappedFilters.sublocation
+            delete mappedFilters.sublocation
+        }
+        setFilterData(mappedFilters)
         setTableData({ ...tableData, pageIndex: 1 })
     }
 
@@ -110,9 +127,10 @@ const GroupList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            sideFilter={(onClose: any) => (
+            sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="group"
+                    defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status' },
                         { id: 'clientGroup', label: 'Client Group' },

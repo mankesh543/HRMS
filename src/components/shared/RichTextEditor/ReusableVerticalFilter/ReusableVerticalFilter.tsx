@@ -22,6 +22,7 @@ interface ReusableVerticalFilterProps {
     onReset?: () => void
     onClose?: () => void
     entityKey?: FormEntityKey
+    defaultValues?: Record<string, any>
 }
 
 const ReusableVerticalFilter = ({
@@ -30,10 +31,17 @@ const ReusableVerticalFilter = ({
     onFilterChange,
     onReset,
     onClose,
-    entityKey
+    entityKey,
+    defaultValues = {}
 }: ReusableVerticalFilterProps) => {
-    const [activeOtherFieldIds, setActiveOtherFieldIds] = useState<string[]>([])
-    const [filterValues, setFilterValues] = useState<Record<string, any>>({})
+    // Initialize active other fields based on existing values in defaultValues
+    const [activeOtherFieldIds, setActiveOtherFieldIds] = useState<string[]>(() => {
+        return otherFields
+            .filter(field => defaultValues && defaultValues[field.id] !== undefined && defaultValues[field.id] !== '')
+            .map(field => field.id)
+    })
+
+    const [filterValues, setFilterValues] = useState<Record<string, any>>(defaultValues || {})
     const scrollContainerRef = useRef<HTMLDivElement>(null)
     const bottomAnchorRef = useRef<HTMLDivElement>(null)
 
@@ -103,7 +111,15 @@ const ReusableVerticalFilter = ({
     }
 
     const handleApply = () => {
-        onFilterChange?.(filterValues)
+        // Clean up empty values before sending
+        const cleanFilters: Record<string, any> = {}
+        Object.keys(filterValues).forEach(key => {
+            const val = filterValues[key]
+            if (val !== undefined && val !== null && val !== '') {
+                cleanFilters[key] = val
+            }
+        })
+        onFilterChange?.(cleanFilters)
         onClose?.()
     }
 
@@ -125,7 +141,6 @@ const ReusableVerticalFilter = ({
                         {type === 'select' ? (
                             <div className="relative">
                                 <Select
-                                    isMulti
                                     size="sm"
                                     placeholder={
                                         <div className={!showLabelOutside ? "text-center w-full font-semibold text-gray-400/80" : "font-medium text-gray-400/80"}>
@@ -133,14 +148,9 @@ const ReusableVerticalFilter = ({
                                         </div>
                                     }
                                     options={options}
-                                    value={options?.filter(opt =>
-                                        Array.isArray(value)
-                                            ? value.includes(opt.value)
-                                            : (typeof value === 'string' && value.split(', ').includes(opt.value))
-                                    )}
-                                    onChange={(opts: any) => {
-                                        const values = opts ? opts.map((o: any) => o.value) : []
-                                        handleValueChange(field.id, values)
+                                    value={options?.find(opt => opt.value === value)}
+                                    onChange={(opt: any) => {
+                                        handleValueChange(field.id, opt?.value)
                                     }}
                                     className="min-h-[40px] rounded-lg border-gray-200 dark:border-gray-700 hover:border-primary transition-all shadow-sm !text-sm"
                                 />

@@ -126,6 +126,32 @@ export const apiGetProjects = async (
         delete mappedParams.sort
     }
 
+    // Filter Mapping
+    if (mappedParams.clientGroup) {
+        mappedParams.clientGroupId = mappedParams.clientGroup
+        delete mappedParams.clientGroup
+    }
+    if (mappedParams.company) {
+        mappedParams.companyId = mappedParams.company
+        delete mappedParams.company
+    }
+    if (mappedParams.location) {
+        mappedParams.locationId = mappedParams.location
+        delete mappedParams.location
+    }
+    if (mappedParams.sublocation) {
+        mappedParams.subLocationId = mappedParams.sublocation
+        delete mappedParams.sublocation
+    }
+    if (mappedParams.name) {
+        mappedParams.projectName = mappedParams.name
+        delete mappedParams.name
+    }
+    if (mappedParams.note) {
+        mappedParams.remark = mappedParams.note
+        delete mappedParams.note
+    }
+
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.projects,
         method: 'get',
@@ -256,10 +282,46 @@ export const apiUploadProjectsExcel = async (
 export const apiGetProjectTasks = async (
     params?: any,
 ): Promise<any> => {
+    const mappedParams: any = { ...params }
+
+    if ('pageIndex' in mappedParams) {
+        if (mappedParams.pageIndex) mappedParams.page = mappedParams.pageIndex
+        delete mappedParams.pageIndex
+    }
+    if ('pageSize' in mappedParams) {
+        if (mappedParams.pageSize) mappedParams.limit = mappedParams.pageSize
+        delete mappedParams.pageSize
+    }
+    if ('query' in mappedParams) {
+        if (mappedParams.query) mappedParams.search = mappedParams.query
+        delete mappedParams.query
+    }
+    if ('sort' in mappedParams) {
+        if (mappedParams.sort && mappedParams.sort.key) {
+            mappedParams.sortBy = mappedParams.sort.key
+            mappedParams.sortOrder = mappedParams.sort.order
+        }
+        delete mappedParams.sort
+    }
+
+    // Filter Mapping
+    if (mappedParams.project) {
+        mappedParams.projectId = mappedParams.project
+        delete mappedParams.project
+    }
+    if (mappedParams.assignedTo) {
+        mappedParams.assignedToId = mappedParams.assignedTo
+        delete mappedParams.assignedTo
+    }
+    if (mappedParams.taskStatus) {
+        mappedParams.status = mappedParams.taskStatus
+        delete mappedParams.taskStatus
+    }
+
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.projectsTasks,
         method: 'get',
-        params,
+        params: mappedParams,
     })
     return response
 }
