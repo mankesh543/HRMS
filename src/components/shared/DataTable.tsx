@@ -288,12 +288,12 @@ function DataTable<T>(props: DataTableProps<T>) {
     const headerRef = useRef<HTMLDivElement>(null)
     const bodyRef = useRef<HTMLDivElement>(null)
 
-    // Smart Dynamic Width Calculation: Scans content to ensure scroller fits full text
     const columnContentWidths = useMemo(() => {
         const widths: Record<string, number> = {}
         const rows = table.getRowModel().rows.slice(0, 50)
+        const visibleHeaders = table.getFlatHeaders().filter((h) => h.column.getIsVisible())
 
-        table.getFlatHeaders().forEach((header) => {
+        visibleHeaders.forEach((header) => {
             const columnId = header.column.id
             const col = header.column
 
@@ -310,16 +310,31 @@ function DataTable<T>(props: DataTableProps<T>) {
                 return Math.max(max, text.length)
             }, headerLen)
 
-            // Safely estimate width: ~9px per char (bold uppercase) + 48px buffer (padding + sorter icon)
+            // Professional balanced width: ~9px per char + 32px buffer
+            const paddingBuffer = 32
             const sorterSpace = col.getCanSort() ? 28 : 0
-            widths[columnId] = Math.max(col.getSize(), maxChars * 9 + 32 + sorterSpace)
+            const contentWidth = maxChars * 9 + paddingBuffer + sorterSpace
+
+            // Use provided size if explicitly set, otherwise use calculated content width
+            widths[columnId] = col.columnDef.size && col.columnDef.size !== 150
+                ? col.columnDef.size
+                : Math.max(50, contentWidth)
         })
         return widths
-    }, [table, data])
+    }, [table.getState().columnVisibility, data])
 
     // Calculate total layout size with custom column overrides
     const calculateTableWidth = () => {
-        return Object.values(columnContentWidths).reduce((acc, w) => acc + w, 0)
+        const visibleColumnIds = table
+            .getFlatHeaders()
+            .filter((h) => h.column.getIsVisible())
+            .map((h) => h.column.id)
+
+        const totalWidth = visibleColumnIds.reduce(
+            (acc: number, id: string) => acc + (columnContentWidths[id] || 0),
+            0,
+        )
+        return totalWidth
     }
 
     // Ultra-smooth horizontal scroll sync for split-table architecture
@@ -343,71 +358,80 @@ function DataTable<T>(props: DataTableProps<T>) {
         }
     }, [stickyHeader, data])
 
-    const renderColGroup = () => (
-        <colgroup>
-            {table.getFlatHeaders().map((header) => (
-                <col
-                    key={header.id}
-                    style={{
-                        width: columnContentWidths[header.column.id],
-                        minWidth: columnContentWidths[header.column.id],
-                    }}
-                />
-            ))}
-        </colgroup>
-    )
+    const renderColGroup = () => {
+        const visibleHeaders = table
+            .getFlatHeaders()
+            .filter((h) => h.column.getIsVisible())
+
+        return (
+            <colgroup>
+                {visibleHeaders.map((header) => (
+                    <col
+                        key={header.id}
+                        style={{
+                            width: columnContentWidths[header.column.id],
+                        }}
+                    />
+                ))}
+                <col style={{ width: 'auto' }} />
+            </colgroup>
+        )
+    }
 
     const renderTableHeader = (isSticky = false) => (
         <THead className={classNames(isSticky && 'bg-white dark:bg-gray-800')}>
             {table.getHeaderGroups().map((headerGroup) => (
                 <Tr key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => {
-                        return (
-                            <Th
-                                key={header.id}
-                                colSpan={header.colSpan}
-                                className="whitespace-nowrap p-0 border-b border-gray-300 dark:border-gray-700 font-bold text-xs uppercase tracking-wider bg-primary-subtle dark:bg-primary/20"
-                            >
-                                {header.isPlaceholder ? null : (
-                                    <div className={classNames(
-                                        'px-4 flex items-center justify-start gap-1 w-full min-h-[48px] box-border text-primary dark:text-blue-400',
-                                        header.column.id !== 'select' && 'overflow-hidden',
-                                        header.column.getCanSort() &&
-                                        'cursor-pointer select-none',
-                                        loading &&
-                                        'pointer-events-none',
-                                    )}
-                                        onClick={header.column.getToggleSortingHandler()}
-                                    >
-                                        <div className={classNames('flex items-center gap-1 w-full', header.column.id !== 'select' && 'overflow-hidden')}>
-                                            {header.column.id === 'select' ? (
-                                                <div className="flex items-center justify-center w-full">
-                                                    {flexRender(
-                                                        header.column.columnDef.header,
-                                                        header.getContext(),
-                                                    )}
-                                                </div>
-                                            ) : (
-                                                <>
-                                                    <span className="whitespace-nowrap">
+                    {headerGroup.headers
+                        .filter((header) => header.column.getIsVisible())
+                        .map((header) => {
+                            return (
+                                <Th
+                                    key={header.id}
+                                    colSpan={header.colSpan}
+                                    className="whitespace-nowrap p-0 border-b border-gray-300 dark:border-gray-700 font-bold text-xs uppercase tracking-wider bg-primary-subtle dark:bg-primary/20"
+                                >
+                                    {header.isPlaceholder ? null : (
+                                        <div className={classNames(
+                                            'px-4 flex items-center justify-start gap-1 w-full min-h-[48px] box-border text-primary dark:text-blue-400',
+                                            header.column.id !== 'select' && 'overflow-hidden',
+                                            header.column.getCanSort() &&
+                                            'cursor-pointer select-none',
+                                            loading &&
+                                            'pointer-events-none',
+                                        )}
+                                            onClick={header.column.getToggleSortingHandler()}
+                                        >
+                                            <div className={classNames('flex items-center gap-1 w-full', header.column.id !== 'select' && 'overflow-hidden')}>
+                                                {header.column.id === 'select' ? (
+                                                    <div className="flex items-center justify-center w-full">
                                                         {flexRender(
                                                             header.column.columnDef.header,
                                                             header.getContext(),
                                                         )}
-                                                    </span>
-                                                    {header.column.getCanSort() && (
-                                                        <Sorter
-                                                            sort={header.column.getIsSorted()}
-                                                        />
-                                                    )}
-                                                </>
-                                            )}
+                                                    </div>
+                                                ) : (
+                                                    <>
+                                                        <span className="whitespace-nowrap">
+                                                            {flexRender(
+                                                                header.column.columnDef.header,
+                                                                header.getContext(),
+                                                            )}
+                                                        </span>
+                                                        {header.column.getCanSort() && (
+                                                            <Sorter
+                                                                sort={header.column.getIsSorted()}
+                                                            />
+                                                        )}
+                                                    </>
+                                                )}
+                                            </div>
                                         </div>
-                                    </div>
-                                )}
-                            </Th>
-                        )
-                    })}
+                                    )}
+                                </Th>
+                            )
+                        })}
+                    <Th className="bg-primary-subtle dark:bg-primary/20 border-b border-gray-300 dark:border-gray-700" />
                 </Tr>
             ))}
         </THead>
@@ -423,9 +447,12 @@ function DataTable<T>(props: DataTableProps<T>) {
                     >
                         <Table
                             {...rest}
-                            className="table-fixed border-0"
+                            className="table-fixed border-0 w-full"
                             overflow={false}
-                            style={{ width: calculateTableWidth(), minWidth: '100%' }}
+                            style={{
+                                width: calculateTableWidth() > 0 ? calculateTableWidth() : '100%',
+                                minWidth: '100%',
+                            }}
                         >
                             {renderColGroup()}
                             {renderTableHeader(true)}
@@ -438,9 +465,12 @@ function DataTable<T>(props: DataTableProps<T>) {
                 >
                     <Table
                         {...rest}
-                        className="table-fixed border-0"
+                        className="table-fixed border-0 w-full"
                         overflow={false}
-                        style={{ width: calculateTableWidth(), minWidth: '100%' }}
+                        style={{
+                            width: calculateTableWidth() > 0 ? calculateTableWidth() : '100%',
+                            minWidth: '100%',
+                        }}
                     >
                         {renderColGroup()}
                         {!stickyHeader && renderTableHeader()}
@@ -457,7 +487,13 @@ function DataTable<T>(props: DataTableProps<T>) {
                                     <Tr>
                                         <Td
                                             className="hover:bg-transparent"
-                                            colSpan={finalColumns.length}
+                                            colSpan={
+                                                table
+                                                    .getFlatHeaders()
+                                                    .filter((h) =>
+                                                        h.column.getIsVisible(),
+                                                    ).length + 1
+                                            }
                                         >
                                             <div className="flex flex-col items-center gap-4 py-10">
                                                 {customNoDataIcon ? (
@@ -507,7 +543,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                                     )}
                                                                                 </div>
                                                                             ) : (
-                                                                                <span className="whitespace-nowrap w-full">
+                                                                                <span className="whitespace-nowrap">
                                                                                     {flexRender(
                                                                                         cell.column
                                                                                             .columnDef
@@ -521,6 +557,12 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                 </Td>
                                                             )
                                                         })}
+                                                    <Td
+                                                        className={classNames(
+                                                            'p-0 align-middle',
+                                                            index !== table.getRowModel().rows.slice(0, pageSize).length - 1 && 'border-b border-gray-300 dark:border-gray-700'
+                                                        )}
+                                                    />
                                                 </Tr>
                                             )
                                         })
@@ -551,7 +593,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                     />
                 </div>
             </div>
-        </Loading>
+        </Loading >
     )
 }
 
