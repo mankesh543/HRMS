@@ -310,8 +310,9 @@ function DataTable<T>(props: DataTableProps<T>) {
                 return Math.max(max, text.length)
             }, headerLen)
 
-            // Safely estimate width: ~7.8px per char + 32px padding/buffers (precise fit)
-            widths[columnId] = Math.max(col.getSize(), maxChars * 7.8 + 32)
+            // Safely estimate width: ~9px per char (bold uppercase) + 48px buffer (padding + sorter icon)
+            const sorterSpace = col.getCanSort() ? 28 : 0
+            widths[columnId] = Math.max(col.getSize(), maxChars * 9 + 32 + sorterSpace)
         })
         return widths
     }, [table, data])
@@ -388,7 +389,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                 </div>
                                             ) : (
                                                 <>
-                                                    <span className="truncate">
+                                                    <span className="whitespace-nowrap">
                                                         {flexRender(
                                                             header.column.columnDef.header,
                                                             header.getContext(),
