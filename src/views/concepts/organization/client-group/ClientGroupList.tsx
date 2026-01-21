@@ -183,7 +183,6 @@ const ClientGroupList = () => {
                     entityKey="clientGroup"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'country', label: 'Country', isMulti: true },
                         { id: 'status', label: 'Status', isMulti: true },
                     ]}
                     otherFields={[

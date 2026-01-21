@@ -113,7 +113,7 @@ const ClientCompanyList = () => {
                     entityKey="clientCompany"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'group', label: 'Group Name', isMulti: true },
+                        { id: 'group', label: 'Group Name', type: 'text'},
                         { id: 'status', label: 'Status', isMulti: true },
                     ]}
                     otherFields={[

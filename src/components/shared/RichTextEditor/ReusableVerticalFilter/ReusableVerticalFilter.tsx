@@ -132,10 +132,10 @@ const ReusableVerticalFilter = ({
         const isMulti = field.isMulti || false
 
         return (
-            <div key={field.id} className="relative group animate-in fade-in slide-in-from-top-2 duration-300 mb-4 px-0.5">
+            <div key={field.id} className="relative group animate-in fade-in slide-in-from-top-2 duration-300 mb-5 px-0.5">
                 <div className="flex flex-col gap-1.5">
                     {showLabelOutside && (
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 ml-0.5">
+                        <label className="text-[10px] font-bold uppercase tracking-[0.1em] text-gray-400 dark:text-gray-600 ml-1 mb-0.5">
                             {field.label}
                         </label>
                     )}
@@ -162,14 +162,14 @@ const ReusableVerticalFilter = ({
                                             handleValueChange(field.id, opt?.value)
                                         }
                                     }}
-                                    className={`min-h-[42px] rounded-xl border-gray-200 dark:border-gray-700 hover:border-primary transition-all shadow-sm !text-sm ${!showLabelOutside ? 'bg-gray-50/50' : ''}`}
+                                    className={`min-h-[44px] rounded-xl border-gray-200 dark:border-gray-700 hover:border-primary transition-all shadow-sm !text-sm ${!showLabelOutside ? 'bg-gray-50/50' : 'bg-white dark:bg-gray-800'}`}
                                 />
                                 {isRemovable && (
                                     <button
                                         onClick={() => removeOtherField(field.id)}
-                                        className="absolute -right-1.5 -top-1.5 z-10 bg-white ring-1 ring-gray-100 dark:bg-gray-800 text-red-500 p-1.5 rounded-full shadow-md hover:bg-red-500 hover:text-white transition-all opacity-0 group-hover:opacity-100 scale-90"
+                                        className="absolute -right-1.5 -top-1.5 z-10 bg-white dark:bg-gray-800 text-gray-300 hover:text-red-500 p-1 rounded-full shadow-sm border border-gray-100 dark:border-gray-700 transition-all opacity-0 group-hover:opacity-100"
                                     >
-                                        <HiOutlineX size={10} />
+                                        <HiOutlineX size={12} />
                                     </button>
                                 )}
                             </div>
@@ -181,12 +181,12 @@ const ReusableVerticalFilter = ({
                                     value={value || ''}
                                     onPaste={(e) => handlePaste(e as any, field.id)}
                                     onChange={(e) => handleValueChange(field.id, e.target.value)}
-                                    className={`pr-10 min-h-[42px] rounded-xl border-gray-200 dark:border-gray-700 focus:border-primary focus:ring-0 transition-all shadow-sm font-medium text-sm ${!showLabelOutside ? "text-center placeholder:font-semibold placeholder:text-gray-400/80 bg-gray-50/50" : "placeholder:font-medium placeholder:text-gray-300"}`}
+                                    className={`pr-10 min-h-[44px] rounded-xl border-gray-200 dark:border-gray-700 focus:border-primary focus:ring-0 transition-all shadow-sm text-sm ${!showLabelOutside ? "text-center placeholder:font-semibold placeholder:text-gray-400/80 bg-gray-50/50 font-medium" : "placeholder:font-medium placeholder:text-gray-300 bg-white dark:bg-gray-800 font-medium"}`}
                                 />
                                 {isRemovable && (
                                     <button
                                         onClick={() => removeOtherField(field.id)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-red-500 transition-colors"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
                                     >
                                         <HiOutlineX size={14} />
                                     </button>
@@ -202,7 +202,7 @@ const ReusableVerticalFilter = ({
     return (
         <div className="flex flex-col w-full bg-white dark:bg-gray-900 overflow-hidden rounded-2xl">
             {/* Header */}
-            <div className="pb-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between pr-8">
+            <div className="pb-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between pr-16">
                 <div className="flex items-center gap-3">
                     <div className="p-2 bg-primary/10 rounded-xl text-primary ring-1 ring-primary/5 shadow-sm">
                         <TbFilter size={20} className="stroke-[2.5]" />
@@ -212,7 +212,7 @@ const ReusableVerticalFilter = ({
                     </div>
                 </div>
                 <button
-                    className="text-primary hover:text-primary-deep font-bold text-[11px] uppercase tracking-wider transition-all hover:opacity-80 active:scale-95"
+                    className="text-primary hover:text-primary-deep font-bold text-[11px] uppercase tracking-wider transition-all hover:opacity-80 active:scale-[0.98] px-3 py-1.5 rounded-lg hover:bg-primary/5"
                     onClick={handleReset}
                 >
                     Reset
@@ -245,14 +245,14 @@ const ReusableVerticalFilter = ({
 
                     {/* Add More Fields Dropdown */}
                     {availableOtherFields.length > 0 && (
-                        <div className="mt-6 mb-2">
+                        <div className="mt-8 mb-4 border-2 border-dashed border-primary/10 rounded-2xl p-4 flex justify-center bg-gray-50/30 dark:bg-gray-800/20">
                             <Select
                                 componentAs={Select}
                                 size="sm"
                                 placeholder={
-                                    <div className="flex items-center justify-center gap-2 text-primary font-bold text-sm">
-                                        <HiOutlinePlus size={16} className="stroke-2" />
-                                        <span>Add More Fields</span>
+                                    <div className="flex items-center justify-center gap-2 px-1">
+                                        <HiOutlinePlus size={16} className="text-primary stroke-[3]" />
+                                        <span className="text-primary font-bold text-sm">Add More Fields</span>
                                     </div>
                                 }
                                 options={availableOtherFields.map((f) => ({
@@ -261,7 +261,7 @@ const ReusableVerticalFilter = ({
                                 }))}
                                 onChange={(opt: any) => addOtherField(opt.value)}
                                 value={null}
-                                className="border-2 border-dashed border-primary/20 hover:border-primary/40 transition-all cursor-pointer bg-primary/[0.02] hover:bg-primary/[0.05] rounded-xl min-h-[44px] flex items-center justify-center shadow-none active:scale-[0.98]"
+                                className="!min-h-[40px] !w-fit !min-w-[180px] rounded-full border-none shadow-sm bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-all cursor-pointer active:scale-[0.98]"
                                 isSearchable={true}
                                 menuPlacement="top"
                             />
@@ -278,7 +278,7 @@ const ReusableVerticalFilter = ({
                     size="sm"
                     variant="default"
                     onClick={onClose}
-                    className="font-bold rounded-full px-8 min-h-[44px] transition-all hover:bg-gray-50 active:scale-[0.98]"
+                    className="font-bold rounded-full px-8 h-[44px] transition-all hover:bg-gray-50 active:scale-[0.98]"
                 >
                     Cancel
                 </Button>
@@ -286,9 +286,9 @@ const ReusableVerticalFilter = ({
                     size="sm"
                     variant="solid"
                     onClick={handleApply}
-                    className="min-w-[120px] font-bold rounded-full min-h-[44px] shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-[0.98] transition-all"
+                    className="min-w-[120px] font-bold rounded-full h-[44px] shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-[0.98] transition-all"
                 >
-                    Apply
+                    Apply Filter
                 </Button>
             </div>
         </div>
