@@ -226,23 +226,30 @@ const ReusableVerticalFilter = ({
     const renderFieldInput = (field: FilterField) => {
         const value = filterValues[field.id]
         const formFieldConfig = getFieldConfigFromForm(field.id)
-        const type =
-            field.type ||
-            (formFieldConfig?.type === 'select' ? 'select' : 'text')
+
+        // Force text input for all fields EXCEPT Status and Country
+        const isStatusOrCountry =
+            field.id.toLowerCase().includes('status') ||
+            field.id.toLowerCase().includes('country')
+
+        const type = isStatusOrCountry
+            ? (field.type || (formFieldConfig?.type === 'select' ? 'select' : 'text'))
+            : 'text'
+
         const options = field.options || formFieldConfig?.options || []
         const isMulti = field.isMulti || false
-        // Sort options if multi-select: selected options first
-        const sortedOptions = isMulti
-            ? [...options].sort((a, b) => {
-                const aSelected =
-                    Array.isArray(value) && value.includes(a.value)
-                const bSelected =
-                    Array.isArray(value) && value.includes(b.value)
-                return Number(bSelected) - Number(aSelected)
-            })
-            : options
 
         if (type === 'select') {
+            const sortedOptions = isMulti
+                ? [...options].sort((a, b) => {
+                    const aSelected =
+                        Array.isArray(value) && value.includes(a.value)
+                    const bSelected =
+                        Array.isArray(value) && value.includes(b.value)
+                    return Number(bSelected) - Number(aSelected)
+                })
+                : options
+
             return (
                 <Select
                     isMulti={isMulti}
@@ -324,7 +331,15 @@ const ReusableVerticalFilter = ({
 
     // Helper to render the Field Selector for Dynamic Rows
     const renderFieldSelector = (rowKey: string, currentFieldId: string | null) => {
-        const options = otherFields.map(f => ({ label: f.label, value: f.id }))
+        // Collect all currently selected field IDs in dynamic rows
+        const selectedFieldIds = dynamicRows
+            .map(r => r.fieldId)
+            .filter((id): id is string => id !== null)
+
+        const options = otherFields
+            .filter(f => !selectedFieldIds.includes(f.id) || f.id === currentFieldId)
+            .map(f => ({ label: f.label, value: f.id }))
+
         const valueOption = options.find(o => o.value === currentFieldId)
 
         return (

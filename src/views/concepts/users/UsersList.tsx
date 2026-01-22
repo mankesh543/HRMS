@@ -116,9 +116,9 @@ const UsersList = () => {
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
-                        { id: 'clientGroup', label: 'Client Group', isMulti: true },
                     ]}
                     otherFields={[
+                        { id: 'clientGroup', label: 'Client Group', isMulti: true },
                         { id: 'name', label: 'Team Name' },
                         { id: 'email', label: 'Email' },
                         { id: 'phone', label: 'Phone' },

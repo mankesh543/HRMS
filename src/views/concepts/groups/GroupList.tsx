@@ -132,10 +132,11 @@ const GroupList = () => {
                     entityKey="group"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'status', label: 'Status' },
-                        { id: 'clientGroup', label: 'Client Group' },
+                        { id: 'status', label: 'Status', isMulti: true },
                     ]}
                     otherFields={[
+                        { id: 'clientGroup', label: 'Client Group', isMulti: true },
+                        { id: 'groupNo', label: 'Group No.' },
                         { id: 'name', label: 'Group Name' },
                         { id: 'code', label: 'Group Code' },
                         { id: 'company', label: 'Company' },

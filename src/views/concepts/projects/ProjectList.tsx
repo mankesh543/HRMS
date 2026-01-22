@@ -117,14 +117,16 @@ const ProjectList = () => {
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
-                        { id: 'priority', label: 'Priority', isMulti: true },
                     ]}
                     otherFields={[
+                        { id: 'priority', label: 'Priority', isMulti: true },
+                        { id: 'projectNo', label: 'Project No.' },
                         { id: 'name', label: 'Project Name' },
                         { id: 'clientGroup', label: 'Client Group' },
                         { id: 'company', label: 'Company' },
                         { id: 'location', label: 'Location Name' },
                         { id: 'sublocation', label: 'SubLocation Name' },
+                        { id: 'deadline', label: 'Deadline' },
                         { id: 'note', label: 'Remark' },
                     ]}
                     onFilterChange={handleFilterChange}

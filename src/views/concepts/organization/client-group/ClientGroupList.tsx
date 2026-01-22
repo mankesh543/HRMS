@@ -184,11 +184,12 @@ const ClientGroupList = () => {
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
+                        { id: 'country', label: 'Country', isMulti: true },
                     ]}
                     otherFields={[
+                        { id: 'groupNo', label: 'Group No.' },
                         { id: 'groupName', label: 'Group Name' },
                         { id: 'groupCode', label: 'Group Code' },
-                        { id: 'groupNo', label: 'Group Number' },
                         { id: 'remark', label: 'Remark' },
                     ]}
                     onFilterChange={handleFilterChange}

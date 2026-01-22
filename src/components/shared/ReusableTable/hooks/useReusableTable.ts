@@ -18,15 +18,11 @@ export default function useReusableTable(
         refreshCount,
     } = useReusableTableStore((state) => state)
 
-    const prevSwrKeyRef = useRef(swrKey)
-
     useEffect(() => {
-        // Only reset if the swrKey actually changes (i.e. navigating between different list views)
-        if (prevSwrKeyRef.current !== swrKey) {
-            setFilterData(initialFilterData)
-            setTableData(initialTableData)
-            prevSwrKeyRef.current = swrKey
-        }
+        // Reset store state whenever the swrKey changes (i.e. navigating between different list views)
+        setFilterData(initialFilterData)
+        setTableData(initialTableData)
+        setSelectAllCustomer([])
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [swrKey])
 

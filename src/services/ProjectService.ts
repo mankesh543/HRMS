@@ -152,6 +152,13 @@ export const apiGetProjects = async (
         delete mappedParams.note
     }
 
+    // Convert arrays to comma-separated strings
+    Object.keys(mappedParams).forEach((key) => {
+        if (Array.isArray(mappedParams[key])) {
+            mappedParams[key] = mappedParams[key].join(',')
+        }
+    })
+
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.projects,
         method: 'get',
@@ -317,6 +324,13 @@ export const apiGetProjectTasks = async (
         mappedParams.status = mappedParams.taskStatus
         delete mappedParams.taskStatus
     }
+
+    // Convert arrays to comma-separated strings
+    Object.keys(mappedParams).forEach((key) => {
+        if (Array.isArray(mappedParams[key])) {
+            mappedParams[key] = mappedParams[key].join(',')
+        }
+    })
 
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.projectsTasks,

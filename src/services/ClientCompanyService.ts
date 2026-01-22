@@ -114,6 +114,11 @@ export const apiGetClientCompanies = async (
         mappedParams.groupId = mappedParams.group
         delete mappedParams.group
     }
+    if (mappedParams.groupName) {
+        // If searching by group name string
+        mappedParams.clientGroupName = mappedParams.groupName
+        delete mappedParams.groupName
+    }
     if (mappedParams.name) {
         mappedParams.companyName = mappedParams.name
         delete mappedParams.name
@@ -126,6 +131,13 @@ export const apiGetClientCompanies = async (
         mappedParams.remark = mappedParams.note
         delete mappedParams.note
     }
+
+    // Convert arrays to comma-separated strings
+    Object.keys(mappedParams).forEach((key) => {
+        if (Array.isArray(mappedParams[key])) {
+            mappedParams[key] = mappedParams[key].join(',')
+        }
+    })
 
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.clientCompanies,

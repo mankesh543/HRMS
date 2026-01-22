@@ -148,6 +148,13 @@ export const apiGetTeams = async (
         delete mappedParams.note
     }
 
+    // Convert arrays to comma-separated strings
+    Object.keys(mappedParams).forEach((key) => {
+        if (Array.isArray(mappedParams[key])) {
+            mappedParams[key] = mappedParams[key].join(',')
+        }
+    })
+
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.teams,
         method: 'get',

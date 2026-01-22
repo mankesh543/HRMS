@@ -132,6 +132,17 @@ export const apiGetGroups = async (
         mappedParams.groupName = mappedParams.name
         delete mappedParams.name
     }
+    if (mappedParams.note) {
+        mappedParams.remark = mappedParams.note
+        delete mappedParams.note
+    }
+
+    // Convert arrays to comma-separated strings
+    Object.keys(mappedParams).forEach((key) => {
+        if (Array.isArray(mappedParams[key])) {
+            mappedParams[key] = mappedParams[key].join(',')
+        }
+    })
 
     return ApiService.fetchDataWithAxios<GroupListResponse>({
         url: endpointConfig.groups,

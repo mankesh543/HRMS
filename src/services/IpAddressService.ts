@@ -141,6 +141,13 @@ export const apiGetIpAddresses = async (
         delete mappedParams.note
     }
 
+    // Convert arrays to comma-separated strings
+    Object.keys(mappedParams).forEach((key) => {
+        if (Array.isArray(mappedParams[key])) {
+            mappedParams[key] = mappedParams[key].join(',')
+        }
+    })
+
     return ApiService.fetchDataWithAxios<IpAddressListResponse>({
         url: endpointConfig.ipAddresses,
         method: 'get',

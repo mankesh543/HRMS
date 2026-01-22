@@ -114,15 +114,18 @@ export const apiGetClientGroups = async (
         delete mappedParams.sort
     }
 
-    // Filter Mapping - ensures UI keys match backend if they differ
-    // For Client Group, they mostly match, but adding for consistency and future-proofing
-    if (mappedParams.groupName) {
-        // Already named groupName in UI
-    }
+    // Standardize note/remark
     if (mappedParams.note) {
         mappedParams.remark = mappedParams.note
         delete mappedParams.note
     }
+
+    // Convert arrays to comma-separated strings for backend compatibility
+    Object.keys(mappedParams).forEach((key) => {
+        if (Array.isArray(mappedParams[key])) {
+            mappedParams[key] = mappedParams[key].join(',')
+        }
+    })
 
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.clientGroups,

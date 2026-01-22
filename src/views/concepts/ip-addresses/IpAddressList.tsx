@@ -111,12 +111,13 @@ const IpAddressesList = () => {
                     entityKey="ipAddress"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'status', label: 'Status' },
-                        { id: 'clientGroup', label: 'Client Group' },
+                        { id: 'status', label: 'Status', isMulti: true },
                     ]}
                     otherFields={[
-                        { id: 'ip', label: 'IP Address' },
-                        { id: 'name', label: 'IP Address Name' },
+                        { id: 'clientGroup', label: 'Client Group', isMulti: true },
+                        { id: 'ipNo', label: 'IP No.' },
+                        { id: 'ipAddress', label: 'IP Address' },
+                        { id: 'ipAddressName', label: 'IP Address Name' },
                         { id: 'company', label: 'Company' },
                         { id: 'location', label: 'Location' },
                         { id: 'sublocation', label: 'Sub Location' },
