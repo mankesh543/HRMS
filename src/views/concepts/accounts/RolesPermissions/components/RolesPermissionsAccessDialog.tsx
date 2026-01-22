@@ -138,7 +138,7 @@ const RolesPermissionsAccessDialog = ({
     return (
         <Dialog
             isOpen={roleDialog.open}
-            width={900}
+            width={1100}
             onClose={handleClose}
             onRequestClose={handleClose}
         >
@@ -150,12 +150,12 @@ const RolesPermissionsAccessDialog = ({
                             ? `View ${modules?.name}`
                             : modules?.name}
                 </h4>
-                <div className="mt-6 max-h-[70vh] overflow-y-auto pr-2 no-scrollbar">
+                <div className="mt-6 max-h-[70vh] overflow-y-auto pr-2">
                     <div className="px-1 space-y-10 pb-6">
                         {roleDialog.type === 'new' && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 dark:bg-gray-800/40 p-5 rounded-2xl border border-gray-100 dark:border-gray-700/50">
+                            <div className="grid grid-cols-2 md:grid-cols-1 gap-6 rounded-2xl ">
                                 <FormItem label="Role Name" asterisk>
-                                    <Input ref={roleNameRef} placeholder="e.g. Sales Manager" />
+                                    <Input ref={roleNameRef} placeholder="Enter the Role" />
                                 </FormItem>
                                 <FormItem label="Description">
                                     <Input ref={descriptionRef} textArea placeholder="Role description..." />
@@ -179,14 +179,14 @@ const RolesPermissionsAccessDialog = ({
                                             className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 py-6 border-b border-gray-100 dark:border-gray-800 last:border-0"
                                         >
                                             <div className="flex flex-col lg:max-w-[40%] flex-1">
-                                                <h6 className="font-bold text-[15px] text-gray-900 dark:text-gray-100">
+                                                <h6 className="text-[16px] font-bold text-[15px] text-gray-900 dark:text-gray-100">
                                                     {module.name}
                                                 </h6>
-                                                <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
+                                                <p className="text-[14px] text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
                                                     {module.description}
                                                 </p>
                                             </div>
-                                            <div className="flex-1 overflow-x-auto no-scrollbar">
+                                            <div className="flex-1">
                                                 <Segment
                                                     className="bg-transparent dark:bg-transparent border-0 flex flex-nowrap items-center gap-2 min-w-max px-1"
                                                     selectionType="multiple"
@@ -211,8 +211,8 @@ const RolesPermissionsAccessDialog = ({
                                                                     active={active}
                                                                     type="button"
                                                                     className={classNames(
-                                                                        'min-w-[90px] text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5',
-                                                                        !active && 'border-gray-200 dark:border-gray-700 text-gray-500 bg-white dark:bg-gray-800',
+                                                                        'min-w-[90px] text-[14px] font-bold px-3 py-1.5 rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5',
+                                                                        !active && 'border-gray-200 dark:border-gray-700  bg-white dark:bg-gray-800',
                                                                         active && 'shadow-sm shadow-primary/20',
                                                                     )}
                                                                     size="sm"
@@ -244,17 +244,17 @@ const RolesPermissionsAccessDialog = ({
                 <div className="flex justify-end items-center gap-4 mt-8 pt-5 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 sticky bottom-0">
                     <Button
                         variant="plain"
-                        size="sm"
+                        size="md"
                         onClick={handleClose}
-                        className="font-bold hover:bg-gray-100 dark:hover:bg-gray-800 px-6 rounded-xl"
+                        className="font-bold px-6 rounded-xl"
                     >
                         {isViewMode ? 'Close' : 'Cancel'}
                     </Button>
                     {!isViewMode && (
                         <Button
                             variant="solid"
-                            size="sm"
-                            className="px-10 rounded-xl shadow-lg shadow-blue-500/20 font-bold bg-blue-600 hover:bg-blue-700"
+                            size="lg"
+                            className="px-10 rounded-xl shadow-lg shadow-blue-500/20 font-bold bg-primary hover:bg-primary-mild"
                             onClick={
                                 roleDialog.type === 'edit'
                                     ? handleUpdate

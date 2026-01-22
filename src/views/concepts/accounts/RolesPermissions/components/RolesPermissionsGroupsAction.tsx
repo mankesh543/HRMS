@@ -8,7 +8,7 @@ const RolesPermissionsGroupsAction = () => {
         <div className="flex items-center gap-2">
             <Button
                 variant="solid"
-                size="sm"
+                size="md"
                 className="font-bold rounded-xl"
                 onClick={() =>
                     setRoleDialog({
