@@ -1,7 +1,7 @@
 import Button from '@/components/ui/Button'
 import { useRolePermissionsStore } from '../store/rolePermissionsStore'
 import UsersAvatarGroup from '@/components/shared/UsersAvatarGroup'
-import { TbArrowRight } from 'react-icons/tb'
+import { TbArrowRight, TbEye } from 'react-icons/tb'
 import type { Roles } from '../types'
 
 type RolesPermissionsGroupsProps = {
@@ -19,6 +19,13 @@ const RolesPermissionsGroups = ({ roleList }: RolesPermissionsGroupsProps) => {
         })
     }
 
+    const handleViewRoleClick = (id: string) => {
+        setSelectedRole(id)
+        setRoleDialog({
+            type: 'view',
+            open: true,
+        })
+    }
 
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -46,16 +53,26 @@ const RolesPermissionsGroups = ({ roleList }: RolesPermissionsGroupsProps) => {
                                 />
                             </div>
                         </div>
-                        <Button
-                            variant="plain"
-                            size="sm"
-                            className="py-0 h-auto"
-                            icon={<TbArrowRight />}
-                            iconAlignment="end"
-                            onClick={() => handleEditRoleClick(role.id)}
-                        >
-                            Edit role
-                        </Button>
+                        <div className="w-full flex justify-between">
+                            <Button
+                                variant="plain"
+                                size="sm"
+                                className="py-0 h-auto"
+                                onClick={() => handleViewRoleClick(role.id)}
+                            >
+                                View role
+                            </Button>
+                            <Button
+                                variant="plain"
+                                size="sm"
+                                className="py-0 h-auto"
+                                icon={<TbArrowRight />}
+                                iconAlignment="end"
+                                onClick={() => handleEditRoleClick(role.id)}
+                            >
+                                Edit role
+                            </Button>
+                        </div>
                     </div>
                 </div>
             ))}

@@ -19,6 +19,15 @@ import {
     TbFiles,
     TbFileChart,
     TbCheck,
+    TbUsersGroup,
+    TbBuilding,
+    TbMapPin,
+    TbMapPins,
+    TbClipboardList,
+    TbUsers,
+    TbGlobe,
+    TbSubtask,
+    TbReportAnalytics,
 } from 'react-icons/tb'
 import type { MutateRolesPermissionsRolesResponse, Roles } from '../types'
 import type { ReactNode } from 'react'
@@ -29,11 +38,16 @@ type RolesPermissionsAccessDialog = {
 }
 
 const moduleIcon: Record<string, ReactNode> = {
+    client_group: <TbUsersGroup />,
+    client_company: <TbBuilding />,
+    client_location: <TbMapPin />,
+    client_sublocation: <TbMapPins />,
+    project: <TbClipboardList />,
     users: <TbUserCog />,
-    products: <TbBox />,
-    configurations: <TbSettings />,
-    files: <TbFiles />,
-    reports: <TbFileChart />,
+    group: <TbUsers />,
+    ip_address: <TbGlobe />,
+    task: <TbSubtask />,
+    task_advance: <TbReportAnalytics />,
 }
 
 const { useUniqueId } = hooks
@@ -136,7 +150,7 @@ const RolesPermissionsAccessDialog = ({
                             ? `View ${modules?.name}`
                             : modules?.name}
                 </h4>
-                <ScrollBar className="mt-6 max-h-[70vh] overflow-y-auto pr-2">
+                <div className="mt-6 max-h-[70vh] overflow-y-auto pr-2 no-scrollbar">
                     <div className="px-1 space-y-10 pb-6">
                         {roleDialog.type === 'new' && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 dark:bg-gray-800/40 p-5 rounded-2xl border border-gray-100 dark:border-gray-700/50">
@@ -162,19 +176,19 @@ const RolesPermissionsAccessDialog = ({
                                     {categoryModules.map((module) => (
                                         <div
                                             key={module.id}
-                                            className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 p-6 rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900/50 hover:border-primary/20 transition-all duration-200"
+                                            className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 py-6 border-b border-gray-100 dark:border-gray-800 last:border-0"
                                         >
-                                            <div className="lg:max-w-[35%]">
-                                                <h6 className="font-bold text-[16px] text-gray-900 dark:text-gray-100">
+                                            <div className="flex flex-col lg:max-w-[40%] flex-1">
+                                                <h6 className="font-bold text-[15px] text-gray-900 dark:text-gray-100">
                                                     {module.name}
                                                 </h6>
-                                                <p className="text-[13px] text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+                                                <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
                                                     {module.description}
                                                 </p>
                                             </div>
-                                            <div className="flex-1">
+                                            <div className="flex-1 overflow-x-auto no-scrollbar">
                                                 <Segment
-                                                    className="bg-transparent dark:bg-transparent border-0 flex flex-wrap gap-3"
+                                                    className="bg-transparent dark:bg-transparent border-0 flex flex-nowrap items-center gap-2 min-w-max px-1"
                                                     selectionType="multiple"
                                                     value={
                                                         roleDialog.type === 'new'
@@ -197,9 +211,9 @@ const RolesPermissionsAccessDialog = ({
                                                                     active={active}
                                                                     type="button"
                                                                     className={classNames(
-                                                                        'min-w-[100px] text-[12px] font-bold px-4 py-2 rounded-xl transition-all duration-200',
+                                                                        'min-w-[90px] text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5',
                                                                         !active && 'border-gray-200 dark:border-gray-700 text-gray-500 bg-white dark:bg-gray-800',
-                                                                        active && 'shadow-md shadow-primary/20',
+                                                                        active && 'shadow-sm shadow-primary/20',
                                                                     )}
                                                                     size="sm"
                                                                     disabled={disabled}
@@ -212,6 +226,7 @@ const RolesPermissionsAccessDialog = ({
                                                                     }
                                                                     onClick={onSegmentItemClick}
                                                                 >
+                                                                    {active && <TbCheck className="text-[14px]" />}
                                                                     {access.label}
                                                                 </Button>
                                                             )}
@@ -225,7 +240,7 @@ const RolesPermissionsAccessDialog = ({
                             </div>
                         ))}
                     </div>
-                </ScrollBar>
+                </div>
                 <div className="flex justify-end items-center gap-4 mt-8 pt-5 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 sticky bottom-0">
                     <Button
                         variant="plain"
@@ -233,13 +248,13 @@ const RolesPermissionsAccessDialog = ({
                         onClick={handleClose}
                         className="font-bold hover:bg-gray-100 dark:hover:bg-gray-800 px-6 rounded-xl"
                     >
-                        {isViewMode ? 'Close' : 'Discard Changes'}
+                        {isViewMode ? 'Close' : 'Cancel'}
                     </Button>
                     {!isViewMode && (
                         <Button
                             variant="solid"
                             size="sm"
-                            className="px-10 rounded-xl shadow-xl shadow-primary/20 font-bold"
+                            className="px-10 rounded-xl shadow-lg shadow-blue-500/20 font-bold bg-blue-600 hover:bg-blue-700"
                             onClick={
                                 roleDialog.type === 'edit'
                                     ? handleUpdate
@@ -247,12 +262,23 @@ const RolesPermissionsAccessDialog = ({
                             }
                         >
                             {roleDialog.type === 'edit'
-                                ? 'Save Permissions'
+                                ? 'Update'
                                 : 'Create Role'}
                         </Button>
                     )}
                 </div>
             </div>
+            <style>
+                {`
+                .no-scrollbar::-webkit-scrollbar {
+                    display: none;
+                }
+                .no-scrollbar {
+                    -ms-overflow-style: none;
+                    scrollbar-width: none;
+                }
+                `}
+            </style>
         </Dialog>
     )
 }

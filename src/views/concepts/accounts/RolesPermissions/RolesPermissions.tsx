@@ -18,7 +18,7 @@ const RolesPermissions = () => {
     const { roleList, mutate: roleMutate } = useRolePermissonsRoles()
 
     return (
-        <div className="bg-white dark:bg-gray-900 min-h-screen px-4">
+        <div className="bg-white dark:bg-gray-900 min-h-screen px-4 py-4">
             <Container>
                 <div>
                     <div className="flex items-center justify-between mb-6">
