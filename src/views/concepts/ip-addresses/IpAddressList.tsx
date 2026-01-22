@@ -24,8 +24,12 @@ const IpAddressesList = () => {
     const allColumns = useMemo(
         () =>
             ipAddressesColumns({
-                onEdit: (row: IpAddressRow) => navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses/edit/${row.id}`),
-                onView: (row: IpAddressRow) => navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses/view/${row.id}`),
+                onEdit: (row: IpAddressRow) => navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses/edit/${row.id}`, {
+                    state: { rowData: row }
+                }),
+                onView: (row: IpAddressRow) => navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses/view/${row.id}`, {
+                    state: { rowData: row }
+                }),
                 onCopy: (row: IpAddressRow) =>
                     navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses/create`, {
                         state: { copyFrom: row }

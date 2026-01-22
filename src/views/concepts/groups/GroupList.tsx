@@ -28,8 +28,12 @@ const GroupList = () => {
     const allColumns = useMemo(
         () =>
             groupColumns({
-                onEdit: (row: GroupRow) => navigate(`${CONCEPTS_PREFIX_PATH}/groups/edit/${row.id}`),
-                onView: (row: GroupRow) => navigate(`${CONCEPTS_PREFIX_PATH}/groups/view/${row.id}`),
+                onEdit: (row: GroupRow) => navigate(`${CONCEPTS_PREFIX_PATH}/groups/edit/${row.id}`, {
+                    state: { rowData: row }
+                }),
+                onView: (row: GroupRow) => navigate(`${CONCEPTS_PREFIX_PATH}/groups/view/${row.id}`, {
+                    state: { rowData: row }
+                }),
                 onCopy: (row: GroupRow) =>
                     navigate(`${CONCEPTS_PREFIX_PATH}/groups/create`, {
                         state: { copyFrom: row }

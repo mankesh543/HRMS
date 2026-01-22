@@ -140,9 +140,35 @@ const GroupFormPage = () => {
         }
     }
 
+    // Instant Hydration
+    useEffect(() => {
+        const rowData = (location.state as any)?.rowData
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[INSTANT_LOAD] Group - Hydrating from state:', rowData)
+            setDefaultValues({
+                name: rowData.groupName || rowData.name,
+                code: rowData.groupCode || rowData.code,
+                clientGroup: rowData.clientGroupId || rowData.clientGroup,
+                company: rowData.companyId || rowData.company,
+                location: rowData.locationId || rowData.location,
+                sublocation: rowData.subLocationId || rowData.sublocation,
+                status: rowData.status,
+                note: rowData.remark || rowData.note || '',
+            })
+
+            // Load options in background
+            if (rowData.clientGroupId || rowData.clientGroup) fetchCompanies(rowData.clientGroupId || rowData.clientGroup)
+            if (rowData.companyId || rowData.company) fetchLocations(rowData.companyId || rowData.company)
+            if (rowData.locationId || rowData.location) fetchSubLocations(rowData.locationId || rowData.location)
+        }
+    }, [location.state, formMode])
+
     // Fetch Data for Edit/View
     useEffect(() => {
         if (formMode === 'create' || !id) return
+
+        // Skip fetch if we already have data
+        if ((location.state as any)?.rowData) return
 
         const fetchData = async () => {
             setLoading(true)
@@ -179,7 +205,7 @@ const GroupFormPage = () => {
         }
 
         fetchData()
-    }, [formMode, id, navigate])
+    }, [formMode, id, navigate, location.state])
 
     // Handle Copy Mode
     useEffect(() => {

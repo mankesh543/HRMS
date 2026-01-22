@@ -16,8 +16,8 @@ const MyCompletedTaskTable = () => {
     const allColumns = useMemo(
         () =>
             taskColumns({
-                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/edit/${row.id}`),
-                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/view/${row.id}`),
+                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/edit/${row.id}`, { state: { rowData: row } }),
+                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/view/${row.id}`, { state: { rowData: row } }),
             }),
         [navigate],
     )

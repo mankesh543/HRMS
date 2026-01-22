@@ -35,8 +35,8 @@ const TeamPendingTaskTable = () => {
     const allColumns = useMemo(
         () =>
             taskColumns({
-                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/edit/${row.id}`),
-                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/view/${row.id}`),
+                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/edit/${row.id}`, { state: { rowData: row } }),
+                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/view/${row.id}`, { state: { rowData: row } }),
             }),
         [navigate],
     )

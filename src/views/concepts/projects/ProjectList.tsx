@@ -26,10 +26,14 @@ const ProjectList = () => {
         () =>
             projectColumns({
                 onEdit: (row: ProjectRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/projects/edit/${row.id}`)
+                    navigate(`${CONCEPTS_PREFIX_PATH}/projects/edit/${row.id}`, {
+                        state: { rowData: row }
+                    })
                 },
                 onView: (row: ProjectRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/projects/view/${row.id}`)
+                    navigate(`${CONCEPTS_PREFIX_PATH}/projects/view/${row.id}`, {
+                        state: { rowData: row }
+                    })
                 },
                 onCopy: (row: ProjectRow) =>
                     navigate(`${CONCEPTS_PREFIX_PATH}/projects/create`, {

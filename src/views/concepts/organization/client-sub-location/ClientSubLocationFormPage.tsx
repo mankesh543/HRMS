@@ -108,9 +108,38 @@ const ClientSubLocationFormPage = () => {
         }
     }
 
+    // Instant Hydration
+    useEffect(() => {
+        const rowData = (locationRoute.state as any)?.rowData
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[INSTANT_LOAD] Client Sub-Location - Hydrating from state:', rowData)
+
+            // Set basic values immediately
+            setDefaultValues({
+                name: rowData.subLocationName || rowData.name,
+                code: rowData.subLocationCode || rowData.code,
+                clientGroup: rowData.location?.company?.group?.id || rowData.clientGroup,
+                company: rowData.location?.companyId || rowData.company,
+                location: rowData.locationId || rowData.location,
+                address: rowData.address,
+                status: rowData.status,
+                note: rowData.remark || rowData.note || '',
+            })
+
+            // Load dropdown options in background
+            const groupId = rowData.location?.company?.group?.id || rowData.clientGroup
+            const companyId = rowData.location?.companyId || rowData.company
+            if (groupId) fetchCompanies(groupId)
+            if (companyId) fetchLocations(companyId)
+        }
+    }, [locationRoute.state, formMode])
+
     // Fetch Data for Edit/View & Pre-load Options
     useEffect(() => {
         if (formMode === 'create' || !id) return
+
+        // Skip fetch if we already have data from state
+        if ((locationRoute.state as any)?.rowData) return
 
         const fetchData = async () => {
             setLoading(true)
@@ -148,7 +177,7 @@ const ClientSubLocationFormPage = () => {
         }
 
         fetchData()
-    }, [formMode, id, navigate])
+    }, [formMode, id, navigate, locationRoute.state])
 
     // Handle Copy Mode
     useEffect(() => {

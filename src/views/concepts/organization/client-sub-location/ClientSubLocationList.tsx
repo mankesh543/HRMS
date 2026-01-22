@@ -29,9 +29,13 @@ const ClientSubLocationList = () => {
         () =>
             clientSubLocationColumns({
                 onEdit: (row: ClientSubLocationRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/edit/${row.id}`),
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/edit/${row.id}`, {
+                        state: { rowData: row }
+                    }),
                 onView: (row: ClientSubLocationRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/view/${row.id}`),
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/view/${row.id}`, {
+                        state: { rowData: row }
+                    }),
                 onCopy: (row: ClientSubLocationRow) =>
                     navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/create`, {
                         state: { copyFrom: row }

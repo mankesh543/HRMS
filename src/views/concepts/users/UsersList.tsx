@@ -25,10 +25,14 @@ const UsersList = () => {
         () =>
             userColumns({
                 onEdit: (row: UserRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/users/edit/${row.id}`)
+                    navigate(`${CONCEPTS_PREFIX_PATH}/users/edit/${row.id}`, {
+                        state: { rowData: row }
+                    })
                 },
                 onView: (row: UserRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/users/view/${row.id}`)
+                    navigate(`${CONCEPTS_PREFIX_PATH}/users/view/${row.id}`, {
+                        state: { rowData: row }
+                    })
                 },
                 onCopy: (row: UserRow) =>
                     navigate(`${CONCEPTS_PREFIX_PATH}/users/create`, {

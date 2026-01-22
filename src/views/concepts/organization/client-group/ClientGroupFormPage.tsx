@@ -36,10 +36,29 @@ const ClientGroupFormPage = () => {
 
     const groupConfig = FORM_CONFIG_MAP.clientGroup
 
+    /* ================= INSTANT HYDRATION ================= */
+    useEffect(() => {
+        const rowData = (location.state as any)?.rowData
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[INSTANT_LOAD] Client Group - Hydrating from state:', rowData)
+            setDefaultValues({
+                groupNo: rowData.groupNo || '',
+                groupName: rowData.groupName || '',
+                groupCode: rowData.groupCode || '',
+                country: rowData.country || '',
+                status: rowData.status || 'ACTIVE',
+                remark: rowData.remark || '',
+            })
+        }
+    }, [location.state, formMode])
+
     /* ================= FETCH ================= */
 
     useEffect(() => {
         if (formMode === 'create' || !id) return
+
+        // Skip fetch if we already have data from state
+        if ((location.state as any)?.rowData) return
 
         const fetchClientGroup = async () => {
             setLoading(true)
@@ -73,7 +92,7 @@ const ClientGroupFormPage = () => {
         }
 
         fetchClientGroup()
-    }, [formMode, id, navigate])
+    }, [formMode, id, navigate, location.state])
 
     /* ================= HANDLE COPY MODE ================= */
 

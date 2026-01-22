@@ -146,6 +146,35 @@ const UserFormPage = () => {
         if (formMode === 'create' || !id) return
 
         const fetchData = async () => {
+            // Check if we have row data from navigation state (instant load)
+            const state = location.state as any
+            const rowData = state?.rowData
+
+            if (rowData) {
+                // Instant hydration from table data
+                setDefaultValues({
+                    name: rowData.teamName,
+                    email: rowData.email,
+                    phone: rowData.phone,
+                    taskAssignPermission: rowData.taskAssignPermission ? 'true' : 'false',
+                    clientGroup: rowData.clientGroupId,
+                    company: rowData.companyId,
+                    location: rowData.locationId,
+                    sublocation: rowData.subLocationId,
+                    status: rowData.status,
+                    loginMethod: rowData.loginMethod,
+                    note: rowData.remark || '',
+                })
+
+                // Pre-load cascading dropdowns in background
+                if (rowData.clientGroupId) fetchCompanies(rowData.clientGroupId)
+                if (rowData.companyId) fetchLocations(rowData.companyId)
+                if (rowData.locationId) fetchSubLocations(rowData.locationId)
+
+                return // Skip API fetch
+            }
+
+            // Fallback: Fetch from API if no state data
             setLoading(true)
             try {
                 const response: any = await apiGetTeamById(id)
@@ -183,7 +212,7 @@ const UserFormPage = () => {
         }
 
         fetchData()
-    }, [formMode, id, navigate])
+    }, [formMode, id, navigate, location.state])
 
     // Handle Copy Mode
     useEffect(() => {

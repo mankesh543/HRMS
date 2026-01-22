@@ -65,9 +65,28 @@ const ClientLocationFormPage = () => {
         // No dependent fields for now
     }
 
+    // Instant Hydration
+    useEffect(() => {
+        const rowData = (locationRoute.state as any)?.rowData
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[INSTANT_LOAD] Client Location - Hydrating from state:', rowData)
+            setDefaultValues({
+                name: rowData.locationName || rowData.name,
+                code: rowData.locationCode || rowData.code,
+                company: rowData.companyId || rowData.company,
+                address: rowData.address,
+                status: rowData.status,
+                note: rowData.remark || rowData.note || '',
+            })
+        }
+    }, [locationRoute.state, formMode])
+
     // Fetch Data for Edit/View & Pre-load Options
     useEffect(() => {
         if (formMode === 'create' || !id) return
+
+        // Skip fetch if we already have data from state
+        if ((locationRoute.state as any)?.rowData) return
 
         const fetchData = async () => {
             setLoading(true)
@@ -99,7 +118,7 @@ const ClientLocationFormPage = () => {
         }
 
         fetchData()
-    }, [formMode, id, navigate])
+    }, [formMode, id, navigate, locationRoute.state])
 
     // Handle Copy Mode
     useEffect(() => {

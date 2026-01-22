@@ -143,9 +143,39 @@ const ProjectFormPage = () => {
         }
     }
 
+    // Instant Hydration
+    useEffect(() => {
+        const rowData = (location.state as any)?.rowData
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[INSTANT_LOAD] Project - Hydrating from state:', rowData)
+            setDefaultValues({
+                name: rowData.projectName || rowData.name,
+                clientGroup: rowData.subLocation?.location?.company?.group?.id || rowData.clientGroup,
+                company: rowData.subLocation?.location?.companyId || rowData.company,
+                location: rowData.subLocation?.locationId || rowData.location,
+                sublocation: rowData.subLocationId || rowData.sublocation,
+                deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
+                priority: rowData.priority,
+                status: rowData.status,
+                note: rowData.remark || rowData.note || '',
+            })
+
+            // Load options in background
+            const groupId = rowData.subLocation?.location?.company?.group?.id || rowData.clientGroup
+            const companyId = rowData.subLocation?.location?.companyId || rowData.company
+            const locationId = rowData.subLocation?.locationId || rowData.location
+            if (groupId) fetchCompanies(groupId)
+            if (companyId) fetchLocations(companyId)
+            if (locationId) fetchSubLocations(locationId, companyId)
+        }
+    }, [location.state, formMode])
+
     // Fetch Data for Edit/View & Pre-load Options
     useEffect(() => {
         if (formMode === 'create' || !id) return
+
+        // Skip fetch if we already have data
+        if ((location.state as any)?.rowData) return
 
         const fetchData = async () => {
             setLoading(true)
@@ -185,7 +215,7 @@ const ProjectFormPage = () => {
         }
 
         fetchData()
-    }, [formMode, id, navigate])
+    }, [formMode, id, navigate, location.state])
 
     // Handle Copy Mode
     useEffect(() => {

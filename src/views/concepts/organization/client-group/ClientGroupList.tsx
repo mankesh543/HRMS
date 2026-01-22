@@ -21,10 +21,12 @@ const ClientGroupList = () => {
                 onEdit: (row: ClientGroupRow) =>
                     navigate(
                         `${CONCEPTS_PREFIX_PATH}/organization/client-group/edit/${row.id}`,
+                        { state: { rowData: row } }
                     ),
                 onView: (row: ClientGroupRow) =>
                     navigate(
                         `${CONCEPTS_PREFIX_PATH}/organization/client-group/view/${row.id}`,
+                        { state: { rowData: row } }
                     ),
                 onCopy: (row: ClientGroupRow) =>
                     navigate(

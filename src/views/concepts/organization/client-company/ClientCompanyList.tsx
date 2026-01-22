@@ -25,9 +25,13 @@ const ClientCompanyList = () => {
         () =>
             clientCompanyColumns({
                 onEdit: (row: ClientCompanyRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/edit/${row.id}`),
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/edit/${row.id}`, {
+                        state: { rowData: row }
+                    }),
                 onView: (row: ClientCompanyRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/view/${row.id}`),
+                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/view/${row.id}`, {
+                        state: { rowData: row }
+                    }),
                 onCopy: (row: ClientCompanyRow) =>
                     navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/create`, {
                         state: { copyFrom: row }

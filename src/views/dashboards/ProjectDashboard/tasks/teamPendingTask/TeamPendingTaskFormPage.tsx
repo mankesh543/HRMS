@@ -29,12 +29,36 @@ const TeamPendingTaskFormPage = () => {
 
     const taskConfig = FORM_CONFIG_MAP.task
 
+    /* ================= INSTANT HYDRATION ================= */
+    useEffect(() => {
+        const rowData = (location.state as any)?.rowData
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[INSTANT_LOAD] Task - Hydrating from state:', rowData)
+            setDefaultValues({
+                taskNo: rowData.taskNo || '',
+                taskTitle: rowData.taskTitle || '',
+                createdBy: rowData.createdBy || '',
+                assignedTo: rowData.assignedTo || '',
+                workingBy: rowData.workingBy || '',
+                priority: rowData.priority || 'medium',
+                taskStatus: rowData.taskStatus || 'open',
+                project: rowData.project || '',
+                additionalNote: rowData.additionalNote || '',
+                remark: rowData.remark || '',
+            })
+        }
+    }, [location.state, formMode])
+
     /* ================= FETCH ================= */
 
     useEffect(() => {
         const loadInitialData = async () => {
             if (formMode !== 'create' && id) {
                 // VIEW/EDIT MODE
+
+                // Skip fetch if we already have data
+                if ((location.state as any)?.rowData) return
+
                 setLoading(true)
                 // TODO: fetch real data
                 setTimeout(() => {
@@ -81,7 +105,7 @@ const TeamPendingTaskFormPage = () => {
         };
 
         loadInitialData();
-    }, [formMode, id])
+    }, [formMode, id, location.state])
 
     /* ================= SUBMIT ================= */
 

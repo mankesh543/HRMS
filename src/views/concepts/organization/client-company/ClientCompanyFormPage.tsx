@@ -65,9 +65,28 @@ const ClientCompanyFormPage = () => {
     }, [])
 
 
+    // Instant Hydration
+    useEffect(() => {
+        const rowData = (location.state as any)?.rowData
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[INSTANT_LOAD] Client Company - Hydrating from state:', rowData)
+            setDefaultValues({
+                name: rowData.companyName || rowData.name,
+                code: rowData.companyCode || rowData.code,
+                group: rowData.groupId || rowData.group,
+                address: rowData.address,
+                status: rowData.status,
+                note: rowData.remark || rowData.note || '',
+            })
+        }
+    }, [location.state, formMode])
+
     // Fetch Data for Edit/View
     useEffect(() => {
         if (formMode === 'create' || !id) return
+
+        // Skip fetch if we already have data from state
+        if ((location.state as any)?.rowData) return
 
         const fetchData = async () => {
             setLoading(true)
@@ -96,7 +115,7 @@ const ClientCompanyFormPage = () => {
         }
 
         fetchData()
-    }, [formMode, id, navigate])
+    }, [formMode, id, navigate, location.state])
 
 
     // Handle Copy Mode
