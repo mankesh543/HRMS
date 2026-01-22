@@ -12,23 +12,7 @@ import { accessModules } from '../constants'
 import classNames from '@/utils/classNames'
 import isLastChild from '@/utils/isLastChild'
 import sleep from '@/utils/sleep'
-import {
-    TbUserCog,
-    TbBox,
-    TbSettings,
-    TbFiles,
-    TbFileChart,
-    TbCheck,
-    TbUsersGroup,
-    TbBuilding,
-    TbMapPin,
-    TbMapPins,
-    TbClipboardList,
-    TbUsers,
-    TbGlobe,
-    TbSubtask,
-    TbReportAnalytics,
-} from 'react-icons/tb'
+import { TbCheck } from 'react-icons/tb'
 import type { MutateRolesPermissionsRolesResponse, Roles } from '../types'
 import type { ReactNode } from 'react'
 
@@ -37,18 +21,6 @@ type RolesPermissionsAccessDialog = {
     mutate: MutateRolesPermissionsRolesResponse
 }
 
-const moduleIcon: Record<string, ReactNode> = {
-    client_group: <TbUsersGroup />,
-    client_company: <TbBuilding />,
-    client_location: <TbMapPin />,
-    client_sublocation: <TbMapPins />,
-    project: <TbClipboardList />,
-    users: <TbUserCog />,
-    group: <TbUsers />,
-    ip_address: <TbGlobe />,
-    task: <TbSubtask />,
-    task_advance: <TbReportAnalytics />,
-}
 
 const { useUniqueId } = hooks
 

@@ -10,13 +10,6 @@ export type User = {
     status: string
 }
 
-export type Filter = {
-    role?: string
-    status?: string
-}
-
-export type Users = User[]
-
 export type Role = {
     id: string
     name: string
@@ -27,15 +20,7 @@ export type Role = {
 
 export type Roles = Role[]
 
-export type GetRolesPermissionsUsersResponse = {
-    list: Users
-    total: number
-}
-
 export type GetRolesPermissionsRolesResponse = Roles
-
-export type MutateRolesPermissionsUsersResponse =
-    KeyedMutator<GetRolesPermissionsUsersResponse>
 
 export type MutateRolesPermissionsRolesResponse =
     KeyedMutator<GetRolesPermissionsRolesResponse>
