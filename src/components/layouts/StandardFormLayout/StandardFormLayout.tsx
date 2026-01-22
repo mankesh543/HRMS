@@ -28,7 +28,7 @@ const StandardFormLayout = ({
 
     return (
         <div>
-            <div className="bg-[#f5f5f5] w-full mb-[16px] flex items-center justify-between">
+            <div className="bg-[#f5f5f5] w-full  mb-[16px] flex items-center justify-between">
                 {mode && (
                     <div className="flex items-center gap-4">
                         <Button

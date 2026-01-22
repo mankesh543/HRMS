@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { FormFieldConfig } from '@/components/shared/DynamicForm/types'
+import countryList from "react-select-country-list";
 
 /* ======================================================
    CLIENT GROUP  (Excel Row: Client Group)
@@ -7,54 +8,53 @@ import type { FormFieldConfig } from '@/components/shared/DynamicForm/types'
    Group No | Group Name | Group Code | Country | Status | Remark
 ====================================================== */
 
+
 export const clientGroupFormConfig = {
-    title: 'Create Client Group',
-    submitLabel: 'Create Client Group',
-    fields: [
+  title: "Create Client Group",
+  submitLabel: "Create Client Group",
+  fields: [
+    { name: "groupName", label: "Group Name", type: "text", colSpan: 1 },
+    { name: "groupCode", label: "Group Code", type: "text", colSpan: 1 },
 
-        { name: 'groupName', label: 'Group Name', type: 'text', colSpan: 1 },
-        { name: 'groupCode', label: 'Group Code', type: 'text', colSpan: 1 },
-        {
-            name: 'country',
-            label: 'Country',
-            type: 'select',
-            colSpan: 1,
-            loadOptions: 'country',
-            options: [
-                { label: 'India', value: 'india' },
-                { label: 'United States', value: 'us' },
-                { label: 'United Kingdom', value: 'uk' },
-                { label: 'Canada', value: 'canada' },
-                { label: 'Australia', value: 'australia' },
-            ],
-        },
-        {
-            name: 'status',
-            label: 'Status',
-            type: 'select',
-            colSpan: 1,
-            options: [
-                { label: 'Active', value: 'ACTIVE' },
-                { label: 'Inactive', value: 'INACTIVE' },
-            ],
-        },
-        {
-            name: 'remark',
-            label: 'Remark',
-            type: 'textarea',
-            colSpan: 2,
-            rows: 4,
-        },
-    ] as FormFieldConfig[],
-    validationSchema: z.object({
+    {
+      name: "country",
+      label: "Country",
+      type: "select",
+      colSpan: 1,
+      options: countryList().getData(), 
+      // 👆 [{ label: 'India', value: 'IN' }, ...]
+    },
 
-        groupName: z.string().min(1, 'Group Name is required'),
-        groupCode: z.string().min(1, 'Group Code is required'),
-        country: z.string().min(1, 'Country is required'),
-        status: z.string().optional(),
-        remark: z.string().optional(),
-    }),
-}
+    {
+      name: "status",
+      label: "Status",
+      type: "select",
+      colSpan: 1,
+      options: [
+        { label: "Active", value: "ACTIVE" },
+        { label: "Inactive", value: "INACTIVE" },
+      ],
+    },
+
+    {
+      name: "remark",
+      label: "Remark",
+      type: "textarea",
+      colSpan: 2,
+      rows: 4,
+    },
+  ] as FormFieldConfig[],
+
+  validationSchema: z.object({
+    groupName: z.string().min(1, "Group Name is required"),
+    groupCode: z.string().min(1, "Group Code is required"),
+    country: z.string().length(2, "Country is required"), // ISO code
+    status: z.string().optional(),
+    remark: z.string().optional(),
+  }),
+};
+
+
 
 /* ======================================================
    CLIENT COMPANY  (Excel Row: Company)

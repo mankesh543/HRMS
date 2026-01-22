@@ -321,6 +321,23 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         },
                         subMenu: [],
                     },
+                    {
+                        key: 'concepts.account.rolesPermission',
+                        path: `/concepts/account/rolesPermission`,
+                        title: 'Roles & Permission',
+                        translateKey: 'nav.conceptsAccount.rolesPermission',
+                        icon: '',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                        meta: {
+                            description: {
+                                translateKey:
+                                    'nav.conceptsAccount.rolesPermission',
+                                label: 'View recent activities',
+                            },
+                        },
+                        subMenu: [],
+                    },
                 ],
             },
             {

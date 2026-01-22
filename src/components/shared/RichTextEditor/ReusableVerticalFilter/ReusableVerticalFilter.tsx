@@ -376,7 +376,7 @@ const ReusableVerticalFilter = ({
     }
 
     return (
-        <div className="flex flex-col bg-white dark:bg-gray-900 overflow-hidden rounded-2xl max-h-[75vh]">
+        <div className="flex flex-col bg-white dark:bg-gray-900 overflow-hidden rounded-2xl  max-h-[75vh]">
             {/* Header */}
             <div className="pb-4 border-b border-gray-100 dark:border-gray-800">
                 <div className="flex justify-between items-center">

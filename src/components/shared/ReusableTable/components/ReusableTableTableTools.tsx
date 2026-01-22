@@ -37,7 +37,7 @@ const ReusableTableTableTools = ({
                 </div>
 
                 {sideFilter ? (
-                    <>
+                    <>  
                         <Button
                             icon={<TbFilter />}
                             onClick={() => setFilterIsOpen(true)}

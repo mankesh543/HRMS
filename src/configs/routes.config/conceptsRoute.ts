@@ -547,6 +547,15 @@ const conceptsRoute: Routes = [
             pageContainerType: 'contained',
         },
     },
+    {
+        key: 'concepts.account.rolesPermission',
+        path: `${CONCEPTS_PREFIX_PATH}/account/rolesPermission`,
+        component: lazy(() => import('@/views/concepts/accounts/RolesPermissions/RolesPermissions')),
+        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        meta: {
+            pageContainerType: 'gutterless',
+        },
+    },
 
     // Other Concepts Routes ----------------------------------------------
     {
