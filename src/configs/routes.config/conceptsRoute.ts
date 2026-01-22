@@ -450,6 +450,35 @@ const conceptsRoute: Routes = [
         },
     },
 
+    // Task Routes ----------------------------------------------
+    {
+        key: 'concepts.tasks.taskList',
+        path: `${CONCEPTS_PREFIX_PATH}/tasks`,
+        component: lazy(() => import('@/views/concepts/tasks/TaskList')),
+        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'concepts.tasks.taskCreate',
+        path: `${CONCEPTS_PREFIX_PATH}/tasks/create`,
+        component: lazy(() => import('@/views/concepts/tasks/TaskFormPage')),
+        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+    {
+        key: 'concepts.tasks.taskEdit',
+        path: `${CONCEPTS_PREFIX_PATH}/tasks/edit/:id`,
+        component: lazy(() => import('@/views/concepts/tasks/TaskFormPage')),
+        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
+
     // User Routes ---------------------------------------------------------
     /* ================= USERS LIST ================= */
 

@@ -12,6 +12,7 @@ import { HiOutlineMailOpen } from 'react-icons/hi'
 import {
     apiGetNotificationList,
     apiGetNotificationCount,
+    apiMarkAllNotificationsAsRead,
 } from '@/services/CommonService'
 import isLastChild from '@/utils/isLastChild'
 import useResponsive from '@/utils/hooks/useResponsive'
@@ -47,12 +48,17 @@ const _Notification = ({ className }: { className?: string }) => {
     const navigate = useNavigate()
 
     const getNotificationCount = async () => {
-        const resp = await apiGetNotificationCount()
-        if (resp.count > 0) {
-            setNoResult(false)
-            setUnreadNotification(true)
-        } else {
-            setNoResult(true)
+        try {
+            const resp: any = await apiGetNotificationCount()
+            const count = resp.data?.count ?? resp.count ?? 0
+            if (count > 0) {
+                setNoResult(false)
+                setUnreadNotification(true)
+            } else {
+                setNoResult(true)
+            }
+        } catch (e) {
+            console.error('Failed to get notification count', e)
         }
     }
 
@@ -63,21 +69,39 @@ const _Notification = ({ className }: { className?: string }) => {
     const onNotificationOpen = async () => {
         if (notificationList.length === 0) {
             setLoading(true)
-            const resp = await apiGetNotificationList()
-            setLoading(false)
-            setNotificationList(resp)
+            try {
+                const resp: any = await apiGetNotificationList()
+                setLoading(false)
+                const data = Array.isArray(resp.data) ? resp.data : (Array.isArray(resp) ? resp : [])
+
+                const mappedList = data.map((item: any) => ({
+                    id: item.id,
+                    target: item.title,
+                    description: item.description,
+                    date: new Date(item.createdAt).toLocaleString(),
+                    readed: item.isRead,
+                    type: item.type === 'SUCCESS' ? 1 : 0, // Simplified type mapping
+                }))
+
+                setNotificationList(mappedList)
+            } catch (e) {
+                setLoading(false)
+                console.error('Failed to get notification list', e)
+            }
         }
     }
 
-    const onMarkAllAsRead = () => {
-        const list = notificationList.map((item: NotificationList) => {
-            if (!item.readed) {
-                item.readed = true
-            }
-            return item
-        })
-        setNotificationList(list)
-        setUnreadNotification(false)
+    const onMarkAllAsRead = async () => {
+        try {
+            await apiMarkAllNotificationsAsRead()
+            const list = notificationList.map((item: NotificationList) => {
+                return { ...item, readed: true }
+            })
+            setNotificationList(list)
+            setUnreadNotification(false)
+        } catch (e) {
+            console.error('Failed to mark all as read', e)
+        }
     }
 
     const onMarkAsRead = (id: string) => {
@@ -156,11 +180,10 @@ const _Notification = ({ className }: { className?: string }) => {
                                 </div>
                                 <Badge
                                     className="absolute top-4 ltr:right-4 rtl:left-4 mt-1.5"
-                                    innerClass={`${
-                                        item.readed
+                                    innerClass={`${item.readed
                                             ? 'bg-gray-300 dark:bg-gray-600'
                                             : 'bg-primary'
-                                    } `}
+                                        } `}
                                 />
                             </div>
                             {!isLastChild(notificationList, index) ? (

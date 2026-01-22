@@ -78,6 +78,12 @@ const endpointConfig = {
 
     // Task endpoints
     projectsTasks: '/projects/tasks',
+    tasks: '/tasks',
+
+    // Notification endpoints
+    notifications: '/notifications',
+    unreadCount: '/notifications/unread-count',
+    markAllNotificationsRead: '/notifications/mark-all-read',
 }
 
 export default endpointConfig

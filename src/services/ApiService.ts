@@ -3,7 +3,7 @@ import type { AxiosRequestConfig } from 'axios'
 import { getAuthToken } from '@/store/authStore'
 
 const ApiService = {
-    fetchDataWithAxios<Response = unknown, Request = Record<string, unknown>>(
+    fetchDataWithAxios<Response = unknown, Request = any>(
         config: AxiosRequestConfig<Request>,
     ): Promise<Response> {
         return new Promise<Response>((resolve, reject) => {

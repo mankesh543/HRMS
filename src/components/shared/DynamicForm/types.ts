@@ -28,6 +28,7 @@ export interface FormFieldConfig {
     colSpan?: 1 | 2
     disabled?: boolean
     rows?: number
+    hidden?: (values: any) => boolean
 }
 
 export interface DynamicCreateFormProps {

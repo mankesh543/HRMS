@@ -1,13 +1,28 @@
-import { notificationListData, searchQueryPoolData } from '@/mock/data/commonData'
+import ApiService from './ApiService'
+import endpointConfig from '@/configs/endpoint.config'
+import { searchQueryPoolData } from '@/mock/data/commonData'
 
 export async function apiGetNotificationCount() {
-    return {
-        count: notificationListData.filter((n) => !n.readed).length,
-    }
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.unreadCount,
+        method: 'get'
+    })
+    return response.data || response
 }
 
 export async function apiGetNotificationList() {
-    return notificationListData
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.notifications,
+        method: 'get'
+    })
+    return response.data || response
+}
+
+export async function apiMarkAllNotificationsAsRead() {
+    await ApiService.fetchDataWithAxios({
+        url: endpointConfig.markAllNotificationsRead,
+        method: 'patch'
+    })
 }
 
 export async function apiGetSearchResult<T>(params: { query: string }) {

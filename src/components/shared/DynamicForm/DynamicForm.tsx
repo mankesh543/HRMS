@@ -29,6 +29,7 @@ const DynamicForm = ({
         control,
         setValue,
         getValues,
+        watch,
         formState: { errors },
     } = useForm({
         defaultValues,
@@ -36,6 +37,8 @@ const DynamicForm = ({
             ? zodResolver(validationSchema as any)
             : undefined,
     })
+
+    const formValues = watch()
 
     useEffect(() => {
         if (defaultValues && Object.keys(defaultValues).length > 0) {
@@ -48,6 +51,9 @@ const DynamicForm = ({
         <Form onSubmit={handleSubmit(onSubmit, (e) => console.log('Form Validation Errors:', e))}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {config.map((field) => {
+                    if (field.hidden && typeof field.hidden === 'function' && field.hidden(formValues)) {
+                        return null
+                    }
                     const colSpanClass =
                         field.colSpan === 2 ? 'md:col-span-2' : 'md:col-span-1'
 

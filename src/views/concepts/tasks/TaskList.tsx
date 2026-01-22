@@ -1,0 +1,130 @@
+import { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
+import ColumnSelector from '@/components/shared/ColumnSelector'
+import { taskColumns } from './column'
+import type { TaskRow } from './column'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import {
+    apiGetTasks,
+    apiDeleteTask,
+} from '@/services/TaskService'
+import endpointConfig from '@/configs/endpoint.config'
+import { toast, Notification } from '@/components/ui'
+import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+
+const TaskList = () => {
+    const navigate = useNavigate()
+    const swrKey = endpointConfig.tasks
+
+    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+
+    const allColumns = useMemo(
+        () =>
+            taskColumns({
+                onEdit: (row: TaskRow) => {
+                    navigate(`${CONCEPTS_PREFIX_PATH}/tasks/edit/${row.id}`, {
+                        state: { rowData: row }
+                    })
+                },
+                onView: (row: TaskRow) => {
+                    navigate(`${CONCEPTS_PREFIX_PATH}/tasks/edit/${row.id}?view=true`, {
+                        state: { rowData: row }
+                    })
+                },
+                onCopy: (row: TaskRow) =>
+                    navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`, {
+                        state: { copyFrom: row }
+                    }),
+            }),
+        [navigate],
+    )
+
+    const [visibleColumns, setVisibleColumns] = useState<string[]>(() =>
+        allColumns
+            .map((col) => col.id || (col as any).accessorKey)
+            .filter(Boolean),
+    )
+
+    const filteredColumns = useMemo(
+        () =>
+            allColumns.filter((col) => {
+                const id = col.id || (col as any).accessorKey
+                return !id || visibleColumns.includes(id)
+            }),
+        [allColumns, visibleColumns],
+    )
+
+    const handleDelete = async (items: any[]) => {
+        try {
+            for (const item of items) {
+                await apiDeleteTask(item.id)
+            }
+            toast.push(
+                <Notification title="Success" type="success">
+                    {items.length} records deleted successfully
+                </Notification>
+            )
+            triggerRefresh()
+        } catch (error: any) {
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error?.response?.data?.message || 'Failed to delete records'}
+                </Notification>
+            )
+        }
+    }
+
+    const handleFilterChange = (filters: Record<string, any>) => {
+        setFilterData(filters)
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
+    const handleReset = () => {
+        setFilterData({})
+        setTableData({ ...tableData, pageIndex: 1 })
+    }
+
+    return (
+        <ReusableTable
+            title="Tasks"
+            columns={filteredColumns}
+            filterColumns={allColumns}
+            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`)}
+            fetchData={apiGetTasks}
+            swrKey={swrKey}
+            onDelete={handleDelete}
+            sideFilter={(onClose: any, defaultValues: any) => (
+                <ReusableVerticalFilter
+                    entityKey="task"
+                    defaultValues={defaultValues}
+                    mainFields={[
+                        { id: 'taskStatus', label: 'Status', isMulti: true },
+                    ]}
+                    otherFields={[
+                        { id: 'priority', label: 'Priority', isMulti: true },
+                        { id: 'taskNo', label: 'Task No.' },
+                        { id: 'taskTitle', label: 'Title' },
+                        { id: 'projectId', label: 'Project' },
+                        { id: 'assignedTo', label: 'Assignee' },
+                        { id: 'targetGroupId', label: 'Group' },
+                        { id: 'deadline', label: 'Deadline' },
+                    ]}
+                    onFilterChange={handleFilterChange}
+                    onReset={handleReset}
+                    onClose={onClose}
+                />
+            )}
+            actionTools={
+                <ColumnSelector
+                    columns={allColumns}
+                    visibleColumns={visibleColumns}
+                    onColumnChange={setVisibleColumns}
+                />
+            }
+        />
+    )
+}
+
+export default TaskList

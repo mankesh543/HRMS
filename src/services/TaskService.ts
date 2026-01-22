@@ -1,0 +1,119 @@
+import ApiService from './ApiService'
+import endpointConfig from '@/configs/endpoint.config'
+
+export type TaskStatus = 'PENDING' | 'SUCCESS' | 'WORKING' | 'REVIEW' | 'HOLD'
+
+export type Task = {
+    id: string
+    taskNo: string
+    taskTitle: string
+    priority?: string
+    taskStatus: TaskStatus
+    additionalNote?: string
+    deadline?: string
+    attachment?: string
+    projectId?: string
+    project?: {
+        projectName: string
+    }
+    assignedTo?: string
+    assignee?: {
+        firstName: string
+        lastName: string
+    }
+    targetGroupId?: string
+    targetGroup?: {
+        groupName: string
+    }
+    createdAt: string
+}
+
+export type CreateTaskPayload = {
+    taskTitle: string
+    priority?: string
+    taskStatus?: TaskStatus
+    additionalNote?: string
+    deadline?: string
+    projectId?: string
+    assignedTo?: string
+    targetGroupId?: string
+}
+
+export type UpdateTaskPayload = Partial<CreateTaskPayload> & {
+    workingBy?: string
+    remarkChat?: string
+}
+
+export type TaskListResponse = {
+    data: Task[]
+    meta: {
+        total: number
+        page: number
+        limit: number
+        totalPages: number
+    }
+}
+
+export const apiGetTasks = async (params?: any): Promise<TaskListResponse> => {
+    const mappedParams: any = { ...params }
+
+    if ('pageIndex' in mappedParams) {
+        if (mappedParams.pageIndex) mappedParams.page = mappedParams.pageIndex
+        delete mappedParams.pageIndex
+    }
+    if ('pageSize' in mappedParams) {
+        if (mappedParams.pageSize) mappedParams.limit = mappedParams.pageSize
+        delete mappedParams.pageSize
+    }
+    if ('query' in mappedParams) {
+        if (mappedParams.query) mappedParams.search = mappedParams.query
+        delete mappedParams.query
+    }
+    if ('sort' in mappedParams) {
+        if (mappedParams.sort && mappedParams.sort.key) {
+            mappedParams.sortBy = mappedParams.sort.key
+            mappedParams.sortOrder = mappedParams.sort.order
+        }
+        delete mappedParams.sort
+    }
+
+    const response = await ApiService.fetchDataWithAxios<TaskListResponse>({
+        url: endpointConfig.tasks,
+        method: 'get',
+        params: mappedParams,
+    })
+    return response
+}
+
+export const apiGetTaskById = async (id: string): Promise<Task> => {
+    const response = await ApiService.fetchDataWithAxios<Task>({
+        url: `${endpointConfig.tasks}/${id}`,
+        method: 'get',
+    })
+    return response
+}
+
+export const apiCreateTask = async (data: CreateTaskPayload | FormData): Promise<Task> => {
+    const response = await ApiService.fetchDataWithAxios<Task>({
+        url: endpointConfig.tasks,
+        method: 'post',
+        data,
+    })
+    return response
+}
+
+export const apiUpdateTask = async (id: string, data: UpdateTaskPayload | FormData): Promise<Task> => {
+    const response = await ApiService.fetchDataWithAxios<Task>({
+        url: `${endpointConfig.tasks}/${id}`,
+        method: 'patch',
+        data,
+    })
+    return response
+}
+
+export const apiDeleteTask = async (id: string): Promise<void> => {
+    await ApiService.fetchDataWithAxios<void>({
+        url: `${endpointConfig.tasks}/${id}`,
+        method: 'delete',
+    })
+}

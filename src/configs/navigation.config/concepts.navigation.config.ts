@@ -129,6 +129,24 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
 
+            // Tasks Module ----------------------------------------------
+            {
+                key: 'concepts.tasks',
+                path: `${CONCEPTS_PREFIX_PATH}/tasks`,
+                title: 'Tasks',
+                translateKey: 'nav.tasks',
+                icon: '',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                meta: {
+                    description: {
+                        translateKey: 'nav.tasksDesc',
+                        label: 'Manage all tasks',
+                    },
+                },
+                subMenu: [],
+            },
+
             // User Module ---------------------------------------------------------
             {
                 key: 'concepts.users',

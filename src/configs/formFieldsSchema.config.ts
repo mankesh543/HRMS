@@ -10,48 +10,48 @@ import countryList from "react-select-country-list";
 
 
 export const clientGroupFormConfig = {
-  title: "Create Client Group",
-  submitLabel: "Create Client Group",
-  fields: [
-    { name: "groupName", label: "Group Name", type: "text", colSpan: 1 },
-    { name: "groupCode", label: "Group Code", type: "text", colSpan: 1 },
+    title: "Create Client Group",
+    submitLabel: "Create Client Group",
+    fields: [
+        { name: "groupName", label: "Group Name", type: "text", colSpan: 1 },
+        { name: "groupCode", label: "Group Code", type: "text", colSpan: 1 },
 
-    {
-      name: "country",
-      label: "Country",
-      type: "select",
-      colSpan: 1,
-      options: countryList().getData(), 
-      // 👆 [{ label: 'India', value: 'IN' }, ...]
-    },
+        {
+            name: "country",
+            label: "Country",
+            type: "select",
+            colSpan: 1,
+            options: countryList().getData(),
+            // 👆 [{ label: 'India', value: 'IN' }, ...]
+        },
 
-    {
-      name: "status",
-      label: "Status",
-      type: "select",
-      colSpan: 1,
-      options: [
-        { label: "Active", value: "ACTIVE" },
-        { label: "Inactive", value: "INACTIVE" },
-      ],
-    },
+        {
+            name: "status",
+            label: "Status",
+            type: "select",
+            colSpan: 1,
+            options: [
+                { label: "Active", value: "ACTIVE" },
+                { label: "Inactive", value: "INACTIVE" },
+            ],
+        },
 
-    {
-      name: "remark",
-      label: "Remark",
-      type: "textarea",
-      colSpan: 2,
-      rows: 4,
-    },
-  ] as FormFieldConfig[],
+        {
+            name: "remark",
+            label: "Remark",
+            type: "textarea",
+            colSpan: 2,
+            rows: 4,
+        },
+    ] as FormFieldConfig[],
 
-  validationSchema: z.object({
-    groupName: z.string().min(1, "Group Name is required"),
-    groupCode: z.string().min(1, "Group Code is required"),
-    country: z.string().length(2, "Country is required"), // ISO code
-    status: z.string().optional(),
-    remark: z.string().optional(),
-  }),
+    validationSchema: z.object({
+        groupName: z.string().min(1, "Group Name is required"),
+        groupCode: z.string().min(1, "Group Code is required"),
+        country: z.string().length(2, "Country is required"), // ISO code
+        status: z.string().optional(),
+        remark: z.string().optional(),
+    }),
 };
 
 
@@ -484,16 +484,35 @@ export const groupFormConfig = {
 ====================================================== */
 
 export const taskFormConfig = {
-    title: 'Create Task',
+    title: 'Task Details',
     submitLabel: 'Create Task',
     fields: [
+        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 1 },
         {
-            name: 'assignedTo',
-            label: 'Assigned To',
+            name: 'assignmentType',
+            label: 'Assignment Type',
             type: 'select',
             colSpan: 1,
+            options: [
+                { label: 'Individual', value: 'INDIVIDUAL' },
+                { label: 'Group', value: 'GROUP' },
+            ],
         },
-        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 1 },
+        {
+            name: 'assignedTo',
+            label: 'Assignee',
+            type: 'select',
+            colSpan: 1,
+            hidden: (values: any) => values.assignmentType === 'GROUP',
+        },
+        {
+            name: 'targetGroupId',
+            label: 'Target Group',
+            type: 'select',
+            colSpan: 1,
+            hidden: (values: any) => values.assignmentType === 'INDIVIDUAL',
+        },
+        { name: 'projectId', label: 'Project', type: 'select', colSpan: 1 },
         { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1 },
         {
             name: 'priority',
@@ -504,24 +523,41 @@ export const taskFormConfig = {
                 { label: 'Low', value: 'LOW' },
                 { label: 'Medium', value: 'MEDIUM' },
                 { label: 'High', value: 'HIGH' },
+                { label: 'Critical', value: 'CRITICAL' },
             ],
         },
-        { name: 'project', label: 'Project', type: 'select', colSpan: 1 },
+        {
+            name: 'taskStatus',
+            label: 'Status',
+            type: 'select',
+            colSpan: 1,
+            options: [
+                { label: 'Pending', value: 'PENDING' },
+                { label: 'Working', value: 'WORKING' },
+                { label: 'Review', value: 'REVIEW' },
+                { label: 'Success', value: 'SUCCESS' },
+                { label: 'Hold', value: 'HOLD' },
+            ],
+        },
         {
             name: 'attachment',
             label: 'Attachment',
             type: 'file-paste',
             colSpan: 2,
         },
-        { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2 },
+        { name: 'additionalNote', label: 'Additional Note', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
-        taskNo: z.string().min(1),
-        assignedTo: z.string().min(1),
-        taskTitle: z.string().min(1),
-        priority: z.string(),
-        project: z.string().min(1),
-        remark: z.string().optional(),
+        taskTitle: z.string().min(1, 'Task Title is required'),
+        assignmentType: z.string().min(1, 'Assignment Type is required'),
+        assignedTo: z.string().optional(),
+        targetGroupId: z.string().optional(),
+        projectId: z.string().optional(),
+        priority: z.string().optional(),
+        taskStatus: z.string().optional(),
+        deadline: z.any().optional(),
+        additionalNote: z.string().optional(),
+        attachment: z.any().optional(),
     }),
 }
 
