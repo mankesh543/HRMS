@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import DataTable from '@/components/shared/DataTable'
 import cloneDeep from 'lodash/cloneDeep'
 import useReusableTable from '../hooks/useReusableTable'
@@ -72,26 +73,35 @@ const ReusableTableTable = ({
         }
     }
 
-    const finalColumns = [
-        {
-            header: '#',
-            id: 'row_index',
-            size: 50,
-            minSize: 50,
-            maxSize: 50,
-            cell: (props: any) => {
-                const { pageIndex, pageSize } = tableData
-                return (
-                    <span className="font-medium px-1 inline-flex items-center">
-                        {((pageIndex as number) - 1) * (pageSize as number) +
-                            props.row.index +
-                            1}
-                    </span>
-                )
-            },
-        },
-        ...columns.filter((col) => col.header !== '#'),
-    ]
+    const finalColumns = useMemo(() => {
+        const hashColumn = columns.find(col => col.header === '#' || col.id === 'row_index')
+        const otherColumns = columns.filter(col => col.header !== '#' && col.id !== 'row_index')
+
+        if (hashColumn) {
+            return [
+                {
+                    header: '#',
+                    id: 'row_index',
+                    size: 50,
+                    minSize: 50,
+                    maxSize: 50,
+                    cell: (props: any) => {
+                        const { pageIndex, pageSize } = tableData
+                        return (
+                            <span className="font-medium px-1 inline-flex items-center">
+                                {((pageIndex as number) - 1) * (pageSize as number) +
+                                    props.row.index +
+                                    1}
+                            </span>
+                        )
+                    },
+                },
+                ...otherColumns,
+            ]
+        }
+
+        return otherColumns
+    }, [columns, tableData])
 
     return (
         <DataTable

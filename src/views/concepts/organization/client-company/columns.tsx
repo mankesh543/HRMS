@@ -78,7 +78,7 @@ export const clientCompanyColumns = (
         },
         {
             header: '#',
-            // accessorKey: '#',
+            id: 'row_index',
         },
         {
             header: 'Company No.',

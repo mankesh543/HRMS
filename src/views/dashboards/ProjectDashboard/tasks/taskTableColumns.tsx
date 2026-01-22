@@ -78,61 +78,76 @@ export const taskColumns = (
         },
         {
             header: '#',
+            id: 'row_index',
         },
         {
             header: 'Task No.',
+            id: 'taskNo',
             accessorKey: 'taskNo',
         },
         {
             header: 'Task Title',
+            id: 'taskTitle',
             accessorKey: 'taskTitle',
         },
         {
             header: 'Assigned To',
+            id: 'assignedTo',
             accessorKey: 'assignedTo',
         },
         {
             header: 'Priority',
+            id: 'priority',
             accessorKey: 'priority',
         },
         {
             header: 'Attachment',
+            id: 'attachment',
             accessorKey: 'attachment',
         },
         {
             header: 'Project',
+            id: 'project',
             accessorKey: 'project',
         },
         {
             header: 'Task Status',
+            id: 'taskStatus',
             accessorKey: 'taskStatus',
         },
         {
             header: 'Created By',
+            id: 'createdBy',
             accessorKey: 'createdBy',
         },
         {
             header: 'Last Update Time',
+            id: 'lastUpdateTime',
             accessorKey: 'lastUpdateTime',
         },
         {
             header: 'Reminder Time',
+            id: 'reminderTime',
             accessorKey: 'reminderTime',
         },
         {
             header: 'Reviewed Time',
+            id: 'reviewedTime',
             accessorKey: 'reviewedTime',
         },
         {
             header: 'Complete Time',
+            id: 'completeTime',
             accessorKey: 'completeTime',
         },
         {
             header: 'Deleted Time',
+            id: 'deletedTime',
             accessorKey: 'deletedTime',
         },
         {
             header: 'Remark',
+            id: 'remarkChat',
             accessorKey: 'remarkChat',
         },
     ]

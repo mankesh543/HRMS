@@ -78,7 +78,7 @@ export const clientLocationColumns = (
         },
         {
             header: '#',
-            // accessorKey: '#',
+            id: 'row_index',
         },
         {
             header: 'Location No.',

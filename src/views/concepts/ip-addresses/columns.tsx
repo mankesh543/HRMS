@@ -80,8 +80,7 @@ export const ipAddressesColumns = (
         },
         {
             header: '#',
-            id: 'rowNumber',
-            cell: ({ row }) => row.index + 1
+            id: 'row_index',
         },
         {
             header: 'IP Address No.',

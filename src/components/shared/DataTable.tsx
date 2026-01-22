@@ -357,7 +357,6 @@ function DataTable<T>(props: DataTableProps<T>) {
             cancelAnimationFrame(frameId)
         }
     }, [stickyHeader, data])
-
     const renderColGroup = () => {
         const visibleHeaders = table
             .getFlatHeaders()
@@ -373,7 +372,6 @@ function DataTable<T>(props: DataTableProps<T>) {
                         }}
                     />
                 ))}
-                <col style={{ width: 'auto' }} />
             </colgroup>
         )
     }
@@ -384,14 +382,16 @@ function DataTable<T>(props: DataTableProps<T>) {
                 <Tr key={headerGroup.id}>
                     {headerGroup.headers
                         .filter((header) => header.column.getIsVisible())
-                        .map((header) => {
+                        .map((header, headerIndex, allHeaders) => {
+                            const isLastColumn = headerIndex === allHeaders.length - 1
                             return (
                                 <Th
                                     key={header.id}
                                     colSpan={header.colSpan}
                                     className={classNames(
                                         "whitespace-nowrap p-0 border-b border-gray-300 dark:border-gray-700 font-bold text-xs uppercase tracking-wider bg-primary-subtle dark:bg-primary/20",
-                                        header.column.getIsFirstColumn() && "rounded-tl-lg"
+                                        header.column.getIsFirstColumn() && "rounded-tl-lg",
+                                        isLastColumn && "rounded-tr-lg"
                                     )}
                                 >
                                     {header.isPlaceholder ? null : (
@@ -436,7 +436,6 @@ function DataTable<T>(props: DataTableProps<T>) {
                                 </Th>
                             )
                         })}
-                    <Th className="bg-primary-subtle dark:bg-primary/20 border-b border-gray-300 dark:border-gray-700 rounded-tr-lg" />
                 </Tr>
             ))}
         </THead>
@@ -497,7 +496,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                     .getFlatHeaders()
                                                     .filter((h) =>
                                                         h.column.getIsVisible(),
-                                                    ).length + 1
+                                                    ).length
                                             }
                                         >
                                             <div className="flex flex-col items-center gap-4 py-10">
@@ -524,14 +523,16 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                 <Tr key={row.id}>
                                                     {row
                                                         .getVisibleCells()
-                                                        .map((cell, cellIndex) => {
+                                                        .map((cell, cellIndex, allCells) => {
+                                                            const isLastCell = cellIndex === allCells.length - 1
                                                             return (
                                                                 <Td
                                                                     key={cell.id}
                                                                     className={classNames(
                                                                         'p-0 align-middle',
                                                                         !isLastRow && 'border-b border-gray-300 dark:border-gray-700',
-                                                                        isLastRow && cellIndex === 0 && 'rounded-bl-lg'
+                                                                        isLastRow && cellIndex === 0 && 'rounded-bl-lg',
+                                                                        isLastRow && isLastCell && 'rounded-br-lg'
                                                                     )}
                                                                 >
                                                                     <div
@@ -566,13 +567,6 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                 </Td>
                                                             )
                                                         })}
-                                                    <Td
-                                                        className={classNames(
-                                                            'p-0 align-middle',
-                                                            !isLastRow && 'border-b border-gray-300 dark:border-gray-700',
-                                                            isLastRow && 'rounded-br-lg'
-                                                        )}
-                                                    />
                                                 </Tr>
                                             )
                                         })

@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router'
-import { CSVLink } from 'react-csv'
 import Papa, { ParseResult } from 'papaparse'
 import { ReactNode, useRef, ChangeEvent, useState, useMemo } from 'react'
 import { IoMdAdd } from 'react-icons/io'
 import Button from '@/components/ui/Button'
 import Select from '@/components/ui/Select'
+import { toast, Notification } from '@/components/ui'
 import cloneDeep from 'lodash/cloneDeep'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
 import Dropdown from '@/components/ui/Dropdown'
@@ -36,7 +36,7 @@ const ReusableTableActionTools = ({
     sideFilter?: (onClose: () => void) => ReactNode,
 }) => {
     const navigate = useNavigate()
-    const { entityList, tableData, setTableData, mutate } = useReusableTable(fetchData, swrKey || 'default-table')
+    const { entityList, tableData, setTableData, mutate, filterData } = useReusableTable(fetchData, swrKey || 'default-table')
 
     const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.csv`
 
@@ -44,34 +44,81 @@ const ReusableTableActionTools = ({
         return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj)
     }
 
-    const cleanData = useMemo(() => {
-        if (!entityList || !columns) return []
-
-        return entityList.map((row: any, index: number) => {
-            const newRow: any = {}
-
-            // Add Row Number (#)
-            const { pageIndex, pageSize } = tableData
-            newRow['#'] = ((pageIndex as number) - 1) * (pageSize as number) + index + 1
-
-            columns.forEach((col: any) => {
-                const header = col.header
-                if (typeof header === 'string' && header !== '#' && header !== 'Action') {
-                    const key = col.accessorKey || col.id
-                    if (key) {
-                        const value = getNestedValue(row, key)
-                        newRow[header] = value !== undefined && value !== null ? value : '-'
-                    }
-                }
-            })
-            return newRow
-        })
-    }, [entityList, columns, tableData])
-
     const [drawerIsOpen, setDrawerIsOpen] = useState(false)
     const [filterIsOpen, setFilterIsOpen] = useState(false)
+    const [isDownloading, setIsDownloading] = useState(false)
 
     const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+    const handleDownload = async () => {
+        if (onDownload) {
+            onDownload()
+            return
+        }
+
+        if (!fetchData) return
+
+        setIsDownloading(true)
+        try {
+            // Fetch ALL data by setting a very large limit
+            const response = await fetchData({
+                ...tableData,
+                ...filterData,
+                pageIndex: 1,
+                pageSize: 10000000, // Increased limit to 1 crore (10 million) records
+            })
+
+            const list = Array.isArray(response)
+                ? response
+                : (response?.data?.data || response?.list || response?.data || [])
+
+            if (!list || list.length === 0) {
+                toast.push(
+                    <Notification title="No data to download" type="warning" />
+                )
+                return
+            }
+
+            const dataToExport = list.map((row: any, index: number) => {
+                const newRow: any = {}
+                newRow['#'] = index + 1
+
+                columns?.forEach((col: any) => {
+                    const header = col.header
+                    if (typeof header === 'string' && header !== '#' && header !== 'Action') {
+                        const key = col.accessorKey || col.id
+                        if (key) {
+                            const value = getNestedValue(row, key)
+                            newRow[header] = value !== undefined && value !== null ? value : '-'
+                        }
+                    }
+                })
+                return newRow
+            })
+
+            const csv = Papa.unparse(dataToExport)
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+            const url = URL.createObjectURL(blob)
+            const link = document.createElement('a')
+            link.setAttribute('href', url)
+            link.setAttribute('download', filename)
+            link.style.visibility = 'hidden'
+            document.body.appendChild(link)
+            link.click()
+            document.body.removeChild(link)
+
+            toast.push(
+                <Notification title="Download successful" type="success" />
+            )
+        } catch (error) {
+            console.error('Download error:', error)
+            toast.push(
+                <Notification title="Download failed" type="danger" />
+            )
+        } finally {
+            setIsDownloading(false)
+        }
+    }
 
     const handleUploadClick = () => {
         fileInputRef.current?.click()
@@ -162,24 +209,14 @@ const ReusableTableActionTools = ({
                     Upload
                 </Button>
 
-                {onDownload ? (
-                    <Button
-                        variant="default"
-                        icon={<TbCloudDownload className="text-xl" />}
-                        onClick={onDownload}
-                    >
-                        Download
-                    </Button>
-                ) : (
-                    <CSVLink filename={filename} data={cleanData}>
-                        <Button
-                            variant="default"
-                            icon={<TbCloudDownload className="text-xl" />}
-                        >
-                            Download
-                        </Button>
-                    </CSVLink>
-                )}
+                <Button
+                    variant="default"
+                    icon={<TbCloudDownload className="text-xl" />}
+                    onClick={handleDownload}
+                    loading={isDownloading}
+                >
+                    Download
+                </Button>
 
                 <Button
                     variant="solid"
@@ -219,32 +256,19 @@ const ReusableTableActionTools = ({
                                     Upload
                                 </Button>
 
-                                {onDownload ? (
-                                    <Button
-                                        block
-                                        variant="default"
-                                        icon={<TbCloudDownload className="text-xl" />}
-                                        onClick={onDownload}
-                                        className="justify-start"
-                                    >
-                                        Download
-                                    </Button>
-                                ) : (
-                                    <CSVLink
-                                        filename={filename}
-                                        data={cleanData}
-                                        className="w-full"
-                                    >
-                                        <Button
-                                            block
-                                            variant="default"
-                                            icon={<TbCloudDownload className="text-xl" />}
-                                            className="justify-start"
-                                        >
-                                            Download
-                                        </Button>
-                                    </CSVLink>
-                                )}
+                                <Button
+                                    block
+                                    variant="default"
+                                    icon={<TbCloudDownload className="text-xl" />}
+                                    onClick={() => {
+                                        setDrawerIsOpen(false)
+                                        handleDownload()
+                                    }}
+                                    loading={isDownloading}
+                                    className="justify-start"
+                                >
+                                    Download
+                                </Button>
                             </div>
 
                             {onAddNew && (
