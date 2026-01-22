@@ -135,22 +135,18 @@ const ReusableVerticalFilter = ({
         setFilterValues(newValues)
     }
 
-    const handlePaste = (
-        e: React.ClipboardEvent<HTMLInputElement>,
-        id: string,
-    ) => {
+    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>, id: string) => {
         const pastedData = e.clipboardData.getData('text')
-        const separators = /[\n\t\r:;,]+/
+        const separators = /[\n\t\r:;,\.]+/
         if (separators.test(pastedData)) {
             e.preventDefault()
             const formattedValue = pastedData
                 .split(separators)
                 .map((v) => v.trim())
                 .filter((v) => v.length > 0)
-                .join(', ')
+                .join(',')
 
-            const newValues = { ...filterValues, [id]: formattedValue }
-            setFilterValues(newValues)
+            handleValueChange(id, formattedValue)
         }
     }
 

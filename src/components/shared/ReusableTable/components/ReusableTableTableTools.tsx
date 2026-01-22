@@ -30,7 +30,7 @@ const ReusableTableTableTools = ({
 
     return (
         <div className="flex items-center justify-between gap-2 w-full">
-            <ReusableTableSearch onInputChange={handleInputChange} />
+            <ReusableTableSearch value={tableData.query} onInputChange={handleInputChange} />
             <div className="flex items-center gap-2">
                 <div className="hidden md:flex gap-2">
                     {actionTools}
