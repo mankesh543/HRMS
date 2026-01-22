@@ -299,26 +299,37 @@ function DataTable<T>(props: DataTableProps<T>) {
 
             // Don't auto-expand select or manual action columns excessively
             if (columnId === 'select' || columnId === 'action') {
-                widths[columnId] = col.getSize()
+                widths[columnId] = col.columnDef.size && col.columnDef.size !== 150
+                    ? col.columnDef.size
+                    : (columnId === 'select' ? 50 : 120)
                 return
             }
 
-            const headerLen = String(col.columnDef.header || '').length
+            const headerText = typeof col.columnDef.header === 'string' ? col.columnDef.header : String(columnId)
+            const headerLen = headerText.length
+
+            // Bold uppercase headers take more space (~10px per char)
+            const headerWidth = headerLen * 10
+
             const maxChars = rows.reduce((max, row) => {
                 const val = row.getValue(columnId)
-                const text = (typeof val === 'string' || typeof val === 'number') ? String(val) : ''
+                let text = (typeof val === 'string' || typeof val === 'number') ? String(val) : ''
+                if (text.length > 15 && !isNaN(Date.parse(text))) {
+                    text = 'DD/MM/YYYY'
+                }
                 return Math.max(max, text.length)
-            }, headerLen)
+            }, 0)
 
-            // Professional balanced width: ~9.5px per char + 32px buffer
+            const bodyWidth = maxChars * 8.5
+
+            // Buffer and sorter space
             const paddingBuffer = 32
             const sorterSpace = col.getCanSort() ? 28 : 0
-            const contentWidth = maxChars * 9.5 + paddingBuffer + sorterSpace
+            const contentWidth = Math.max(headerWidth, bodyWidth) + paddingBuffer + sorterSpace
 
-            // Use provided size if explicitly set, otherwise use calculated content width
             widths[columnId] = col.columnDef.size && col.columnDef.size !== 150
                 ? col.columnDef.size
-                : Math.max(columnId === '#' || columnId === 'id' || columnId === 'row_index' ? 70 : 50, contentWidth)
+                : Math.max(columnId === '#' || columnId === 'id' || columnId === 'row_index' ? 50 : 100, contentWidth)
         })
         return widths
     }, [table.getState().columnVisibility, data])
@@ -454,8 +465,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                             className="table-fixed border-0 w-full"
                             overflow={false}
                             style={{
-                                width: calculateTableWidth() > 0 ? calculateTableWidth() : '100%',
-                                minWidth: '100%',
+                                width: calculateTableWidth() > 0 ? `max(100%, ${calculateTableWidth()}px)` : '100%',
                             }}
                         >
                             {renderColGroup()}
@@ -472,8 +482,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                         className="table-fixed border-0 w-full"
                         overflow={false}
                         style={{
-                            width: calculateTableWidth() > 0 ? calculateTableWidth() : '100%',
-                            minWidth: '100%',
+                            width: calculateTableWidth() > 0 ? `max(100%, ${calculateTableWidth()}px)` : '100%',
                         }}
                     >
                         {renderColGroup()}
@@ -540,11 +549,11 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                             (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') ? 'px-2' : 'px-4',
                                                                             "flex items-center gap-1 min-h-[48px] box-border font-medium text-[#666666] dark:text-gray-400 antialiased w-full",
                                                                             (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') ? 'justify-center' : 'justify-start',
-                                                                            cell.column.id !== 'select' && cell.column.id !== '#' && cell.column.id !== 'row_index' && cell.column.id !== 'id' && "overflow-hidden"
+                                                                            cell.column.id !== 'select' && cell.column.id !== '#' && cell.column.id !== 'row_index' && cell.column.id !== 'id' && cell.column.id !== 'action' && "overflow-hidden"
                                                                         )}
                                                                         title={cell.column.id !== 'select' ? String(cell.getValue() || '') : undefined}
                                                                     >
-                                                                        <div className={classNames("flex items-center gap-1 w-full", cell.column.id !== 'select' && cell.column.id !== '#' && cell.column.id !== 'row_index' && cell.column.id !== 'id' && "overflow-hidden", (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') && 'justify-center')}>
+                                                                        <div className={classNames("flex items-center gap-1 w-full", cell.column.id !== 'select' && cell.column.id !== '#' && cell.column.id !== 'row_index' && cell.column.id !== 'id' && cell.column.id !== 'action' && "overflow-hidden", (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') && 'justify-center')}>
                                                                             {cell.column.id === 'select' ? (
                                                                                 <div className="flex items-center justify-center w-full">
                                                                                     {flexRender(
@@ -553,14 +562,14 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                                     )}
                                                                                 </div>
                                                                             ) : (
-                                                                                <span className="whitespace-nowrap">
+                                                                                <div className="whitespace-nowrap flex items-center">
                                                                                     {flexRender(
                                                                                         cell.column
                                                                                             .columnDef
                                                                                             .cell,
                                                                                         cell.getContext(),
                                                                                     )}
-                                                                                </span>
+                                                                                </div>
                                                                             )}
                                                                         </div>
                                                                     </div>
