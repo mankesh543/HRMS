@@ -15,6 +15,7 @@ import { apiGetClientLocations } from '@/services/ClientLocationService'
 import { apiGetSubLocations } from '@/services/SubLocationService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -166,7 +167,7 @@ const UserFormPage = () => {
                     sublocation: data.subLocationId,
                     status: data.status,
                     loginMethod: data.loginMethod,
-                    note: data.remark,
+                    note: data.remark || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch team', error)
@@ -207,7 +208,7 @@ const UserFormPage = () => {
                 sublocation: copyFrom.subLocationId,
                 status: copyFrom.status,
                 loginMethod: copyFrom.loginMethod,
-                note: copyFrom.remark,
+                note: copyFrom.remark || '',
             })
         }
         loadCopyData()
@@ -245,6 +246,9 @@ const UserFormPage = () => {
                     </Notification>
                 )
             }
+            // Trigger table refresh
+            useReusableTableStore.getState().triggerRefresh()
+
             navigate(`${CONCEPTS_PREFIX_PATH}/users`)
         } catch (error: any) {
             console.error('Submit failed', error)

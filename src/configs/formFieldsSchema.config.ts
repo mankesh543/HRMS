@@ -264,6 +264,7 @@ export const projectFormConfig = {
         status: z.string().min(1, 'Status is required'),
         priority: z.string().min(1, 'Priority is required'),
         deadline: z.string().optional(),
+        note: z.string().optional(),
     }),
 }
 
@@ -348,6 +349,7 @@ export const userFormConfig = {
         sublocation: z.string().min(1),
         loginMethod: z.string().min(1),
         status: z.string(),
+        note: z.string().optional(),
     }),
 }
 
@@ -408,6 +410,7 @@ export const ipAddressFormConfig = {
         location: z.string().min(1, 'Location is required'),
         sublocation: z.string().min(1),
         status: z.string(),
+        note: z.string().optional(),
     }),
 }
 
@@ -518,6 +521,7 @@ export const taskFormConfig = {
         taskTitle: z.string().min(1),
         priority: z.string(),
         project: z.string().min(1),
+        remark: z.string().optional(),
     }),
 }
 

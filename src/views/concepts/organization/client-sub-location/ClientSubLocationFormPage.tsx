@@ -14,6 +14,7 @@ import { apiGetClientCompanies } from '@/services/ClientCompanyService'
 import { apiGetClientLocations, apiGetActiveClientLocations } from '@/services/ClientLocationService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -131,7 +132,7 @@ const ClientSubLocationFormPage = () => {
                     location: data.locationId,
                     address: data.address,
                     status: data.status,
-                    note: data.remark,
+                    note: data.remark || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch sub location', error)
@@ -170,7 +171,7 @@ const ClientSubLocationFormPage = () => {
                 location: copyFrom.locationId,
                 address: copyFrom.address,
                 status: copyFrom.status,
-                note: copyFrom.remark,
+                note: copyFrom.remark || '',
             })
         }
         loadCopyOptions()
@@ -204,6 +205,9 @@ const ClientSubLocationFormPage = () => {
                     </Notification>
                 )
             }
+            // Trigger table refresh
+            useReusableTableStore.getState().triggerRefresh()
+
             navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`)
         } catch (error: any) {
             console.error('Submit failed', error)

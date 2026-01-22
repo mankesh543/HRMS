@@ -16,6 +16,7 @@ import { apiGetSubLocations, apiGetActiveSubLocations } from '@/services/SubLoca
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import { revalidateTable } from '@/utils/revalidate'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import endpointConfig from '@/configs/endpoint.config'
 
 type FormMode = 'create' | 'view' | 'edit'
@@ -168,7 +169,7 @@ const ProjectFormPage = () => {
                     deadline: data.deadline ? new Date(data.deadline) : undefined,
                     priority: data.priority,
                     status: data.status,
-                    note: data.remark,
+                    note: data.remark || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch project', error)
@@ -209,7 +210,7 @@ const ProjectFormPage = () => {
                 deadline: copyFrom.deadline ? new Date(copyFrom.deadline) : undefined,
                 priority: copyFrom.priority,
                 status: copyFrom.status,
-                note: copyFrom.remark,
+                note: copyFrom.remark || '',
             })
         }
         loadCopyOptions()
@@ -242,7 +243,10 @@ const ProjectFormPage = () => {
                     </Notification>
                 )
             }
+            // Trigger table refresh
+            useReusableTableStore.getState().triggerRefresh()
             revalidateTable(endpointConfig.projects)
+
             navigate(`${CONCEPTS_PREFIX_PATH}/projects`)
         } catch (error: any) {
             console.error('Submit failed', error)

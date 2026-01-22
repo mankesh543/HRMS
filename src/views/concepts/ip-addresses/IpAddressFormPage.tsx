@@ -15,6 +15,7 @@ import { apiGetClientLocations } from '@/services/ClientLocationService'
 import { apiGetSubLocations } from '@/services/SubLocationService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -163,7 +164,7 @@ const IpAddressFormPage = () => {
                     location: data.locationId,
                     sublocation: data.subLocationId,
                     status: data.status,
-                    note: data.remark,
+                    note: data.remark || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch ip address', error)
@@ -236,6 +237,9 @@ const IpAddressFormPage = () => {
                     </Notification>
                 )
             }
+            // Trigger table refresh
+            useReusableTableStore.getState().triggerRefresh()
+
             navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses`)
         } catch (error: any) {
             console.error('Submit failed', error)

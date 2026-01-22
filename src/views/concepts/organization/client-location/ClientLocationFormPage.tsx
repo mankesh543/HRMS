@@ -13,6 +13,7 @@ import { apiGetActiveClientGroups } from '@/services/ClientGroupService'
 import { apiGetClientCompanies, apiGetActiveClientCompanies } from '@/services/ClientCompanyService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -82,7 +83,7 @@ const ClientLocationFormPage = () => {
                     company: data.companyId,
                     address: data.address,
                     status: data.status,
-                    note: data.remark,
+                    note: data.remark || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch client location', error)
@@ -115,7 +116,7 @@ const ClientLocationFormPage = () => {
                 company: copyFrom.companyId,
                 address: copyFrom.address,
                 status: copyFrom.status,
-                note: copyFrom.remark,
+                note: copyFrom.remark || '',
             })
         }
         loadCopyOptions()
@@ -148,6 +149,9 @@ const ClientLocationFormPage = () => {
                     </Notification>
                 )
             }
+            // Trigger table refresh
+            useReusableTableStore.getState().triggerRefresh()
+
             navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-location`)
         } catch (error: any) {
             console.error('Submit failed', error)

@@ -12,6 +12,7 @@ import {
 import { apiGetActiveClientGroups } from '@/services/ClientGroupService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -79,7 +80,7 @@ const ClientCompanyFormPage = () => {
                     group: data.groupId,
                     address: data.address,
                     status: data.status,
-                    note: data.remark,
+                    note: data.remark || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch company', error)
@@ -111,7 +112,7 @@ const ClientCompanyFormPage = () => {
             group: copyFrom.groupId,
             address: copyFrom.address,
             status: copyFrom.status,
-            note: copyFrom.remark,
+            note: copyFrom.remark || '',
         })
     }, [formMode, location.state])
 
@@ -143,6 +144,10 @@ const ClientCompanyFormPage = () => {
                     </Notification>
                 )
             }
+            // Trigger table refresh
+            const state = useReusableTableStore.getState()
+            state.triggerRefresh()
+
             navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company`)
         } catch (error: any) {
             console.error('Submit failed', error)

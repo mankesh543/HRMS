@@ -15,6 +15,7 @@ import { apiGetClientLocations } from '@/services/ClientLocationService'
 import { apiGetSubLocations } from '@/services/SubLocationService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -162,7 +163,7 @@ const GroupFormPage = () => {
                     location: data.locationId,
                     sublocation: data.subLocationId,
                     status: data.status,
-                    note: data.remark,
+                    note: data.remark || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch group', error)
@@ -200,7 +201,7 @@ const GroupFormPage = () => {
                 location: copyFrom.locationId,
                 sublocation: copyFrom.subLocationId,
                 status: copyFrom.status,
-                note: copyFrom.remark,
+                note: copyFrom.remark || '',
             })
         }
         loadCopyData()
@@ -235,6 +236,9 @@ const GroupFormPage = () => {
                     </Notification>
                 )
             }
+            // Trigger table refresh
+            useReusableTableStore.getState().triggerRefresh()
+
             navigate(`${CONCEPTS_PREFIX_PATH}/groups`)
         } catch (error: any) {
             console.error('Submit failed', error)

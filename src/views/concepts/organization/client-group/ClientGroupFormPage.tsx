@@ -13,6 +13,7 @@ import StandardFormLayout from '@/components/layouts/StandardFormLayout/Standard
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -114,6 +115,8 @@ const ClientGroupFormPage = () => {
                     </Notification>,
                 )
             }
+            // Trigger table refresh
+            useReusableTableStore.getState().triggerRefresh()
 
             navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
         } catch (error: any) {
