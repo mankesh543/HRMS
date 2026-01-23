@@ -14,6 +14,8 @@ import { apiGetClientCompanies, apiGetActiveClientCompanies } from '@/services/C
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import { revalidateTable } from '@/utils/revalidate'
+import endpointConfig from '@/configs/endpoint.config'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -207,6 +209,7 @@ const ClientLocationFormPage = () => {
             }
             // Trigger table refresh
             useReusableTableStore.getState().triggerRefresh()
+            revalidateTable(endpointConfig.clientLocations)
 
             navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-location`)
         } catch (error: any) {

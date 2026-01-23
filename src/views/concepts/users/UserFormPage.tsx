@@ -16,6 +16,8 @@ import { apiGetSubLocations } from '@/services/SubLocationService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import { revalidateTable } from '@/utils/revalidate'
+import endpointConfig from '@/configs/endpoint.config'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -277,6 +279,7 @@ const UserFormPage = () => {
             }
             // Trigger table refresh
             useReusableTableStore.getState().triggerRefresh()
+            revalidateTable(endpointConfig.teams)
 
             navigate(`${CONCEPTS_PREFIX_PATH}/users`)
         } catch (error: any) {

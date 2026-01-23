@@ -14,6 +14,9 @@ import { apiGetActiveGroups } from '@/services/GroupService'
 import { apiGetActiveProjects } from '@/services/ProjectService'
 import { toast, Notification } from '@/components/ui'
 import useAuth from '@/auth/useAuth'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import { revalidateTable } from '@/utils/revalidate'
+import endpointConfig from '@/configs/endpoint.config'
 
 const TaskFormPage = () => {
     const { id } = useParams<{ id?: string }>()
@@ -24,8 +27,8 @@ const TaskFormPage = () => {
     const [loading, setLoading] = useState(false)
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({
         assignmentType: 'INDIVIDUAL',
-        taskStatus: 'PENDING',
-        priority: 'MEDIUM',
+        taskStatus: 'Pending',
+        priority: 'Medium',
     })
     const [fields, setFields] = useState(FORM_CONFIG_MAP.task.fields)
 
@@ -95,7 +98,7 @@ const TaskFormPage = () => {
                 deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
                 priority: rowData.priority,
                 taskStatus: rowData.taskStatus,
-                additionalNote: rowData.additionalNote || '',
+                remark: rowData.additionalNote || '',
                 attachment: rowData.attachment ? [rowData.attachment] : [],
             })
         }
@@ -108,7 +111,12 @@ const TaskFormPage = () => {
 
             // Map values to payload
             const payload: any = {
-                ...values,
+                taskTitle: values.taskTitle,
+                projectId: values.projectId,
+                deadline: values.deadline,
+                priority: values.priority,
+                taskStatus: values.taskStatus,
+                additionalNote: values.remark,
                 assignedTo: values.assignmentType === 'INDIVIDUAL' ? values.assignedTo : null,
                 targetGroupId: values.assignmentType === 'GROUP' ? values.targetGroupId : null,
             }
@@ -120,7 +128,7 @@ const TaskFormPage = () => {
                         formData.append('files', values.attachment[0])
                     }
                 } else if (payload[key] !== undefined && payload[key] !== null) {
-                    formData.append(key, payload[key] instanceof Date ? payload[key].toISOString() : payload[key])
+                    formData.append(key, payload[key] instanceof Date ? payload[key].toISOString() : String(payload[key]))
                 }
             })
 
@@ -133,6 +141,10 @@ const TaskFormPage = () => {
                 await apiUpdateTask(id, formData)
                 toast.push(<Notification title="Success" type="success">Task updated successfully</Notification>)
             }
+            // Trigger table refresh
+            useReusableTableStore.getState().triggerRefresh()
+            revalidateTable(endpointConfig.tasks)
+
             navigate(`${CONCEPTS_PREFIX_PATH}/tasks`)
         } catch (error: any) {
             toast.push(<Notification title="Error" type="danger">{error?.response?.data?.message || 'Failed to submit'}</Notification>)

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -13,7 +13,7 @@ const DynamicForm = ({
     config,
     validationSchema,
     onSubmit,
-    defaultValues = {},
+    defaultValues,
     submitButtonLabel = 'Create',
     loading = false,
     mode = 'create',
@@ -24,15 +24,17 @@ const DynamicForm = ({
     const isViewMode = mode === 'view'
 
     // Merge field-level defaultValue from config with provided defaultValues
-    const mergedDefaultValues = config.reduce((acc, field) => {
-        // If defaultValues already has this field, use it; otherwise use field.defaultValue
-        if (defaultValues[field.name] !== undefined) {
-            acc[field.name] = defaultValues[field.name]
-        } else if (field.defaultValue !== undefined) {
-            acc[field.name] = field.defaultValue
-        }
-        return acc
-    }, {} as Record<string, any>)
+    const mergedDefaultValues = useMemo(() => {
+        return config.reduce((acc, field) => {
+            // If defaultValues already has this field, use it; otherwise use field.defaultValue
+            if (defaultValues && defaultValues[field.name] !== undefined) {
+                acc[field.name] = defaultValues[field.name]
+            } else if (field.defaultValue !== undefined) {
+                acc[field.name] = field.defaultValue
+            }
+            return acc
+        }, {} as Record<string, any>)
+    }, [config, defaultValues])
 
     const {
         handleSubmit,
@@ -49,14 +51,17 @@ const DynamicForm = ({
             : undefined,
     })
 
-    const formValues = watch()
+    const lastDefaultValuesRef = useRef<any>(null)
 
     useEffect(() => {
-        if (defaultValues && Object.keys(defaultValues).length > 0) {
-            console.log('[DYNAMIC_FORM_DEBUG] Resetting with merged:', mergedDefaultValues)
+        if (defaultValues && Object.keys(defaultValues).length > 0 && defaultValues !== lastDefaultValuesRef.current) {
+            console.log('[DYNAMIC_FORM_DEBUG] Detected change in defaultValues prop, resetting form.')
+            lastDefaultValuesRef.current = defaultValues
             reset(mergedDefaultValues)
         }
     }, [defaultValues, reset, mergedDefaultValues])
+
+    const formValues = watch()
 
     return (
         <Form onSubmit={handleSubmit(onSubmit, (e) => console.log('Form Validation Errors:', e))}>

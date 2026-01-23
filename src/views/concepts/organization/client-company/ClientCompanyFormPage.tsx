@@ -13,6 +13,8 @@ import { apiGetActiveClientGroups } from '@/services/ClientGroupService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import { revalidateTable } from '@/utils/revalidate'
+import endpointConfig from '@/configs/endpoint.config'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -164,8 +166,8 @@ const ClientCompanyFormPage = () => {
                 )
             }
             // Trigger table refresh
-            const state = useReusableTableStore.getState()
-            state.triggerRefresh()
+            useReusableTableStore.getState().triggerRefresh()
+            revalidateTable(endpointConfig.clientCompanies)
 
             navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company`)
         } catch (error: any) {

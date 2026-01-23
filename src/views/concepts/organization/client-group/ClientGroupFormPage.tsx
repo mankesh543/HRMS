@@ -14,6 +14,8 @@ import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import { revalidateTable } from '@/utils/revalidate'
+import endpointConfig from '@/configs/endpoint.config'
 
 type FormMode = 'create' | 'view' | 'edit'
 
@@ -127,7 +129,14 @@ const ClientGroupFormPage = () => {
             }
 
             if (formMode === 'edit' && id) {
-                await apiUpdateClientGroup(id, values as UpdateClientGroupPayload)
+                const payload: UpdateClientGroupPayload = {
+                    groupName: (values as any).groupName,
+                    groupCode: (values as any).groupCode,
+                    country: (values as any).country,
+                    status: (values as any).status,
+                    remark: (values as any).remark,
+                }
+                await apiUpdateClientGroup(id, payload)
                 toast.push(
                     <Notification title={'Success'} type="success">
                         Client Group updated successfully
@@ -136,6 +145,7 @@ const ClientGroupFormPage = () => {
             }
             // Trigger table refresh
             useReusableTableStore.getState().triggerRefresh()
+            revalidateTable(endpointConfig.clientGroups)
 
             navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
         } catch (error: any) {

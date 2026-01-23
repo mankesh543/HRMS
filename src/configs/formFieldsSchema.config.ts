@@ -359,6 +359,8 @@ export const userFormConfig = {
             options: [
                 { label: 'Active', value: 'Active' },
                 { label: 'Inactive', value: 'Inactive' },
+                { label: 'Suspended', value: 'Suspended' },
+                { label: 'Pending Verification', value: 'Pending_Verification' },
             ],
             showAsterisk: true,
         },
@@ -536,11 +538,30 @@ export const taskFormConfig = {
     title: 'Task Details',
     submitLabel: 'Create Task',
     fields: [
-        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 1, showAsterisk: true },
-
+        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 2, showAsterisk: true },
         {
-            name: 'assignedToId',
-            label: 'Assigned To',
+            name: 'assignmentType',
+            label: 'Assignment Type',
+            type: 'select',
+            colSpan: 1,
+            defaultValue: 'INDIVIDUAL',
+            options: [
+                { label: 'Individual', value: 'INDIVIDUAL' },
+                { label: 'Group', value: 'GROUP' },
+            ],
+            showAsterisk: true,
+        },
+        {
+            name: 'assignedTo',
+            label: 'Assign To',
+            type: 'select',
+            colSpan: 1,
+            hidden: (values: any) => values.assignmentType === 'GROUP',
+            showAsterisk: true,
+        },
+        {
+            name: 'targetGroupId',
+            label: 'Target Group',
             type: 'select',
             colSpan: 1,
             hidden: (values: any) => values.assignmentType === 'INDIVIDUAL',
@@ -568,6 +589,21 @@ export const taskFormConfig = {
             colSpan: 2,
         },
         { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2 },
+        {
+            name: 'taskStatus',
+            label: 'Task Status',
+            type: 'select',
+            colSpan: 1,
+            defaultValue: 'Pending',
+            options: [
+                { label: 'Pending', value: 'Pending' },
+                { label: 'Working', value: 'Working' },
+                { label: 'Review', value: 'Review' },
+                { label: 'Success', value: 'Success' },
+                { label: 'Hold', value: 'Hold' },
+            ],
+            showAsterisk: true,
+        },
     ] as FormFieldConfig[],
     validationSchema: z.object({
         taskTitle: z.string().min(1, 'Task Title is required'),
@@ -578,6 +614,7 @@ export const taskFormConfig = {
         deadline: z.any().optional(),
         remark: z.string().optional(),
         attachment: z.any().optional(),
+        taskStatus: z.string().optional(),
     }),
 }
 

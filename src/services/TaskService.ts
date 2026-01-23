@@ -1,7 +1,7 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
-export type TaskStatus = 'PENDING' | 'SUCCESS' | 'WORKING' | 'REVIEW' | 'HOLD'
+export type TaskStatus = 'Pending' | 'Success' | 'Working' | 'Review' | 'Hold'
 
 export type Task = {
     id: string

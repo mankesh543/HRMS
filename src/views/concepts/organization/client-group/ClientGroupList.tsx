@@ -74,7 +74,7 @@ const ClientGroupList = () => {
                                 <p className="mt-1">Possible issues:</p>
                                 <ul className="list-disc pl-4 mt-1">
                                     <li>Incorrect File Columns (Need: Group Name, Group Code)</li>
-                                    <li>Invalid Status values (Must be ACTIVE/INACTIVE)</li>
+                                    <li>Invalid Status values (Must be Active/Inactive)</li>
                                     <li>Duplicate data</li>
                                 </ul>
                             </div>
