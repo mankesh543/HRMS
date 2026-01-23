@@ -34,10 +34,32 @@ const ClientLocationFormPage = () => {
 
     const clientLocationConfig = FORM_CONFIG_MAP.clientLocation
 
-    // Fetches and updates company options
-    const fetchCompanies = async () => {
+    // Fetches and updates group options
+    const fetchGroups = async () => {
         try {
-            const response: any = await apiGetActiveClientCompanies()
+            const response: any = await apiGetActiveClientGroups()
+            const data = response.data || response
+            const groups = Array.isArray(data) ? data : []
+
+            const options = groups.map((g: any) => ({
+                label: `${g.groupName} (${g.groupCode})`,
+                value: g.id,
+            }))
+            setFields((prev) => prev.map((f) => (f.name === 'group' ? { ...f, options } : f)))
+        } catch (error) {
+            console.error('Failed to fetch groups', error)
+        }
+    }
+
+    // Fetches and updates company options (filtered by groupId)
+    const fetchCompanies = async (groupId?: string) => {
+        try {
+            if (!groupId) {
+                setFields((prev) => prev.map((f) => (f.name === 'company' ? { ...f, options: [] } : f)))
+                return
+            }
+
+            const response: any = await apiGetClientCompanies({ status: 'ACTIVE', groupId })
             const data = response.data?.data || response.data || response
             const companies = Array.isArray(data) ? data : []
 
@@ -48,21 +70,20 @@ const ClientLocationFormPage = () => {
             setFields((prev) => prev.map((f) => (f.name === 'company' ? { ...f, options } : f)))
         } catch (error) {
             console.error('Failed to fetch companies', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    Failed to load Companies
-                </Notification>
-            )
         }
     }
 
-    // Initial Fetch (Only Companies)
+    // Initial Fetch (Groups)
     useEffect(() => {
-        fetchCompanies()
+        fetchGroups()
     }, [])
 
     const handleFieldChange = (fieldName: string, value: any, { setValue }: any) => {
-        // No dependent fields for now
+        if (fieldName === 'group') {
+            // Reset company and fetch new ones
+            setValue('company', '')
+            fetchCompanies(value)
+        }
     }
 
     // Instant Hydration
@@ -70,7 +91,15 @@ const ClientLocationFormPage = () => {
         const rowData = (locationRoute.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
             console.log('[INSTANT_LOAD] Client Location - Hydrating from state:', rowData)
+            const groupId = rowData.groupId || (rowData.clientGroup?.id)
+
+            // If we have group ID, fetch companies for it
+            if (groupId) {
+                fetchCompanies(groupId)
+            }
+
             setDefaultValues({
+                group: groupId,
                 name: rowData.locationName || rowData.name,
                 code: rowData.locationCode || rowData.code,
                 company: rowData.companyId || rowData.company,
@@ -93,10 +122,14 @@ const ClientLocationFormPage = () => {
             try {
                 const response: any = await apiGetClientLocationById(id)
                 const data = response.data || response
-                // Pre-load options
-                await fetchCompanies()
+
+                const groupId = data.company?.groupId || data.groupId
+                if (groupId) {
+                    await fetchCompanies(groupId)
+                }
 
                 setDefaultValues({
+                    group: groupId,
                     name: data.locationName,
                     code: data.locationCode,
                     company: data.companyId,
@@ -127,9 +160,13 @@ const ClientLocationFormPage = () => {
         if (!copyFrom) return
 
         const loadCopyOptions = async () => {
-            await fetchCompanies()
+            const groupId = copyFrom.groupId || copyFrom.company?.groupId
+            if (groupId) {
+                await fetchCompanies(groupId)
+            }
 
             setDefaultValues({
+                group: groupId,
                 name: copyFrom.locationName,
                 code: copyFrom.locationCode,
                 company: copyFrom.companyId,
@@ -202,6 +239,7 @@ const ClientLocationFormPage = () => {
                 mode={formMode}
                 loading={loading}
                 onSubmit={handleSubmit}
+                onFieldChange={handleFieldChange}
             />
         </StandardFormLayout>
     )

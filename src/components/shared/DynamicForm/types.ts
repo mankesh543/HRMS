@@ -29,6 +29,8 @@ export interface FormFieldConfig {
     disabled?: boolean
     rows?: number
     hidden?: (values: any) => boolean
+    defaultValue?: any
+    showAsterisk?: boolean
 }
 
 export interface DynamicCreateFormProps {

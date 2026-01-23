@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { FormFieldConfig } from '@/components/shared/DynamicForm/types'
-import countryList from "react-select-country-list";
+import countryList from 'react-select-country-list'
 
 /* ======================================================
    CLIENT GROUP  (Excel Row: Client Group)
@@ -8,53 +8,52 @@ import countryList from "react-select-country-list";
    Group No | Group Name | Group Code | Country | Status | Remark
 ====================================================== */
 
-
 export const clientGroupFormConfig = {
-    title: "Create Client Group",
-    submitLabel: "Create Client Group",
+    title: 'Create Client Group',
+    submitLabel: 'Create Client Group',
     fields: [
-        { name: "groupName", label: "Group Name", type: "text", colSpan: 1 },
-        { name: "groupCode", label: "Group Code", type: "text", colSpan: 1 },
+        { name: 'groupName', label: 'Group Name', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'groupCode', label: 'Group Code', type: 'text', colSpan: 1, showAsterisk: true },
 
         {
-            name: "country",
-            label: "Country",
-            type: "select",
+            name: 'country',
+            label: 'Country',
+            defaultValue: 'IN',
+            type: 'select',
             colSpan: 1,
             options: countryList().getData(),
-            // 👆 [{ label: 'India', value: 'IN' }, ...]
+            showAsterisk: true,
         },
 
         {
-            name: "status",
-            label: "Status",
-            type: "select",
+            name: 'status',
+            label: 'Status',
+            type: 'select',
             colSpan: 1,
+            defaultValue: 'ACTIVE',
             options: [
-                { label: "Active", value: "ACTIVE" },
-                { label: "Inactive", value: "INACTIVE" },
+                { label: 'Active', value: 'ACTIVE' },
+                { label: 'Inactive', value: 'INACTIVE' },
             ],
+            showAsterisk: true,
         },
-
         {
-            name: "remark",
-            label: "Remark",
-            type: "textarea",
+            name: 'remark',
+            label: 'Remark',
+            type: 'textarea',
             colSpan: 2,
             rows: 4,
         },
     ] as FormFieldConfig[],
 
     validationSchema: z.object({
-        groupName: z.string().min(1, "Group Name is required"),
-        groupCode: z.string().min(1, "Group Code is required"),
-        country: z.string().length(2, "Country is required"), // ISO code
+        groupName: z.string().min(1, 'Group Name is required'),
+        groupCode: z.string().min(1, 'Group Code is required'),
+        country: z.string().length(2, 'Country is required'), // ISO code
         status: z.string().optional(),
         remark: z.string().optional(),
     }),
-};
-
-
+}
 
 /* ======================================================
    CLIENT COMPANY  (Excel Row: Company)
@@ -66,25 +65,29 @@ export const clientCompanyFormConfig = {
     title: 'Create Client Company',
     submitLabel: 'Create Client Company',
     fields: [
-        { name: 'name', label: 'Company Name', type: 'text', colSpan: 1 },
-        { name: 'code', label: 'Company Code', type: 'text', colSpan: 1 },
+        { name: 'name', label: 'Company Name', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'code', label: 'Company Code', type: 'text', colSpan: 1, showAsterisk: true },
         {
             name: 'group',
             label: 'Group Name',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
-        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
         {
             name: 'status',
             label: 'Status',
             type: 'select',
             colSpan: 1,
+            defaultValue: 'ACTIVE',
             options: [
                 { label: 'Active', value: 'ACTIVE' },
                 { label: 'Inactive', value: 'INACTIVE' },
             ],
+            showAsterisk: true,
         },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
+
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
@@ -107,28 +110,40 @@ export const clientLocationFormConfig = {
     title: 'Create Client Location',
     submitLabel: 'Create Client Location',
     fields: [
-        { name: 'name', label: 'Location Name', type: 'text', colSpan: 1 },
-        { name: 'code', label: 'Location Code', type: 'text', colSpan: 1 },
+        { name: 'name', label: 'Location Name', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'code', label: 'Location Code', type: 'text', colSpan: 1, showAsterisk: true },
+        {
+            name: 'group',
+            label: 'Group Name',
+            type: 'select',
+            colSpan: 1,
+            showAsterisk: true,
+        },
         {
             name: 'company',
             label: 'Company Name',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
-        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
         {
             name: 'status',
             label: 'Status',
             type: 'select',
             colSpan: 1,
+            defaultValue: 'ACTIVE',
             options: [
                 { label: 'Active', value: 'ACTIVE' },
                 { label: 'Inactive', value: 'INACTIVE' },
             ],
+            showAsterisk: true,
         },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
+
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
+        group: z.string().min(1, 'Group Name is required'),
         company: z.string().min(1, 'Company Name is required'),
         name: z.string().min(1, 'Location Name is required'),
         code: z.string().min(1, 'Location Code is required'),
@@ -148,37 +163,43 @@ export const clientSubLocationFormConfig = {
     title: 'Create Client Sub Location',
     submitLabel: 'Create Client Sub Location',
     fields: [
-        { name: 'name', label: 'SubLocation Name', type: 'text', colSpan: 1 },
-        { name: 'code', label: 'SubLocation Code', type: 'text', colSpan: 1 },
+        { name: 'name', label: 'SubLocation Name', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'code', label: 'SubLocation Code', type: 'text', colSpan: 1, showAsterisk: true },
         {
             name: 'clientGroup',
             label: 'Client Group',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'company',
             label: 'Company',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'location',
             label: 'Location Name',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
-        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
         {
             name: 'status',
             label: 'Status',
             type: 'select',
             colSpan: 1,
+            defaultValue: 'ACTIVE',
             options: [
                 { label: 'Active', value: 'ACTIVE' },
                 { label: 'Inactive', value: 'INACTIVE' },
             ],
+            showAsterisk: true,
         },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
+
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
@@ -203,43 +224,49 @@ export const projectFormConfig = {
     title: 'Create Project',
     submitLabel: 'Create Project',
     fields: [
-        { name: 'name', label: 'Project Name', type: 'text', colSpan: 1 },
+        { name: 'name', label: 'Project Name', type: 'text', colSpan: 1, showAsterisk: true },
         {
             name: 'clientGroup',
             label: 'Client Group',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'company',
             label: 'Company',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'location',
             label: 'Location Name',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'sublocation',
             label: 'SubLocation Name',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
-        { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1 },
+        { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1, showAsterisk: true },
         {
             name: 'status',
             label: 'Status',
             type: 'select',
             colSpan: 1,
+            defaultValue: 'ACTIVE',
             options: [
                 { label: 'Active', value: 'ACTIVE' },
                 { label: 'Inactive', value: 'INACTIVE' },
                 { label: 'Completed', value: 'COMPLETED' },
                 { label: 'On Hold', value: 'ON_HOLD' },
             ],
+            showAsterisk: true,
         },
         {
             name: 'priority',
@@ -252,6 +279,7 @@ export const projectFormConfig = {
                 { label: 'High', value: 'HIGH' },
                 { label: 'Critical', value: 'CRITICAL' },
             ],
+            showAsterisk: true,
         },
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
@@ -279,9 +307,9 @@ export const userFormConfig = {
     title: 'Create Team',
     submitLabel: 'Create Team',
     fields: [
-        { name: 'name', label: 'Team Name', type: 'text', colSpan: 1 },
-        { name: 'email', label: 'Email', type: 'email', colSpan: 1 },
-        { name: 'phone', label: 'Phone', type: 'text', colSpan: 1 },
+        { name: 'name', label: 'Team Name', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'email', label: 'Email', type: 'email', colSpan: 1, showAsterisk: true },
+        { name: 'phone', label: 'Phone', type: 'text', colSpan: 1, showAsterisk: true },
         {
             name: 'taskAssignPermission',
             label: 'Task Assign Permission',
@@ -291,40 +319,47 @@ export const userFormConfig = {
                 { label: 'Allowed', value: 'true' },
                 { label: 'Not Allowed', value: 'false' },
             ],
+            showAsterisk: true,
         },
         {
             name: 'clientGroup',
             label: 'Client Group',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'company',
             label: 'Company',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'location',
             label: 'Location',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'sublocation',
             label: 'SubLocation',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'status',
             label: 'Status',
             type: 'select',
             colSpan: 1,
+            defaultValue: 'ACTIVE',
             options: [
                 { label: 'Active', value: 'ACTIVE' },
                 { label: 'Inactive', value: 'INACTIVE' },
             ],
+            showAsterisk: true,
         },
         {
             name: 'loginMethod',
@@ -336,6 +371,7 @@ export const userFormConfig = {
                 { label: 'Phone', value: 'PHONE' },
                 { label: 'Both', value: 'BOTH' },
             ],
+            showAsterisk: true,
         },
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
@@ -364,41 +400,47 @@ export const ipAddressFormConfig = {
     title: 'Add IP Address',
     submitLabel: 'Add IP Address',
     fields: [
-        { name: 'ip', label: 'IP Address', type: 'text', colSpan: 1 },
-        { name: 'name', label: 'IP Address Name', type: 'text', colSpan: 1 },
+        { name: 'ip', label: 'IP Address', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'name', label: 'IP Address Name', type: 'text', colSpan: 1, showAsterisk: true },
         {
             name: 'clientGroup',
             label: 'Client Group',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'company',
             label: 'Company',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'location',
             label: 'Location',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'sublocation',
             label: 'Sub Location',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'status',
             label: 'Status',
             type: 'select',
             colSpan: 1,
+            defaultValue: 'ACTIVE',
             options: [
                 { label: 'Active', value: 'ACTIVE' },
                 { label: 'Inactive', value: 'INACTIVE' },
             ],
+            showAsterisk: true,
         },
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
@@ -425,42 +467,48 @@ export const groupFormConfig = {
     title: 'Create Group',
     submitLabel: 'Create Group',
     fields: [
-        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1 },
-        { name: 'code', label: 'Group Code', type: 'text', colSpan: 1 },
+        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'code', label: 'Group Code', type: 'text', colSpan: 1, showAsterisk: true },
 
         {
             name: 'clientGroup',
             label: 'Client Group',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'company',
             label: 'Company',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'location',
             label: 'Location',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'sublocation',
             label: 'Sub Location',
             type: 'select',
             colSpan: 1,
+            showAsterisk: true,
         },
         {
             name: 'status',
             label: 'Status',
             type: 'select',
             colSpan: 1,
+            defaultValue: 'ACTIVE',
             options: [
                 { label: 'Active', value: 'ACTIVE' },
                 { label: 'Inactive', value: 'INACTIVE' },
             ],
+            showAsterisk: true,
         },
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
@@ -487,23 +535,15 @@ export const taskFormConfig = {
     title: 'Task Details',
     submitLabel: 'Create Task',
     fields: [
-        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 1 },
-        {
-            name: 'assignmentType',
-            label: 'Assignment Type',
-            type: 'select',
-            colSpan: 1,
-            options: [
-                { label: 'Individual', value: 'INDIVIDUAL' },
-                { label: 'Group', value: 'GROUP' },
-            ],
-        },
+        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 1, showAsterisk: true },
+
         {
             name: 'assignedTo',
             label: 'Assignee',
             type: 'select',
             colSpan: 1,
             hidden: (values: any) => values.assignmentType === 'GROUP',
+            showAsterisk: true,
         },
         {
             name: 'targetGroupId',
@@ -511,9 +551,10 @@ export const taskFormConfig = {
             type: 'select',
             colSpan: 1,
             hidden: (values: any) => values.assignmentType === 'INDIVIDUAL',
+            showAsterisk: true,
         },
-        { name: 'projectId', label: 'Project', type: 'select', colSpan: 1 },
-        { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1 },
+        { name: 'projectId', label: 'Project', type: 'select', colSpan: 1, showAsterisk: true },
+        { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1, showAsterisk: true },
         {
             name: 'priority',
             label: 'Priority',
@@ -525,19 +566,7 @@ export const taskFormConfig = {
                 { label: 'High', value: 'HIGH' },
                 { label: 'Critical', value: 'CRITICAL' },
             ],
-        },
-        {
-            name: 'taskStatus',
-            label: 'Status',
-            type: 'select',
-            colSpan: 1,
-            options: [
-                { label: 'Pending', value: 'PENDING' },
-                { label: 'Working', value: 'WORKING' },
-                { label: 'Review', value: 'REVIEW' },
-                { label: 'Success', value: 'SUCCESS' },
-                { label: 'Hold', value: 'HOLD' },
-            ],
+            showAsterisk: true,
         },
         {
             name: 'attachment',
@@ -545,18 +574,16 @@ export const taskFormConfig = {
             type: 'file-paste',
             colSpan: 2,
         },
-        { name: 'additionalNote', label: 'Additional Note', type: 'textarea', colSpan: 2 },
+        { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
         taskTitle: z.string().min(1, 'Task Title is required'),
-        assignmentType: z.string().min(1, 'Assignment Type is required'),
         assignedTo: z.string().optional(),
         targetGroupId: z.string().optional(),
         projectId: z.string().optional(),
         priority: z.string().optional(),
-        taskStatus: z.string().optional(),
         deadline: z.any().optional(),
-        additionalNote: z.string().optional(),
+        remark: z.string().optional(),
         attachment: z.any().optional(),
     }),
 }

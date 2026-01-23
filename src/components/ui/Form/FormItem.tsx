@@ -97,12 +97,13 @@ const FormItem = (props: FormItemProps) => {
                     className={formLabelClass}
                     style={formLabelStyle()}
                 >
+                    
+                    {label}
                     {asterisk && (
-                        <span className="text-red-500 ltr:mr-1 rtl:ml-1">
+                        <span className="text-red-500 ltr:mr-1 pl-1 rtl:ml-1">
                             *
                         </span>
                     )}
-                    {label}
                     {extra && <span>{extra}</span>}
                     {label && formItemLayout !== 'vertical' && ':'}
                 </label>

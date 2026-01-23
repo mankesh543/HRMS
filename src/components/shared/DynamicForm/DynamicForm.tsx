@@ -23,6 +23,17 @@ const DynamicForm = ({
     const navigate = useNavigate()
     const isViewMode = mode === 'view'
 
+    // Merge field-level defaultValue from config with provided defaultValues
+    const mergedDefaultValues = config.reduce((acc, field) => {
+        // If defaultValues already has this field, use it; otherwise use field.defaultValue
+        if (defaultValues[field.name] !== undefined) {
+            acc[field.name] = defaultValues[field.name]
+        } else if (field.defaultValue !== undefined) {
+            acc[field.name] = field.defaultValue
+        }
+        return acc
+    }, {} as Record<string, any>)
+
     const {
         handleSubmit,
         reset,
@@ -32,7 +43,7 @@ const DynamicForm = ({
         watch,
         formState: { errors },
     } = useForm({
-        defaultValues,
+        defaultValues: mergedDefaultValues,
         resolver: validationSchema
             ? zodResolver(validationSchema as any)
             : undefined,
@@ -42,10 +53,10 @@ const DynamicForm = ({
 
     useEffect(() => {
         if (defaultValues && Object.keys(defaultValues).length > 0) {
-            console.log('[DYNAMIC_FORM_DEBUG] Resetting with:', defaultValues)
-            reset(defaultValues)
+            console.log('[DYNAMIC_FORM_DEBUG] Resetting with merged:', mergedDefaultValues)
+            reset(mergedDefaultValues)
         }
-    }, [defaultValues, reset])
+    }, [defaultValues, reset, mergedDefaultValues])
 
     return (
         <Form onSubmit={handleSubmit(onSubmit, (e) => console.log('Form Validation Errors:', e))}>
@@ -61,6 +72,7 @@ const DynamicForm = ({
                         <div key={field.name} className={colSpanClass}>
                             <FormItem
                                 label={field.label}
+                                asterisk={field.showAsterisk}
                                 invalid={Boolean(errors[field.name])}
                             >
                                 <Controller
