@@ -93,7 +93,15 @@ export const taskColumns = (
         {
             header: 'Assigned To',
             id: 'assignedTo',
-            accessorKey: 'assignedTo',
+            accessorFn: (row: any) => {
+                if (row.assignee) {
+                    const name = [row.assignee.firstName, row.assignee.lastName].filter(Boolean).join(' ')
+                    return name || row.assignee.email || row.assignee.userName || 'Unknown User'
+                }
+                if (row.targetTeam) return `👥 ${row.targetTeam.teamName}`
+                if (row.targetGroup) return `📁 ${row.targetGroup.groupName}`
+                return '-'
+            },
         },
         {
             header: 'Priority',
@@ -103,12 +111,12 @@ export const taskColumns = (
         {
             header: 'Attachment',
             id: 'attachment',
-            accessorKey: 'attachment',
+            accessorFn: (row: any) => row.attachment ? '📎 View' : '-',
         },
         {
             header: 'Project',
             id: 'project',
-            accessorKey: 'project',
+            accessorFn: (row: any) => row.project?.projectName || '-',
         },
         {
             header: 'Task Status',
@@ -118,37 +126,43 @@ export const taskColumns = (
         {
             header: 'Created By',
             id: 'createdBy',
-            accessorKey: 'createdBy',
+            accessorFn: (row: any) => {
+                if (row.creator) {
+                    const name = [row.creator.firstName, row.creator.lastName].filter(Boolean).join(' ')
+                    return name || row.creator.email || row.creator.userName || 'Unknown User'
+                }
+                return '-'
+            },
         },
         {
             header: 'Last Update Time',
             id: 'lastUpdateTime',
-            accessorKey: 'lastUpdateTime',
+            accessorFn: (row: any) => row.updatedAt ? new Date(row.updatedAt).toLocaleString() : '-',
         },
         {
             header: 'Reminder Time',
             id: 'reminderTime',
-            accessorKey: 'reminderTime',
+            accessorFn: (row: any) => row.reminderTime ? new Date(row.reminderTime).toLocaleString() : '-',
         },
         {
             header: 'Reviewed Time',
             id: 'reviewedTime',
-            accessorKey: 'reviewedTime',
+            accessorFn: (row: any) => row.reviewedTime ? new Date(row.reviewedTime).toLocaleString() : '-',
         },
         {
             header: 'Complete Time',
             id: 'completeTime',
-            accessorKey: 'completeTime',
+            accessorFn: (row: any) => row.completeTime ? new Date(row.completeTime).toLocaleString() : '-',
         },
         {
             header: 'Deleted Time',
             id: 'deletedTime',
-            accessorKey: 'deletedTime',
+            accessorFn: (row: any) => row.deletedTime ? new Date(row.deletedTime).toLocaleString() : '-',
         },
         {
             header: 'Remark',
             id: 'remarkChat',
-            accessorKey: 'remarkChat',
+            accessorKey: 'additionalNote',
         },
     ]
 }

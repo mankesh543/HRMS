@@ -41,18 +41,6 @@ const TaskFormPage = () => {
 
     const fetchDropdowns = async () => {
         try {
-            // Fetch user's team info first to get hierarchy and permissions
-            let userTeamInfo: any = null
-            try {
-                const teamsResp = await apiGetActiveTeams()
-                const allTeams = Array.isArray(teamsResp) ? teamsResp : teamsResp?.data || []
-
-                // Find current user's team by matching email
-                userTeamInfo = allTeams.find((t: any) => t.email === user?.email)
-            } catch (e) {
-                console.warn('Could not fetch user team info', e)
-            }
-
             const [groupsResp, projectsResp] = await Promise.all([
                 apiGetMyGroups(),
                 apiGetActiveProjects(),
@@ -70,55 +58,69 @@ const TaskFormPage = () => {
             })
 
             // 2. Add filtered Teams
-            if (userTeamInfo) {
-                try {
-                    const teamsResp = await apiGetActiveTeams()
-                    const allTeams = Array.isArray(teamsResp) ? teamsResp : teamsResp?.data || []
+            try {
+                const teamsResp = await apiGetActiveTeams()
+                const allTeams = Array.isArray(teamsResp) ? teamsResp : teamsResp?.data || []
 
-                    const filteredTeams = allTeams.filter((team: any) => {
-                        // Don't show self
-                        if (team.id === userTeamInfo.id) return false
+                // Find current user's team info (if any) for hierarchy
+                const userTeamInfo = allTeams.find((t: any) => t.email === user?.email)
+                const isAdmin = user?.authority?.includes('ADMIN') || user?.authority?.includes('SUPER_ADMIN')
 
-                        // Check hierarchy: Equal or Child
-                        // Logic: If User has a specific Permission Scope (e.g. Location), Team must match it.
-                        // If User is at a higher level (Scope is null), they can see children.
+                const filteredTeams = allTeams.filter((team: any) => {
+                    // Don't show current user's team in the "other teams" list if you're assigned to it
+                    if (userTeamInfo && team.id === userTeamInfo.id) return false
 
+                    // Admins see everything
+                    if (isAdmin) return true
+
+                    // If not admin and we have hierarchy info, apply filter
+                    if (userTeamInfo) {
                         const matchClientGroup = !userTeamInfo.clientGroupId || team.clientGroupId === userTeamInfo.clientGroupId;
                         const matchCompany = !userTeamInfo.companyId || team.companyId === userTeamInfo.companyId;
                         const matchLocation = !userTeamInfo.locationId || team.locationId === userTeamInfo.locationId;
                         const matchSubLocation = !userTeamInfo.subLocationId || team.subLocationId === userTeamInfo.subLocationId;
 
                         const isEqualOrChild = matchClientGroup && matchCompany && matchLocation && matchSubLocation;
-
                         if (!isEqualOrChild) return false
 
                         // Check permissions
                         const hasOutboundPermission = userTeamInfo.taskAssignPermission === true
                         const hasInboundPermission = team.taskAssignPermission === true
-
                         return hasOutboundPermission && hasInboundPermission
-                    })
+                    }
 
-                    filteredTeams.forEach((team: any) => {
-                        assignToOptions.push({
-                            label: `👥 ${team.teamName || ''} (${team.email || ''})`,
-                            value: `TEAM:${team.id}`,
-                        })
+                    return false
+                })
+
+                filteredTeams.forEach((team: any) => {
+                    assignToOptions.push({
+                        label: `👥 ${team.teamName || ''} (${team.email || ''})`,
+                        value: `TEAM:${team.id}`,
                     })
-                } catch (e) {
-                    console.error('Error filtering teams', e)
-                }
+                })
+            } catch (e) {
+                console.error('Error fetching/filtering teams', e)
             }
 
             // 3. Add Groups where user is a member
-            const rawGroups = getData(groupsResp)
-            if (Array.isArray(rawGroups) && user?.userId) {
-                rawGroups.forEach((group: any) => {
-                    assignToOptions.push({
-                        label: `📁 ${group.groupName}`,
-                        value: `GROUP:${group.id}`,
+            try {
+                const rawGroups = getData(groupsResp)
+                console.log('Groups Response:', groupsResp)
+                console.log('Parsed Groups:', rawGroups)
+
+                if (Array.isArray(rawGroups) && rawGroups.length > 0) {
+                    rawGroups.forEach((group: any) => {
+                        assignToOptions.push({
+                            label: `📁 ${group.groupName}`,
+                            value: `GROUP:${group.id}`,
+                        })
                     })
-                })
+                    console.log('Groups added to dropdown:', rawGroups.length)
+                } else {
+                    console.warn('No groups found or invalid response format')
+                }
+            } catch (e) {
+                console.error('Error processing groups', e)
             }
 
             const rawProjects = getData(projectsResp)

@@ -266,6 +266,7 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({ viewMode: 'MY_PENDING' })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    mutate()
                                 }}
                             >
                                 My Pending Tasks
@@ -274,6 +275,7 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({ viewMode: 'TEAM_PENDING' })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    mutate()
                                 }}
                             >
                                 Team Pending Tasks
@@ -282,6 +284,7 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({ viewMode: 'REVIEW_PENDING_BY_ME' })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    mutate()
                                 }}
                             >
                                 Review Pending by Me
@@ -290,6 +293,7 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({ viewMode: 'REVIEW_PENDING_BY_TEAM' })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    mutate()
                                 }}
                             >
                                 Review Pending by Team
@@ -304,6 +308,7 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({ viewMode: 'MY_COMPLETED' })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    mutate()
                                 }}
                             >
                                 My Completed Tasks
@@ -312,6 +317,7 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({ viewMode: 'TEAM_COMPLETED' })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    mutate()
                                 }}
                             >
                                 Team Completed Tasks
