@@ -13,12 +13,12 @@ export const clientGroupFormConfig = {
     submitLabel: 'Create Client Group',
     fields: [
         { name: 'groupName', label: 'Group Name', type: 'text', colSpan: 1, showAsterisk: true },
-        { name: 'groupCode', label: 'Group Code', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'groupCode', label: 'Group Code', type: 'text', colSpan: 1, showAsterisk: true, maxLength: 6 },
 
         {
             name: 'country',
             label: 'Country',
-            defaultValue: 'IN',
+            defaultValue: 'India',
             type: 'select',
             colSpan: 1,
             options: countryList().getData(),
@@ -43,12 +43,13 @@ export const clientGroupFormConfig = {
             type: 'textarea',
             colSpan: 2,
             rows: 4,
+            maxLength: 255,
         },
     ] as FormFieldConfig[],
 
     validationSchema: z.object({
         groupName: z.string().min(1, 'Group Name is required'),
-        groupCode: z.string().min(1, 'Group Code is required'),
+        groupCode: z.string().min(1, 'Group Code is required').max(6, 'Group Code must be under 6 characters'),
         country: z.string().length(2, 'Country is required'), // ISO code
         status: z.string().optional(),
         remark: z.string().optional(),
@@ -65,8 +66,8 @@ export const clientCompanyFormConfig = {
     title: 'Create Client Company',
     submitLabel: 'Create Client Company',
     fields: [
-        { name: 'name', label: 'Company Name', type: 'text', colSpan: 1, showAsterisk: true },
-        { name: 'code', label: 'Company Code', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'name', label: 'Company Name', type: 'text', colSpan: 1, showAsterisk: true},
+        { name: 'code', label: 'Company Code', type: 'text', colSpan: 1, showAsterisk: true, maxLength:6 },
         {
             name: 'group',
             label: 'Group Name',
@@ -86,17 +87,17 @@ export const clientCompanyFormConfig = {
             ],
             showAsterisk: true,
         },
-        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2, maxLength: 255 },
 
-        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2, maxLength: 255 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
         group: z.string().min(1, 'Group Name is required'),
         name: z.string().min(1, 'Company Name is required'),
-        code: z.string().min(1, 'Company Code is required'),
-        address: z.string().optional(),
+        code: z.string().min(1, 'Company Code is required').max(6, 'Company Code must be under 6 characters'),
+        address: z.string().max(255, 'Address must be under 255 characters').optional(),
         status: z.string(),
-        note: z.string().optional(),
+        note: z.string().max(255, 'Remark must be under 255 characters').optional(),
     }),
 }
 
@@ -110,8 +111,8 @@ export const clientLocationFormConfig = {
     title: 'Create Client Location',
     submitLabel: 'Create Client Location',
     fields: [
-        { name: 'name', label: 'Location Name', type: 'text', colSpan: 1, showAsterisk: true },
-        { name: 'code', label: 'Location Code', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'name', label: 'Location Name', type: 'text', colSpan: 1, showAsterisk: true},
+        { name: 'code', label: 'Location Code', type: 'text', colSpan: 1, showAsterisk: true, maxLength:6 },
         {
             name: 'group',
             label: 'Group Name',
@@ -138,17 +139,17 @@ export const clientLocationFormConfig = {
             ],
             showAsterisk: true,
         },
-        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2, },
 
-        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2,  },
     ] as FormFieldConfig[],
     validationSchema: z.object({
         group: z.string().min(1, 'Group Name is required'),
         company: z.string().min(1, 'Company Name is required'),
         name: z.string().min(1, 'Location Name is required'),
-        code: z.string().min(1, 'Location Code is required'),
+        code: z.string().min(1, 'Location Code is required').max(6, 'Location Code must be under 6 characters'),
         status: z.string().optional(),
-        address: z.string().optional(),
+        address: z.string(),
         note: z.string().optional(),
     }),
 }
@@ -163,8 +164,8 @@ export const clientSubLocationFormConfig = {
     title: 'Create Client Sub Location',
     submitLabel: 'Create Client Sub Location',
     fields: [
-        { name: 'name', label: 'SubLocation Name', type: 'text', colSpan: 1, showAsterisk: true },
-        { name: 'code', label: 'SubLocation Code', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'name', label: 'SubLocation Name', type: 'text', colSpan: 1, showAsterisk: true, },
+        { name: 'code', label: 'SubLocation Code', type: 'text', colSpan: 1, showAsterisk: true, maxLength: 6 },
         {
             name: 'clientGroup',
             label: 'Client Group',
@@ -198,16 +199,16 @@ export const clientSubLocationFormConfig = {
             ],
             showAsterisk: true,
         },
-        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2,},
 
-        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2,},
     ] as FormFieldConfig[],
     validationSchema: z.object({
         clientGroup: z.string().min(1, 'Client Group is required'),
         company: z.string().min(1, 'Company is required'),
         location: z.string().min(1, 'Location Name is required'),
         name: z.string().min(1, 'SubLocation Name is required'),
-        code: z.string().min(1, 'SubLocation Code is required'),
+        code: z.string().min(1, 'SubLocation Code is required').max(6, 'SubLocation Code must be under 6 characters'),
         status: z.string().optional(),
         address: z.string().optional(),
         note: z.string().optional(),
@@ -281,7 +282,7 @@ export const projectFormConfig = {
             ],
             showAsterisk: true,
         },
-        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2},
     ] as FormFieldConfig[],
     validationSchema: z.object({
         clientGroup: z.string().min(1, 'Client Group is required'),
@@ -308,8 +309,8 @@ export const userFormConfig = {
     submitLabel: 'Create Team',
     fields: [
         { name: 'name', label: 'Team Name', type: 'text', colSpan: 1, showAsterisk: true },
-        { name: 'email', label: 'Email', type: 'email', colSpan: 1, showAsterisk: true },
-        { name: 'phone', label: 'Phone', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'email', label: 'Email', type: 'email', colSpan: 1, showAsterisk: true},
+        { name: 'phone', label: 'Phone', type: 'text', colSpan: 1, showAsterisk: true, maxLength: 15 },
         {
             name: 'taskAssignPermission',
             label: 'Task Assign Permission',
@@ -373,19 +374,19 @@ export const userFormConfig = {
             ],
             showAsterisk: true,
         },
-        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2},
     ] as FormFieldConfig[],
     validationSchema: z.object({
         name: z.string().min(1),
         email: z.string().email(),
-        phone: z.string().min(8),
+        phone: z.string().min(8).max(15, 'Phone must be under 15 characters'),
         clientGroup: z.string().min(1, 'Client Group is required'),
         company: z.string().min(1, 'Company is required'),
         location: z.string().min(1, 'Location is required'),
         sublocation: z.string().min(1),
         loginMethod: z.string().min(1),
         status: z.string(),
-        note: z.string().optional(),
+        note: z.string(),
     }),
 }
 
@@ -467,8 +468,8 @@ export const groupFormConfig = {
     title: 'Create Group',
     submitLabel: 'Create Group',
     fields: [
-        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1, showAsterisk: true },
-        { name: 'code', label: 'Group Code', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1, showAsterisk: true, },
+        { name: 'code', label: 'Group Code', type: 'text', colSpan: 1, showAsterisk: true, maxLength: 6 },
 
         {
             name: 'clientGroup',
@@ -510,17 +511,17 @@ export const groupFormConfig = {
             ],
             showAsterisk: true,
         },
-        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2},
     ] as FormFieldConfig[],
     validationSchema: z.object({
         name: z.string().min(1),
-        code: z.string().min(1),
+        code: z.string().min(1).max(6, 'Group Code must be under 6 characters'),
         clientGroup: z.string().min(1, 'Client Group is required'),
         company: z.string().min(1, 'Company is required'),
         location: z.string().min(1, 'Location is required'),
         sublocation: z.string().min(1),
         status: z.string(),
-        note: z.string().optional(),
+        note: z.string(),
     }),
 }
 
@@ -535,19 +536,11 @@ export const taskFormConfig = {
     title: 'Task Details',
     submitLabel: 'Create Task',
     fields: [
-        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 1, showAsterisk: true},
 
         {
-            name: 'assignedTo',
-            label: 'Assignee',
-            type: 'select',
-            colSpan: 1,
-            hidden: (values: any) => values.assignmentType === 'GROUP',
-            showAsterisk: true,
-        },
-        {
-            name: 'targetGroupId',
-            label: 'Target Group',
+            name: 'assignedToId',
+            label: 'Assigned To',
             type: 'select',
             colSpan: 1,
             hidden: (values: any) => values.assignmentType === 'INDIVIDUAL',
@@ -574,7 +567,7 @@ export const taskFormConfig = {
             type: 'file-paste',
             colSpan: 2,
         },
-        { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2 },
+        { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2},
     ] as FormFieldConfig[],
     validationSchema: z.object({
         taskTitle: z.string().min(1, 'Task Title is required'),

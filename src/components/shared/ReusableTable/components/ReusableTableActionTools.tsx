@@ -9,8 +9,13 @@ import cloneDeep from 'lodash/cloneDeep'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
 import Dropdown from '@/components/ui/Dropdown'
 import Drawer from '@/components/ui/Drawer'
-import { GoMultiSelect } from "react-icons/go";
-import { TbCloudDownload, TbCloudUpload, TbMenu2, TbFilter } from 'react-icons/tb'
+import { GoMultiSelect } from 'react-icons/go'
+import {
+    TbCloudDownload,
+    TbCloudUpload,
+    TbMenu2,
+    TbFilter,
+} from 'react-icons/tb'
 import useReusableTable from '../hooks/useReusableTable'
 import Dialog from '@/components/ui/Dialog'
 
@@ -25,23 +30,30 @@ const ReusableTableActionTools = ({
     swrKey,
     sideFilter,
 }: {
-    title?: string,
-    onAddNew?: () => void,
-    actionTools?: ReactNode,
-    onUpload?: (file: File) => void,
-    onDownload?: () => void,
-    columns?: any[],
-    fetchData?: any,
-    swrKey?: string,
-    sideFilter?: (onClose: () => void) => ReactNode,
+    title?: string
+    onAddNew?: () => void
+    actionTools?: ReactNode
+    onUpload?: (file: File) => void
+    onDownload?: () => void
+    columns?: any[]
+    fetchData?: any
+    swrKey?: string
+    sideFilter?: (onClose: () => void) => ReactNode
 }) => {
     const navigate = useNavigate()
-    const { entityList, tableData, setTableData, mutate, filterData } = useReusableTable(fetchData, swrKey || 'default-table')
+    const { entityList, tableData, setTableData, mutate, filterData } =
+        useReusableTable(fetchData, swrKey || 'default-table')
 
     const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.csv`
 
     const getNestedValue = (obj: any, path: string) => {
-        return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj)
+        return path
+            .split('.')
+            .reduce(
+                (acc, part) =>
+                    acc && acc[part] !== undefined ? acc[part] : undefined,
+                obj,
+            )
     }
 
     const [drawerIsOpen, setDrawerIsOpen] = useState(false)
@@ -70,11 +82,11 @@ const ReusableTableActionTools = ({
 
             const list = Array.isArray(response)
                 ? response
-                : (response?.data?.data || response?.list || response?.data || [])
+                : response?.data?.data || response?.list || response?.data || []
 
             if (!list || list.length === 0) {
                 toast.push(
-                    <Notification title="No data to download" type="warning" />
+                    <Notification title="No data to download" type="warning" />,
                 )
                 return
             }
@@ -85,11 +97,18 @@ const ReusableTableActionTools = ({
 
                 columns?.forEach((col: any) => {
                     const header = col.header
-                    if (typeof header === 'string' && header !== '#' && header !== 'Action') {
+                    if (
+                        typeof header === 'string' &&
+                        header !== '#' &&
+                        header !== 'Action'
+                    ) {
                         const key = col.accessorKey || col.id
                         if (key) {
                             const value = getNestedValue(row, key)
-                            newRow[header] = value !== undefined && value !== null ? value : '-'
+                            newRow[header] =
+                                value !== undefined && value !== null
+                                    ? value
+                                    : '-'
                         }
                     }
                 })
@@ -108,13 +127,11 @@ const ReusableTableActionTools = ({
             document.body.removeChild(link)
 
             toast.push(
-                <Notification title="Download successful" type="success" />
+                <Notification title="Download successful" type="success" />,
             )
         } catch (error) {
             console.error('Download error:', error)
-            toast.push(
-                <Notification title="Download failed" type="danger" />
-            )
+            toast.push(<Notification title="Download failed" type="danger" />)
         } finally {
             setIsDownloading(false)
         }
@@ -170,33 +187,37 @@ const ReusableTableActionTools = ({
                 <Dropdown
                     trigger="click"
                     title="Bulk Action"
-                    renderTitle={<Button variant="default" icon={<GoMultiSelect />}>Bulk Action &#9660;</Button>}
+                    renderTitle={
+                        <Button variant="default" icon={<GoMultiSelect />}>
+                            Bulk Action &#9660;
+                        </Button>
+                    }
                 >
-                    <Dropdown.Item onClick={() => { }}>Select All</Dropdown.Item>
+                    <Dropdown.Item onClick={() => {}}>Select All</Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => { }}>
+                    <Dropdown.Item onClick={() => {}}>
                         Clear Selection
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => { }}>
+                    <Dropdown.Item onClick={() => {}}>
                         Mark as Active
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => { }}>
+                    <Dropdown.Item onClick={() => {}}>
                         Mark as Inactive
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => { }}>
+                    <Dropdown.Item onClick={() => {}}>
                         Assign to Group
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => { }}>
+                    <Dropdown.Item onClick={() => {}}>
                         Export Selected
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => { }}>Share</Dropdown.Item>
+                    <Dropdown.Item onClick={() => {}}>Share</Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => { }}>
+                    <Dropdown.Item onClick={() => {}}>
                         Delete Selected
                     </Dropdown.Item>
                 </Dropdown>
@@ -259,7 +280,9 @@ const ReusableTableActionTools = ({
                                 <Button
                                     block
                                     variant="default"
-                                    icon={<TbCloudDownload className="text-xl" />}
+                                    icon={
+                                        <TbCloudDownload className="text-xl" />
+                                    }
                                     onClick={() => {
                                         setDrawerIsOpen(false)
                                         handleDownload()
@@ -287,31 +310,6 @@ const ReusableTableActionTools = ({
                             )}
                         </div>
 
-                        <div className="flex flex-col gap-3">
-                            <div onClick={() => setDrawerIsOpen(false)}>
-                                {sideFilter ? (
-                                    <Button
-                                        block
-                                        variant="default"
-                                        icon={<TbFilter />}
-                                        onClick={() => {
-                                            setDrawerIsOpen(false)
-                                            // Trigger the same dialog logic? 
-                                            // For simplicity, I'll just let the TableTools button handle it on mobile.
-                                            // Or I can add a local state here too.
-                                            setFilterIsOpen(true)
-                                        }}
-                                        className="justify-start"
-                                    >
-                                        Filter
-                                    </Button>
-                                    
-                                ) : (
-                                    <ReusableTableTableFilter columns={columns} swrKey={swrKey} />
-                                )}
-                            </div>
-                        </div>
-
                         <div className="flex gap-2">
                             <div className="flex flex-col gap-3 w-full">
                                 <Select
@@ -334,17 +332,6 @@ const ReusableTableActionTools = ({
                     </div>
                 </Drawer>
             </div>
-
-            <Dialog
-                isOpen={filterIsOpen}
-                onClose={() => setFilterIsOpen(false)}
-                onRequestClose={() => setFilterIsOpen(false)}
-                width={500}
-            >
-                <div className="p-0">
-                    {typeof sideFilter === 'function' ? sideFilter(() => setFilterIsOpen(false)) : sideFilter}
-                </div>
-            </Dialog>
 
             <input
                 ref={fileInputRef}

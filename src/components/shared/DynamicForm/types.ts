@@ -31,6 +31,7 @@ export interface FormFieldConfig {
     hidden?: (values: any) => boolean
     defaultValue?: any
     showAsterisk?: boolean
+    maxLength?: number
 }
 
 export interface DynamicCreateFormProps {

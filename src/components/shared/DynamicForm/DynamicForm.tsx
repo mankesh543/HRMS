@@ -140,6 +140,7 @@ const DynamicForm = ({
                                                 disabled={
                                                     isViewMode || field.disabled
                                                 }
+                                                maxLength={field.maxLength}
                                             />
                                         )
                                     }}
