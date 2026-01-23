@@ -1,12 +1,8 @@
 import { useState } from 'react'
 import StickyFooter from '@/components/shared/StickyFooter'
 import Button from '@/components/ui/Button'
-import Dialog from '@/components/ui/Dialog'
-import Avatar from '@/components/ui/Avatar'
-import Tooltip from '@/components/ui/Tooltip'
 import Notification from '@/components/ui/Notification'
 import toast from '@/components/ui/toast'
-import RichTextEditor from '@/components/shared/RichTextEditor'
 import ConfirmDialog from '@/components/shared/ConfirmDialog'
 import useReusableTable from '../hooks/useReusableTable'
 import { TbChecks } from 'react-icons/tb'
@@ -23,13 +19,10 @@ const ReusableTableSelected = ({ onDelete, swrKey, fetchData }: ReusableTableSel
         selectedCustomer,
         entityList,
         mutate,
-        entityListTotal,
         setSelectAllCustomer,
     } = useReusableTable(fetchData, swrKey || 'default-table')
 
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false)
-    const [sendMessageDialogOpen, setSendMessageDialogOpen] = useState(false)
-    const [sendMessageLoading, setSendMessageLoading] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
 
     const handleDelete = () => {
@@ -55,31 +48,21 @@ const ReusableTableSelected = ({ onDelete, swrKey, fetchData }: ReusableTableSel
             setSelectAllCustomer([])
             // Full revalidation to ensure server sync
             await mutate()
-            setDeleteConfirmationOpen(false)
-        } catch (error) {
+        } catch (error: any) {
             console.error('Delete failed:', error)
+            const errorMessage = error?.response?.data?.message || 'Failed to delete selected items';
             toast.push(
                 <Notification type="danger" title="Error">
-                    Failed to delete selected items
+                    {errorMessage}
                 </Notification>,
             )
         } finally {
             setIsDeleting(false)
+            setDeleteConfirmationOpen(false)
         }
     }
 
-    const handleSend = () => {
-        setSendMessageLoading(true)
-        setTimeout(() => {
-            toast.push(
-                <Notification type="success">Message sent!</Notification>,
-                { placement: 'top-center' },
-            )
-            setSendMessageLoading(false)
-            setSendMessageDialogOpen(false)
-            setSelectAllCustomer([])
-        }, 500)
-    }
+    
 
     return (
         <>
@@ -100,9 +83,9 @@ const ReusableTableSelected = ({ onDelete, swrKey, fetchData }: ReusableTableSel
                                         <span className="font-semibold flex items-center gap-1">
                                             <span className="heading-text">
                                                 {selectedCustomer.length}{' '}
-                                                Customers
+                                                selected
                                             </span>
-                                            <span>selected</span>
+                                            <span>items</span>
                                         </span>
                                     </span>
                                 )}
@@ -121,15 +104,6 @@ const ReusableTableSelected = ({ onDelete, swrKey, fetchData }: ReusableTableSel
                                 >
                                     Delete
                                 </Button>
-                                <Button
-                                    size="sm"
-                                    variant="solid"
-                                    onClick={() =>
-                                        setSendMessageDialogOpen(true)
-                                    }
-                                >
-                                    Message
-                                </Button>
                             </div>
                         </div>
                     </div>
@@ -138,7 +112,7 @@ const ReusableTableSelected = ({ onDelete, swrKey, fetchData }: ReusableTableSel
             <ConfirmDialog
                 isOpen={deleteConfirmationOpen}
                 type="danger"
-                title="Remove customers"
+                title="Delete selected items"
                 confirmButtonProps={{
                     loading: isDeleting,
                     variant: 'solid',
@@ -151,50 +125,10 @@ const ReusableTableSelected = ({ onDelete, swrKey, fetchData }: ReusableTableSel
             >
                 <p>
                     {' '}
-                    Are you sure you want to remove these customers? This action
+                    Are you sure you want to remove these selected items? This action
                     can&apos;t be undo.{' '}
                 </p>
             </ConfirmDialog>
-            <Dialog
-                isOpen={sendMessageDialogOpen}
-                onRequestClose={() => setSendMessageDialogOpen(false)}
-                onClose={() => setSendMessageDialogOpen(false)}
-            >
-                <h5 className="mb-2">Send Message</h5>
-                <p>Send message to the following customers</p>
-                <Avatar.Group
-                    chained
-                    omittedAvatarTooltip
-                    className="mt-4"
-                    maxCount={4}
-                    omittedAvatarProps={{ size: 30 }}
-                >
-                    {selectedCustomer.map((customer) => (
-                        <Tooltip key={customer.id} title={customer.name}>
-                            <Avatar size={30} src={customer.img} alt="" />
-                        </Tooltip>
-                    ))}
-                </Avatar.Group>
-                <div className="my-4">
-                    <RichTextEditor content={''} />
-                </div>
-                <div className="ltr:justify-end flex items-center gap-2">
-                    <Button
-                        size="sm"
-                        onClick={() => setSendMessageDialogOpen(false)}
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        size="sm"
-                        variant="solid"
-                        loading={sendMessageLoading}
-                        onClick={handleSend}
-                    >
-                        Send
-                    </Button>
-                </div>
-            </Dialog>
         </>
     )
 }

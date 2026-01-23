@@ -6,8 +6,8 @@ import type { ReactNode } from 'react'
 
 export const toastDefaultProps = {
     placement: PLACEMENT.TOP_END,
-    offsetX: 30,
-    offsetY: 30,
+    offsetX:500,
+    offsetY:50,
     transitionType: 'scale',
     block: false,
 }
