@@ -370,9 +370,10 @@ export const userFormConfig = {
             type: 'select',
             colSpan: 1,
             options: [
-                { label: 'Email', value: 'EMAIL' },
-                { label: 'Phone', value: 'PHONE' },
-                { label: 'Both', value: 'BOTH' },
+                { label: 'General', value: 'General' },
+                { label: 'Otp', value: 'Otp' },
+                { label: 'Ip address', value: 'Ip address' },
+                { label: 'Ip & Otp', value: 'Ip & Otp' },
             ],
             showAsterisk: true,
         },
