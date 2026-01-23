@@ -41,7 +41,7 @@ const ReusableTableActionTools = ({
     sideFilter?: (onClose: () => void) => ReactNode
 }) => {
     const navigate = useNavigate()
-    const { entityList, tableData, setTableData, mutate, filterData } =
+    const { entityList, tableData, setTableData, mutate, filterData, setFilterData } =
         useReusableTable(fetchData, swrKey || 'default-table')
 
     const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.csv`
@@ -183,7 +183,68 @@ const ReusableTableActionTools = ({
     return (
         <div className="flex gap-3">
             {/* ===== DESKTOP (md and up) ===== */}
-            <div className="hidden md:flex gap-3">
+            <div className="hidden md:flex items-center gap-3">
+                <div className="flex items-center gap-2 mr-2">
+                    <Button
+                        size="sm"
+                        variant={
+                            (filterData.status === 'ACTIVE' ||
+                                (Array.isArray(filterData.status) && filterData.status.includes('ACTIVE')) ||
+                                filterData.taskStatus === 'ACTIVE' ||
+                                (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('ACTIVE')))
+                                ? 'solid'
+                                : 'default'
+                        }
+                        className={(filterData.status === 'ACTIVE' || (Array.isArray(filterData.status) && filterData.status.includes('ACTIVE')) || filterData.taskStatus === 'ACTIVE' || (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('ACTIVE'))) ? 'bg-primary shadow-md' : ''}
+                        onClick={() => {
+                            const statusKey = title?.toLowerCase().includes('task') ? 'taskStatus' : 'status'
+                            const currentStatus = filterData[statusKey]
+                            let nextStatus: any = 'ACTIVE'
+
+                            if (currentStatus === 'ACTIVE' || (Array.isArray(currentStatus) && currentStatus.includes('ACTIVE'))) {
+                                nextStatus = undefined
+                            }
+
+                            const nextFilterData = { ...filterData, [statusKey]: nextStatus }
+                            if (!nextStatus) delete nextFilterData[statusKey]
+
+                            setFilterData(nextFilterData)
+                            setTableData({ ...tableData, pageIndex: 1 })
+                        }}
+                    >
+                        Active
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant={
+                            (filterData.status === 'INACTIVE' ||
+                                (Array.isArray(filterData.status) && filterData.status.includes('INACTIVE')) ||
+                                filterData.taskStatus === 'INACTIVE' ||
+                                (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('INACTIVE')))
+                                ? 'solid'
+                                : 'default'
+                        }
+                        className={(filterData.status === 'INACTIVE' || (Array.isArray(filterData.status) && filterData.status.includes('INACTIVE')) || filterData.taskStatus === 'INACTIVE' || (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('INACTIVE'))) ? 'bg-primary shadow-md' : ''}
+                        onClick={() => {
+                            const statusKey = title?.toLowerCase().includes('task') ? 'taskStatus' : 'status'
+                            const currentStatus = filterData[statusKey]
+                            let nextStatus: any = 'INACTIVE'
+
+                            if (currentStatus === 'INACTIVE' || (Array.isArray(currentStatus) && currentStatus.includes('INACTIVE'))) {
+                                nextStatus = undefined
+                            }
+
+                            const nextFilterData = { ...filterData, [statusKey]: nextStatus }
+                            if (!nextStatus) delete nextFilterData[statusKey]
+
+                            setFilterData(nextFilterData)
+                            setTableData({ ...tableData, pageIndex: 1 })
+                        }}
+                    >
+                        Inactive
+                    </Button>
+                </div>
+
                 <Dropdown
                     trigger="click"
                     title="Bulk Action"
@@ -193,31 +254,31 @@ const ReusableTableActionTools = ({
                         </Button>
                     }
                 >
-                    <Dropdown.Item onClick={() => {}}>Select All</Dropdown.Item>
+                    <Dropdown.Item onClick={() => { }}>Select All</Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Clear Selection
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Mark as Active
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Mark as Inactive
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Assign to Group
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Export Selected
                     </Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>Share</Dropdown.Item>
+                    <Dropdown.Item onClick={() => { }}>Share</Dropdown.Item>
 
-                    <Dropdown.Item onClick={() => {}}>
+                    <Dropdown.Item onClick={() => { }}>
                         Delete Selected
                     </Dropdown.Item>
                 </Dropdown>
@@ -242,7 +303,7 @@ const ReusableTableActionTools = ({
                 <Button
                     variant="solid"
                     icon={<IoMdAdd className="text-xl" />}
-                    onClick={onAddNew}
+                    onClick={() => onAddNew?.()}
                 >
                     Add new
                 </Button>
@@ -301,7 +362,7 @@ const ReusableTableActionTools = ({
                                     icon={<IoMdAdd className="text-xl" />}
                                     onClick={() => {
                                         setDrawerIsOpen(false)
-                                        onAddNew()
+                                        onAddNew?.()
                                     }}
                                     className="justify-start"
                                 >

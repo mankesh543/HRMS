@@ -4,21 +4,25 @@ import ReusableTableSearch from './ReusableTableSearch'
 import ReusableTableTableFilter from './ReusableTableTableFilter'
 import cloneDeep from 'lodash/cloneDeep'
 import { ReactNode, useState } from 'react'
+import { GrPowerReset } from 'react-icons/gr'
 import { TbFilter } from 'react-icons/tb'
 import Dialog from '@/components/ui/Dialog'
+import Tooltip from '@/components/ui/Tooltip'
 
 const ReusableTableTableTools = ({
     actionTools,
     columns,
     swrKey,
-    sideFilter
+    sideFilter,
+    onReset
 }: {
     actionTools?: ReactNode,
     columns?: any[],
     swrKey?: string,
     sideFilter?: (onClose: () => void, currentFilters: Record<string, any>) => ReactNode
+    onReset?: () => void
 }) => {
-    const { tableData, setTableData, filterData } = useReusableTableStore((state) => state)
+    const { tableData, setTableData, filterData, resetTable } = useReusableTableStore((state) => state)
     const [filterIsOpen, setFilterIsOpen] = useState(false)
 
     const handleInputChange = (val: string) => {
@@ -28,16 +32,32 @@ const ReusableTableTableTools = ({
         setTableData(newTableData)
     }
 
+    const handleReset = () => {
+        resetTable()
+        if (onReset) {
+            onReset()
+        }
+    }
+
     return (
         <div className="flex items-center justify-between gap-2 w-full">
             <ReusableTableSearch value={tableData.query} onInputChange={handleInputChange} />
             <div className="flex items-center gap-2">
                 <div className="hidden md:flex gap-2">
                     {actionTools}
+                    <Tooltip title="Reset Table">
+                        <Button
+                            className="flex items-center justify-center p-2"
+                            customColorClass={() => 'text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary border border-gray-200 dark:border-gray-700'}
+                            onClick={handleReset}
+                        >
+                            <GrPowerReset className="text-xl" />
+                        </Button>
+                    </Tooltip>
                 </div>
 
                 {sideFilter ? (
-                    <>  
+                    <>
                         <Button
                             icon={<TbFilter />}
                             onClick={() => setFilterIsOpen(true)}
@@ -58,6 +78,15 @@ const ReusableTableTableTools = ({
                 ) : (
                     <div className="hidden md:flex gap-2">
                         <ReusableTableTableFilter columns={columns} swrKey={swrKey} />
+                        <Tooltip title="Reset Table">
+                            <Button
+                                className="flex items-center justify-center p-2"
+                                customColorClass={() => 'text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary border border-gray-200 dark:border-gray-700'}
+                                onClick={handleReset}
+                            >
+                                <GrPowerReset className="text-xl" />
+                            </Button>
+                        </Tooltip>
                     </div>
                 )}
             </div>

@@ -95,6 +95,13 @@ const TaskList = () => {
             fetchData={apiGetTasks}
             swrKey={swrKey}
             onDelete={handleDelete}
+            onReset={() => {
+                setVisibleColumns(
+                    allColumns
+                        .map((col) => col.id || (col as any).accessorKey)
+                        .filter(Boolean),
+                )
+            }}
             sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="task"

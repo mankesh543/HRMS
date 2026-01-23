@@ -121,6 +121,13 @@ const ClientSubLocationList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onReset={() => {
+                setVisibleColumns(
+                    allColumns
+                        .map((col) => col.id || (col as any).accessorKey)
+                        .filter(Boolean),
+                )
+            }}
             sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="clientSubLocation"
