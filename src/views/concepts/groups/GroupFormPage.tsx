@@ -54,7 +54,7 @@ const GroupFormPage = () => {
 
     const fetchCompanies = async (groupId: string) => {
         try {
-            const resp: any = await apiGetClientCompanies({ groupId, status: 'ACTIVE', limit: 1000 })
+            const resp: any = await apiGetClientCompanies({ groupId, status: 'Active', limit: 1000 })
             const data = resp.data?.data || resp.data || resp
             const companies = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
             const options = companies.map((c: any) => ({
@@ -69,7 +69,7 @@ const GroupFormPage = () => {
 
     const fetchLocations = async (companyId: string) => {
         try {
-            const resp: any = await apiGetClientLocations({ companyId, status: 'ACTIVE', limit: 1000 })
+            const resp: any = await apiGetClientLocations({ companyId, status: 'Active', limit: 1000 })
             const data = resp.data?.data || resp.data || resp
             const locations = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
             const options = locations.map((l: any) => ({
@@ -84,7 +84,7 @@ const GroupFormPage = () => {
 
     const fetchSubLocations = async (locationId: string, companyId?: string) => {
         try {
-            const resp: any = await apiGetSubLocations({ locationId, companyId, status: 'ACTIVE', limit: 1000 })
+            const resp: any = await apiGetSubLocations({ locationId, companyId, status: 'Active', limit: 1000 })
             const data = resp.data?.data || resp.data || resp
             const sublocations = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
             const options = sublocations.map((s: any) => ({

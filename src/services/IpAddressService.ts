@@ -1,7 +1,7 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
-export type IpAddressStatus = 'ACTIVE' | 'INACTIVE'
+export type IpAddressStatus = 'Active' | 'Inactive'
 
 export type IpAddress = {
     id: string

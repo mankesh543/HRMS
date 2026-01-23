@@ -1,7 +1,7 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
-export type SubLocationStatus = 'ACTIVE' | 'INACTIVE'
+export type SubLocationStatus = 'Active' | 'Inactive'
 
 export type SubLocation = {
     id: string

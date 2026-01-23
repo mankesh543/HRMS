@@ -25,7 +25,7 @@ export const notificationSettingsData = {
 export const billingSettingsData = {
     currentPlan: {
         plan: 'Business board basic',
-        status: 'active',
+        status: 'Active',
         billingCycle: 'monthly',
         nextPaymentDate: 1739132800,
         amount: 59.9,

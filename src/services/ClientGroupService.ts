@@ -5,7 +5,7 @@ import endpointConfig from '@/configs/endpoint.config'
    Types - Client Group
 ========================================================= */
 
-export type ClientGroupStatus = 'ACTIVE' | 'INACTIVE'
+export type ClientGroupStatus = 'Active' | 'Inactive'
 
 export type ClientGroup = {
     id: string

@@ -186,22 +186,22 @@ const ReusableTableActionTools = ({
             <div className="hidden md:flex items-center gap-3">
                 <div className="flex items-center gap-2 mr-2">
                     <Button
-                        size="sm"
+                        size="md"
                         variant={
-                            (filterData.status === 'ACTIVE' ||
-                                (Array.isArray(filterData.status) && filterData.status.includes('ACTIVE')) ||
-                                filterData.taskStatus === 'ACTIVE' ||
-                                (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('ACTIVE')))
+                            (filterData.status === 'Active' ||
+                                (Array.isArray(filterData.status) && filterData.status.includes('Active')) ||
+                                filterData.taskStatus === 'Active' ||
+                                (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('Active')))
                                 ? 'solid'
                                 : 'default'
                         }
-                        className={(filterData.status === 'ACTIVE' || (Array.isArray(filterData.status) && filterData.status.includes('ACTIVE')) || filterData.taskStatus === 'ACTIVE' || (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('ACTIVE'))) ? 'bg-primary shadow-md' : ''}
+                        className={(filterData.status === 'Active' || (Array.isArray(filterData.status) && filterData.status.includes('Active')) || filterData.taskStatus === 'Active' || (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('Active'))) ? 'bg-primary shadow-md' : ''}
                         onClick={() => {
                             const statusKey = title?.toLowerCase().includes('task') ? 'taskStatus' : 'status'
                             const currentStatus = filterData[statusKey]
-                            let nextStatus: any = 'ACTIVE'
+                            let nextStatus: any = 'Active'
 
-                            if (currentStatus === 'ACTIVE' || (Array.isArray(currentStatus) && currentStatus.includes('ACTIVE'))) {
+                            if (currentStatus === 'Active' || (Array.isArray(currentStatus) && currentStatus.includes('Active'))) {
                                 nextStatus = undefined
                             }
 
@@ -215,22 +215,22 @@ const ReusableTableActionTools = ({
                         Active
                     </Button>
                     <Button
-                        size="sm"
+                        size="md"
                         variant={
-                            (filterData.status === 'INACTIVE' ||
-                                (Array.isArray(filterData.status) && filterData.status.includes('INACTIVE')) ||
-                                filterData.taskStatus === 'INACTIVE' ||
-                                (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('INACTIVE')))
+                            (filterData.status === 'Inactive' ||
+                                (Array.isArray(filterData.status) && filterData.status.includes('Inactive')) ||
+                                filterData.taskStatus === 'Inactive' ||
+                                (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('Inactive')))
                                 ? 'solid'
                                 : 'default'
                         }
-                        className={(filterData.status === 'INACTIVE' || (Array.isArray(filterData.status) && filterData.status.includes('INACTIVE')) || filterData.taskStatus === 'INACTIVE' || (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('INACTIVE'))) ? 'bg-primary shadow-md' : ''}
+                        className={(filterData.status === 'Inactive' || (Array.isArray(filterData.status) && filterData.status.includes('Inactive')) || filterData.taskStatus === 'Inactive' || (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('Inactive'))) ? 'bg-primary shadow-md' : ''}
                         onClick={() => {
                             const statusKey = title?.toLowerCase().includes('task') ? 'taskStatus' : 'status'
                             const currentStatus = filterData[statusKey]
-                            let nextStatus: any = 'INACTIVE'
+                            let nextStatus: any = 'Inactive'
 
-                            if (currentStatus === 'INACTIVE' || (Array.isArray(currentStatus) && currentStatus.includes('INACTIVE'))) {
+                            if (currentStatus === 'Inactive' || (Array.isArray(currentStatus) && currentStatus.includes('Inactive'))) {
                                 nextStatus = undefined
                             }
 

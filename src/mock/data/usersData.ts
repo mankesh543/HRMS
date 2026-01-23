@@ -101,7 +101,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-1.jpg',
         role: 'admin',
         lastOnline: 1723430400,
-        status: 'active',
+        status: 'Active',
         title: 'Product Manager',
         personalInfo: {
             location: 'New York, US',
@@ -161,7 +161,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -178,7 +178,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-2.jpg',
         role: 'user',
         lastOnline: 1732393600,
-        status: 'active',
+        status: 'Active',
         title: 'Software Engineer',
         personalInfo: {
             location: 'Tokyo, JP',
@@ -238,7 +238,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -322,7 +322,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -339,7 +339,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-4.jpg',
         role: 'supervisor',
         lastOnline: 1739132800,
-        status: 'active',
+        status: 'Active',
         title: 'HR Executive',
         personalInfo: {
             location: 'New York, US',
@@ -399,7 +399,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -416,7 +416,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-5.jpg',
         role: 'guest',
         lastOnline: 1732416000,
-        status: 'active',
+        status: 'Active',
         title: 'Frontend Developer',
         personalInfo: {
             location: 'Ottawa, CA',
@@ -476,7 +476,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -493,7 +493,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-6.jpg',
         role: 'auditor',
         lastOnline: 1733107200,
-        status: 'active',
+        status: 'Active',
         title: 'Compliance Manager',
         personalInfo: {
             location: 'London, UK',
@@ -553,7 +553,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -570,7 +570,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-7.jpg',
         role: 'support',
         lastOnline: 1732761600,
-        status: 'active',
+        status: 'Active',
         title: 'Compliance Manager',
         personalInfo: {
             location: 'Brasília, BR',
@@ -630,7 +630,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -707,7 +707,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -784,7 +784,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -801,7 +801,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-10.jpg',
         role: 'admin',
         lastOnline: 1733452800,
-        status: 'active',
+        status: 'Active',
         title: 'Compliance Manager',
         personalInfo: {
             location: 'Texas, US',
@@ -861,7 +861,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -878,7 +878,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-11.jpg',
         role: 'auditor',
         lastOnline: 1734576000,
-        status: 'active',
+        status: 'Active',
         title: 'Software Engineer',
         personalInfo: {
             location: 'Berlin, DE',
@@ -938,7 +938,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -1015,7 +1015,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -1032,7 +1032,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-13.jpg',
         role: 'support',
         lastOnline: 1736649600,
-        status: 'active',
+        status: 'Active',
         title: 'Software Engineer',
         personalInfo: {
             location: 'Toronto, CA',
@@ -1092,7 +1092,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -1109,7 +1109,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-14.jpg',
         role: 'support',
         lastOnline: 1733020800,
-        status: 'active',
+        status: 'Active',
         title: 'Software Engineer',
         personalInfo: {
             location: 'Sydney, AU',
@@ -1169,7 +1169,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,
@@ -1186,7 +1186,7 @@ export const userDetailData = [
         img: '/img/avatars/thumb-15.jpg',
         role: 'guest',
         lastOnline: 1736217600,
-        status: 'active',
+        status: 'Active',
         title: 'Software Engineer',
         personalInfo: {
             location: 'London, UK',
@@ -1246,7 +1246,7 @@ export const userDetailData = [
         subscription: [
             {
                 plan: 'Business board basic',
-                status: 'active',
+                status: 'Active',
                 billing: 'monthly',
                 nextPaymentdate: 1739132800,
                 amount: 59.9,

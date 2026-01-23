@@ -1,7 +1,7 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
-export type GroupStatus = 'ACTIVE' | 'INACTIVE'
+export type GroupStatus = 'Active' | 'Inactive'
 
 export type Group = {
     id: string

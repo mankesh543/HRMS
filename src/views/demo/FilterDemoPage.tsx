@@ -28,8 +28,8 @@ const FilterDemoPage = () => {
             type: 'select',
             isMulti: true,
             options: [
-                { label: 'Active', value: 'active' },
-                { label: 'Inactive', value: 'inactive' },
+                { label: 'Active', value: 'Active' },
+                { label: 'Inactive', value: 'Inactive' },
                 { label: 'Pending', value: 'pending' },
                 { label: 'Expired', value: 'expired' },
                 { label: 'On Hold', value: 'on-hold' },

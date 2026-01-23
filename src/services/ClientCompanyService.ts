@@ -1,7 +1,7 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
-export type CompanyStatus = 'ACTIVE' | 'INACTIVE'
+export type CompanyStatus = 'Active' | 'Inactive'
 
 export type ClientCompany = {
     id: string

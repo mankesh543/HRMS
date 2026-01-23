@@ -1,7 +1,7 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
-export type LocationStatus = 'ACTIVE' | 'INACTIVE'
+export type LocationStatus = 'Active' | 'Inactive'
 
 export type ClientLocation = {
     id: string

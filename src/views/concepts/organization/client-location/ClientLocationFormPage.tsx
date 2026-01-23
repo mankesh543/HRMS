@@ -59,7 +59,7 @@ const ClientLocationFormPage = () => {
                 return
             }
 
-            const response: any = await apiGetClientCompanies({ status: 'ACTIVE', groupId })
+            const response: any = await apiGetClientCompanies({ status: 'Active', groupId })
             const data = response.data?.data || response.data || response
             const companies = Array.isArray(data) ? data : []
 

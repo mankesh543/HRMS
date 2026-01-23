@@ -46,7 +46,7 @@ const ClientGroupFormPage = () => {
                 groupName: rowData.groupName || '',
                 groupCode: rowData.groupCode || '',
                 country: rowData.country || '',
-                status: rowData.status || 'ACTIVE',
+                status: rowData.status || 'Active',
                 remark: rowData.remark || '',
             })
         }
@@ -75,7 +75,7 @@ const ClientGroupFormPage = () => {
                     groupName: data.groupName || '',
                     groupCode: data.groupCode || '',
                     country: data.country || '',
-                    status: data.status || 'ACTIVE',
+                    status: data.status || 'Active',
                     remark: data.remark || '',
                 })
             } catch (error: any) {
@@ -107,7 +107,7 @@ const ClientGroupFormPage = () => {
             groupName: copyFrom.name || copyFrom.groupName || '',
             groupCode: copyFrom.code || copyFrom.groupCode || '',
             country: copyFrom.country || '',
-            status: 'ACTIVE',
+            status: 'Active',
             remark: copyFrom.note || copyFrom.remark || '',
         })
     }, [formMode, location.state])

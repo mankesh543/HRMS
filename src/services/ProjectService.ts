@@ -1,7 +1,7 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
-export type ProjectStatus = 'ACTIVE' | 'INACTIVE' | 'COMPLETED' | 'ON_HOLD' | 'CANCELLED'
+export type ProjectStatus = 'Active' | 'Inactive' | 'COMPLETED' | 'ON_HOLD' | 'CANCELLED'
 export type ProjectPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
 
 export type Project = {

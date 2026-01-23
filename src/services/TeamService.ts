@@ -1,7 +1,7 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
-export type TeamStatus = 'ACTIVE' | 'INACTIVE'
+export type TeamStatus = 'Active' | 'Inactive'
 export type LoginMethod = 'EMAIL' | 'PHONE' | 'BOTH'
 
 export type Team = {

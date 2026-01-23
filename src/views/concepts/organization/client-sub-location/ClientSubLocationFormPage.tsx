@@ -53,7 +53,7 @@ const ClientSubLocationFormPage = () => {
 
     const fetchCompanies = async (groupId: string) => {
         try {
-            const resp: any = await apiGetClientCompanies({ groupId, status: 'ACTIVE', limit: 1000 })
+            const resp: any = await apiGetClientCompanies({ groupId, status: 'Active', limit: 1000 })
             const data = resp.data?.data || resp.data || resp
             const companies = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
             const options = companies.map((c: any) => ({
@@ -68,7 +68,7 @@ const ClientSubLocationFormPage = () => {
 
     const fetchLocations = async (companyId: string) => {
         try {
-            const response: any = await apiGetClientLocations({ companyId, status: 'ACTIVE', limit: 1000 })
+            const response: any = await apiGetClientLocations({ companyId, status: 'Active', limit: 1000 })
             const data = response.data?.data || response.data || response
             const locations = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
 
