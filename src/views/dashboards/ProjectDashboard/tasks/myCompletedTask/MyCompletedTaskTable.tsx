@@ -59,13 +59,22 @@ const MyCompletedTaskTable = () => {
                     entityKey="task"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'priority', label: 'Priority' },
-                        { id: 'project', label: 'Project' },
+                       { id: 'status', label: 'Status', isMulti: true },
                     ]}
                     otherFields={[
                         { id: 'taskNo', label: 'Task No.' },
                         { id: 'taskTitle', label: 'Task Title' },
                         { id: 'assignedTo', label: 'Assigned To' },
+                        { id: 'priority', label: 'Priority' },
+                        { id: 'project', label: 'Project' },
+                        { id: 'createdBy', label: 'Created By' },
+                        { id: 'reminderTime', label: 'Reminder Time' },
+                        { id: 'lastpdateTime', label: 'Last Update Time' },
+                        { id: 'reviewedTime', label: 'ReviewedTime' },
+                        { id: 'completedTime', label: 'CompletedTime' },
+                        { id: 'deletedTime', label: 'DeletedTime' },
+                        { id: 'note', label: 'Remark' },
+
                     ]}
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}

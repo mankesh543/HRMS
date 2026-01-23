@@ -133,8 +133,8 @@ const ClientSubLocationList = () => {
                         { id: 'subLocationNo', label: 'SubLocation No.' },
                         { id: 'name', label: 'SubLocation Name' },
                         { id: 'code', label: 'SubLocation Code' },
-                        { id: 'clientGroup', label: 'Client Group' },
-                        { id: 'company', label: 'Company' },
+                        // { id: 'clientGroup', label: 'Client Group' },
+                        // { id: 'company', label: 'Company' },
                         { id: 'address', label: 'Address' },
                         { id: 'note', label: 'Remark' },
                     ]}

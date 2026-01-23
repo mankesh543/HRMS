@@ -124,6 +124,7 @@ const UsersList = () => {
                     otherFields={[
                         { id: 'clientGroup', label: 'Client Group', isMulti: true },
                         { id: 'name', label: 'Team Name' },
+                        { id: 'teamNo', label: 'Team Number' },
                         { id: 'email', label: 'Email' },
                         { id: 'phone', label: 'Phone' },
                         { id: 'company', label: 'Company' },

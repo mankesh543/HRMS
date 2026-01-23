@@ -59,16 +59,22 @@ const TeamCompletedTaskTable = () => {
                     entityKey="task"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'taskStatus', label: 'Status', isMulti: true },
+                       { id: 'status', label: 'Status', isMulti: true },
                     ]}
                     otherFields={[
-                        { id: 'priority', label: 'Priority', isMulti: true },
-                        { id: 'project', label: 'Project', isMulti: true },
                         { id: 'taskNo', label: 'Task No.' },
                         { id: 'taskTitle', label: 'Task Title' },
                         { id: 'assignedTo', label: 'Assigned To' },
+                        { id: 'priority', label: 'Priority' },
+                        { id: 'project', label: 'Project' },
                         { id: 'createdBy', label: 'Created By' },
-                        { id: 'remarkChat', label: 'Remark' },
+                        { id: 'reminderTime', label: 'Reminder Time' },
+                        { id: 'lastpdateTime', label: 'Last Update Time' },
+                        { id: 'reviewedTime', label: 'ReviewedTime' },
+                        { id: 'completedTime', label: 'CompletedTime' },
+                        { id: 'deletedTime', label: 'DeletedTime' },
+                        { id: 'note', label: 'Remark' },
+
                     ]}
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}
