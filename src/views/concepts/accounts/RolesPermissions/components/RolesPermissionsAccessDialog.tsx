@@ -137,18 +137,18 @@ const RolesPermissionsAccessDialog = ({
 
                         {Object.entries(groupedModules).map(([category, categoryModules]) => (
                             <div key={category} className="space-y-4">
-                                <div className="flex items-center gap-3">
+                                {/* <div className="flex items-center gap-3">
                                     <div className="h-6 w-1 bg-primary rounded-full" />
                                     <h5 className="text-gray-900 dark:text-gray-100 font-extrabold uppercase tracking-widest text-[11px]">
                                         {category}
                                     </h5>
-                                    <div className="h-[1px] flex-1 bg-gray-100 dark:bg-gray-800" />
-                                </div>
+                                    <div className="h-[1px] flex-1 bg-gray-200 dark:bg-gray-600" />
+                                </div> */}
                                 <div className="grid grid-cols-1 gap-4">
                                     {categoryModules.map((module) => (
                                         <div
                                             key={module.id}
-                                            className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 py-6 border-b border-gray-100 dark:border-gray-800 last:border-0"
+                                            className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-6 border-gray-200 dark:border-gray-600 border-b"
                                         >
                                             <div className="flex flex-col lg:max-w-[40%] flex-1">
                                                 <h6 className="text-[16px] font-bold text-[15px] text-gray-900 dark:text-gray-100">
