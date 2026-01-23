@@ -63,6 +63,7 @@ const endpointConfig = {
     // Group endpoints
     groups: '/groups',
     groupsActive: '/groups/active',
+    groupsMyGroups: '/groups/my-groups',
     groupsBulkCreate: '/groups/bulk/create',
     groupsBulkUpdate: '/groups/bulk/update',
     groupsBulkDelete: '/groups/bulk/delete-records',

@@ -10,7 +10,7 @@ import {
     apiUpdateTask,
 } from '@/services/TaskService'
 import { apiGetActiveTeams } from '@/services/TeamService'
-import { apiGetActiveGroups } from '@/services/GroupService'
+import { apiGetActiveGroups, apiGetMyGroups } from '@/services/GroupService'
 import { apiGetActiveProjects } from '@/services/ProjectService'
 import { toast, Notification } from '@/components/ui'
 import useAuth from '@/auth/useAuth'
@@ -26,7 +26,6 @@ const TaskFormPage = () => {
 
     const [loading, setLoading] = useState(false)
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({
-        assignmentType: 'INDIVIDUAL',
         taskStatus: 'Pending',
         priority: 'Medium',
     })
@@ -42,28 +41,85 @@ const TaskFormPage = () => {
 
     const fetchDropdowns = async () => {
         try {
-            const [usersResp, groupsResp, projectsResp] = await Promise.all([
-                apiGetActiveTeams(),
-                apiGetActiveGroups(),
+            // Fetch user's team info first to get hierarchy and permissions
+            let userTeamInfo: any = null
+            try {
+                const teamsResp = await apiGetActiveTeams()
+                const allTeams = Array.isArray(teamsResp) ? teamsResp : teamsResp?.data || []
+
+                // Find current user's team by matching email
+                userTeamInfo = allTeams.find((t: any) => t.email === user?.email)
+            } catch (e) {
+                console.warn('Could not fetch user team info', e)
+            }
+
+            const [groupsResp, projectsResp] = await Promise.all([
+                apiGetMyGroups(),
                 apiGetActiveProjects(),
             ])
 
             const getData = (resp: any) => resp.data?.data || resp.data || resp
 
-            const rawUsers = getData(usersResp)
-            const userOptions = [
-                { label: 'Assign to Self', value: user?.userId || '' },
-                ...(Array.isArray(rawUsers) ? rawUsers : []).map((u: any) => ({
-                    label: `${u.teamName || ''} (${u.email || ''})`,
-                    value: u.id,
-                })).filter(o => o.value !== user?.userId)
-            ]
+            // Build Assign To options
+            const assignToOptions: any[] = []
 
+            // 1. Add Self
+            assignToOptions.push({
+                label: '👤 Assign to Self',
+                value: `USER:${user?.userId || ''}`,
+            })
+
+            // 2. Add filtered Teams
+            if (userTeamInfo) {
+                try {
+                    const teamsResp = await apiGetActiveTeams()
+                    const allTeams = Array.isArray(teamsResp) ? teamsResp : teamsResp?.data || []
+
+                    const filteredTeams = allTeams.filter((team: any) => {
+                        // Don't show self
+                        if (team.id === userTeamInfo.id) return false
+
+                        // Check hierarchy: Equal or Child
+                        // Logic: If User has a specific Permission Scope (e.g. Location), Team must match it.
+                        // If User is at a higher level (Scope is null), they can see children.
+
+                        const matchClientGroup = !userTeamInfo.clientGroupId || team.clientGroupId === userTeamInfo.clientGroupId;
+                        const matchCompany = !userTeamInfo.companyId || team.companyId === userTeamInfo.companyId;
+                        const matchLocation = !userTeamInfo.locationId || team.locationId === userTeamInfo.locationId;
+                        const matchSubLocation = !userTeamInfo.subLocationId || team.subLocationId === userTeamInfo.subLocationId;
+
+                        const isEqualOrChild = matchClientGroup && matchCompany && matchLocation && matchSubLocation;
+
+                        if (!isEqualOrChild) return false
+
+                        // Check permissions
+                        const hasOutboundPermission = userTeamInfo.taskAssignPermission === true
+                        const hasInboundPermission = team.taskAssignPermission === true
+
+                        return hasOutboundPermission && hasInboundPermission
+                    })
+
+                    filteredTeams.forEach((team: any) => {
+                        assignToOptions.push({
+                            label: `👥 ${team.teamName || ''} (${team.email || ''})`,
+                            value: `TEAM:${team.id}`,
+                        })
+                    })
+                } catch (e) {
+                    console.error('Error filtering teams', e)
+                }
+            }
+
+            // 3. Add Groups where user is a member
             const rawGroups = getData(groupsResp)
-            const groupOptions = (Array.isArray(rawGroups) ? rawGroups : []).map((g: any) => ({
-                label: g.groupName,
-                value: g.id,
-            }))
+            if (Array.isArray(rawGroups) && user?.userId) {
+                rawGroups.forEach((group: any) => {
+                    assignToOptions.push({
+                        label: `📁 ${group.groupName}`,
+                        value: `GROUP:${group.id}`,
+                    })
+                })
+            }
 
             const rawProjects = getData(projectsResp)
             const projectOptions = (Array.isArray(rawProjects) ? rawProjects : []).map((p: any) => ({
@@ -72,8 +128,7 @@ const TaskFormPage = () => {
             }))
 
             setFields((prev) => prev.map((f) => {
-                if (f.name === 'assignedTo') return { ...f, options: userOptions }
-                if (f.name === 'targetGroupId') return { ...f, options: groupOptions }
+                if (f.name === 'assignedTo') return { ...f, options: assignToOptions }
                 if (f.name === 'projectId') return { ...f, options: projectOptions }
                 return f
             }))
@@ -89,11 +144,19 @@ const TaskFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            // Convert back to prefixed format for editing
+            let assignedToValue = ''
+            if (rowData.targetGroupId) {
+                assignedToValue = `GROUP:${rowData.targetGroupId}`
+            } else if (rowData.targetTeamId) {
+                assignedToValue = `TEAM:${rowData.targetTeamId}`
+            } else if (rowData.assignedTo) {
+                assignedToValue = `USER:${rowData.assignedTo}`
+            }
+
             setDefaultValues({
                 taskTitle: rowData.taskTitle,
-                assignmentType: rowData.targetGroupId ? 'GROUP' : 'INDIVIDUAL',
-                assignedTo: rowData.assignedTo,
-                targetGroupId: rowData.targetGroupId,
+                assignedTo: assignedToValue,
                 projectId: rowData.projectId,
                 deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
                 priority: rowData.priority,
@@ -109,6 +172,10 @@ const TaskFormPage = () => {
         try {
             const formData = new FormData()
 
+            // Parse the prefixed assignedTo value
+            const assignedToValue = values.assignedTo || ''
+            const [assignType, assignId] = assignedToValue.split(':')
+
             // Map values to payload
             const payload: any = {
                 taskTitle: values.taskTitle,
@@ -117,8 +184,9 @@ const TaskFormPage = () => {
                 priority: values.priority,
                 taskStatus: values.taskStatus,
                 additionalNote: values.remark,
-                assignedTo: values.assignmentType === 'INDIVIDUAL' ? values.assignedTo : null,
-                targetGroupId: values.assignmentType === 'GROUP' ? values.targetGroupId : null,
+                assignedTo: assignType === 'USER' ? assignId : null,
+                targetGroupId: assignType === 'GROUP' ? assignId : null,
+                targetTeamId: assignType === 'TEAM' ? assignId : null,
             }
 
             // Append all fields to FormData
@@ -128,7 +196,17 @@ const TaskFormPage = () => {
                         formData.append('files', values.attachment[0])
                     }
                 } else if (payload[key] !== undefined && payload[key] !== null) {
-                    formData.append(key, payload[key] instanceof Date ? payload[key].toISOString() : String(payload[key]))
+                    let value = payload[key];
+                    if (key === 'deadline' && value) {
+                        try {
+                            value = new Date(value).toISOString();
+                        } catch (e) {
+                            console.error('Invalid date', value);
+                        }
+                    } else if (value instanceof Date) {
+                        value = value.toISOString();
+                    }
+                    formData.append(key, String(value))
                 }
             })
 

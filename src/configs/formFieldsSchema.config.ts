@@ -541,31 +541,10 @@ export const taskFormConfig = {
     fields: [
         { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 2, showAsterisk: true },
         {
-            name: 'assignmentType',
-            label: 'Assignment Type',
-            type: 'select',
-            colSpan: 1,
-            defaultValue: 'INDIVIDUAL',
-            options: [
-                { label: 'Individual', value: 'INDIVIDUAL' },
-                { label: 'Group', value: 'GROUP' },
-            ],
-            showAsterisk: true,
-        },
-        {
             name: 'assignedTo',
             label: 'Assign To',
             type: 'select',
             colSpan: 1,
-            hidden: (values: any) => values.assignmentType === 'GROUP',
-            showAsterisk: true,
-        },
-        {
-            name: 'targetGroupId',
-            label: 'Target Group',
-            type: 'select',
-            colSpan: 1,
-            hidden: (values: any) => values.assignmentType === 'INDIVIDUAL',
             showAsterisk: true,
         },
         { name: 'projectId', label: 'Project', type: 'select', colSpan: 1, showAsterisk: true },

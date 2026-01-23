@@ -157,6 +157,14 @@ export const apiGetActiveGroups = async (): Promise<Group[]> => {
         method: 'get',
         params: { limit: 1000 },
     })
+    return response.data || response // Fallback
+}
+
+export const apiGetMyGroups = async (): Promise<Group[]> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.groupsMyGroups,
+        method: 'get',
+    })
     return response.data || response
 }
 

@@ -18,6 +18,7 @@ import {
 } from 'react-icons/tb'
 import useReusableTable from '../hooks/useReusableTable'
 import Dialog from '@/components/ui/Dialog'
+import useAuth from '@/auth/useAuth'
 
 const ReusableTableActionTools = ({
     title,
@@ -41,6 +42,7 @@ const ReusableTableActionTools = ({
     sideFilter?: (onClose: () => void) => ReactNode
 }) => {
     const navigate = useNavigate()
+    const { user } = useAuth()
     const { entityList, tableData, setTableData, mutate, filterData, setFilterData } =
         useReusableTable(fetchData, swrKey || 'default-table')
 
@@ -254,6 +256,72 @@ const ReusableTableActionTools = ({
                         </Button>
                     }
                 >
+                    {title?.toLowerCase().includes('task') ? (
+                        <>
+                            {/* Task-specific Views */}
+                            <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase">
+                                Pending Tasks
+                            </div>
+                            <Dropdown.Item
+                                onClick={() => {
+                                    setFilterData({ viewMode: 'MY_PENDING' })
+                                    setTableData({ ...tableData, pageIndex: 1 })
+                                }}
+                            >
+                                My Pending Tasks
+                            </Dropdown.Item>
+                            <Dropdown.Item
+                                onClick={() => {
+                                    setFilterData({ viewMode: 'TEAM_PENDING' })
+                                    setTableData({ ...tableData, pageIndex: 1 })
+                                }}
+                            >
+                                Team Pending Tasks
+                            </Dropdown.Item>
+                            <Dropdown.Item
+                                onClick={() => {
+                                    setFilterData({ viewMode: 'REVIEW_PENDING_BY_ME' })
+                                    setTableData({ ...tableData, pageIndex: 1 })
+                                }}
+                            >
+                                Review Pending by Me
+                            </Dropdown.Item>
+                            <Dropdown.Item
+                                onClick={() => {
+                                    setFilterData({ viewMode: 'REVIEW_PENDING_BY_TEAM' })
+                                    setTableData({ ...tableData, pageIndex: 1 })
+                                }}
+                            >
+                                Review Pending by Team
+                            </Dropdown.Item>
+
+                            <div className="border-t border-gray-200 my-1"></div>
+
+                            <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase">
+                                Completed Tasks
+                            </div>
+                            <Dropdown.Item
+                                onClick={() => {
+                                    setFilterData({ viewMode: 'MY_COMPLETED' })
+                                    setTableData({ ...tableData, pageIndex: 1 })
+                                }}
+                            >
+                                My Completed Tasks
+                            </Dropdown.Item>
+                            <Dropdown.Item
+                                onClick={() => {
+                                    setFilterData({ viewMode: 'TEAM_COMPLETED' })
+                                    setTableData({ ...tableData, pageIndex: 1 })
+                                }}
+                            >
+                                Team Completed Tasks
+                            </Dropdown.Item>
+
+                            <div className="border-t border-gray-200 my-1"></div>
+                        </>
+                    ) : null}
+
+                    {/* Standard Bulk Actions */}
                     <Dropdown.Item onClick={() => { }}>Select All</Dropdown.Item>
 
                     <Dropdown.Item onClick={() => { }}>
