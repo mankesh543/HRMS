@@ -17,6 +17,7 @@ import {
 import isLastChild from '@/utils/isLastChild'
 import useResponsive from '@/utils/hooks/useResponsive'
 import { useNavigate } from 'react-router'
+import { useRealTimeNotifications } from '@/hooks/useRealTimeNotifications'
 
 import type { DropdownRef } from '@/components/ui/Dropdown'
 
@@ -42,21 +43,40 @@ const _Notification = ({ className }: { className?: string }) => {
     const [unreadNotification, setUnreadNotification] = useState(false)
     const [noResult, setNoResult] = useState(false)
     const [loading, setLoading] = useState(false)
+    // Track previous count to trigger sound only on increase
+    const previousCount = useRef(0)
+
+    // Real-time notifications
+    const { unreadCount: realtimeUnreadCount } = useRealTimeNotifications()
 
     const { larger } = useResponsive()
 
     const navigate = useNavigate()
 
+    // Reliable "DING" sound in Base64
+    const audioBase64 = 'data:audio/mp3;base64,//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA'
+    const notificationSound = useRef(new Audio(audioBase64))
+
     const getNotificationCount = async () => {
         try {
             const resp: any = await apiGetNotificationCount()
-            const count = resp.data?.count ?? resp.count ?? 0
+            // Robust check for count in various response structures
+            const count = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
+
+            console.log('Notification Poll -> Count:', count, 'Prev:', previousCount.current)
+
             if (count > 0) {
                 setNoResult(false)
                 setUnreadNotification(true)
+
+                // Play sound if count INCREASED
+                // Sound handled by real-time hook
             } else {
                 setNoResult(true)
+                setUnreadNotification(false)
             }
+
+            previousCount.current = count
         } catch (e) {
             console.error('Failed to get notification count', e)
         }
@@ -64,6 +84,13 @@ const _Notification = ({ className }: { className?: string }) => {
 
     useEffect(() => {
         getNotificationCount()
+
+        // Simple polling every 15 seconds to check for new notifications
+        const interval = setInterval(() => {
+            getNotificationCount()
+        }, 15000)
+
+        return () => clearInterval(interval)
     }, [])
 
     const onNotificationOpen = async () => {
@@ -135,6 +162,7 @@ const _Notification = ({ className }: { className?: string }) => {
                 <NotificationToggle
                     dot={unreadNotification}
                     className={className}
+                    unreadCount={realtimeUnreadCount}
                 />
             }
             menuClass="min-w-[280px] md:min-w-[340px]"
@@ -181,8 +209,8 @@ const _Notification = ({ className }: { className?: string }) => {
                                 <Badge
                                     className="absolute top-4 ltr:right-4 rtl:left-4 mt-1.5"
                                     innerClass={`${item.readed
-                                            ? 'bg-gray-300 dark:bg-gray-600'
-                                            : 'bg-primary'
+                                        ? 'bg-gray-300 dark:bg-gray-600'
+                                        : 'bg-primary'
                                         } `}
                                 />
                             </div>

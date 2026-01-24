@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { mutate } from 'swr'
 import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
@@ -170,13 +171,7 @@ const TaskFormPage = () => {
             }))
             console.log('✅ Fields updated with options. AssignTo count:', assignToOptions.length)
 
-            // Set default assignedTo to self after options are loaded
-            if (assignToOptions.length > 0 && user?.userId) {
-                setDefaultValues(prev => ({
-                    ...prev,
-                    assignedTo: `USER:${user.userId}`
-                }))
-            }
+            /* Default assignment logic removed as per request */
         } catch (e) {
             console.error('Dropdowns Fetch Error', e)
         }
@@ -185,6 +180,15 @@ const TaskFormPage = () => {
     useEffect(() => {
         fetchDropdowns()
     }, [user?.userId])
+
+    // Request notification permission on component mount
+    useEffect(() => {
+        if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission !== 'granted') {
+            window.Notification.requestPermission().then((perm: NotificationPermission) => {
+                console.log('Notification permission:', perm)
+            })
+        }
+    }, [])
 
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
@@ -231,6 +235,7 @@ const TaskFormPage = () => {
                 assignedTo: assignType?.toUpperCase() === 'USER' ? assignId : null,
                 targetGroupId: assignType?.toUpperCase() === 'GROUP' ? assignId : null,
                 targetTeamId: assignType?.toUpperCase() === 'TEAM' ? assignId : null,
+                document: values.document,
             }
 
             // Append all fields to FormData
@@ -239,9 +244,13 @@ const TaskFormPage = () => {
                     if (Array.isArray(values.document) && values.document[0] instanceof File) {
                         formData.append('files', values.document[0])
                     }
-                } else if (payload[key] !== undefined && payload[key] !== null) {
+                } else if (payload[key] !== undefined) {
+                    // Send 'null' string if value is null to explicitly clear it in backend
                     let value = payload[key];
-                    if (key === 'deadline' && value) {
+                    if (value === null) {
+                        value = 'null';
+                    }
+                    else if (key === 'deadline' && value) {
                         try {
                             value = new Date(value).toISOString();
                         } catch (e) {
@@ -257,17 +266,32 @@ const TaskFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateTask(formData)
                 toast.push(<Notification title="Success" type="success">Task created successfully</Notification>)
+                // Trigger browser notification
+                if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
+                    const audio = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=') // simple beep
+                    audio.play().catch(() => { })
+                    new window.Notification('New Task Assigned', { body: `Task "${values.taskTitle}" has been created.` })
+                }
             } else if (formMode === 'edit' && id) {
                 // For update, we might want to support JSON if no new file is uploaded
                 // but let's keep it consistent for now.
                 await apiUpdateTask(id, formData)
                 toast.push(<Notification title="Success" type="success">Task updated successfully</Notification>)
+                // Trigger browser notification
+                if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
+                    const audio = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=')
+                    audio.play().catch(() => { })
+                    new window.Notification('Task Updated', { body: `Task "${values.taskTitle}" has been updated.` })
+                }
             }
-            // Trigger table refresh
-            useReusableTableStore.getState().triggerRefresh()
-            revalidateTable(endpointConfig.tasks)
 
-            navigate(`${CONCEPTS_PREFIX_PATH}/tasks`)
+            // Force Cache Invalidation using global mutate to ensure list is fresh
+            await mutate(endpointConfig.tasks)
+            useReusableTableStore.getState().triggerRefresh()
+
+            setTimeout(() => {
+                navigate(`${CONCEPTS_PREFIX_PATH}/tasks`)
+            }, 100)
         } catch (error: any) {
             toast.push(<Notification title="Error" type="danger">{error?.response?.data?.message || 'Failed to submit'}</Notification>)
         } finally {
