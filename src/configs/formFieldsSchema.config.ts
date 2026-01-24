@@ -577,6 +577,7 @@ export const taskFormConfig = {
             defaultValue: 'Pending',
             options: [
                 { label: 'Pending', value: 'Pending' },
+                { label: 'Review', value: 'Review' },
                 { label: 'Completed', value: 'Completed' },
             ],
             showAsterisk: true,

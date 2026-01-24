@@ -15,7 +15,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
         translateKey: 'nav.concepts',
         icon: '',
         type: NAV_ITEM_TYPE_TITLE,
-        authority: [ADMIN, USER],
+        authority: [SUPER_ADMIN, ADMIN, USER],
         meta: {
             horizontalMenu: {
                 layout: 'columns',
