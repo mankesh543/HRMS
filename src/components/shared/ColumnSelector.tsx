@@ -7,6 +7,7 @@ import { PiTextColumnsBold } from 'react-icons/pi'
 import { MdDragIndicator } from 'react-icons/md'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd'
+import { createPortal } from 'react-dom'
 import classNames from 'classnames'
 import StrictModeDroppable from './StrictModeDroppable'
 
@@ -158,14 +159,17 @@ const ColumnSelector = <T,>({
                                     const isChecked = checkedColumns.includes(id)
 
                                     return (
-                                        <Checkbox
+                                        <div
                                             key={id}
-                                            checked={isChecked}
-                                            onChange={(checked) => handleToggle(id, checked)}
-                                            className="justify-between flex-row-reverse heading-text"
+                                            className="flex items-center justify-between p-2 rounded-md bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                                         >
-                                            <span className="font-semibold text-gray-700">{getColumnHeader(col)}</span>
-                                        </Checkbox>
+                                            <span className="font-semibold text-gray-700 dark:text-gray-200">{getColumnHeader(col)}</span>
+                                            <Checkbox
+                                                checked={isChecked}
+                                                onChange={(checked) => handleToggle(id, checked)}
+                                                className="mb-0"
+                                            />
+                                        </div>
                                     )
                                 })}
                             </div>
@@ -186,31 +190,47 @@ const ColumnSelector = <T,>({
 
                                                 return (
                                                     <Draggable key={id} draggableId={id} index={index}>
-                                                        {(provided, snapshot) => (
-                                                            <div
-                                                                ref={provided.innerRef}
-                                                                {...provided.draggableProps}
-                                                                className={classNames(
-                                                                    'flex items-center justify-between p-2 rounded-md bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700',
-                                                                    snapshot.isDragging && 'shadow-lg ring-1 ring-primary'
-                                                                )}
-                                                            >
-                                                                <div className="flex items-center gap-2">
-                                                                    <div
-                                                                        {...provided.dragHandleProps}
-                                                                        className="cursor-grab text-gray-400 hover:text-gray-600"
-                                                                    >
-                                                                        <MdDragIndicator className="text-xl" />
+                                                        {(provided, snapshot) => {
+                                                            const draggingElement = (
+                                                                <div
+                                                                    ref={provided.innerRef}
+                                                                    {...provided.draggableProps}
+                                                                    className={classNames(
+                                                                        'flex items-center justify-between p-2 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700',
+                                                                        snapshot.isDragging && 'shadow-xl ring-2 ring-primary bg-primary-subtle dark:bg-primary/20 z-[9999]'
+                                                                    )}
+                                                                    style={{
+                                                                        ...provided.draggableProps.style,
+                                                                        // Fix for jumping out of container
+                                                                        left: snapshot.isDragging ? ((provided.draggableProps.style as any)?.left ?? 0) : undefined,
+                                                                        top: snapshot.isDragging ? ((provided.draggableProps.style as any)?.top ?? 0) : undefined,
+                                                                    }}
+                                                                >
+                                                                    <div className="flex items-center gap-3">
+                                                                        <div
+                                                                            {...provided.dragHandleProps}
+                                                                            className="cursor-grab text-gray-400 hover:text-gray-600 active:cursor-grabbing"
+                                                                        >
+                                                                            <MdDragIndicator className="text-xl" />
+                                                                        </div>
+                                                                        <span className="font-semibold text-gray-700 dark:text-gray-200 select-none">
+                                                                            {getColumnHeader(col)}
+                                                                        </span>
                                                                     </div>
                                                                     <Checkbox
                                                                         checked={isChecked}
                                                                         onChange={(checked) => handleToggle(id, checked)}
-                                                                    >
-                                                                        <span className="font-semibold text-gray-700 select-none">{getColumnHeader(col)}</span>
-                                                                    </Checkbox>
+                                                                        className="mb-0"
+                                                                    />
                                                                 </div>
-                                                            </div>
-                                                        )}
+                                                            );
+
+                                                            if (snapshot.isDragging) {
+                                                                return createPortal(draggingElement, document.body);
+                                                            }
+
+                                                            return draggingElement;
+                                                        }}
                                                     </Draggable>
                                                 )
                                             })}
