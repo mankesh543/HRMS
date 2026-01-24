@@ -1,6 +1,7 @@
 import Tooltip from '@/components/ui/Tooltip'
 import { TbPencil, TbEye } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
+import { formatDate, formatDateList } from '@/utils/dateHelper'
 
 /* ================= ROW TYPE ================= */
 
@@ -19,11 +20,18 @@ export type TaskRow = {
     taskStatus?: string
     reviewedTime?: string
     reminderTime?: string
-    deletedTime?: string
+    deletedTime?: string // Conserving type just in case, but column removed
     readingTime?: string
     attachment?: string
     remarkChat?: string
-    project?: string
+    project?: { projectName: string }
+    assignee?: { firstName?: string; lastName?: string; email?: string; userName?: string }
+    creator?: { firstName?: string; lastName?: string; email?: string; userName?: string }
+    targetTeam?: { teamName: string }
+    targetGroup?: { groupName: string }
+    targetTeamId?: string
+    targetGroupId?: string
+    assigneeId?: string
 }
 
 /* ================= ACTIONS ================= */
@@ -31,6 +39,7 @@ export type TaskRow = {
 type TaskTableActions = {
     onEdit?: (row: TaskRow) => void
     onView?: (row: TaskRow) => void
+    onCopy?: (row: TaskRow) => void
 }
 
 /* ================= COLUMNS ================= */
@@ -57,7 +66,7 @@ export const taskColumns = (
                             <Tooltip title="Edit">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer"
+                                    className="text-xl cursor-pointer hover:text-primary"
                                     onClick={() => onEdit(data)}
                                 >
                                     <TbPencil />
@@ -69,7 +78,7 @@ export const taskColumns = (
                             <Tooltip title="View">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer"
+                                    className="text-xl cursor-pointer hover:text-primary"
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />
@@ -93,13 +102,30 @@ export const taskColumns = (
         {
             header: 'Assigned To',
             id: 'assignedTo',
-            accessorFn: (row: any) => {
+            accessorFn: (row) => {
+                // Priority: Assignee (User) -> Target Team -> Target Group
                 if (row.assignee) {
-                    const name = [row.assignee.firstName, row.assignee.lastName].filter(Boolean).join(' ')
-                    return name || row.assignee.email || row.assignee.userName || 'Unknown User'
+                    const parts = [row.assignee.firstName, row.assignee.lastName].filter(Boolean)
+                    if (parts.length > 0) return parts.join(' ')
+                    return row.assignee.email || row.assignee.userName || 'Unknown User'
                 }
-                if (row.targetTeam) return `👥 ${row.targetTeam.teamName}`
-                if (row.targetGroup) return `📁 ${row.targetGroup.groupName}`
+
+                // Fallback for Team
+                if (row.targetTeam) {
+                    return `👥 ${row.targetTeam.teamName}`
+                }
+
+                // Fallback for Group
+                if (row.targetGroup) {
+                    return `📁 ${row.targetGroup.groupName}`
+                }
+
+                // Debugging for blank values
+                if (row.assignedTo || row.targetTeamId || row.targetGroupId) {
+                    console.warn('Task has assignment ID but missing relation data:', row)
+                    return 'Loading...'
+                }
+
                 return '-'
             },
         },
@@ -111,12 +137,12 @@ export const taskColumns = (
         {
             header: 'Attachment',
             id: 'attachment',
-            accessorFn: (row: any) => row.attachment ? '📎 View' : '-',
+            accessorFn: (row) => row.attachment ? '📎 View' : '-',
         },
         {
             header: 'Project',
             id: 'project',
-            accessorFn: (row: any) => row.project?.projectName || '-',
+            accessorFn: (row) => row.project?.projectName || '-',
         },
         {
             header: 'Task Status',
@@ -126,38 +152,39 @@ export const taskColumns = (
         {
             header: 'Created By',
             id: 'createdBy',
-            accessorFn: (row: any) => {
+            accessorFn: (row) => {
                 if (row.creator) {
-                    const name = [row.creator.firstName, row.creator.lastName].filter(Boolean).join(' ')
-                    return name || row.creator.email || row.creator.userName || 'Unknown User'
+                    const parts = [row.creator.firstName, row.creator.lastName].filter(Boolean)
+                    if (parts.length > 0) return parts.join(' ')
+                    return row.creator.email || row.creator.userName || 'Unknown User'
                 }
                 return '-'
             },
         },
         {
+            header: 'Create Time',
+            id: 'creatingTime',
+            accessorFn: (row) => formatDate(row.creatingTime),
+        },
+        {
             header: 'Last Update Time',
             id: 'lastUpdateTime',
-            accessorFn: (row: any) => row.updatedAt ? new Date(row.updatedAt).toLocaleString() : '-',
+            accessorFn: (row) => formatDate(row.lastUpdateTime || (row as any).updatedAt),
         },
         {
             header: 'Reminder Time',
             id: 'reminderTime',
-            accessorFn: (row: any) => row.reminderTime ? new Date(row.reminderTime).toLocaleString() : '-',
+            accessorFn: (row) => formatDateList(row.reminderTime),
         },
         {
             header: 'Reviewed Time',
             id: 'reviewedTime',
-            accessorFn: (row: any) => row.reviewedTime ? new Date(row.reviewedTime).toLocaleString() : '-',
+            accessorFn: (row) => formatDate(row.reviewedTime),
         },
         {
             header: 'Complete Time',
             id: 'completeTime',
-            accessorFn: (row: any) => row.completeTime ? new Date(row.completeTime).toLocaleString() : '-',
-        },
-        {
-            header: 'Deleted Time',
-            id: 'deletedTime',
-            accessorFn: (row: any) => row.deletedTime ? new Date(row.deletedTime).toLocaleString() : '-',
+            accessorFn: (row) => formatDate(row.completeTime),
         },
         {
             header: 'Remark',

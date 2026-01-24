@@ -20,10 +20,18 @@ export type Task = {
     assignee?: {
         firstName: string
         lastName: string
+        email?: string
+        userName?: string
     }
     targetGroupId?: string
     targetGroup?: {
         groupName: string
+        groupCode?: string
+    }
+    targetTeamId?: string
+    targetTeam?: {
+        teamName: string
+        email?: string
     }
     createdAt: string
 }

@@ -43,8 +43,14 @@ const ReusableTableActionTools = ({
 }) => {
     const navigate = useNavigate()
     const { user } = useAuth()
-    const { entityList, tableData, setTableData, mutate, filterData, setFilterData } =
-        useReusableTable(fetchData, swrKey || 'default-table')
+    const {
+        entityList,
+        tableData,
+        setTableData,
+        mutate,
+        filterData,
+        setFilterData,
+    } = useReusableTable(fetchData, swrKey || 'default-table')
 
     const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.csv`
 
@@ -182,6 +188,8 @@ const ReusableTableActionTools = ({
         setTableData(newTableData)
     }
 
+    const isTaskTable = title?.toLowerCase().includes('task')
+
     return (
         <div className="flex gap-3">
             {/* ===== DESKTOP (md and up) ===== */}
@@ -190,24 +198,46 @@ const ReusableTableActionTools = ({
                     <Button
                         size="md"
                         variant={
-                            (filterData.status === 'Active' ||
-                                (Array.isArray(filterData.status) && filterData.status.includes('Active')) ||
-                                filterData.taskStatus === 'Active' ||
-                                (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('Active')))
+                            filterData.status === 'Active' ||
+                            (Array.isArray(filterData.status) &&
+                                filterData.status.includes('Active')) ||
+                            filterData.taskStatus === 'Active' ||
+                            (Array.isArray(filterData.taskStatus) &&
+                                filterData.taskStatus.includes('Active'))
                                 ? 'solid'
                                 : 'default'
                         }
-                        className={(filterData.status === 'Active' || (Array.isArray(filterData.status) && filterData.status.includes('Active')) || filterData.taskStatus === 'Active' || (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('Active'))) ? 'bg-primary shadow-md' : ''}
+                        className={
+                            filterData.status === 'Active' ||
+                            (Array.isArray(filterData.status) &&
+                                filterData.status.includes('Active')) ||
+                            filterData.taskStatus === 'Active' ||
+                            (Array.isArray(filterData.taskStatus) &&
+                                filterData.taskStatus.includes('Active'))
+                                ? 'bg-primary shadow-md'
+                                : ''
+                        }
                         onClick={() => {
-                            const statusKey = title?.toLowerCase().includes('task') ? 'taskStatus' : 'status'
+                            const statusKey = title
+                                ?.toLowerCase()
+                                .includes('task')
+                                ? 'taskStatus'
+                                : 'status'
                             const currentStatus = filterData[statusKey]
                             let nextStatus: any = 'Active'
 
-                            if (currentStatus === 'Active' || (Array.isArray(currentStatus) && currentStatus.includes('Active'))) {
+                            if (
+                                currentStatus === 'Active' ||
+                                (Array.isArray(currentStatus) &&
+                                    currentStatus.includes('Active'))
+                            ) {
                                 nextStatus = undefined
                             }
 
-                            const nextFilterData = { ...filterData, [statusKey]: nextStatus }
+                            const nextFilterData = {
+                                ...filterData,
+                                [statusKey]: nextStatus,
+                            }
                             if (!nextStatus) delete nextFilterData[statusKey]
 
                             setFilterData(nextFilterData)
@@ -219,24 +249,46 @@ const ReusableTableActionTools = ({
                     <Button
                         size="md"
                         variant={
-                            (filterData.status === 'Inactive' ||
-                                (Array.isArray(filterData.status) && filterData.status.includes('Inactive')) ||
-                                filterData.taskStatus === 'Inactive' ||
-                                (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('Inactive')))
+                            filterData.status === 'Inactive' ||
+                            (Array.isArray(filterData.status) &&
+                                filterData.status.includes('Inactive')) ||
+                            filterData.taskStatus === 'Inactive' ||
+                            (Array.isArray(filterData.taskStatus) &&
+                                filterData.taskStatus.includes('Inactive'))
                                 ? 'solid'
                                 : 'default'
                         }
-                        className={(filterData.status === 'Inactive' || (Array.isArray(filterData.status) && filterData.status.includes('Inactive')) || filterData.taskStatus === 'Inactive' || (Array.isArray(filterData.taskStatus) && filterData.taskStatus.includes('Inactive'))) ? 'bg-primary shadow-md' : ''}
+                        className={
+                            filterData.status === 'Inactive' ||
+                            (Array.isArray(filterData.status) &&
+                                filterData.status.includes('Inactive')) ||
+                            filterData.taskStatus === 'Inactive' ||
+                            (Array.isArray(filterData.taskStatus) &&
+                                filterData.taskStatus.includes('Inactive'))
+                                ? 'bg-primary shadow-md'
+                                : ''
+                        }
                         onClick={() => {
-                            const statusKey = title?.toLowerCase().includes('task') ? 'taskStatus' : 'status'
+                            const statusKey = title
+                                ?.toLowerCase()
+                                .includes('task')
+                                ? 'taskStatus'
+                                : 'status'
                             const currentStatus = filterData[statusKey]
                             let nextStatus: any = 'Inactive'
 
-                            if (currentStatus === 'Inactive' || (Array.isArray(currentStatus) && currentStatus.includes('Inactive'))) {
+                            if (
+                                currentStatus === 'Inactive' ||
+                                (Array.isArray(currentStatus) &&
+                                    currentStatus.includes('Inactive'))
+                            ) {
                                 nextStatus = undefined
                             }
 
-                            const nextFilterData = { ...filterData, [statusKey]: nextStatus }
+                            const nextFilterData = {
+                                ...filterData,
+                                [statusKey]: nextStatus,
+                            }
                             if (!nextStatus) delete nextFilterData[statusKey]
 
                             setFilterData(nextFilterData)
@@ -256,12 +308,9 @@ const ReusableTableActionTools = ({
                         </Button>
                     }
                 >
-                    {title?.toLowerCase().includes('task') ? (
+                    {/* ================= TASK TABLE OPTIONS ================= */}
+                    {isTaskTable && (
                         <>
-                            {/* Task-specific Views */}
-                            <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase">
-                                Pending Tasks
-                            </div>
                             <Dropdown.Item
                                 onClick={() => {
                                     setFilterData({ viewMode: 'MY_PENDING' })
@@ -271,6 +320,7 @@ const ReusableTableActionTools = ({
                             >
                                 My Pending Tasks
                             </Dropdown.Item>
+
                             <Dropdown.Item
                                 onClick={() => {
                                     setFilterData({ viewMode: 'TEAM_PENDING' })
@@ -280,18 +330,24 @@ const ReusableTableActionTools = ({
                             >
                                 Team Pending Tasks
                             </Dropdown.Item>
+
                             <Dropdown.Item
                                 onClick={() => {
-                                    setFilterData({ viewMode: 'REVIEW_PENDING_BY_ME' })
+                                    setFilterData({
+                                        viewMode: 'REVIEW_PENDING_BY_ME',
+                                    })
                                     setTableData({ ...tableData, pageIndex: 1 })
                                     mutate()
                                 }}
                             >
                                 Review Pending by Me
                             </Dropdown.Item>
+
                             <Dropdown.Item
                                 onClick={() => {
-                                    setFilterData({ viewMode: 'REVIEW_PENDING_BY_TEAM' })
+                                    setFilterData({
+                                        viewMode: 'REVIEW_PENDING_BY_TEAM',
+                                    })
                                     setTableData({ ...tableData, pageIndex: 1 })
                                     mutate()
                                 }}
@@ -299,11 +355,6 @@ const ReusableTableActionTools = ({
                                 Review Pending by Team
                             </Dropdown.Item>
 
-                            <div className="border-t border-gray-200 my-1"></div>
-
-                            <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase">
-                                Completed Tasks
-                            </div>
                             <Dropdown.Item
                                 onClick={() => {
                                     setFilterData({ viewMode: 'MY_COMPLETED' })
@@ -313,48 +364,50 @@ const ReusableTableActionTools = ({
                             >
                                 My Completed Tasks
                             </Dropdown.Item>
+
                             <Dropdown.Item
                                 onClick={() => {
-                                    setFilterData({ viewMode: 'TEAM_COMPLETED' })
+                                    setFilterData({
+                                        viewMode: 'TEAM_COMPLETED',
+                                    })
                                     setTableData({ ...tableData, pageIndex: 1 })
                                     mutate()
                                 }}
                             >
                                 Team Completed Tasks
                             </Dropdown.Item>
-
-                            <div className="border-t border-gray-200 my-1"></div>
                         </>
-                    ) : null}
+                    )}
 
-                    {/* Standard Bulk Actions */}
-                    <Dropdown.Item onClick={() => { }}>Select All</Dropdown.Item>
-
-                    <Dropdown.Item onClick={() => { }}>
-                        Clear Selection
-                    </Dropdown.Item>
-
-                    <Dropdown.Item onClick={() => { }}>
-                        Mark as Active
-                    </Dropdown.Item>
-
-                    <Dropdown.Item onClick={() => { }}>
-                        Mark as Inactive
-                    </Dropdown.Item>
-
-                    <Dropdown.Item onClick={() => { }}>
-                        Assign to Group
-                    </Dropdown.Item>
-
-                    <Dropdown.Item onClick={() => { }}>
-                        Export Selected
-                    </Dropdown.Item>
-
-                    <Dropdown.Item onClick={() => { }}>Share</Dropdown.Item>
-
-                    <Dropdown.Item onClick={() => { }}>
-                        Delete Selected
-                    </Dropdown.Item>
+                    {/* ================= STANDARD BULK ACTIONS ================= */}
+                    {!isTaskTable && (
+                        <>
+                            <Dropdown.Item onClick={() => {}}>
+                                Select All
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {}}>
+                                Clear Selection
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {}}>
+                                Mark as Active
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {}}>
+                                Mark as Inactive
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {}}>
+                                Assign to Group
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {}}>
+                                Export Selected
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {}}>
+                                Share
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {}}>
+                                Delete Selected
+                            </Dropdown.Item>
+                        </>
+                    )}
                 </Dropdown>
 
                 <Button
