@@ -1,97 +1,132 @@
+import { useEffect, useState } from 'react'
 import { eCommerceData, projectData } from '@/mock/data/dashboardData'
-import type { GetEcommerceDashboardResponse, Project, Task } from './types'
+import type { GetEcommerceDashboardResponse, Project } from './types'
 import ProjectOverview from './components/ProjectOverview'
 import TaskTable from './components/TaskTable'
-
-// Mock data for the task tables as placeholders
-const mockTasks: Task[] = [
-    {
-        id: '1100',
-        title: '#1100 Application Demo',
-        createdAt: '2025-12-28 13:02',
-        deadline: '2025-12-29 13:02'
-    },
-    {
-        id: '1101',
-        title: '#1101 F3 Template',
-        createdAt: '2025-12-02 10:54',
-        deadline: '2025-12-02 18:53'
-    },
-    {
-        id: '1102',
-        title: '#1102 Followup With CSB Bank',
-        createdAt: '2025-11-20 21:14',
-        deadline: '2025-11-21 12:14'
-    },
-    {
-        id: '1103',
-        title: '#1103 Followup With JM Financials',
-        createdAt: '2025-11-20 21:14',
-        deadline: '2025-11-21 11:14'
-    }
-]
-
-// Mock data for project overview summary cards
-const mockProjectOverview: Project = {
-    ongoingProject: 24,
-    projectCompleted: 15,
-    upcomingProject: 7
-}
+import { apiGetTasks, TaskViewMode, Task } from '@/services/TaskService'
+import useAuth from '@/auth/useAuth'
 
 const SalesDashboard = () => {
-    const data: GetEcommerceDashboardResponse = {
+    const { user } = useAuth()
+    const [dashboardData] = useState<any>({
         ...eCommerceData,
         projectOverview: projectData.projectOverview
+    })
+
+    const [tasks, setTasks] = useState<{
+        myPending: { data: Task[], total: number }
+        myCompleted: { data: Task[], total: number }
+        teamPending: { data: Task[], total: number }
+        teamCompleted: { data: Task[], total: number }
+        reviewMy: { data: Task[], total: number }
+        reviewTeam: { data: Task[], total: number }
+    }>({
+        myPending: { data: [], total: 0 },
+        myCompleted: { data: [], total: 0 },
+        teamPending: { data: [], total: 0 },
+        teamCompleted: { data: [], total: 0 },
+        reviewMy: { data: [], total: 0 },
+        reviewTeam: { data: [], total: 0 },
+    })
+
+    const fetchTasks = async () => {
+        if (!user?.userId) return
+
+        try {
+            const results = await Promise.all([
+                apiGetTasks({ viewMode: TaskViewMode.MY_PENDING, limit: 5 }),
+                apiGetTasks({ viewMode: TaskViewMode.MY_COMPLETED, limit: 5 }),
+                apiGetTasks({ viewMode: TaskViewMode.TEAM_PENDING, limit: 5 }),
+                apiGetTasks({ viewMode: TaskViewMode.TEAM_COMPLETED, limit: 5 }),
+                apiGetTasks({ viewMode: TaskViewMode.REVIEW_PENDING_BY_ME, limit: 5 }),
+                apiGetTasks({ viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM, limit: 5 }),
+            ])
+
+            const extract = (res: any) => {
+                const payload = res?.data?.data ? res.data : (res?.data || res)
+                return {
+                    data: (payload?.data || []) as Task[],
+                    total: (payload?.meta?.total || 0) as number
+                }
+            }
+
+            setTasks({
+                myPending: extract(results[0]),
+                myCompleted: extract(results[1]),
+                teamPending: extract(results[2]),
+                teamCompleted: extract(results[3]),
+                reviewMy: extract(results[4]),
+                reviewTeam: extract(results[5]),
+            })
+        } catch (e) {
+            console.error('Error fetching dashboard tasks', e)
+        }
     }
+
+    useEffect(() => {
+        fetchTasks()
+    }, [user?.userId])
 
     return (
         <div className="flex flex-col gap-4">
             {/* Render Overview Component once at the top */}
-            <ProjectOverview data={data.projectOverview || mockProjectOverview} />
+            <ProjectOverview data={dashboardData.projectOverview || projectData.projectOverview} />
 
             {/* Render Reusable Task Table component 6 times with different titles */}
             <div className="grid grid-cols-1 gap-4">
                 <TaskTable
                     title="My Pending Tasks"
-                    count={28}
-                    data={mockTasks}
-                    createTaskRoute="/dashboards/project/tasks/my-pending/create"
-                    viewAllRoute="/dashboards/project/tasks/my-pending"
+                    count={tasks.myPending.total}
+                    data={tasks.myPending.data}
+                    currentUserId={user?.userId || undefined}
+                    createTaskRoute="/concepts/tasks/create"
+                    viewAllRoute="/concepts/tasks"
+                    onRefresh={fetchTasks}
                 />
                 <TaskTable
                     title="My Completed Tasks"
-                    count={15}
-                    data={mockTasks}
-                    createTaskRoute="/dashboards/project/tasks/my-completed/create"
-                    viewAllRoute="/dashboards/project/tasks/my-completed"
+                    count={tasks.myCompleted.total}
+                    data={tasks.myCompleted.data}
+                    currentUserId={user?.userId || undefined}
+                    createTaskRoute="/concepts/tasks/create"
+                    viewAllRoute="/concepts/tasks"
+                    onRefresh={fetchTasks}
                 />
                 <TaskTable
                     title="Team Pending Tasks"
-                    count={42}
-                    data={mockTasks}
-                    createTaskRoute="/dashboards/project/tasks/team-pending/create"
-                    viewAllRoute="/dashboards/project/tasks/team-pending"
+                    count={tasks.teamPending.total}
+                    data={tasks.teamPending.data}
+                    currentUserId={user?.userId || undefined}
+                    createTaskRoute="/concepts/tasks/create"
+                    viewAllRoute="/concepts/tasks"
+                    onRefresh={fetchTasks}
                 />
                 <TaskTable
                     title="Team Completed Tasks"
-                    count={30}
-                    data={mockTasks}
-                    createTaskRoute="/dashboards/project/tasks/team-completed/create"
-                    viewAllRoute="/dashboards/project/tasks/team-completed"
+                    count={tasks.teamCompleted.total}
+                    data={tasks.teamCompleted.data}
+                    currentUserId={user?.userId || undefined}
+                    createTaskRoute="/concepts/tasks/create"
+                    viewAllRoute="/concepts/tasks"
+                    onRefresh={fetchTasks}
                 />
                 <TaskTable
                     title="Review My Tasks"
-                    count={8}
-                    data={mockTasks}
-                    createTaskRoute="/dashboards/project/tasks/review-my/create"
-                    viewAllRoute="/dashboards/project/tasks/review-my"
+                    count={tasks.reviewMy.total}
+                    data={tasks.reviewMy.data}
+                    currentUserId={user?.userId || undefined}
+                    createTaskRoute="/concepts/tasks/create"
+                    viewAllRoute="/concepts/tasks"
+                    onRefresh={fetchTasks}
                 />
                 <TaskTable
                     title="Review Team Tasks"
-                    count={12}
-                    data={mockTasks}
-                    createTaskRoute="/dashboards/project/tasks/review-team/create"
-                    viewAllRoute="/dashboards/project/tasks/review-team"
+                    count={tasks.reviewTeam.total}
+                    data={tasks.reviewTeam.data}
+                    currentUserId={user?.userId || undefined}
+                    createTaskRoute="/concepts/tasks/create"
+                    viewAllRoute="/concepts/tasks"
+                    onRefresh={fetchTasks}
                 />
             </div>
         </div>

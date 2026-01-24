@@ -313,13 +313,10 @@ export const userFormConfig = {
         { name: 'phone', label: 'Phone', type: 'text', colSpan: 1, showAsterisk: true, maxLength: 15 },
         {
             name: 'taskAssignPermission',
-            label: 'Task Assign Permission',
+            label: 'Role (Task Assign Permission)',
             type: 'select',
             colSpan: 1,
-            options: [
-                { label: 'Allowed', value: 'true' },
-                { label: 'Not Allowed', value: 'false' },
-            ],
+            options: [],
             showAsterisk: true,
         },
         {
@@ -377,20 +374,6 @@ export const userFormConfig = {
             ],
             showAsterisk: true,
         },
-        {
-            name: 'role',
-            label: 'Role',
-            type: 'select',
-            colSpan: 1,
-            defaultValue: 'EMPLOYEE',
-            options: [
-                { label: 'Admin', value: 'ADMIN' },
-                { label: 'Manager', value: 'MANAGER' },
-                { label: 'HR', value: 'HR' },
-                { label: 'Employee', value: 'EMPLOYEE' },
-            ],
-            showAsterisk: true,
-        },
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
@@ -403,7 +386,7 @@ export const userFormConfig = {
         sublocation: z.string().min(1),
         loginMethod: z.string().min(1),
         status: z.string(),
-        role: z.string().min(1, 'Role is required'),
+        taskAssignPermission: z.string().min(1, 'Role is required'),
         note: z.string().optional(),
     }),
 }

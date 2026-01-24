@@ -7,6 +7,8 @@ import {
     pricingPlansData,
 } from '@/mock/data/accountsData'
 import { usersData } from '@/mock/data/usersData'
+import ApiService from './ApiService'
+import endpointConfig from '@/configs/endpoint.config'
 
 export async function apiGetSettingsProfile<T>() {
     return profileData as T
@@ -40,7 +42,37 @@ export async function apiGetRolesPermissionsUsers<
 }
 
 export async function apiGetRolesPermissionsRoles<T>() {
-    return roleGroupsData as T
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.rbacPrefix}/roles`,
+        method: 'get',
+    })
+    return (response.data || response) as T
+}
+
+export async function apiPostRolesPermissionsRole<T, U>(data: U) {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.rbacPrefix}/roles`,
+        method: 'post',
+        data,
+    })
+    return (response.data || response) as T
+}
+
+export async function apiPatchRolesPermissionsRole<T, U>(id: string, data: U) {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.rbacPrefix}/roles/${id}`,
+        method: 'patch',
+        data,
+    })
+    return (response.data || response) as T
+}
+
+export async function apiDeleteRolesPermissionsRole<T>(id: string) {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.rbacPrefix}/roles/${id}`,
+        method: 'delete',
+    })
+    return (response.data || response) as T
 }
 
 export async function apiGetPricingPlans<T>() {

@@ -6,8 +6,6 @@ import {
     TbPlus,
     TbPencil,
     TbTrash,
-    TbChevronLeft,
-    TbChevronRight,
     TbEye
 } from 'react-icons/tb'
 import dayjs from 'dayjs'
@@ -15,13 +13,8 @@ import { useNavigate } from 'react-router-dom'
 
 import Pagination from '@/components/ui/Pagination'
 
-export type Task = {
-    id: string
-    title: string
-    createdAt: string | number
-    deadline: string | number
-    checked?: boolean
-}
+import type { Task } from '@/services/TaskService'
+import RemarkModal from './RemarkModal'
 
 type TaskTableProps = {
     title: string
@@ -34,6 +27,8 @@ type TaskTableProps = {
     }
     createTaskRoute?: string
     viewAllRoute?: string
+    currentUserId?: string
+    onRefresh?: () => void
 }
 
 const TaskTable = ({
@@ -42,30 +37,29 @@ const TaskTable = ({
     count,
     pagingData = { total: count, pageIndex: 1, pageSize: 25 },
     createTaskRoute,
-    viewAllRoute
+    viewAllRoute,
+    currentUserId,
+    onRefresh
 }: TaskTableProps) => {
 
     const navigate = useNavigate()
     const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
+    const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
+    const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
-    const handleSelectAll = (checked: boolean) => {
+    const handleSelectOne = (checked: boolean, task: Task) => {
         if (checked) {
-            setSelectedTaskIds(data.map(task => task.id))
+            setSelectedTask(task)
+            setIsRemarkModalOpen(true)
+            setSelectedTaskIds(prev => [...prev, task.id])
         } else {
-            setSelectedTaskIds([])
+            setSelectedTaskIds(prev => prev.filter(id => id !== task.id))
         }
     }
 
-    const handleSelectOne = (checked: boolean, taskId: string) => {
-        if (checked) {
-            setSelectedTaskIds(prev => [...prev, taskId])
-        } else {
-            setSelectedTaskIds(prev => prev.filter(id => id !== taskId))
-        }
+    const handleModalSuccess = () => {
+        onRefresh?.()
     }
-
-    const allSelected = data.length > 0 && selectedTaskIds.length === data.length
-    const someSelected = selectedTaskIds.length > 0 && selectedTaskIds.length < data.length
 
     return (
         <Card className="mb-4" bodyClass="p-0 overflow-hidden border-none shadow-sm">
@@ -98,22 +92,12 @@ const TaskTable = ({
 
             {/* Content Section */}
             <div className="p-3 sm:p-4 bg-white dark:bg-gray-900">
-                <div className="flex items-center gap-2 mb-4 px-1">
-                    <Checkbox
-                        id={`select-all-${title}`}
-                        checked={allSelected}
-                        indeterminate={someSelected}
-                        onChange={(checked) => handleSelectAll(checked as boolean)}
-                    />
-                    <label
-                        htmlFor={`select-all-${title}`}
-                        className="text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer select-none"
-                    >
-                        Select all
-                    </label>
-                </div>
-
                 <div className="space-y-3">
+                    {data.length === 0 && (
+                        <div className="text-center py-6 text-slate-400 text-sm italic">
+                            No tasks found
+                        </div>
+                    )}
                     {data.map((task) => (
                         <div
                             key={task.id}
@@ -123,43 +107,45 @@ const TaskTable = ({
                             <div className="mr-3 sm:mr-4 pt-1 sm:pt-0">
                                 <Checkbox
                                     checked={selectedTaskIds.includes(task.id)}
-                                    onChange={(checked) => handleSelectOne(checked as boolean, task.id)}
+                                    onChange={(checked) => handleSelectOne(checked as boolean, task)}
                                 />
                             </div>
 
                             {/* Task Content Layout */}
                             <div className="flex-grow flex flex-col justify-center min-w-0">
                                 {/* Title (Project Theme Font) */}
-                                <div className="font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-base leading-tight truncate">
-                                    {task.title}
+                                <div className="flex items-center gap-2 mb-1">
+                                    <span className="font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-base truncate">
+                                        {task.taskNo} {task.taskTitle} {task.assignedTo === currentUserId && <span className="text-primary text-xs sm:text-sm font-semibold">(Me)</span>}
+                                    </span>
                                 </div>
 
-                                {/* Dates Section - Responsive Layout */}
-                                <div className="flex flex-col sm:flex-row sm:items-center text-[10px] sm:text-[11px] text-slate-500 font-medium mt-1 gap-y-1 sm:gap-x-4">
+                                {/* Row 2: Created at ... Deadline ... */}
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-[10px] sm:text-xs text-slate-500 font-medium overflow-hidden">
                                     <div className="whitespace-nowrap">
-                                        Created: {dayjs(task.createdAt).format('DD-MM-YYYY HH:mm')}
+                                        Created: {dayjs(task.createdTime).format('DD-MM-YYYY HH:mm')}
                                     </div>
-                                    <div className="sm:ml-[15%] lg:ml-[25%] whitespace-nowrap">
+                                    <div className="sm:ml-[35%] lg:ml-[40%] whitespace-nowrap text-primary-deep">
                                         Deadline: {dayjs(task.deadline).format('DD-MM-YYYY HH:mm')}
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Actions (Far Right) */}
-                            <div className="flex items-center gap-1 sm:gap-2 ml-2 sm:ml-4 self-center">
+                            {/* Action Buttons (Right Aligned) */}
+                            <div className="flex items-center gap-1 ml-2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                                 <Button
                                     size="sm"
                                     variant="plain"
-                                    icon={<TbPencil className="text-red-400 text-lg hover:text-red-600 transition-colors" />}
+                                    icon={<TbPencil className="text-red-500 text-lg hover:text-red-700 transition-colors" />}
                                     className="p-1 h-auto w-auto min-h-0 min-w-0"
-                                    onClick={() => viewAllRoute && navigate(`${viewAllRoute}/edit/${task.id}`)}
+                                    onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, { state: { rowData: task } })}
                                 />
                                 <Button
                                     size="sm"
                                     variant="plain"
-                                    icon={<TbTrash className="text-red-400 text-lg hover:text-red-600 transition-colors" />}
+                                    icon={<TbTrash className="text-red-500 text-lg hover:text-red-700 transition-colors" />}
                                     className="p-1 h-auto w-auto min-h-0 min-w-0"
-                                    onClick={() => viewAllRoute && navigate(`${viewAllRoute}/delete/${task.id}`)}
+                                    onClick={() => { /* Handle delete logic if shared */ }}
                                 />
                             </div>
                         </div>
@@ -176,6 +162,13 @@ const TaskTable = ({
                     onChange={() => { }}
                 />
             </div>
+
+            <RemarkModal
+                isOpen={isRemarkModalOpen}
+                onClose={() => setIsRemarkModalOpen(false)}
+                task={selectedTask}
+                onSuccess={handleModalSuccess}
+            />
         </Card>
     )
 }

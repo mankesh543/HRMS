@@ -1,7 +1,7 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
-export type TaskStatus = 'Pending' | 'Success' | 'Working' | 'Review' | 'Hold'
+export type TaskStatus = 'Pending' | 'ReviewPending' | 'Completed'
 
 export type Task = {
     id: string
@@ -11,13 +11,14 @@ export type Task = {
     taskStatus: TaskStatus
     additionalNote?: string
     deadline?: string
-    attachment?: string
+    document?: string
     projectId?: string
     project?: {
         projectName: string
     }
     assignedTo?: string
     assignee?: {
+        id?: string
         firstName: string
         lastName: string
         email?: string
@@ -33,7 +34,8 @@ export type Task = {
         teamName: string
         email?: string
     }
-    createdAt: string
+    createdTime: string
+    editTime?: string[]
 }
 
 export type CreateTaskPayload = {
@@ -50,6 +52,15 @@ export type CreateTaskPayload = {
 export type UpdateTaskPayload = Partial<CreateTaskPayload> & {
     workingBy?: string
     remarkChat?: string
+}
+
+export enum TaskViewMode {
+    MY_PENDING = 'MY_PENDING',
+    MY_COMPLETED = 'MY_COMPLETED',
+    TEAM_PENDING = 'TEAM_PENDING',
+    TEAM_COMPLETED = 'TEAM_COMPLETED',
+    REVIEW_PENDING_BY_ME = 'REVIEW_PENDING_BY_ME',
+    REVIEW_PENDING_BY_TEAM = 'REVIEW_PENDING_BY_TEAM',
 }
 
 export type TaskListResponse = {

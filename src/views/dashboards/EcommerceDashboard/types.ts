@@ -76,9 +76,13 @@ export type Project = {
 
 export type Task = {
     id: string
-    title: string
-    createdAt: string | number
-    deadline: string | number
+    taskTitle: string
+    createdTime: any
+    editTime?: any[]
+    deadline: any
+    taskStatus: string
+    assignedTo?: string
+    document?: string
     checked?: boolean
 }
 

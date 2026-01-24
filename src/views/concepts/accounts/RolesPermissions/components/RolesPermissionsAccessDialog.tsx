@@ -12,7 +12,12 @@ import { accessModules } from '../constants'
 import classNames from '@/utils/classNames'
 import isLastChild from '@/utils/isLastChild'
 import sleep from '@/utils/sleep'
-import { TbCheck } from 'react-icons/tb'
+import { TbCheck, TbTrash } from 'react-icons/tb'
+import {
+    apiPostRolesPermissionsRole,
+    apiPatchRolesPermissionsRole,
+    apiDeleteRolesPermissionsRole
+} from '@/services/AccontsService'
 import type { MutateRolesPermissionsRolesResponse, Roles } from '../types'
 import type { ReactNode } from 'react'
 
@@ -46,21 +51,42 @@ const RolesPermissionsAccessDialog = ({
     }
 
     const handleUpdate = async () => {
+        if (!selectedRole) return
+
+        const roleToUpdate = roleList.find(r => r.id === selectedRole)
+        if (!roleToUpdate) return
+
+        await apiPatchRolesPermissionsRole(selectedRole, {
+            name: roleToUpdate.name,
+            description: roleToUpdate.description,
+            accessRight: roleToUpdate.accessRight
+        })
+
+        mutate()
+        handleClose()
+        await sleep(300)
+        setSelectedRole('')
+    }
+
+    const handleDelete = async () => {
+        if (!selectedRole || !window.confirm('Are you sure you want to delete this role?')) return
+
+        await apiDeleteRolesPermissionsRole(selectedRole)
+        mutate()
         handleClose()
         await sleep(300)
         setSelectedRole('')
     }
 
     const handleSubmit = async () => {
-        const newRoleList = structuredClone(roleList)
-        newRoleList.push({
-            id: newId,
+        const payload = {
             name: roleNameRef.current?.value || `Untitle-${newId}`,
             description: descriptionRef.current?.value || '',
-            users: [],
             accessRight,
-        })
-        mutate(newRoleList, false)
+        }
+
+        await apiPostRolesPermissionsRole(payload)
+        mutate()
         handleClose()
     }
 
@@ -222,6 +248,18 @@ const RolesPermissionsAccessDialog = ({
                     >
                         {isViewMode ? 'Close' : 'Cancel'}
                     </Button>
+                    {isViewMode && (
+                        <Button
+                            variant="twoTone"
+                            size="md"
+                            color="red-600"
+                            icon={<TbTrash />}
+                            onClick={handleDelete}
+                            className="font-bold px-6 rounded-xl"
+                        >
+                            Delete Role
+                        </Button>
+                    )}
                     {!isViewMode && (
                         <Button
                             variant="solid"

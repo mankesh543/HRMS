@@ -13,6 +13,7 @@ import { apiGetActiveClientGroups } from '@/services/ClientGroupService'
 import { apiGetClientCompanies } from '@/services/ClientCompanyService'
 import { apiGetClientLocations } from '@/services/ClientLocationService'
 import { apiGetSubLocations } from '@/services/SubLocationService'
+import { apiGetRolesPermissionsRoles } from '@/services/AccontsService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
@@ -40,6 +41,20 @@ const TeamFormPage = () => {
     const teamConfig = FORM_CONFIG_MAP.user
 
     // --- Field Fetchers ---
+    const fetchRoles = async () => {
+        try {
+            const resp: any = await apiGetRolesPermissionsRoles()
+            const roles = Array.isArray(resp) ? resp : (resp?.data || [])
+            const options = roles.map((r: any) => ({
+                label: r.name,
+                value: r.name,
+            }))
+            setFields((prev) => prev.map((f) => (f.name === 'taskAssignPermission' ? { ...f, options } : f)))
+        } catch (e) {
+            console.error('Roles Fetch Error', e)
+        }
+    }
+
     const fetchGroups = async () => {
         try {
             const resp: any = await apiGetActiveClientGroups()
@@ -103,6 +118,7 @@ const TeamFormPage = () => {
     // Initial Load
     useEffect(() => {
         fetchGroups()
+        fetchRoles()
     }, [])
 
     const handleFieldChange = (fieldName: string, value: any, { setValue, getValues }: any) => {
@@ -158,7 +174,7 @@ const TeamFormPage = () => {
                     name: rowData.teamName,
                     email: rowData.email,
                     phone: rowData.phone,
-                    taskAssignPermission: rowData.taskAssignPermission ? 'true' : 'false',
+                    taskAssignPermission: rowData.taskAssignPermission,
                     clientGroup: rowData.clientGroupId,
                     company: rowData.companyId,
                     location: rowData.locationId,
@@ -191,7 +207,7 @@ const TeamFormPage = () => {
                     name: data.teamName,
                     email: data.email,
                     phone: data.phone,
-                    taskAssignPermission: data.taskAssignPermission ? 'true' : 'false',
+                    taskAssignPermission: data.taskAssignPermission,
                     clientGroup: data.clientGroupId,
                     company: data.companyId,
                     location: data.locationId,
@@ -232,7 +248,7 @@ const TeamFormPage = () => {
                 name: copyFrom.teamName,
                 email: copyFrom.email,
                 phone: copyFrom.phone,
-                taskAssignPermission: copyFrom.taskAssignPermission ? 'true' : 'false',
+                taskAssignPermission: copyFrom.taskAssignPermission,
                 clientGroup: copyFrom.clientGroupId,
                 company: copyFrom.companyId,
                 location: copyFrom.locationId,
@@ -252,7 +268,7 @@ const TeamFormPage = () => {
                 teamName: values.name,
                 email: values.email,
                 phone: values.phone,
-                taskAssignPermission: values.taskAssignPermission === 'true',
+                taskAssignPermission: values.taskAssignPermission,
                 clientGroupId: values.clientGroup,
                 companyId: values.company,
                 locationId: values.location,

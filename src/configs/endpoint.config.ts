@@ -13,6 +13,10 @@ const endpointConfig = {
     refreshToken: '/auth/refresh',
     me: '/auth/profile',
 
+    // RBAC endpoints
+    rbacPrefix: '/rbac',
+    roles: '/rbac/roles',
+
     // Client Group endpoints
     clientGroups: '/client-groups',
     clientGroupsActive: '/client-groups/active',
