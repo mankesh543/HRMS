@@ -31,10 +31,10 @@ const TaskFormPage = () => {
     })
     const [fields, setFields] = useState(FORM_CONFIG_MAP.task.fields)
 
-    const formMode = location.pathname.includes('/edit/')
-        ? 'edit'
-        : location.search.includes('view=true')
-            ? 'view'
+    const formMode = location.search.includes('view=true')
+        ? 'view'
+        : location.pathname.includes('/edit/')
+            ? 'edit'
             : 'create'
 
     const taskConfig = FORM_CONFIG_MAP.task

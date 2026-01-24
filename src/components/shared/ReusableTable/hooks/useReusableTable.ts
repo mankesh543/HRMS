@@ -20,12 +20,17 @@ export default function useReusableTable(
     } = useReusableTableStore((state) => state)
 
     useEffect(() => {
-        // Reset store state whenever the swrKey changes (i.e. navigating between different list views)
-        setFilterData(initialFilterData)
-        setTableData(initialTableData)
-        setSelectAllCustomer([])
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [swrKey])
+        const { lastSwrKey } = useReusableTableStore.getState()
+
+        if (lastSwrKey !== swrKey) {
+            // Only reset if navigating to a DIFFERENT entity table
+            setFilterData(initialFilterData)
+            setTableData(initialTableData)
+            // No need to reset viewTitle here as it's handled by ReusableTable component logic or store manually
+            setSelectAllCustomer([])
+            useReusableTableStore.setState({ lastSwrKey: swrKey })
+        }
+    }, [swrKey, setFilterData, setTableData, setSelectAllCustomer])
 
     const { data, error, isLoading, mutate } = useSWR(
         [swrKey, { ...tableData, ...filterData }, refreshCount],

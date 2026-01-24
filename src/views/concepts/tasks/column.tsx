@@ -116,7 +116,7 @@ export const taskColumns = (
                 const status = row.original.taskStatus
                 const title = row.original.taskTitle
                 return (
-                    <span className={status === 'Completed' ? 'line-through opacity-50' : ''}>
+                    <span className={status === 'Completed' ? 'line-through decoration-[#9a2155] decoration-2 opacity-60' : ''}>
                         {title}
                     </span>
                 )
