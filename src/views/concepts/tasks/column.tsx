@@ -25,7 +25,7 @@ export type TaskRow = {
     attachment?: string
     remarkChat?: string
     project?: { projectName: string }
-    assignee?: { firstName?: string; lastName?: string; email?: string; userName?: string }
+    assignee?: { firstName?: string; lastName?: string; email?: string; userName?: string; teamName?: string }
     creator?: { firstName?: string; lastName?: string; email?: string; userName?: string }
     targetTeam?: { teamName: string }
     targetGroup?: { groupName: string }
@@ -107,7 +107,7 @@ export const taskColumns = (
                 if (row.assignee) {
                     const parts = [row.assignee.firstName, row.assignee.lastName].filter(Boolean)
                     if (parts.length > 0) return parts.join(' ')
-                    return row.assignee.email || row.assignee.userName || 'Unknown User'
+                    return row.assignee.teamName || row.assignee.email || row.assignee.userName || 'Unknown User'
                 }
 
                 // Fallback for Team (Check Object first, then try ID lookup if data is missing)

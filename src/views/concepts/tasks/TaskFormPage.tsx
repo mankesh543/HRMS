@@ -28,7 +28,7 @@ const TaskFormPage = () => {
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({
         taskStatus: 'Pending',
         priority: 'Medium',
-        assignedTo: `USER:${user?.userId || ''}`, // Default to assign to self
+        // assignedTo will be set after options load
     })
     const [fields, setFields] = useState(FORM_CONFIG_MAP.task.fields)
 
@@ -169,6 +169,15 @@ const TaskFormPage = () => {
                 if (f.name === 'projectId') return { ...f, options: projectOptions }
                 return f
             }))
+            console.log('✅ Fields updated with options. AssignTo count:', assignToOptions.length)
+
+            // Set default assignedTo to self after options are loaded
+            if (assignToOptions.length > 0 && user?.userId) {
+                setDefaultValues(prev => ({
+                    ...prev,
+                    assignedTo: `USER:${user.userId}`
+                }))
+            }
         } catch (e) {
             console.error('Dropdowns Fetch Error', e)
         }
