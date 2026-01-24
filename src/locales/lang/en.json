@@ -13,13 +13,6 @@
             "chat": "Chat",
             "image": "Image"
         },
-        "conceptsCustomers": {
-            "customers": "Customer",
-            "customerList": "List",
-            "customerEdit": "Edit",
-            "customerCreate": "Create",
-            "customerDetails": "Details"
-        },
         "conceptsProducts": {
             "scrumBoard": "Scrum Board",
             "products": "Products",

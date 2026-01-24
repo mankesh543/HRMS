@@ -25,60 +25,7 @@ const conceptsRoute: Routes = [
         },
     },
 
-    // Customer Routes ----------------------------------------------
-    {
-        key: 'concepts.customers.customerList',
-        path: `${CONCEPTS_PREFIX_PATH}/customers/customer-list`,
-        component: lazy(
-            () => import('@/views/concepts/customers/CustomerList'),
-        ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
-    },
-    {
-        key: 'concepts.customers.customerEdit',
-        path: `${CONCEPTS_PREFIX_PATH}/customers/customer-edit/:id`,
-        component: lazy(
-            () => import('@/views/concepts/customers/CustomerEdit'),
-        ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
-        meta: {
-            header: {
-                title: 'Edit customer',
-                description:
-                    'Manage customer details, purchase history, and preferences.',
-                contained: true,
-            },
-            footer: false,
-        },
-    },
-    {
-        key: 'concepts.customers.customerCreate',
-        path: `${CONCEPTS_PREFIX_PATH}/customers/customer-create`,
-        component: lazy(
-            () => import('@/views/concepts/customers/CustomerCreate'),
-        ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
-        meta: {
-            header: {
-                title: 'Create customer',
-                description:
-                    'Manage customer details, track purchases, and update preferences easily.',
-                contained: true,
-            },
-            footer: false,
-        },
-    },
-    {
-        key: 'concepts.customers.customerDetails',
-        path: `${CONCEPTS_PREFIX_PATH}/customers/customer-details/:id`,
-        component: lazy(
-            () => import('@/views/concepts/customers/CustomerDetails'),
-        ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
-        meta: {
-            pageContainerType: 'contained',
-        },
-    },
+
 
     // organization Routes ------------------------------
 
