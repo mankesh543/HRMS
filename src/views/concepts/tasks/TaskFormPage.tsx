@@ -26,7 +26,6 @@ const TaskFormPage = () => {
 
     const [loading, setLoading] = useState(false)
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({
-        taskStatus: 'Pending',
         priority: 'Medium',
         // assignedTo will be set after options load
     })
@@ -206,9 +205,8 @@ const TaskFormPage = () => {
                 projectId: rowData.projectId,
                 deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
                 priority: rowData.priority,
-                taskStatus: rowData.taskStatus,
                 remark: rowData.additionalNote || '',
-                attachment: rowData.attachment ? [rowData.attachment] : [],
+                document: rowData.document ? [rowData.document] : [],
             })
         }
     }, [location.state, formMode])
@@ -229,7 +227,6 @@ const TaskFormPage = () => {
                 projectId: values.projectId,
                 deadline: values.deadline,
                 priority: values.priority,
-                taskStatus: values.taskStatus,
                 additionalNote: values.remark,
                 assignedTo: assignType?.toUpperCase() === 'USER' ? assignId : null,
                 targetGroupId: assignType?.toUpperCase() === 'GROUP' ? assignId : null,
@@ -238,9 +235,9 @@ const TaskFormPage = () => {
 
             // Append all fields to FormData
             Object.keys(payload).forEach(key => {
-                if (key === 'attachment') {
-                    if (Array.isArray(values.attachment) && values.attachment[0] instanceof File) {
-                        formData.append('files', values.attachment[0])
+                if (key === 'document') {
+                    if (Array.isArray(values.document) && values.document[0] instanceof File) {
+                        formData.append('files', values.document[0])
                     }
                 } else if (payload[key] !== undefined && payload[key] !== null) {
                     let value = payload[key];

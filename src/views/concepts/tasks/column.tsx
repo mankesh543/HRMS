@@ -14,18 +14,18 @@ export type TaskRow = {
     workingBy?: string
     priority?: string
     additionalNote?: string
-    creatingTime?: string
-    lastUpdateTime?: string
+    createdTime?: string
+    editTime?: string
     completeTime?: string
     taskStatus?: string
     reviewedTime?: string
     reminderTime?: string
     deletedTime?: string // Conserving type just in case, but column removed
     readingTime?: string
-    attachment?: string
+    document?: string
     remarkChat?: string
     project?: { projectName: string }
-    assignee?: { firstName?: string; lastName?: string; email?: string; userName?: string; teamName?: string }
+    assignee?: { id?: string; firstName?: string; lastName?: string; email?: string; userName?: string; teamName?: string }
     creator?: { firstName?: string; lastName?: string; email?: string; userName?: string }
     targetTeam?: { teamName: string }
     targetGroup?: { groupName: string }
@@ -40,6 +40,7 @@ type TaskTableActions = {
     onEdit?: (row: TaskRow) => void
     onView?: (row: TaskRow) => void
     onCopy?: (row: TaskRow) => void
+    currentUserId?: string
 }
 
 /* ================= COLUMNS ================= */
@@ -47,7 +48,7 @@ type TaskTableActions = {
 export const taskColumns = (
     actions: TaskTableActions
 ): ColumnDef<TaskRow>[] => {
-    const { onEdit, onView } = actions
+    const { onEdit, onView, currentUserId } = actions
 
     return [
         {
@@ -106,13 +107,22 @@ export const taskColumns = (
                 // Priority: Assignee (User) -> Target Team -> Target Group
                 if (row.assignee) {
                     const parts = [row.assignee.firstName, row.assignee.lastName].filter(Boolean)
-                    if (parts.length > 0) return parts.join(' ')
-                    return row.assignee.teamName || row.assignee.email || row.assignee.userName || 'Unknown User'
+                    let name = parts.length > 0
+                        ? parts.join(' ')
+                        : (row.assignee.teamName || row.assignee.email || row.assignee.userName || 'Unknown User')
+
+                    // Visual Hint: (Me)
+                    if (row.assignedTo === currentUserId || row.assignee.id === currentUserId) {
+                        name += ' (Me)'
+                    }
+                    return name
                 }
 
                 // Fallback for Team (Check Object first, then try ID lookup if data is missing)
                 if (row.targetTeam) {
-                    return `👥 ${row.targetTeam.teamName}`
+                    let teamName = `👥 ${row.targetTeam.teamName}`
+                    if (row.targetTeamId === currentUserId) teamName += ' (Me)'
+                    return teamName
                 }
 
                 // Fallback for Group
@@ -127,7 +137,11 @@ export const taskColumns = (
                     // Fallback to showing ID if name is missing (so user knows SOMETHING is there)
                     if (row.targetTeamId) return `👥 Team ID: ${row.targetTeamId.substring(0, 8)}...`
                     if (row.targetGroupId) return `📁 Group ID: ${row.targetGroupId.substring(0, 8)}...`
-                    if (row.assignedTo) return `👤 User ID: ${row.assignedTo.substring(0, 8)}...`
+                    if (row.assignedTo) {
+                        let text = `👤 User ID: ${row.assignedTo.substring(0, 8)}...`
+                        if (row.assignedTo === currentUserId) text += ' (Me)'
+                        return text
+                    }
 
                     return 'Loading...'
                 }
@@ -141,9 +155,9 @@ export const taskColumns = (
             accessorKey: 'priority',
         },
         {
-            header: 'Attachment',
-            id: 'attachment',
-            accessorFn: (row) => row.attachment ? '📎 View' : '-',
+            header: 'Document',
+            id: 'document',
+            accessorFn: (row) => row.document ? '📎 View' : '-',
         },
         {
             header: 'Project',
@@ -168,14 +182,14 @@ export const taskColumns = (
             },
         },
         {
-            header: 'Create Time',
-            id: 'creatingTime',
-            accessorFn: (row) => formatDate(row.creatingTime),
+            header: 'Created Time',
+            id: 'createdTime',
+            accessorFn: (row) => formatDate(row.createdTime),
         },
         {
-            header: 'Last Update Time',
-            id: 'lastUpdateTime',
-            accessorFn: (row) => formatDate(row.lastUpdateTime || (row as any).updatedAt),
+            header: 'Edit Time',
+            id: 'editTime',
+            accessorFn: (row) => formatDateList(row.editTime),
         },
         {
             header: 'Reminder Time',

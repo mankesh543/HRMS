@@ -578,25 +578,12 @@ export const taskFormConfig = {
             showAsterisk: true,
         },
         {
-            name: 'attachment',
-            label: 'Attachment',
+            name: 'document',
+            label: 'Document',
             type: 'file-paste',
             colSpan: 2,
         },
         { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2 },
-        {
-            name: 'taskStatus',
-            label: 'Task Status',
-            type: 'select',
-            colSpan: 1,
-            defaultValue: 'Pending',
-            options: [
-                { label: 'Pending', value: 'Pending' },
-                { label: 'Review', value: 'Review' },
-                { label: 'Completed', value: 'Completed' },
-            ],
-            showAsterisk: true,
-        },
     ] as FormFieldConfig[],
     validationSchema: z.object({
         taskTitle: z.string().min(1, 'Task Title is required'),
@@ -606,8 +593,7 @@ export const taskFormConfig = {
         priority: z.string().optional(),
         deadline: z.any().optional(),
         remark: z.string().optional(),
-        attachment: z.any().optional(),
-        taskStatus: z.string().optional(),
+        document: z.any().optional(),
     }),
 }
 

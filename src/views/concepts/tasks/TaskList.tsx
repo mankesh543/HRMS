@@ -14,8 +14,11 @@ import { toast, Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
+import useAuth from '@/auth/useAuth'
+
 const TaskList = () => {
     const navigate = useNavigate()
+    const { user } = useAuth()
     const swrKey = endpointConfig.tasks
 
     const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
@@ -37,8 +40,9 @@ const TaskList = () => {
                     navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`, {
                         state: { copyFrom: row }
                     }),
+                currentUserId: user?.userId || undefined,
             }),
-        [navigate],
+        [navigate, user?.userId],
     )
 
     const [visibleColumns, setVisibleColumns] = useState<string[]>(() =>
