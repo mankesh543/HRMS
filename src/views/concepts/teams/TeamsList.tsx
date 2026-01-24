@@ -25,17 +25,17 @@ const TeamsList = () => {
         () =>
             teamColumns({
                 onEdit: (row: TeamRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/users/edit/${row.id}`, {
+                    navigate(`${CONCEPTS_PREFIX_PATH}/teams/edit/${row.id}`, {
                         state: { rowData: row }
                     })
                 },
                 onView: (row: TeamRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/users/view/${row.id}`, {
+                    navigate(`${CONCEPTS_PREFIX_PATH}/teams/view/${row.id}`, {
                         state: { rowData: row }
                     })
                 },
                 onCopy: (row: TeamRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/users/create`, {
+                    navigate(`${CONCEPTS_PREFIX_PATH}/teams/create`, {
                         state: { copyFrom: row }
                     }),
             }),
@@ -110,7 +110,7 @@ const TeamsList = () => {
             title="Teams"
             columns={filteredColumns}
             filterColumns={allColumns}
-            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/users/create`)}
+            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/teams/create`)}
             fetchData={apiGetTeams}
             swrKey={swrKey}
             onDelete={handleDelete}

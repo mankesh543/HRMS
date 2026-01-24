@@ -28,6 +28,7 @@ const TaskFormPage = () => {
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({
         taskStatus: 'Pending',
         priority: 'Medium',
+        assignedTo: `USER:${user?.userId || ''}`, // Default to assign to self
     })
     const [fields, setFields] = useState(FORM_CONFIG_MAP.task.fields)
 
@@ -65,7 +66,9 @@ const TaskFormPage = () => {
                 inGroup: true    // True if "In Group" is enabled in RBAC
             }
 
+
             // 1. Add Self (Permissions logic: check if 'Self' is allowed)
+            console.log('User data:', user)
             if (permissions.self) {
                 assignToOptions.push({
                     label: '👤 Assign to Self',
@@ -73,11 +76,12 @@ const TaskFormPage = () => {
                 })
             }
 
+
             // 2. Add Groups - Only if "In Group" permission is enabled
             if (permissions.inGroup) {
                 try {
-                    const groupsResp = await apiGetActiveGroups()
                     const myGroups = getData(groupsResp)
+                    console.log('Groups fetched:', myGroups)
                     if (Array.isArray(myGroups) && myGroups.length > 0) {
                         myGroups.forEach((group: any) => {
                             assignToOptions.push({

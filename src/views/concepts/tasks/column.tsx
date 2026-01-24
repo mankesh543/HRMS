@@ -110,7 +110,7 @@ export const taskColumns = (
                     return row.assignee.email || row.assignee.userName || 'Unknown User'
                 }
 
-                // Fallback for Team
+                // Fallback for Team (Check Object first, then try ID lookup if data is missing)
                 if (row.targetTeam) {
                     return `👥 ${row.targetTeam.teamName}`
                 }
@@ -120,9 +120,15 @@ export const taskColumns = (
                     return `📁 ${row.targetGroup.groupName}`
                 }
 
-                // Debugging for blank values
+                // Explicit Debugging: If ID exists but no object, it means backend didn't join it or data is corrupt
                 if (row.assignedTo || row.targetTeamId || row.targetGroupId) {
-                    console.warn('Task has assignment ID but missing relation data:', row)
+                    console.warn(`Task [${row.taskNo}] has assignment but missing details. User:${row.assignedTo}, Team:${row.targetTeamId}, Group:${row.targetGroupId}`, row)
+
+                    // Fallback to showing ID if name is missing (so user knows SOMETHING is there)
+                    if (row.targetTeamId) return `👥 Team ID: ${row.targetTeamId.substring(0, 8)}...`
+                    if (row.targetGroupId) return `📁 Group ID: ${row.targetGroupId.substring(0, 8)}...`
+                    if (row.assignedTo) return `👤 User ID: ${row.assignedTo.substring(0, 8)}...`
+
                     return 'Loading...'
                 }
 
@@ -177,12 +183,12 @@ export const taskColumns = (
             accessorFn: (row) => formatDateList(row.reminderTime),
         },
         {
-            header: 'Reviewed Time',
+            header: 'In Review Time',
             id: 'reviewedTime',
             accessorFn: (row) => formatDate(row.reviewedTime),
         },
         {
-            header: 'Complete Time',
+            header: 'Completed Time',
             id: 'completeTime',
             accessorFn: (row) => formatDate(row.completeTime),
         },

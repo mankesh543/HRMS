@@ -207,7 +207,7 @@ const TeamFormPage = () => {
                         Failed to load Team
                     </Notification>
                 )
-                navigate(`${CONCEPTS_PREFIX_PATH}/users`)
+                navigate(`${CONCEPTS_PREFIX_PATH}/teams`)
             } finally {
                 setLoading(false)
             }
@@ -281,7 +281,7 @@ const TeamFormPage = () => {
             useReusableTableStore.getState().triggerRefresh()
             revalidateTable(endpointConfig.teams)
 
-            navigate(`${CONCEPTS_PREFIX_PATH}/users`)
+            navigate(`${CONCEPTS_PREFIX_PATH}/teams`)
         } catch (error: any) {
             console.error('Submit failed', error)
             toast.push(

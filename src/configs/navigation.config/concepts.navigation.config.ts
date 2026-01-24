@@ -15,7 +15,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
         translateKey: 'nav.concepts',
         icon: '',
         type: NAV_ITEM_TYPE_TITLE,
-        authority: [SUPER_ADMIN, ADMIN, USER],
+        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
         meta: {
             horizontalMenu: {
                 layout: 'columns',
@@ -149,17 +149,17 @@ const conceptsNavigationConfig: NavigationTree[] = [
 
             // User Module ---------------------------------------------------------
             {
-                key: 'concepts.users',
-                path: `${CONCEPTS_PREFIX_PATH}/users`,
-                title: 'Teams',
-                translateKey: 'nav.teams',
+                key: 'concepts.teams',
+                path: `${CONCEPTS_PREFIX_PATH}/teams`,
+                title: 'Team',
+                translateKey: 'nav.users',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
-                        translateKey: 'nav.teamsDesc',
-                        label: 'Manage your teams',
+                        translateKey: 'nav.usersDesc',
+                        label: 'Manage your users',
                     },
                 },
                 subMenu: [],
