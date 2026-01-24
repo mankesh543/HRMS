@@ -16,6 +16,7 @@ export default function useReusableTable(
         setSelectAllCustomer,
         setFilterData,
         refreshCount,
+        setViewTitle,
     } = useReusableTableStore((state) => state)
 
     useEffect(() => {
@@ -57,5 +58,6 @@ export default function useReusableTable(
         setSelectedCustomer,
         setSelectAllCustomer,
         setFilterData,
+        setViewTitle,
     }
 }

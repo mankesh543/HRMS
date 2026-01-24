@@ -50,6 +50,7 @@ const ReusableTableActionTools = ({
         mutate,
         filterData,
         setFilterData,
+        setViewTitle,
     } = useReusableTable(fetchData, swrKey || 'default-table')
 
     const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.csv`
@@ -212,6 +213,7 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({ viewMode: 'MY_PENDING' })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    setViewTitle('My Pending Tasks')
                                     mutate()
                                 }}
                             >
@@ -222,6 +224,7 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({ viewMode: 'TEAM_PENDING' })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    setViewTitle('Team Pending Tasks')
                                     mutate()
                                 }}
                             >
@@ -234,6 +237,7 @@ const ReusableTableActionTools = ({
                                         viewMode: 'REVIEW_PENDING_BY_ME',
                                     })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    setViewTitle('Review Pending by Me')
                                     mutate()
                                 }}
                             >
@@ -246,6 +250,7 @@ const ReusableTableActionTools = ({
                                         viewMode: 'REVIEW_PENDING_BY_TEAM',
                                     })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    setViewTitle('Review Pending by Team')
                                     mutate()
                                 }}
                             >
@@ -256,6 +261,7 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({ viewMode: 'MY_COMPLETED' })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    setViewTitle('My Completed Tasks')
                                     mutate()
                                 }}
                             >
@@ -268,6 +274,7 @@ const ReusableTableActionTools = ({
                                         viewMode: 'TEAM_COMPLETED',
                                     })
                                     setTableData({ ...tableData, pageIndex: 1 })
+                                    setViewTitle('Team Completed Tasks')
                                     mutate()
                                 }}
                             >
