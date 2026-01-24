@@ -231,9 +231,9 @@ const TaskFormPage = () => {
                 priority: values.priority,
                 taskStatus: values.taskStatus,
                 additionalNote: values.remark,
-                assignedTo: assignType === 'USER' ? assignId : null,
-                targetGroupId: assignType === 'GROUP' ? assignId : null,
-                targetTeamId: assignType === 'TEAM' ? assignId : null,
+                assignedTo: assignType?.toUpperCase() === 'USER' ? assignId : null,
+                targetGroupId: assignType?.toUpperCase() === 'GROUP' ? assignId : null,
+                targetTeamId: assignType?.toUpperCase() === 'TEAM' ? assignId : null,
             }
 
             // Append all fields to FormData
