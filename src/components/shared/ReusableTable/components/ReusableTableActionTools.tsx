@@ -194,110 +194,90 @@ const ReusableTableActionTools = ({
         <div className="flex gap-3">
             {/* ===== DESKTOP (md and up) ===== */}
             <div className="hidden md:flex items-center gap-3">
-                <div className="flex items-center gap-2 mr-2">
-                    <Button
-                        size="md"
-                        variant={
-                            filterData.status === 'Active' ||
-                            (Array.isArray(filterData.status) &&
-                                filterData.status.includes('Active')) ||
-                            filterData.taskStatus === 'Active' ||
-                            (Array.isArray(filterData.taskStatus) &&
-                                filterData.taskStatus.includes('Active'))
-                                ? 'solid'
-                                : 'default'
-                        }
-                        className={
-                            filterData.status === 'Active' ||
-                            (Array.isArray(filterData.status) &&
-                                filterData.status.includes('Active')) ||
-                            filterData.taskStatus === 'Active' ||
-                            (Array.isArray(filterData.taskStatus) &&
-                                filterData.taskStatus.includes('Active'))
-                                ? 'bg-primary shadow-md'
-                                : ''
-                        }
-                        onClick={() => {
-                            const statusKey = title
-                                ?.toLowerCase()
-                                .includes('task')
-                                ? 'taskStatus'
-                                : 'status'
-                            const currentStatus = filterData[statusKey]
-                            let nextStatus: any = 'Active'
-
-                            if (
-                                currentStatus === 'Active' ||
-                                (Array.isArray(currentStatus) &&
-                                    currentStatus.includes('Active'))
-                            ) {
-                                nextStatus = undefined
+                {!isTaskTable && (
+                    <div className="flex items-center gap-2 mr-2">
+                        <Button
+                            size="md"
+                            variant={
+                                filterData.status === 'Active' ||
+                                    (Array.isArray(filterData.status) &&
+                                        filterData.status.includes('Active'))
+                                    ? 'solid'
+                                    : 'default'
                             }
-
-                            const nextFilterData = {
-                                ...filterData,
-                                [statusKey]: nextStatus,
+                            className={
+                                filterData.status === 'Active' ||
+                                    (Array.isArray(filterData.status) &&
+                                        filterData.status.includes('Active'))
+                                    ? 'bg-primary shadow-md'
+                                    : ''
                             }
-                            if (!nextStatus) delete nextFilterData[statusKey]
+                            onClick={() => {
+                                const currentStatus = filterData.status
+                                let nextStatus: any = 'Active'
 
-                            setFilterData(nextFilterData)
-                            setTableData({ ...tableData, pageIndex: 1 })
-                        }}
-                    >
-                        Active
-                    </Button>
-                    <Button
-                        size="md"
-                        variant={
-                            filterData.status === 'Inactive' ||
-                            (Array.isArray(filterData.status) &&
-                                filterData.status.includes('Inactive')) ||
-                            filterData.taskStatus === 'Inactive' ||
-                            (Array.isArray(filterData.taskStatus) &&
-                                filterData.taskStatus.includes('Inactive'))
-                                ? 'solid'
-                                : 'default'
-                        }
-                        className={
-                            filterData.status === 'Inactive' ||
-                            (Array.isArray(filterData.status) &&
-                                filterData.status.includes('Inactive')) ||
-                            filterData.taskStatus === 'Inactive' ||
-                            (Array.isArray(filterData.taskStatus) &&
-                                filterData.taskStatus.includes('Inactive'))
-                                ? 'bg-primary shadow-md'
-                                : ''
-                        }
-                        onClick={() => {
-                            const statusKey = title
-                                ?.toLowerCase()
-                                .includes('task')
-                                ? 'taskStatus'
-                                : 'status'
-                            const currentStatus = filterData[statusKey]
-                            let nextStatus: any = 'Inactive'
+                                if (
+                                    currentStatus === 'Active' ||
+                                    (Array.isArray(currentStatus) &&
+                                        currentStatus.includes('Active'))
+                                ) {
+                                    nextStatus = undefined
+                                }
 
-                            if (
-                                currentStatus === 'Inactive' ||
-                                (Array.isArray(currentStatus) &&
-                                    currentStatus.includes('Inactive'))
-                            ) {
-                                nextStatus = undefined
+                                const nextFilterData = {
+                                    ...filterData,
+                                    status: nextStatus,
+                                }
+                                if (!nextStatus) delete nextFilterData.status
+
+                                setFilterData(nextFilterData)
+                                setTableData({ ...tableData, pageIndex: 1 })
+                            }}
+                        >
+                            Active
+                        </Button>
+                        <Button
+                            size="md"
+                            variant={
+                                filterData.status === 'Inactive' ||
+                                    (Array.isArray(filterData.status) &&
+                                        filterData.status.includes('Inactive'))
+                                    ? 'solid'
+                                    : 'default'
                             }
-
-                            const nextFilterData = {
-                                ...filterData,
-                                [statusKey]: nextStatus,
+                            className={
+                                filterData.status === 'Inactive' ||
+                                    (Array.isArray(filterData.status) &&
+                                        filterData.status.includes('Inactive'))
+                                    ? 'bg-primary shadow-md'
+                                    : ''
                             }
-                            if (!nextStatus) delete nextFilterData[statusKey]
+                            onClick={() => {
+                                const currentStatus = filterData.status
+                                let nextStatus: any = 'Inactive'
 
-                            setFilterData(nextFilterData)
-                            setTableData({ ...tableData, pageIndex: 1 })
-                        }}
-                    >
-                        Inactive
-                    </Button>
-                </div>
+                                if (
+                                    currentStatus === 'Inactive' ||
+                                    (Array.isArray(currentStatus) &&
+                                        currentStatus.includes('Inactive'))
+                                ) {
+                                    nextStatus = undefined
+                                }
+
+                                const nextFilterData = {
+                                    ...filterData,
+                                    status: nextStatus,
+                                }
+                                if (!nextStatus) delete nextFilterData.status
+
+                                setFilterData(nextFilterData)
+                                setTableData({ ...tableData, pageIndex: 1 })
+                            }}
+                        >
+                            Inactive
+                        </Button>
+                    </div>
+                )}
 
                 <Dropdown
                     trigger="click"
@@ -382,28 +362,28 @@ const ReusableTableActionTools = ({
                     {/* ================= STANDARD BULK ACTIONS ================= */}
                     {!isTaskTable && (
                         <>
-                            <Dropdown.Item onClick={() => {}}>
+                            <Dropdown.Item onClick={() => { }}>
                                 Select All
                             </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {}}>
+                            <Dropdown.Item onClick={() => { }}>
                                 Clear Selection
                             </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {}}>
+                            <Dropdown.Item onClick={() => { }}>
                                 Mark as Active
                             </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {}}>
+                            <Dropdown.Item onClick={() => { }}>
                                 Mark as Inactive
                             </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {}}>
+                            <Dropdown.Item onClick={() => { }}>
                                 Assign to Group
                             </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {}}>
+                            <Dropdown.Item onClick={() => { }}>
                                 Export Selected
                             </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {}}>
+                            <Dropdown.Item onClick={() => { }}>
                                 Share
                             </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {}}>
+                            <Dropdown.Item onClick={() => { }}>
                                 Delete Selected
                             </Dropdown.Item>
                         </>
