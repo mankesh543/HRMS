@@ -63,8 +63,39 @@ const DynamicForm = ({
 
     const formValues = watch()
 
+    const toTitleCase = (str: string) => {
+        return str.toLowerCase().replace(/(?:^|\s|-)\S/g, (match) => match.toUpperCase())
+    }
+
+    const transformFormData = (data: Record<string, any>) => {
+        const transformed = { ...data }
+        Object.keys(transformed).forEach((key) => {
+            const value = transformed[key]
+            if (typeof value === 'string' && value.trim() !== '') {
+                // Convert fields containing "code" to UPPERCASE
+                if (key.toLowerCase().includes('code')) {
+                    transformed[key] = value.toUpperCase()
+                }
+                // Convert other text fields to Title Case (excluding sensitive/technical fields)
+                else if (
+                    !['email', 'password', 'id', 'swrKey'].some(ex => key.toLowerCase().includes(ex)) &&
+                    !key.endsWith('Id') && // Avoid Transforming foreign key IDs
+                    !key.toLowerCase().includes('status') // Usually Status is predefined
+                ) {
+                    transformed[key] = toTitleCase(value)
+                }
+            }
+        })
+        return transformed
+    }
+
+    const wrappedOnSubmit = (values: any) => {
+        const cleanedValues = transformFormData(values)
+        onSubmit(cleanedValues)
+    }
+
     return (
-        <Form onSubmit={handleSubmit(onSubmit, (e) => console.log('Form Validation Errors:', e))}>
+        <Form onSubmit={handleSubmit(wrappedOnSubmit, (e) => console.log('Form Validation Errors:', e))}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {config.map((field) => {
                     if (field.hidden && typeof field.hidden === 'function' && field.hidden(formValues)) {
