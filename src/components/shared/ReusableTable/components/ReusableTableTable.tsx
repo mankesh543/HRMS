@@ -102,13 +102,8 @@ const ReusableTableTable = ({
         return ['select', ...order]
     }, [finalColumns])
 
-    const tableKey = useMemo(() => {
-        return finalColumns.map(c => c.id || (c as any).accessorKey).join(',')
-    }, [finalColumns])
-
     return (
         <DataTable
-            key={tableKey}
             selectable
             columnOrder={columnOrder}
             columns={finalColumns as any}

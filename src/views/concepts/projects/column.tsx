@@ -34,6 +34,10 @@ export const projectColumns = (
 
     return [
         {
+            header: '#',
+            id: 'row_index',
+        },
+        {
             id: 'action',
             header: 'Action',
             cell: ({ row }) => {
@@ -77,10 +81,6 @@ export const projectColumns = (
                     </div>
                 )
             },
-        },
-        {
-            header: '#',
-            id: 'row_index',
         },
         {
             header: 'Project No.',

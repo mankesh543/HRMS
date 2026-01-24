@@ -147,12 +147,12 @@ function DataTable<T>(props: DataTableProps<T>) {
     const [sorting, setSorting] = useState<ColumnSort[] | null>(null)
     const [rowSelection, setRowSelection] = useState({})
     const [internalColumnOrder, setInternalColumnOrder] = useState<string[]>(columnOrder || [])
+    const [prevColumnOrder, setPrevColumnOrder] = useState<string[] | undefined>(columnOrder)
 
-    useEffect(() => {
-        if (columnOrder) {
-            setInternalColumnOrder(columnOrder)
-        }
-    }, [columnOrder])
+    if (columnOrder !== prevColumnOrder) {
+        setPrevColumnOrder(columnOrder)
+        setInternalColumnOrder(columnOrder || [])
+    }
 
     const pageSizeOption = useMemo(
         () =>

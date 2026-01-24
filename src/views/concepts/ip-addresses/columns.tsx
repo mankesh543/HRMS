@@ -34,6 +34,10 @@ export const ipAddressesColumns = (
 
     return [
         {
+            header: '#',
+            id: 'row_index',
+        },
+        {
             id: 'action',
             header: 'Action',
             cell: ({ row }) => {
@@ -77,10 +81,6 @@ export const ipAddressesColumns = (
                     </div>
                 )
             },
-        },
-        {
-            header: '#',
-            id: 'row_index',
         },
         {
             header: 'IP Address No.',

@@ -86,6 +86,11 @@ const CustomerListTable = () => {
     const columns: ColumnDef<Customer>[] = useMemo(
         () => [
             {
+                header: '#',
+                id: 'row_index',
+                cell: (props) => props.row.index + 1,
+            },
+            {
                 header: 'Name',
                 accessorKey: 'name',
                 cell: (props) => {

@@ -30,6 +30,10 @@ export const clientLocationColumns = (
 
     return [
         {
+            header: '#',
+            id: 'row_index',
+        },
+        {
             id: 'action',
             header: 'Action',
             cell: ({ row }) => {
@@ -75,10 +79,6 @@ export const clientLocationColumns = (
                     </div>
                 )
             },
-        },
-        {
-            header: '#',
-            id: 'row_index',
         },
         {
             header: 'Location No.',

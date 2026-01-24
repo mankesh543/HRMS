@@ -37,6 +37,11 @@ export const userColumns = (
 
     return [
         {
+            header: '#',
+            id: 'row_index',
+            cell: ({ row }) => row.index + 1,
+        },
+        {
             id: 'action',
             header: 'Action',
             cell: ({ row }) => {
@@ -82,11 +87,6 @@ export const userColumns = (
                     </div>
                 )
             },
-        },
-        {
-            header: '#',
-            id: 'row_index',
-            cell: ({ row }) => row.index + 1,
         },
         {
             header: 'Team No.',

@@ -34,6 +34,11 @@ export const clientGroupColumns = (
 
     return [
         {
+            header: '#',
+            id: 'row_index',
+            cell: ({ row }) => row.index + 1,
+        },
+        {
             id: 'action',
             header: 'Action',
             size: 130,
@@ -81,11 +86,6 @@ export const clientGroupColumns = (
                     </div>
                 )
             },
-        },
-        {
-            header: '#',
-            id: 'row_index',
-            cell: ({ row }) => row.index + 1,
         },
         {
             header: 'Group No',
