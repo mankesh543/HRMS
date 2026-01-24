@@ -372,8 +372,8 @@ export const userFormConfig = {
             options: [
                 { label: 'General', value: 'General' },
                 { label: 'Otp', value: 'Otp' },
-                { label: 'Ip address', value: 'Ip address' },
-                { label: 'Ip & Otp', value: 'Ip & Otp' },
+                { label: 'Ip address', value: 'Ip_address' },
+                { label: 'Ip & Otp', value: 'Ip_Otp' },
             ],
             showAsterisk: true,
         },
@@ -577,10 +577,7 @@ export const taskFormConfig = {
             defaultValue: 'Pending',
             options: [
                 { label: 'Pending', value: 'Pending' },
-                { label: 'Working', value: 'Working' },
-                { label: 'Review', value: 'Review' },
-                { label: 'Success', value: 'Success' },
-                { label: 'Hold', value: 'Hold' },
+                { label: 'Completed', value: 'Completed' },
             ],
             showAsterisk: true,
         },

@@ -2,7 +2,7 @@ import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
 export type TeamStatus = 'Active' | 'Inactive' | 'Suspended' | 'Pending_Verification'
-export type LoginMethod = 'EMAIL' | 'PHONE' | 'BOTH'
+export type LoginMethod = 'General' | 'Otp' | 'Ip_address' | 'Ip_Otp'
 
 export type Team = {
     id: string
