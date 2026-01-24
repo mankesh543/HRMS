@@ -430,36 +430,36 @@ const conceptsRoute: Routes = [
     /* ================= USERS LIST ================= */
 
     {
-        key: 'concepts.users',
+        key: 'concepts.teams',
         path: `${CONCEPTS_PREFIX_PATH}/users`,
-        component: lazy(() => import('@/views/concepts/users/UsersList')),
+        component: lazy(() => import('@/views/concepts/users/TeamsList')),
         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
         meta: {
             pageContainerType: 'contained',
         },
     },
     {
-        key: 'concepts.users.create',
+        key: 'concepts.teams.create',
         path: `${CONCEPTS_PREFIX_PATH}/users/create`,
-        component: lazy(() => import('@/views/concepts/users/UserFormPage')),
+        component: lazy(() => import('@/views/concepts/users/TeamFormPage')),
         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
         meta: {
             pageContainerType: 'contained',
         },
     },
     {
-        key: 'concepts.users.view',
+        key: 'concepts.teams.view',
         path: `${CONCEPTS_PREFIX_PATH}/users/view/:id`,
-        component: lazy(() => import('@/views/concepts/users/UserFormPage')),
+        component: lazy(() => import('@/views/concepts/users/TeamFormPage')),
         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
         meta: {
             pageContainerType: 'contained',
         },
     },
     {
-        key: 'concepts.users.edit',
+        key: 'concepts.teams.edit',
         path: `${CONCEPTS_PREFIX_PATH}/users/edit/:id`,
-        component: lazy(() => import('@/views/concepts/users/UserFormPage')),
+        component: lazy(() => import('@/views/concepts/users/TeamFormPage')),
         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
         meta: {
             pageContainerType: 'contained',

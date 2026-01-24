@@ -84,6 +84,12 @@ export type ResetPasswordPayload = {
     password: string
 }
 
+export type SetPasswordPayload = {
+    email: string
+    token: string
+    password: string
+}
+
 /* =========================================================
    AUTH APIs - REGISTRATION FLOW (2-STEP)
 ========================================================= */

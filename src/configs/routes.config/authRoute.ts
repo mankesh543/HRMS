@@ -47,6 +47,12 @@ const authRoute: Routes = [
         component: lazy(() => import('@/views/auth/ResetPassword')),
         authority: [],
     },
+    {
+        key: 'setPassword',
+        path: '/set-password',
+        component: lazy(() => import('@/views/auth/SetPassword')),
+        authority: [],
+    },
 ]
 
 export default authRoute

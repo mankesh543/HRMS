@@ -377,6 +377,20 @@ export const userFormConfig = {
             ],
             showAsterisk: true,
         },
+        {
+            name: 'role',
+            label: 'Role',
+            type: 'select',
+            colSpan: 1,
+            defaultValue: 'EMPLOYEE',
+            options: [
+                { label: 'Admin', value: 'ADMIN' },
+                { label: 'Manager', value: 'MANAGER' },
+                { label: 'HR', value: 'HR' },
+                { label: 'Employee', value: 'EMPLOYEE' },
+            ],
+            showAsterisk: true,
+        },
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
@@ -389,7 +403,8 @@ export const userFormConfig = {
         sublocation: z.string().min(1),
         loginMethod: z.string().min(1),
         status: z.string(),
-        note: z.string(),
+        role: z.string().min(1, 'Role is required'),
+        note: z.string().optional(),
     }),
 }
 
@@ -607,6 +622,7 @@ export const FORM_CONFIG_MAP = {
     clientSubLocation: clientSubLocationFormConfig,
     project: projectFormConfig,
     user: userFormConfig,
+    team: userFormConfig,
     ipAddress: ipAddressFormConfig,
     task: taskFormConfig,
     group: groupFormConfig,

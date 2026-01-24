@@ -21,7 +21,7 @@ import endpointConfig from '@/configs/endpoint.config'
 
 type FormMode = 'create' | 'view' | 'edit'
 
-const UserFormPage = () => {
+const TeamFormPage = () => {
     const { id } = useParams<{ id?: string }>()
     const location = useLocation()
     const navigate = useNavigate()
@@ -37,7 +37,7 @@ const UserFormPage = () => {
             ? 'view'
             : 'create'
 
-    const userConfig = FORM_CONFIG_MAP.user
+    const teamConfig = FORM_CONFIG_MAP.user
 
     // --- Field Fetchers ---
     const fetchGroups = async () => {
@@ -295,19 +295,19 @@ const UserFormPage = () => {
     }
 
     return (
-        <StandardFormLayout title={userConfig.title} mode={formMode}>
+        <StandardFormLayout title={teamConfig.title} mode={formMode}>
             <DynamicForm
                 config={fields}
                 validationSchema={
                     formMode === 'view'
                         ? undefined
-                        : userConfig.validationSchema
+                        : teamConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
                     formMode === 'edit'
                         ? 'Save Changes'
-                        : userConfig.submitLabel
+                        : teamConfig.submitLabel
                 }
                 mode={formMode}
                 loading={loading}
@@ -318,4 +318,4 @@ const UserFormPage = () => {
     )
 }
 
-export default UserFormPage
+export default TeamFormPage

@@ -9,6 +9,7 @@ const endpointConfig = {
     verifyLogin: '/auth/verify-login',
     forgotPassword: '/auth/forgot-password',
     resetPassword: '/auth/reset-password',
+    setPassword: '/auth/set-password',
     refreshToken: '/auth/refresh',
     me: '/auth/profile',
 

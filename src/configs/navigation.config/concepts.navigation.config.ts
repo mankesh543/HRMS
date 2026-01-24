@@ -151,15 +151,15 @@ const conceptsNavigationConfig: NavigationTree[] = [
             {
                 key: 'concepts.users',
                 path: `${CONCEPTS_PREFIX_PATH}/users`,
-                title: 'Team',
-                translateKey: 'nav.users',
+                title: 'Teams',
+                translateKey: 'nav.teams',
                 icon: '',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 meta: {
                     description: {
-                        translateKey: 'nav.usersDesc',
-                        label: 'Manage your users',
+                        translateKey: 'nav.teamsDesc',
+                        label: 'Manage your teams',
                     },
                 },
                 subMenu: [],

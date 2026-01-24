@@ -2,8 +2,8 @@ import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
-import { userColumns } from './columns'
-import type { UserRow } from './columns'
+import { teamColumns } from './teamColumns'
+import type { TeamRow } from './teamColumns'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 import {
     apiGetTeams,
@@ -16,25 +16,25 @@ import { Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
-const UsersList = () => {
+const TeamsList = () => {
     const navigate = useNavigate()
     const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
     const swrKey = endpointConfig.teams
 
     const allColumns = useMemo(
         () =>
-            userColumns({
-                onEdit: (row: UserRow) => {
+            teamColumns({
+                onEdit: (row: TeamRow) => {
                     navigate(`${CONCEPTS_PREFIX_PATH}/users/edit/${row.id}`, {
                         state: { rowData: row }
                     })
                 },
-                onView: (row: UserRow) => {
+                onView: (row: TeamRow) => {
                     navigate(`${CONCEPTS_PREFIX_PATH}/users/view/${row.id}`, {
                         state: { rowData: row }
                     })
                 },
-                onCopy: (row: UserRow) =>
+                onCopy: (row: TeamRow) =>
                     navigate(`${CONCEPTS_PREFIX_PATH}/users/create`, {
                         state: { copyFrom: row }
                     }),
@@ -124,7 +124,7 @@ const UsersList = () => {
             }}
             sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
-                    entityKey="user"
+                    entityKey="team"
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
@@ -158,4 +158,4 @@ const UsersList = () => {
     )
 }
 
-export default UsersList
+export default TeamsList

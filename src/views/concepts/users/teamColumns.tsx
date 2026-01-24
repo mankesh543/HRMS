@@ -4,7 +4,7 @@ import type { ColumnDef } from '@/components/shared/DataTable'
 
 /* ================= ROW TYPE ================= */
 
-export type UserRow = {
+export type TeamRow = {
     id: string
     teamNo: string
     teamName: string
@@ -22,17 +22,17 @@ export type UserRow = {
 
 /* ================= ACTION HANDLERS ================= */
 
-type UserTableActions = {
-    onEdit?: (row: UserRow) => void
-    onView?: (row: UserRow) => void
-    onCopy?: (row: UserRow) => void
+type TeamTableActions = {
+    onEdit?: (row: TeamRow) => void
+    onView?: (row: TeamRow) => void
+    onCopy?: (row: TeamRow) => void
 }
 
 /* ================= COLUMN FACTORY ================= */
 
-export const userColumns = (
-    actions: UserTableActions
-): ColumnDef<UserRow>[] => {
+export const teamColumns = (
+    actions: TeamTableActions
+): ColumnDef<TeamRow>[] => {
     const { onEdit, onView, onCopy } = actions
 
     return [
