@@ -111,7 +111,7 @@ const SalesDashboard = () => {
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
-                    title="Review My Tasks"
+                    title="Review Pending by Me"
                     count={tasks.reviewMy.total}
                     data={tasks.reviewMy.data}
                     currentUserId={user?.userId || undefined}
@@ -120,7 +120,7 @@ const SalesDashboard = () => {
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
-                    title="Review Team Tasks"
+                    title="Review Pending by Team"
                     count={tasks.reviewTeam.total}
                     data={tasks.reviewTeam.data}
                     currentUserId={user?.userId || undefined}

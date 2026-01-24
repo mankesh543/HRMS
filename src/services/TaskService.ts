@@ -136,3 +136,21 @@ export const apiDeleteTask = async (id: string): Promise<void> => {
         method: 'delete',
     })
 }
+
+export const apiSubmitForReview = async (id: string, remark: string): Promise<Task> => {
+    const response = await ApiService.fetchDataWithAxios<Task>({
+        url: `${endpointConfig.tasks}/${id}/submit-review`,
+        method: 'patch',
+        data: { remark },
+    })
+    return response
+}
+
+export const apiFinalizeComplete = async (id: string, remark: string): Promise<Task> => {
+    const response = await ApiService.fetchDataWithAxios<Task>({
+        url: `${endpointConfig.tasks}/${id}/finalize-complete`,
+        method: 'patch',
+        data: { remark },
+    })
+    return response
+}

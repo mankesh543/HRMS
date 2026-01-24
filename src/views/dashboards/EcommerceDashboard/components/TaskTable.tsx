@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom'
 import Pagination from '@/components/ui/Pagination'
 
 import type { Task } from '@/services/TaskService'
-import RemarkModal from './RemarkModal'
+import RemarkModal from '@/components/shared/TaskRemarks/RemarkModal'
 
 type TaskTableProps = {
     title: string
@@ -105,34 +105,37 @@ const TaskTable = ({
                         >
                             {/* Checkbox */}
                             <div className="mr-3 sm:mr-4 pt-1 sm:pt-0">
-                                <Checkbox
-                                    checked={selectedTaskIds.includes(task.id)}
-                                    onChange={(checked) => handleSelectOne(checked as boolean, task)}
-                                />
+                                {task.taskStatus !== 'Completed' && (
+                                    <Checkbox
+                                        checked={selectedTaskIds.includes(task.id)}
+                                        onChange={(checked) => handleSelectOne(checked as boolean, task)}
+                                    />
+                                )}
                             </div>
 
                             {/* Task Content Layout */}
                             <div className="flex-grow flex flex-col justify-center min-w-0">
                                 {/* Title (Project Theme Font) */}
                                 <div className="flex items-center gap-2 mb-1">
-                                    <span className="font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-base truncate">
+                                    <span className={`font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-base truncate ${task.taskStatus === 'Completed' ? 'line-through decoration-primary-deep decoration-2 opacity-60' : ''}`}>
                                         {task.taskNo} {task.taskTitle} {task.assignedTo === currentUserId && <span className="text-primary text-xs sm:text-sm font-semibold">(Me)</span>}
                                     </span>
                                 </div>
 
                                 {/* Row 2: Created at ... Deadline ... */}
-                                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-[10px] sm:text-xs text-slate-500 font-medium overflow-hidden">
-                                    <div className="whitespace-nowrap">
+                                <div className="flex items-center justify-between text-[10px] sm:text-xs text-slate-500 font-medium overflow-hidden">
+                                    <div className="whitespace-nowrap flex-1">
                                         Created: {dayjs(task.createdTime).format('DD-MM-YYYY HH:mm')}
                                     </div>
-                                    <div className="sm:ml-[35%] lg:ml-[40%] whitespace-nowrap text-primary-deep">
+                                    <div className="whitespace-nowrap text-primary-deep flex-1 text-center">
                                         Deadline: {dayjs(task.deadline).format('DD-MM-YYYY HH:mm')}
                                     </div>
+                                    <div className="flex-1" /> {/* Spacer to balance centering */}
                                 </div>
                             </div>
 
                             {/* Action Buttons (Right Aligned) */}
-                            <div className="flex items-center gap-1 ml-2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                            <div className="flex items-center gap-1 ml-2 transition-opacity whitespace-nowrap">
                                 <Button
                                     size="sm"
                                     variant="plain"

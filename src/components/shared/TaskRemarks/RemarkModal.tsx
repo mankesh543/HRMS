@@ -2,7 +2,7 @@ import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { useState } from 'react'
-import { apiUpdateTask } from '@/services/TaskService'
+import { apiSubmitForReview, apiFinalizeComplete } from '@/services/TaskService'
 import type { Task } from '@/services/TaskService'
 import toast from '@/components/ui/toast'
 import Notification from '@/components/ui/Notification'
@@ -18,21 +18,28 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
     const [remarks, setRemarks] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
 
+    const isReviewPending = task?.taskStatus === 'ReviewPending'
+
     const handleSubmit = async () => {
         if (!task) return
 
         setIsSubmitting(true)
         try {
-            await apiUpdateTask(task.id, {
-                remarkChat: remarks,
-                taskStatus: 'Completed'
-            })
-
-            toast.push(
-                <Notification title="Success" type="success">
-                    Task marked as completed
-                </Notification>
-            )
+            if (isReviewPending) {
+                await apiFinalizeComplete(task.id, remarks)
+                toast.push(
+                    <Notification title="Success" type="success">
+                        Task finalized and moved to completed
+                    </Notification>
+                )
+            } else {
+                await apiSubmitForReview(task.id, remarks)
+                toast.push(
+                    <Notification title="Success" type="success">
+                        Task submitted for review
+                    </Notification>
+                )
+            }
 
             setRemarks('')
             onSuccess?.()
@@ -58,18 +65,28 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
         >
             <div className="p-6">
                 <h4 className="text-center mb-2 font-semibold text-gray-800">
-                    Enter Remarks to mark as completed
+                    {isReviewPending
+                        ? 'Approve and Finalize Task completion'
+                        : 'Enter Remarks to mark as completed'}
                 </h4>
                 {task && (
-                    <p className="text-center mb-6 text-gray-600 font-medium">
-                        {task.taskNo}: {task.taskTitle}
-                    </p>
+                    <div className="text-center mb-6">
+                        <p className="text-gray-600 font-medium text-xs mb-1">
+                            {task.taskNo}: {task.taskTitle}
+                        </p>
+                        {isReviewPending && (task as any).remarkChat && (
+                            <div className="bg-slate-50 p-2 rounded-lg text-left mt-3 border border-slate-100">
+                                <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Worker's Remark:</span>
+                                <p className="text-xs text-slate-600 italic">"{(task as any).remarkChat}"</p>
+                            </div>
+                        )}
+                    </div>
                 )}
 
                 <div className="mb-6">
                     <Input
                         textArea
-                        placeholder="Enter your remarks here..."
+                        placeholder={isReviewPending ? "Enter final remarks (optional)..." : "What did you do in this task?"}
                         value={remarks}
                         onChange={(e) => setRemarks(e.target.value)}
                         rows={4}
@@ -84,7 +101,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                         onClick={handleSubmit}
                         className="min-w-[130px] rounded-xl shadow-lg shadow-primary/20"
                     >
-                        Submit
+                        {isReviewPending ? 'Finalize' : 'Submit'}
                     </Button>
                     <Button
                         variant="default"

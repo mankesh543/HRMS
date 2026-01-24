@@ -1,5 +1,5 @@
 import Tooltip from '@/components/ui/Tooltip'
-import { TbPencil, TbEye } from 'react-icons/tb'
+import { TbPencil, TbEye, TbCheck } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
 
@@ -40,6 +40,7 @@ type TaskTableActions = {
     onEdit?: (row: TaskRow) => void
     onView?: (row: TaskRow) => void
     onCopy?: (row: TaskRow) => void
+    onComplete?: (row: TaskRow) => void
     currentUserId?: string
 }
 
@@ -86,6 +87,18 @@ export const taskColumns = (
                                 </button>
                             </Tooltip>
                         )}
+
+                        {actions.onComplete && data.taskStatus !== 'Completed' && (
+                            <Tooltip title="Mark as Complete/Submit for Review">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer text-green-500 hover:text-green-700 font-bold"
+                                    onClick={() => actions.onComplete?.(data)}
+                                >
+                                    <TbCheck />
+                                </button>
+                            </Tooltip>
+                        )}
                     </div>
                 )
             },
@@ -99,6 +112,15 @@ export const taskColumns = (
             header: 'Task Title',
             id: 'taskTitle',
             accessorKey: 'taskTitle',
+            cell: ({ row }) => {
+                const status = row.original.taskStatus
+                const title = row.original.taskTitle
+                return (
+                    <span className={status === 'Completed' ? 'line-through opacity-50' : ''}>
+                        {title}
+                    </span>
+                )
+            }
         },
         {
             header: 'Assigned To',
@@ -209,7 +231,7 @@ export const taskColumns = (
         {
             header: 'Remark',
             id: 'remarkChat',
-            accessorKey: 'additionalNote',
+            accessorKey: 'remarkChat',
         },
     ]
 }

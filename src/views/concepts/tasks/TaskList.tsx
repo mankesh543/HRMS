@@ -8,11 +8,13 @@ import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 import {
     apiGetTasks,
     apiDeleteTask,
+    Task,
 } from '@/services/TaskService'
 import endpointConfig from '@/configs/endpoint.config'
 import { toast, Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import RemarkModal from '@/components/shared/TaskRemarks/RemarkModal'
 
 import useAuth from '@/auth/useAuth'
 
@@ -22,6 +24,14 @@ const TaskList = () => {
     const swrKey = endpointConfig.tasks
 
     const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+
+    const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
+    const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+
+    const handleComplete = (row: TaskRow) => {
+        setSelectedTask(row as any)
+        setIsRemarkModalOpen(true)
+    }
 
     const allColumns = useMemo(
         () =>
@@ -40,6 +50,7 @@ const TaskList = () => {
                     navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`, {
                         state: { copyFrom: row }
                     }),
+                onComplete: handleComplete,
                 currentUserId: user?.userId || undefined,
             }),
         [navigate, user?.userId],
@@ -92,50 +103,58 @@ const TaskList = () => {
     }
 
     return (
-        <ReusableTable
-            title="Tasks"
-            columns={filteredColumns}
-            filterColumns={allColumns}
-            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`)}
-            fetchData={apiGetTasks}
-            swrKey={swrKey}
-            onDelete={handleDelete}
-            onReset={() => {
-                setVisibleColumns(
-                    allColumns
-                        .map((col) => col.id || (col as any).accessorKey)
-                        .filter(Boolean),
-                )
-            }}
-            sideFilter={(onClose: any, defaultValues: any) => (
-                <ReusableVerticalFilter
-                    entityKey="task"
-                    defaultValues={defaultValues}
-                    mainFields={[
-                        { id: 'taskStatus', label: 'Status', isMulti: true },
-                    ]}
-                    otherFields={[
-                        { id: 'priority', label: 'Priority', isMulti: true },
-                        { id: 'taskNo', label: 'Task No.' },
-                        { id: 'taskTitle', label: 'Title' },
-                        { id: 'projectId', label: 'Project' },
-                        { id: 'assignedTo', label: 'Assignee' },
-                        { id: 'targetGroupId', label: 'Group' },
-                        { id: 'deadline', label: 'Deadline' },
-                    ]}
-                    onFilterChange={handleFilterChange}
-                    onReset={handleReset}
-                    onClose={onClose}
-                />
-            )}
-            actionTools={
-                <ColumnSelector
-                    columns={allColumns}
-                    visibleColumns={visibleColumns}
-                    onColumnChange={setVisibleColumns}
-                />
-            }
-        />
+        <>
+            <ReusableTable
+                title="Tasks"
+                columns={filteredColumns}
+                filterColumns={allColumns}
+                onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`)}
+                fetchData={apiGetTasks}
+                swrKey={swrKey}
+                onDelete={handleDelete}
+                onReset={() => {
+                    setVisibleColumns(
+                        allColumns
+                            .map((col) => col.id || (col as any).accessorKey)
+                            .filter(Boolean),
+                    )
+                }}
+                sideFilter={(onClose: any, defaultValues: any) => (
+                    <ReusableVerticalFilter
+                        entityKey="task"
+                        defaultValues={defaultValues}
+                        mainFields={[
+                            { id: 'taskStatus', label: 'Status', isMulti: true },
+                        ]}
+                        otherFields={[
+                            { id: 'priority', label: 'Priority', isMulti: true },
+                            { id: 'taskNo', label: 'Task No.' },
+                            { id: 'taskTitle', label: 'Title' },
+                            { id: 'projectId', label: 'Project' },
+                            { id: 'assignedTo', label: 'Assignee' },
+                            { id: 'targetGroupId', label: 'Group' },
+                            { id: 'deadline', label: 'Deadline' },
+                        ]}
+                        onFilterChange={handleFilterChange}
+                        onReset={handleReset}
+                        onClose={onClose}
+                    />
+                )}
+                actionTools={
+                    <ColumnSelector
+                        columns={allColumns}
+                        visibleColumns={visibleColumns}
+                        onColumnChange={setVisibleColumns}
+                    />
+                }
+            />
+            <RemarkModal
+                isOpen={isRemarkModalOpen}
+                onClose={() => setIsRemarkModalOpen(false)}
+                task={selectedTask}
+                onSuccess={triggerRefresh}
+            />
+        </>
     )
 }
 
