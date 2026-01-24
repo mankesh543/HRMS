@@ -45,11 +45,12 @@ const IpAddressesList = () => {
     )
 
     const filteredColumns = useMemo(
-        () =>
-            allColumns.filter((col) => {
-                const id = col.id || (col as any).accessorKey
-                return !id || visibleColumns.includes(id)
-            }),
+        () => {
+            const colMap = new Map(allColumns.map((col) => [col.id || (col as any).accessorKey, col]))
+            return visibleColumns
+                .map((id) => colMap.get(id))
+                .filter(Boolean) as any[]
+        },
         [allColumns, visibleColumns],
     )
 

@@ -74,14 +74,10 @@ const ReusableTableTable = ({
     }
 
     const finalColumns = useMemo(() => {
-        const hashColumn = columns.find(col => col.header === '#' || col.id === 'row_index')
-        const otherColumns = columns.filter(col => col.header !== '#' && col.id !== 'row_index')
-
-        if (hashColumn) {
-            return [
-                {
-                    header: '#',
-                    id: 'row_index',
+        return columns.map((col) => {
+            if (col.header === '#' || col.id === 'row_index') {
+                return {
+                    ...col,
                     size: 50,
                     minSize: 50,
                     maxSize: 50,
@@ -95,17 +91,26 @@ const ReusableTableTable = ({
                             </span>
                         )
                     },
-                },
-                ...otherColumns,
-            ]
-        }
-
-        return otherColumns
+                }
+            }
+            return col
+        })
     }, [columns, tableData])
+
+    const columnOrder = useMemo(() => {
+        const order = finalColumns.map(c => c.id || (c as any).accessorKey)
+        return ['select', ...order]
+    }, [finalColumns])
+
+    const tableKey = useMemo(() => {
+        return finalColumns.map(c => c.id || (c as any).accessorKey).join(',')
+    }, [finalColumns])
 
     return (
         <DataTable
+            key={tableKey}
             selectable
+            columnOrder={columnOrder}
             columns={finalColumns as any}
             data={entityList}
             noData={!isLoading && entityList.length === 0}

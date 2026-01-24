@@ -59,6 +59,7 @@ type DataTableProps<T> = {
     indeterminateCheckboxChecked?: (row: Row<T>[]) => boolean
     ref?: Ref<DataTableResetHandle | HTMLTableElement>
     stickyHeader?: boolean
+    columnOrder?: string[]
 } & TableProps
 
 type CheckBoxChangeEvent = ChangeEvent<HTMLInputElement>
@@ -127,6 +128,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         pageSizes = [25, 100, 500, 1000],
         selectable = false,
         skeletonAvatarProps,
+        columnOrder,
         pagingData = {
             total: 0,
             pageIndex: 1,
@@ -144,6 +146,13 @@ function DataTable<T>(props: DataTableProps<T>) {
 
     const [sorting, setSorting] = useState<ColumnSort[] | null>(null)
     const [rowSelection, setRowSelection] = useState({})
+    const [internalColumnOrder, setInternalColumnOrder] = useState<string[]>(columnOrder || [])
+
+    useEffect(() => {
+        if (columnOrder) {
+            setInternalColumnOrder(columnOrder)
+        }
+    }, [columnOrder])
 
     const pageSizeOption = useMemo(
         () =>
@@ -244,12 +253,11 @@ function DataTable<T>(props: DataTableProps<T>) {
         getSortedRowModel: getSortedRowModel(),
         manualPagination: true,
         manualSorting: true,
-        onSortingChange: (sorter) => {
-            setSorting(sorter as ColumnSort[])
-        },
+        onColumnOrderChange: setInternalColumnOrder,
         state: {
             sorting: sorting as ColumnSort[],
             rowSelection,
+            columnOrder: internalColumnOrder,
         },
         onRowSelectionChange: setRowSelection,
         autoResetAll: true,
@@ -332,7 +340,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                 : Math.max(columnId === '#' || columnId === 'id' || columnId === 'row_index' ? 50 : 100, contentWidth)
         })
         return widths
-    }, [table.getState().columnVisibility, data])
+    }, [table.getState().columnVisibility, table.getState().columnOrder, data])
 
     // Calculate total layout size with custom column overrides
     const calculateTableWidth = () => {

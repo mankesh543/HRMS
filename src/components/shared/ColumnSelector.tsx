@@ -4,7 +4,11 @@ import Dialog from '@/components/ui/Dialog'
 import Checkbox from '@/components/ui/Checkbox'
 import Input from '@/components/ui/Input'
 import { PiTextColumnsBold } from 'react-icons/pi'
+import { MdDragIndicator } from 'react-icons/md'
 import type { ColumnDef } from '@/components/shared/DataTable'
+import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd'
+import classNames from 'classnames'
+import StrictModeDroppable from './StrictModeDroppable'
 
 type ColumnSelectorProps<T> = {
     columns: ColumnDef<T>[]
@@ -29,11 +33,37 @@ const ColumnSelector = <T,>({
     onColumnChange,
 }: ColumnSelectorProps<T>) => {
     const [dialogIsOpen, setIsOpen] = useState(false)
-    const [tempVisibleColumns, setTempVisibleColumns] = useState<string[]>(visibleColumns)
+    const [orderedColumns, setOrderedColumns] = useState<string[]>([])
+    const [checkedColumns, setCheckedColumns] = useState<string[]>(visibleColumns)
     const [searchTerm, setSearchTerm] = useState('')
 
     const openDialog = () => {
-        setTempVisibleColumns(visibleColumns)
+        // Initialize orderedColumns based on visibleColumns order, then remaining columns
+        const allIds = columns.map(getColumnId).filter(Boolean) as string[]
+        const visibleSet = new Set(visibleColumns)
+
+        // Items in visibleColumns order
+        const initialOrder = [...visibleColumns]
+
+        // Append remaining items from columns (original order)
+        allIds.forEach(id => {
+            if (!visibleSet.has(id)) {
+                initialOrder.push(id)
+            }
+        })
+
+        // Filter out any IDs that might be in visibleColumns but not in columns (stale data)
+        const validIds = new Set(allIds)
+        const paramCleanedOrder = initialOrder.filter(id => validIds.has(id))
+
+        // Make sure we caught everything (double check)
+        const includedIds = new Set(paramCleanedOrder)
+        allIds.forEach(id => {
+            if (!includedIds.has(id)) paramCleanedOrder.push(id)
+        })
+
+        setOrderedColumns(paramCleanedOrder)
+        setCheckedColumns(visibleColumns)
         setSearchTerm('')
         setIsOpen(true)
     }
@@ -43,21 +73,53 @@ const ColumnSelector = <T,>({
     }
 
     const onApply = () => {
-        onColumnChange(tempVisibleColumns)
+        // Return visible columns sorted by the current orderedColumns state
+        const newVisible = orderedColumns.filter(id => checkedColumns.includes(id))
+        onColumnChange(newVisible)
         setIsOpen(false)
     }
 
     const onReset = () => {
         const allIds = columns.map(getColumnId).filter(Boolean) as string[]
-        setTempVisibleColumns(allIds)
+        setOrderedColumns(allIds)
+        setCheckedColumns(allIds)
     }
 
-    const filteredColumns = useMemo(() => {
-        return columns.filter(col => {
-            const header = getColumnHeader(col).toLowerCase()
-            return header.includes(searchTerm.toLowerCase())
-        })
-    }, [columns, searchTerm])
+    const handleToggle = (id: string, checked: boolean) => {
+        if (checked) {
+            setCheckedColumns(prev => [...prev, id])
+        } else {
+            setCheckedColumns(prev => prev.filter(c => c !== id))
+        }
+    }
+
+    const onDragEnd = (result: DropResult) => {
+        if (!result.destination) return
+
+        const items = Array.from(orderedColumns)
+        const [reorderedItem] = items.splice(result.source.index, 1)
+        items.splice(result.destination.index, 0, reorderedItem)
+
+        setOrderedColumns(items)
+    }
+
+    const displayColumns = useMemo(() => {
+        if (searchTerm) {
+            // When searching, we show filtered results. We can still try to respect orderedColumns order.
+            return orderedColumns
+                .map(id => columns.find(c => getColumnId(c) === id))
+                .filter(col => {
+                    if (!col) return false
+                    const header = getColumnHeader(col).toLowerCase()
+                    return header.includes(searchTerm.toLowerCase())
+                }) as ColumnDef<T>[]
+        }
+
+        // When not searching, return all columns in order
+        return orderedColumns
+            .map(id => columns.find(c => getColumnId(c) === id))
+            .filter(Boolean) as ColumnDef<T>[]
+    }, [orderedColumns, columns, searchTerm])
 
     return (
         <>
@@ -87,28 +149,79 @@ const ColumnSelector = <T,>({
                     <p className="font-semibold mb-4 text-gray-500 uppercase text-xs tracking-wider">Column List</p>
 
                     <div className="max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                        <Checkbox.Group
-                            vertical
-                            value={tempVisibleColumns}
-                            onChange={(vals) => setTempVisibleColumns(vals as string[])}
-                            className='w-full'
-                        >
-                            {filteredColumns.map((col) => {
-                                const id = getColumnId(col)
-                                if (!id) return null
+                        {searchTerm ? (
+                            // Search Mode - No Drag and Drop
+                            <div className="flex flex-col gap-3">
+                                {displayColumns.map((col) => {
+                                    const id = getColumnId(col)
+                                    if (!id) return null
+                                    const isChecked = checkedColumns.includes(id)
 
-                                return (
-                                    <Checkbox
-                                        key={id}
-                                        value={id}
-                                        className="justify-between flex-row-reverse heading-text mb-4"
-                                    >
-                                        <span className="font-semibold text-gray-700">{getColumnHeader(col)}</span>
-                                    </Checkbox>
-                                )
-                            })}
-                        </Checkbox.Group>
-                        {filteredColumns.length === 0 && (
+                                    return (
+                                        <Checkbox
+                                            key={id}
+                                            checked={isChecked}
+                                            onChange={(checked) => handleToggle(id, checked)}
+                                            className="justify-between flex-row-reverse heading-text"
+                                        >
+                                            <span className="font-semibold text-gray-700">{getColumnHeader(col)}</span>
+                                        </Checkbox>
+                                    )
+                                })}
+                            </div>
+                        ) : (
+                            // Drag and Drop Mode
+                            <DragDropContext onDragEnd={onDragEnd}>
+                                <StrictModeDroppable droppableId="columns-list">
+                                    {(provided) => (
+                                        <div
+                                            {...provided.droppableProps}
+                                            ref={provided.innerRef}
+                                            className="flex flex-col gap-2"
+                                        >
+                                            {displayColumns.map((col, index) => {
+                                                const id = getColumnId(col)
+                                                if (!id) return null
+                                                const isChecked = checkedColumns.includes(id)
+
+                                                return (
+                                                    <Draggable key={id} draggableId={id} index={index}>
+                                                        {(provided, snapshot) => (
+                                                            <div
+                                                                ref={provided.innerRef}
+                                                                {...provided.draggableProps}
+                                                                className={classNames(
+                                                                    'flex items-center justify-between p-2 rounded-md bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700',
+                                                                    snapshot.isDragging && 'shadow-lg ring-1 ring-primary'
+                                                                )}
+                                                            >
+                                                                <div className="flex items-center gap-2">
+                                                                    <div
+                                                                        {...provided.dragHandleProps}
+                                                                        className="cursor-grab text-gray-400 hover:text-gray-600"
+                                                                    >
+                                                                        <MdDragIndicator className="text-xl" />
+                                                                    </div>
+                                                                    <Checkbox
+                                                                        checked={isChecked}
+                                                                        onChange={(checked) => handleToggle(id, checked)}
+                                                                    >
+                                                                        <span className="font-semibold text-gray-700 select-none">{getColumnHeader(col)}</span>
+                                                                    </Checkbox>
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </Draggable>
+                                                )
+                                            })}
+                                            {provided.placeholder}
+                                        </div>
+                                    )}
+                                </StrictModeDroppable>
+                            </DragDropContext>
+                        )}
+
+                        {displayColumns.length === 0 && (
                             <div className="text-center py-4 text-gray-400">
                                 No columns found matching "{searchTerm}"
                             </div>
