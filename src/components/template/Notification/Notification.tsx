@@ -18,6 +18,7 @@ import isLastChild from '@/utils/isLastChild'
 import useResponsive from '@/utils/hooks/useResponsive'
 import { useNavigate } from 'react-router'
 import { useRealTimeNotifications } from '@/hooks/useRealTimeNotifications'
+import { useNotificationStore } from '@/store/notificationStore'
 
 import type { DropdownRef } from '@/components/ui/Dropdown'
 
@@ -40,7 +41,7 @@ const _Notification = ({ className }: { className?: string }) => {
     const [notificationList, setNotificationList] = useState<
         NotificationList[]
     >([])
-    const [unreadNotification, setUnreadNotification] = useState(false)
+    const { setUnreadCount } = useNotificationStore()
     const [noResult, setNoResult] = useState(false)
     const [loading, setLoading] = useState(false)
     // Track previous count to trigger sound only on increase
@@ -53,10 +54,6 @@ const _Notification = ({ className }: { className?: string }) => {
 
     const navigate = useNavigate()
 
-    // Reliable "DING" sound in Base64
-    const audioBase64 = 'data:audio/mp3;base64,//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAG1xUAALDkAAXG1iAAQA'
-    const notificationSound = useRef(new Audio(audioBase64))
-
     const getNotificationCount = async () => {
         try {
             const resp: any = await apiGetNotificationCount()
@@ -67,13 +64,10 @@ const _Notification = ({ className }: { className?: string }) => {
 
             if (count > 0) {
                 setNoResult(false)
-                setUnreadNotification(true)
-
-                // Play sound if count INCREASED
-                // Sound handled by real-time hook
+                setUnreadCount(count)
             } else {
                 setNoResult(true)
-                setUnreadNotification(false)
+                setUnreadCount(0)
             }
 
             previousCount.current = count
@@ -125,7 +119,7 @@ const _Notification = ({ className }: { className?: string }) => {
                 return { ...item, readed: true }
             })
             setNotificationList(list)
-            setUnreadNotification(false)
+            setUnreadCount(0)
         } catch (e) {
             console.error('Failed to mark all as read', e)
         }
@@ -142,7 +136,7 @@ const _Notification = ({ className }: { className?: string }) => {
         const hasUnread = notificationList.some((item) => !item.readed)
 
         if (!hasUnread) {
-            setUnreadNotification(false)
+            setUnreadCount(0)
         }
     }
 
@@ -160,7 +154,7 @@ const _Notification = ({ className }: { className?: string }) => {
             ref={notificationDropdownRef}
             renderTitle={
                 <NotificationToggle
-                    dot={unreadNotification}
+                    dot={false}
                     className={className}
                     unreadCount={realtimeUnreadCount}
                 />

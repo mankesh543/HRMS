@@ -4,57 +4,18 @@ import { toast, Notification } from '@/components/ui'
 import useAuth from '@/auth/useAuth'
 import { useToken } from '@/store/authStore'
 import { registerPushNotification } from '@/services/PushNotificationService'
+import { useNotificationStore } from '@/store/notificationStore'
+import { NotificationSoundService } from '@/services/NotificationSoundService'
 
 export const useRealTimeNotifications = () => {
-    const [unreadCount, setUnreadCount] = useState(0)
+    const { setUnreadCount, incrementUnreadCount, unreadCount } = useNotificationStore()
     const [latestNotification, setLatestNotification] = useState<any>(null)
     const { authenticated } = useAuth()
     const { token } = useToken()
-    const audioRef = useRef<any>(null)
 
-    // Initialize audio element
+    // Unlock audio on mount
     useEffect(() => {
-        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
-
-        const playNotificationSound = () => {
-            if (audioContext.state === 'suspended') {
-                audioContext.resume()
-            }
-
-            // Create a pleasant double-beep notification sound
-            const playNote = (freq: number, startTime: number, duration: number) => {
-                const osc = audioContext.createOscillator()
-                const gain = audioContext.createGain()
-
-                osc.type = 'sine'
-                osc.frequency.setValueAtTime(freq, startTime)
-
-                gain.gain.setValueAtTime(0, startTime)
-                gain.gain.linearRampToValueAtTime(0.2, startTime + 0.05)
-                gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration)
-
-                osc.connect(gain)
-                gain.connect(audioContext.destination)
-
-                osc.start(startTime)
-                osc.stop(startTime + duration)
-            }
-
-            const now = audioContext.currentTime
-            playNote(880, now, 0.2) // A5
-            playNote(1108.73, now + 0.15, 0.3) // C#6
-        }
-
-        audioRef.current = {
-            play: () => {
-                try {
-                    playNotificationSound()
-                    return Promise.resolve()
-                } catch (err) {
-                    return Promise.reject(err)
-                }
-            }
-        }
+        NotificationSoundService.unlock()
     }, [])
 
     const handleNotificationEvent = useCallback((event: NotificationEvent) => {
@@ -68,12 +29,10 @@ export const useRealTimeNotifications = () => {
             case 'new-notification':
                 if (event.notification) {
                     setLatestNotification(event.notification)
-                    setUnreadCount(prev => prev + 1)
+                    incrementUnreadCount()
 
                     // Play sound
-                    if (audioRef.current) {
-                        audioRef.current.play()
-                    }
+                    NotificationSoundService.play()
 
                     // Show browser notification
                     if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
@@ -125,15 +84,56 @@ export const useRealTimeNotifications = () => {
         // Subscribe to events
         const unsubscribe = notificationSSE.subscribe(handleNotificationEvent)
 
+        // Handle visibility change - reconnect when tab becomes visible
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                console.log('👁️ Tab visible, checking SSE connection...')
+                if (!notificationSSE.isConnected()) {
+                    console.log('🔄 Reconnecting SSE...')
+                    notificationSSE.forceReconnect()
+                }
+            }
+        }
+
+        document.addEventListener('visibilitychange', handleVisibilityChange)
+
+        // EMERGENCY FALLBACK: Aggressive polling if SSE fails
+        const pollingInterval = setInterval(async () => {
+            if (!notificationSSE.isConnected()) {
+                console.log('⚠️ SSE not connected, using polling fallback')
+                try {
+                    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}/api/v1/notifications/unread-count`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    })
+                    const count = await response.json()
+                    if (typeof count === 'number' && count !== unreadCount) {
+                        console.log('📊 Polling detected change:', count)
+                        setUnreadCount(count)
+
+                        // Play sound if count increased
+                        if (count > unreadCount) {
+                            NotificationSoundService.play()
+                        }
+                    }
+                } catch (err) {
+                    console.error('Polling failed:', err)
+                }
+            }
+        }, 3000) // Poll every 3 seconds
+
         // Cleanup on unmount
         return () => {
             unsubscribe()
+            document.removeEventListener('visibilitychange', handleVisibilityChange)
+            clearInterval(pollingInterval)
         }
-    }, [authenticated, token, handleNotificationEvent])
+    }, [authenticated, token, handleNotificationEvent, unreadCount, setUnreadCount])
 
     const resetUnreadCount = useCallback(() => {
         setUnreadCount(0)
-    }, [])
+    }, [setUnreadCount])
 
     return {
         unreadCount,

@@ -18,7 +18,7 @@ const NotificationToggle = ({
             {dot || hasUnread ? (
                 <Badge
                     badgeStyle={{ top: '2px', right: '2px' }}
-                    innerClass="bg-primary shadow-sm"
+                    innerClass="absolute bg-primary shadow-sm"
                     className="flex p-0"
                     content={undefined}
                 >
