@@ -87,17 +87,17 @@ export const clientCompanyFormConfig = {
             ],
             showAsterisk: true,
         },
-        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2, maxLength: 255 },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2, maxLength: 255, showAsterisk: false },
 
-        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2, maxLength: 255 },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2, maxLength: 255, showAsterisk: false },
     ] as FormFieldConfig[],
     validationSchema: z.object({
         group: z.string().min(1, 'Group Name is required'),
         name: z.string().min(1, 'Company Name is required'),
         code: z.string().min(1, 'Company Code is required').max(6, 'Company Code must be under 6 characters'),
-        address: z.string().max(255, 'Address must be under 255 characters').optional(),
+        address: z.string().max(255, 'Address must be under 255 characters').optional().or(z.literal('')),
         status: z.string(),
-        note: z.string().max(255, 'Remark must be under 255 characters').optional(),
+        note: z.string().max(255, 'Remark must be under 255 characters').optional().or(z.literal('')),
     }),
 }
 
@@ -139,9 +139,9 @@ export const clientLocationFormConfig = {
             ],
             showAsterisk: true,
         },
-        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2, },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2, showAsterisk: false },
 
-        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2, },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2, showAsterisk: false },
     ] as FormFieldConfig[],
     validationSchema: z.object({
         group: z.string().min(1, 'Group Name is required'),
@@ -149,8 +149,8 @@ export const clientLocationFormConfig = {
         name: z.string().min(1, 'Location Name is required'),
         code: z.string().min(1, 'Location Code is required').max(6, 'Location Code must be under 6 characters'),
         status: z.string().optional(),
-        address: z.string(),
-        note: z.string().optional(),
+        address: z.string().optional().or(z.literal('')),
+        note: z.string().optional().or(z.literal('')),
     }),
 }
 
@@ -199,9 +199,9 @@ export const clientSubLocationFormConfig = {
             ],
             showAsterisk: true,
         },
-        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2, },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2, showAsterisk: false },
 
-        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2, },
+        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2, showAsterisk: false },
     ] as FormFieldConfig[],
     validationSchema: z.object({
         clientGroup: z.string().min(1, 'Client Group is required'),
@@ -210,8 +210,8 @@ export const clientSubLocationFormConfig = {
         name: z.string().min(1, 'SubLocation Name is required'),
         code: z.string().min(1, 'SubLocation Code is required').max(6, 'SubLocation Code must be under 6 characters'),
         status: z.string().optional(),
-        address: z.string().optional(),
-        note: z.string().optional(),
+        address: z.string().optional().or(z.literal('')),
+        note: z.string().optional().or(z.literal('')),
     }),
 }
 
@@ -238,21 +238,21 @@ export const projectFormConfig = {
             label: 'Company',
             type: 'select',
             colSpan: 1,
-            showAsterisk: true,
+            showAsterisk: false,
         },
         {
             name: 'location',
             label: 'Location Name',
             type: 'select',
             colSpan: 1,
-            showAsterisk: true,
+            showAsterisk: false,
         },
         {
             name: 'sublocation',
             label: 'SubLocation Name',
             type: 'select',
             colSpan: 1,
-            showAsterisk: true,
+            showAsterisk: false,
         },
         { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1, showAsterisk: true },
         {
@@ -286,9 +286,9 @@ export const projectFormConfig = {
     ] as FormFieldConfig[],
     validationSchema: z.object({
         clientGroup: z.string().min(1, 'Client Group is required'),
-        company: z.string().min(1, 'Company is required'),
-        location: z.string().min(1, 'Location is required'),
-        sublocation: z.string().min(1, 'SubLocation is required'),
+        company: z.string().optional(),
+        location: z.string().optional(),
+        sublocation: z.string().optional(),
         name: z.string().min(1, 'Project Name is required'),
         status: z.string().min(1, 'Status is required'),
         priority: z.string().min(1, 'Priority is required'),
@@ -310,7 +310,7 @@ export const userFormConfig = {
     fields: [
         { name: 'name', label: 'Team Name', type: 'text', colSpan: 1, showAsterisk: true },
         { name: 'email', label: 'Email', type: 'email', colSpan: 1, showAsterisk: true },
-        { name: 'phone', label: 'Phone', type: 'text', colSpan: 1, showAsterisk: true, maxLength: 15 },
+        { name: 'phone', label: 'Phone', type: 'text', colSpan: 1, showAsterisk: true, maxLength: 10 },
         {
             name: 'taskAssignPermission',
             label: 'Role (Task Assign Permission)',
@@ -331,21 +331,21 @@ export const userFormConfig = {
             label: 'Company',
             type: 'select',
             colSpan: 1,
-            showAsterisk: true,
+            showAsterisk: false,
         },
         {
             name: 'location',
             label: 'Location',
             type: 'select',
             colSpan: 1,
-            showAsterisk: true,
+            showAsterisk: false,
         },
         {
             name: 'sublocation',
             label: 'SubLocation',
             type: 'select',
             colSpan: 1,
-            showAsterisk: true,
+            showAsterisk: false,
         },
         {
             name: 'status',
@@ -379,11 +379,11 @@ export const userFormConfig = {
     validationSchema: z.object({
         name: z.string().min(1),
         email: z.string().email(),
-        phone: z.string().min(8).max(15, 'Phone must be under 15 characters'),
+        phone: z.string().min(10, 'Phone must be 10 characters').max(10, 'Phone must be 10 characters'),
         clientGroup: z.string().min(1, 'Client Group is required'),
-        company: z.string().min(1, 'Company is required'),
-        location: z.string().min(1, 'Location is required'),
-        sublocation: z.string().min(1),
+        company: z.string().optional(),
+        location: z.string().optional(),
+        sublocation: z.string().optional(),
         loginMethod: z.string().min(1),
         status: z.string(),
         taskAssignPermission: z.string().min(1, 'Role is required'),

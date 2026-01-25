@@ -251,7 +251,10 @@ const ProjectFormPage = () => {
         try {
             const payload = {
                 projectName: values.name,
-                subLocationId: values.sublocation,
+                clientGroupId: values.clientGroup,
+                companyId: values.company || undefined,
+                locationId: values.location || undefined,
+                subLocationId: values.sublocation || undefined,
                 deadline: values.deadline,
                 priority: values.priority,
                 status: values.status,

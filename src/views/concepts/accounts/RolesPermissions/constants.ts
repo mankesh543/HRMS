@@ -83,4 +83,12 @@ export const accessModules = [
             { label: 'to groups', value: 'groups' },
         ],
     },
+    {
+        id: 'settings',
+        name: 'Settings',
+        category: 'Settings',
+        accessor: [
+            { label: 'Change Theme', value: 'theme' },
+        ],
+    },
 ]
