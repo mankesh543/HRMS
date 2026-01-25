@@ -17,7 +17,7 @@ type StickyNote = {
     updatedAt: string
 }
 
-const colors = ['#3b82f6', '#06b6d4', '#a855f7', '#10b981', '#1e293b', '#db2777']
+const colors = ['#2a85ff', '#0069f6', '#4996ff', '#10b981', '#f59e0b', '#ff6a55']
 
 const StickyNotes = () => {
     const [notes, setNotes] = useState<StickyNote[]>([])
@@ -93,12 +93,12 @@ const StickyNotes = () => {
                         initial={{ opacity: 0, y: 20, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        className="mb-4 w-[280px] sm:w-80 bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-700 overflow-hidden"
+                        className="mb-4 w-[280px] sm:w-80 bg-white dark:bg-gray-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden"
                     >
-                        <div className="p-4 border-b border-slate-700 flex items-center justify-between bg-slate-800/50">
+                        <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
                             <div className="flex items-center gap-2">
-                                <span className="text-white font-bold">Sticky Notes</span>
-                                <span className="bg-yellow-500 text-black text-xs px-2 py-0.5 rounded-full font-bold">
+                                <span className="text-gray-900 dark:text-white font-bold">Sticky Notes</span>
+                                <span className="bg-primary text-white text-xs px-2 py-0.5 rounded-full font-bold">
                                     {notes.length}
                                 </span>
                             </div>
@@ -109,11 +109,11 @@ const StickyNotes = () => {
                                         setNoteContent('')
                                         setIsAddModalOpen(true)
                                     }}
-                                    className="flex items-center gap-1 text-xs bg-green-600/20 text-green-400 hover:bg-green-600/30 px-2 py-1 rounded-lg border border-green-600/30 transition-all"
+                                    className="flex items-center gap-1 text-xs bg-primary/10 text-primary hover:bg-primary/20 dark:bg-primary/20 dark:text-primary-mild dark:hover:bg-primary/30 px-2 py-1 rounded-lg border border-primary/20 transition-all font-semibold"
                                 >
                                     <HiPlus className="text-sm" /> Add Note
                                 </button>
-                                <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-white transition-colors">
+                                <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors">
                                     <HiChevronDown className="text-xl" />
                                 </button>
                             </div>
@@ -121,7 +121,7 @@ const StickyNotes = () => {
                         <ScrollBar className="max-h-[550px]">
                             <div className="p-3 space-y-3">
                                 {notes.length === 0 ? (
-                                    <div className="text-center py-8 text-slate-500 text-sm italic">
+                                    <div className="text-center py-8 text-gray-400 dark:text-gray-500 text-sm italic">
                                         No notes yet. Click "Add Note" to start.
                                     </div>
                                 ) : (
@@ -140,13 +140,13 @@ const StickyNotes = () => {
                                                     <HiTrash />
                                                 </button>
                                             </div>
-                                            <p className="text-sm line-clamp-4 pr-12">{note.content}</p>
-                                            <div className="mt-4 pt-2 border-t border-white/20 flex items-center justify-between text-[10px] opacity-70">
+                                            <p className="text-sm line-clamp-4 pr-12 font-medium">{note.content}</p>
+                                            <div className="mt-4 pt-2 border-t border-white/20 flex items-center justify-between text-[10px] opacity-80">
                                                 <span>Updated: {new Date(note.updatedAt).toLocaleTimeString()}</span>
                                                 <div className="flex gap-1.5 overflow-hidden">
-                                                    <div className="flex gap-1">
-                                                        <span className="cursor-pointer" onClick={(e) => handleEdit(note, e)}><HiPencil className="text-xs" /> Edit</span>
-                                                        <span className="cursor-pointer" onClick={(e) => handleDelete(note.id, e)}><HiX className="text-xs" /> Delete</span>
+                                                    <div className="flex gap-2">
+                                                        <span className="cursor-pointer hover:underline flex items-center gap-0.5" onClick={(e) => handleEdit(note, e)}><HiPencil className="text-xs" /> Edit</span>
+                                                        <span className="cursor-pointer hover:underline flex items-center gap-0.5 text-white/90" onClick={(e) => handleDelete(note.id, e)}><HiTrash className="text-xs" /> Delete</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -161,7 +161,7 @@ const StickyNotes = () => {
 
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full shadow-2xl transition-all duration-300 transform border border-white/10 ${isOpen ? 'bg-slate-800 text-white' : 'bg-red-500 text-white hover:scale-105'
+                className={`flex items-center gap-2 px-4 py-2 rounded-full shadow-2xl transition-all duration-300 transform border border-white/10 ${isOpen ? 'bg-white dark:bg-gray-800 text-primary dark:text-white border-primary/20' : 'bg-primary text-white hover:scale-105 hover:bg-primary-deep'
                     }`}
             >
                 {isOpen ? (
@@ -183,9 +183,9 @@ const StickyNotes = () => {
                 onRequestClose={() => setIsAddModalOpen(false)}
             >
                 <div className="p-4">
-                    <h5 className="mb-4">{editingNote ? 'Edit Sticky Note' : 'Add New Sticky Note'}</h5>
+                    <h5 className="mb-4 text-gray-900 dark:text-white">{editingNote ? 'Edit Sticky Note' : 'Add New Sticky Note'}</h5>
                     <div className="mb-4">
-                        <label className="text-sm font-semibold mb-1 block">Sticky Note:</label>
+                        <label className="text-sm font-semibold mb-1 block text-gray-700 dark:text-gray-300">Sticky Note:</label>
                         <Input
                             textArea
                             value={noteContent}
@@ -195,7 +195,7 @@ const StickyNotes = () => {
                         />
                     </div>
                     <div className="mb-6">
-                        <label className="text-sm font-semibold mb-2 block">Colors</label>
+                        <label className="text-sm font-semibold mb-2 block text-gray-700 dark:text-gray-300">Colors</label>
                         <div className="flex gap-2">
                             {colors.map((color) => (
                                 <button
@@ -207,13 +207,13 @@ const StickyNotes = () => {
                                 />
                             ))}
                         </div>
-                        <p className="text-[10px] mt-2 text-slate-500">
+                        <p className="text-[10px] mt-2 text-gray-500">
                             If you will not choose any color blue will be default.
                         </p>
                     </div>
                     <div className="flex justify-end gap-2">
                         <Button onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
-                        <Button variant="solid" color="red-600" onClick={handleAddOrUpdate}>
+                        <Button variant="solid" onClick={handleAddOrUpdate}>
                             Save
                         </Button>
                     </div>
