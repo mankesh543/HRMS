@@ -89,15 +89,27 @@ export const useRealTimeNotifications = () => {
         }
 
         // Request browser notification permission
-        if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'default') {
-            window.Notification.requestPermission()
+        const requestNotificationPermission = async () => {
+            if (typeof window !== 'undefined' && 'Notification' in window) {
+                if (window.Notification.permission === 'default') {
+                    try {
+                        await window.Notification.requestPermission()
+                    } catch (err) {
+                        console.error('Failed to request notification permission:', err)
+                    }
+                }
+
+                // If granted (or already granted), register for background push
+                if (window.Notification.permission === 'granted') {
+                    registerPushNotification()
+                }
+            }
         }
+
+        requestNotificationPermission()
 
         // Connect to SSE
         notificationSSE.connect(token)
-
-        // Register for background push notifications
-        registerPushNotification()
 
         // Subscribe to events
         const unsubscribe = notificationSSE.subscribe(handleNotificationEvent)

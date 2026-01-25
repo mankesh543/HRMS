@@ -44,32 +44,39 @@ registerRoute(
 
 // Push Notification Handler
 self.addEventListener('push', (event) => {
-    if (!(self.Notification && self.Notification.permission === 'granted')) {
-        return;
-    }
+    let data = {
+        title: 'New Notification',
+        body: 'You have a new message from Mission HRMS',
+        icon: '/pwa-192x192.png',
+        badge: '/pwa-192x192.png'
+    };
 
-    let data = { title: 'New Notification', body: 'You have a new message' };
     if (event.data) {
         try {
-            data = event.data.json();
+            const json = event.data.json();
+            data = { ...data, ...json };
         } catch (e) {
-            data = { title: 'New Notification', body: event.data.text() };
+            data.body = event.data.text() || data.body;
         }
     }
 
     const options = {
         body: data.body,
-        icon: '/pwa-192x192.png',
-        badge: '/pwa-192x192.png',
+        icon: data.icon || '/pwa-192x192.png',
+        badge: data.badge || '/pwa-192x192.png',
         data: data.data || {},
         vibrate: [100, 50, 100],
+        tag: data.tag || 'generic-notification',
+        renotify: true, // Overwrite if same tag
         actions: [
-            { action: 'open', title: 'Open App' }
+            { action: 'open', title: 'View Task' }
         ]
     };
 
+    // Ensure notification is shown even if permission check is weird in some browsers
     event.waitUntil(
         self.registration.showNotification(data.title, options)
+            .catch(err => console.error('Error showing notification:', err))
     );
 });
 
