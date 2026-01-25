@@ -3,6 +3,7 @@ import { notificationSSE, NotificationEvent } from '@/services/NotificationSSESe
 import { toast, Notification } from '@/components/ui'
 import useAuth from '@/auth/useAuth'
 import { useToken } from '@/store/authStore'
+import { registerPushNotification } from '@/services/PushNotificationService'
 
 export const useRealTimeNotifications = () => {
     const [unreadCount, setUnreadCount] = useState(0)
@@ -13,27 +14,47 @@ export const useRealTimeNotifications = () => {
 
     // Initialize audio element
     useEffect(() => {
-        // Create a better notification sound using Web Audio API
         const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)()
 
         const playNotificationSound = () => {
-            const oscillator = audioContext.createOscillator()
-            const gainNode = audioContext.createGain()
+            if (audioContext.state === 'suspended') {
+                audioContext.resume()
+            }
 
-            oscillator.connect(gainNode)
-            gainNode.connect(audioContext.destination)
+            // Create a pleasant double-beep notification sound
+            const playNote = (freq: number, startTime: number, duration: number) => {
+                const osc = audioContext.createOscillator()
+                const gain = audioContext.createGain()
 
-            oscillator.frequency.value = 800
-            oscillator.type = 'sine'
+                osc.type = 'sine'
+                osc.frequency.setValueAtTime(freq, startTime)
 
-            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime)
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5)
+                gain.gain.setValueAtTime(0, startTime)
+                gain.gain.linearRampToValueAtTime(0.2, startTime + 0.05)
+                gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration)
 
-            oscillator.start(audioContext.currentTime)
-            oscillator.stop(audioContext.currentTime + 0.5)
+                osc.connect(gain)
+                gain.connect(audioContext.destination)
+
+                osc.start(startTime)
+                osc.stop(startTime + duration)
+            }
+
+            const now = audioContext.currentTime
+            playNote(880, now, 0.2) // A5
+            playNote(1108.73, now + 0.15, 0.3) // C#6
         }
 
-        audioRef.current = { play: playNotificationSound }
+        audioRef.current = {
+            play: () => {
+                try {
+                    playNotificationSound()
+                    return Promise.resolve()
+                } catch (err) {
+                    return Promise.reject(err)
+                }
+            }
+        }
     }, [])
 
     const handleNotificationEvent = useCallback((event: NotificationEvent) => {
@@ -51,9 +72,7 @@ export const useRealTimeNotifications = () => {
 
                     // Play sound
                     if (audioRef.current) {
-                        audioRef.current.play().catch(() => {
-                            console.log('Audio play failed - user interaction required')
-                        })
+                        audioRef.current.play()
                     }
 
                     // Show browser notification
@@ -99,6 +118,9 @@ export const useRealTimeNotifications = () => {
 
         // Connect to SSE
         notificationSSE.connect(token)
+
+        // Register for background push notifications
+        registerPushNotification()
 
         // Subscribe to events
         const unsubscribe = notificationSSE.subscribe(handleNotificationEvent)

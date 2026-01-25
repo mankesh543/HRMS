@@ -42,6 +42,57 @@ registerRoute(
     })
 )
 
+// Push Notification Handler
+self.addEventListener('push', (event) => {
+    if (!(self.Notification && self.Notification.permission === 'granted')) {
+        return;
+    }
+
+    let data = { title: 'New Notification', body: 'You have a new message' };
+    if (event.data) {
+        try {
+            data = event.data.json();
+        } catch (e) {
+            data = { title: 'New Notification', body: event.data.text() };
+        }
+    }
+
+    const options = {
+        body: data.body,
+        icon: '/pwa-192x192.png',
+        badge: '/pwa-192x192.png',
+        data: data.data || {},
+        vibrate: [100, 50, 100],
+        actions: [
+            { action: 'open', title: 'Open App' }
+        ]
+    };
+
+    event.waitUntil(
+        self.registration.showNotification(data.title, options)
+    );
+});
+
+// Notification Click Handler
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+            if (clientList.length > 0) {
+                let client = clientList[0];
+                for (let i = 0; i < clientList.length; i++) {
+                    if (clientList[i].focused) {
+                        client = clientList[i];
+                    }
+                }
+                return client.focus();
+            }
+            return clients.openWindow('/');
+        })
+    );
+});
+
 // Share Target Handler
 // When a user shares a file to the PWA, this handles the POST request
 self.addEventListener('fetch', (event) => {

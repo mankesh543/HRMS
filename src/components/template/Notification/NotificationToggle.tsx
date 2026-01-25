@@ -17,10 +17,10 @@ const NotificationToggle = ({
         <div className={classNames('text-2xl pt-1.5', className)}>
             {dot || hasUnread ? (
                 <Badge
-                    badgeStyle={{ top: '-2px', right: '-2px' }}
-                    innerClass="bg-primary"
+                    badgeStyle={{ top: '2px', right: '2px' }}
+                    innerClass="bg-primary shadow-sm"
                     className="flex p-0"
-                    content={hasUnread ? unreadCount : undefined}
+                    content={undefined}
                 >
                     <PiBellDuotone />
                 </Badge>

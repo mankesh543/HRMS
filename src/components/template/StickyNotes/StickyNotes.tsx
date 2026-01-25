@@ -8,6 +8,7 @@ import { HiPlus, HiX, HiPencil, HiTrash, HiChevronUp, HiChevronDown } from 'reac
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from '@/components/ui/toast'
 import Notification from '@/components/ui/Notification'
+import ScrollBar from '@/components/ui/ScrollBar'
 
 type StickyNote = {
     id: string
@@ -85,14 +86,14 @@ const StickyNotes = () => {
     }
 
     return (
-        <div className="fixed bottom-4 right-4 z-[1000]">
+        <div className="fixed bottom-4 right-4 z-[1000] flex flex-col items-end max-w-[calc(100vw-2rem)]">
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
                         initial={{ opacity: 0, y: 20, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        className="mb-4 w-80 bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-700 overflow-hidden"
+                        className="mb-4 w-[280px] sm:w-80 bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-700 overflow-hidden"
                     >
                         <div className="p-4 border-b border-slate-700 flex items-center justify-between bg-slate-800/50">
                             <div className="flex items-center gap-2">
@@ -117,42 +118,43 @@ const StickyNotes = () => {
                                 </button>
                             </div>
                         </div>
-
-                        <div className="max-h-[400px] overflow-y-auto p-3 space-y-3 custom-scrollbar">
-                            {notes.length === 0 ? (
-                                <div className="text-center py-8 text-slate-500 text-sm italic">
-                                    No notes yet. Click "Add Note" to start.
-                                </div>
-                            ) : (
-                                notes.map((note) => (
-                                    <motion.div
-                                        key={note.id}
-                                        layout
-                                        className="relative rounded-xl p-4 text-white shadow-lg overflow-hidden group"
-                                        style={{ backgroundColor: note.color }}
-                                    >
-                                        <div className="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2 bg-black/20 rounded-bl-xl backdrop-blur-sm">
-                                            <button onClick={(e) => handleEdit(note, e)} className="hover:text-blue-200 transition-colors">
-                                                <HiPencil />
-                                            </button>
-                                            <button onClick={(e) => handleDelete(note.id, e)} className="hover:text-red-200 transition-colors">
-                                                <HiTrash />
-                                            </button>
-                                        </div>
-                                        <p className="text-sm line-clamp-4 pr-12">{note.content}</p>
-                                        <div className="mt-4 pt-2 border-t border-white/20 flex items-center justify-between text-[10px] opacity-70">
-                                            <span>Updated: {new Date(note.updatedAt).toLocaleTimeString()}</span>
-                                            <div className="flex gap-1.5 overflow-hidden">
-                                                <div className="flex gap-1">
-                                                    <span className="cursor-pointer" onClick={(e) => handleEdit(note, e)}><HiPencil className="text-xs" /> Edit</span>
-                                                    <span className="cursor-pointer" onClick={(e) => handleDelete(note.id, e)}><HiX className="text-xs" /> Delete</span>
+                        <ScrollBar className="max-h-[550px]">
+                            <div className="p-3 space-y-3">
+                                {notes.length === 0 ? (
+                                    <div className="text-center py-8 text-slate-500 text-sm italic">
+                                        No notes yet. Click "Add Note" to start.
+                                    </div>
+                                ) : (
+                                    notes.map((note) => (
+                                        <motion.div
+                                            key={note.id}
+                                            layout
+                                            className="relative rounded-xl p-4 text-white shadow-lg overflow-hidden group"
+                                            style={{ backgroundColor: note.color }}
+                                        >
+                                            <div className="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2 bg-black/20 rounded-bl-xl backdrop-blur-sm">
+                                                <button onClick={(e) => handleEdit(note, e)} className="hover:text-blue-200 transition-colors">
+                                                    <HiPencil />
+                                                </button>
+                                                <button onClick={(e) => handleDelete(note.id, e)} className="hover:text-red-200 transition-colors">
+                                                    <HiTrash />
+                                                </button>
+                                            </div>
+                                            <p className="text-sm line-clamp-4 pr-12">{note.content}</p>
+                                            <div className="mt-4 pt-2 border-t border-white/20 flex items-center justify-between text-[10px] opacity-70">
+                                                <span>Updated: {new Date(note.updatedAt).toLocaleTimeString()}</span>
+                                                <div className="flex gap-1.5 overflow-hidden">
+                                                    <div className="flex gap-1">
+                                                        <span className="cursor-pointer" onClick={(e) => handleEdit(note, e)}><HiPencil className="text-xs" /> Edit</span>
+                                                        <span className="cursor-pointer" onClick={(e) => handleDelete(note.id, e)}><HiX className="text-xs" /> Delete</span>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </motion.div>
-                                ))
-                            )}
-                        </div>
+                                        </motion.div>
+                                    ))
+                                )}
+                            </div>
+                        </ScrollBar>
                     </motion.div>
                 )}
             </AnimatePresence>
@@ -166,7 +168,7 @@ const StickyNotes = () => {
                     <HiChevronDown className="text-xl" />
                 ) : (
                     <>
-                        <span className="font-bold text-sm">Sticky Notes</span>
+                        <span className="font-bold text-sm hidden sm:block">Sticky Notes</span>
                         <div className="bg-white/20 px-2 py-0.5 rounded-full text-[10px] font-bold">
                             {notes.length}
                         </div>
