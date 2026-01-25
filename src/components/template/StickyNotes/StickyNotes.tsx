@@ -1,0 +1,224 @@
+import { useState, useEffect } from 'react'
+import { apiGetStickyNotes, apiCreateStickyNote, apiUpdateStickyNote, apiDeleteStickyNote } from '@/services/StickyNoteService'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Input from '@/components/ui/Input'
+import Dialog from '@/components/ui/Dialog'
+import { HiPlus, HiX, HiPencil, HiTrash, HiChevronUp, HiChevronDown } from 'react-icons/hi'
+import { motion, AnimatePresence } from 'framer-motion'
+import toast from '@/components/ui/toast'
+import Notification from '@/components/ui/Notification'
+
+type StickyNote = {
+    id: string
+    content: string
+    color: string
+    updatedAt: string
+}
+
+const colors = ['#3b82f6', '#06b6d4', '#a855f7', '#10b981', '#1e293b', '#db2777']
+
+const StickyNotes = () => {
+    const [notes, setNotes] = useState<StickyNote[]>([])
+    const [isOpen, setIsOpen] = useState(false)
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+    const [noteContent, setNoteContent] = useState('')
+    const [selectedColor, setSelectedColor] = useState(colors[0])
+    const [editingNote, setEditingNote] = useState<StickyNote | null>(null)
+
+    const fetchNotes = async () => {
+        try {
+            const resp = await apiGetStickyNotes<any>()
+            if (resp && Array.isArray(resp.data)) {
+                setNotes(resp.data)
+            } else if (Array.isArray(resp)) {
+                setNotes(resp)
+            }
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    useEffect(() => {
+        if (isOpen) {
+            fetchNotes()
+        }
+    }, [isOpen])
+
+    const handleAddOrUpdate = async () => {
+        if (!noteContent.trim()) return
+
+        try {
+            if (editingNote) {
+                await apiUpdateStickyNote(editingNote.id, { content: noteContent, color: selectedColor })
+                toast.push(<Notification title="Sticky Note updated" type="success" />)
+            } else {
+                await apiCreateStickyNote({ content: noteContent, color: selectedColor })
+                toast.push(<Notification title="Sticky Note created" type="success" />)
+            }
+            setNoteContent('')
+            setIsAddModalOpen(false)
+            setEditingNote(null)
+            fetchNotes()
+        } catch (error) {
+            toast.push(<Notification title="Failed to save note" type="danger" />)
+        }
+    }
+
+    const handleDelete = async (id: string, e: React.MouseEvent) => {
+        e.stopPropagation()
+        try {
+            await apiDeleteStickyNote(id)
+            toast.push(<Notification title="Sticky Note deleted" type="success" />)
+            fetchNotes()
+        } catch (error) {
+            toast.push(<Notification title="Failed to delete note" type="danger" />)
+        }
+    }
+
+    const handleEdit = (note: StickyNote, e: React.MouseEvent) => {
+        e.stopPropagation()
+        setEditingNote(note)
+        setNoteContent(note.content)
+        setSelectedColor(note.color)
+        setIsAddModalOpen(true)
+    }
+
+    return (
+        <div className="fixed bottom-4 right-4 z-[1000]">
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
+                        className="mb-4 w-80 bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-700 overflow-hidden"
+                    >
+                        <div className="p-4 border-b border-slate-700 flex items-center justify-between bg-slate-800/50">
+                            <div className="flex items-center gap-2">
+                                <span className="text-white font-bold">Sticky Notes</span>
+                                <span className="bg-yellow-500 text-black text-xs px-2 py-0.5 rounded-full font-bold">
+                                    {notes.length}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => {
+                                        setEditingNote(null)
+                                        setNoteContent('')
+                                        setIsAddModalOpen(true)
+                                    }}
+                                    className="flex items-center gap-1 text-xs bg-green-600/20 text-green-400 hover:bg-green-600/30 px-2 py-1 rounded-lg border border-green-600/30 transition-all"
+                                >
+                                    <HiPlus className="text-sm" /> Add Note
+                                </button>
+                                <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-white transition-colors">
+                                    <HiChevronDown className="text-xl" />
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="max-h-[400px] overflow-y-auto p-3 space-y-3 custom-scrollbar">
+                            {notes.length === 0 ? (
+                                <div className="text-center py-8 text-slate-500 text-sm italic">
+                                    No notes yet. Click "Add Note" to start.
+                                </div>
+                            ) : (
+                                notes.map((note) => (
+                                    <motion.div
+                                        key={note.id}
+                                        layout
+                                        className="relative rounded-xl p-4 text-white shadow-lg overflow-hidden group"
+                                        style={{ backgroundColor: note.color }}
+                                    >
+                                        <div className="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2 bg-black/20 rounded-bl-xl backdrop-blur-sm">
+                                            <button onClick={(e) => handleEdit(note, e)} className="hover:text-blue-200 transition-colors">
+                                                <HiPencil />
+                                            </button>
+                                            <button onClick={(e) => handleDelete(note.id, e)} className="hover:text-red-200 transition-colors">
+                                                <HiTrash />
+                                            </button>
+                                        </div>
+                                        <p className="text-sm line-clamp-4 pr-12">{note.content}</p>
+                                        <div className="mt-4 pt-2 border-t border-white/20 flex items-center justify-between text-[10px] opacity-70">
+                                            <span>Updated: {new Date(note.updatedAt).toLocaleTimeString()}</span>
+                                            <div className="flex gap-1.5 overflow-hidden">
+                                                <div className="flex gap-1">
+                                                    <span className="cursor-pointer" onClick={(e) => handleEdit(note, e)}><HiPencil className="text-xs" /> Edit</span>
+                                                    <span className="cursor-pointer" onClick={(e) => handleDelete(note.id, e)}><HiX className="text-xs" /> Delete</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </motion.div>
+                                ))
+                            )}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full shadow-2xl transition-all duration-300 transform border border-white/10 ${isOpen ? 'bg-slate-800 text-white' : 'bg-red-500 text-white hover:scale-105'
+                    }`}
+            >
+                {isOpen ? (
+                    <HiChevronDown className="text-xl" />
+                ) : (
+                    <>
+                        <span className="font-bold text-sm">Sticky Notes</span>
+                        <div className="bg-white/20 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                            {notes.length}
+                        </div>
+                        <HiChevronUp className="text-xl" />
+                    </>
+                )}
+            </button>
+
+            <Dialog
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
+                onRequestClose={() => setIsAddModalOpen(false)}
+            >
+                <div className="p-4">
+                    <h5 className="mb-4">{editingNote ? 'Edit Sticky Note' : 'Add New Sticky Note'}</h5>
+                    <div className="mb-4">
+                        <label className="text-sm font-semibold mb-1 block">Sticky Note:</label>
+                        <Input
+                            textArea
+                            value={noteContent}
+                            onChange={(e) => setNoteContent(e.target.value)}
+                            placeholder="Write your note here..."
+                            className="min-h-[100px]"
+                        />
+                    </div>
+                    <div className="mb-6">
+                        <label className="text-sm font-semibold mb-2 block">Colors</label>
+                        <div className="flex gap-2">
+                            {colors.map((color) => (
+                                <button
+                                    key={color}
+                                    onClick={() => setSelectedColor(color)}
+                                    className={`w-8 h-8 rounded-lg transition-transform ${selectedColor === color ? 'scale-125 border-2 border-white ring-2 ring-primary shadow-lg' : 'hover:scale-110'
+                                        }`}
+                                    style={{ backgroundColor: color }}
+                                />
+                            ))}
+                        </div>
+                        <p className="text-[10px] mt-2 text-slate-500">
+                            If you will not choose any color blue will be default.
+                        </p>
+                    </div>
+                    <div className="flex justify-end gap-2">
+                        <Button onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
+                        <Button variant="solid" color="red-600" onClick={handleAddOrUpdate}>
+                            Save
+                        </Button>
+                    </div>
+                </div>
+            </Dialog>
+        </div>
+    )
+}
+
+export default StickyNotes

@@ -11,6 +11,7 @@ import Loading from '@/components/shared/Loading'
 import type { CommonProps } from '@/@types/common'
 import type { LazyExoticComponent, JSX } from 'react'
 import type { LayoutType } from '@/@types/theme'
+import StickyNotes from '@/components/template/StickyNotes'
 
 type Layouts = Record<
     string,
@@ -44,6 +45,7 @@ const PostLoginLayout = ({ layoutType, children }: PostLoginLayoutProps) => {
             }
         >
             <AppLayout>{children}</AppLayout>
+            <StickyNotes />
         </Suspense>
     )
 }
