@@ -272,3 +272,16 @@ export const apiResetPassword = async <T = boolean>(
         data,
     })
 }
+
+/**
+ * Set Password (via invitation)
+ */
+export const apiSetPassword = async <T = boolean>(
+    data: SetPasswordPayload,
+): Promise<T> => {
+    return ApiService.fetchDataWithAxios<T>({
+        url: endpointConfig.setPassword,
+        method: 'post',
+        data,
+    })
+}
