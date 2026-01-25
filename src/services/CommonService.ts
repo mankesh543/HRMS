@@ -25,6 +25,13 @@ export async function apiMarkAllNotificationsAsRead() {
     })
 }
 
+export async function apiMarkNotificationAsRead(id: string) {
+    await ApiService.fetchDataWithAxios({
+        url: endpointConfig.markNotificationRead.replace(':id', id),
+        method: 'patch'
+    })
+}
+
 export async function apiGetSearchResult<T>(params: { query: string }) {
     const results = searchQueryPoolData.filter((item) =>
         item.title.toLowerCase().includes(params.query.toLowerCase()),

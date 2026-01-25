@@ -13,6 +13,7 @@ import {
     apiGetNotificationList,
     apiGetNotificationCount,
     apiMarkAllNotificationsAsRead,
+    apiMarkNotificationAsRead,
 } from '@/services/CommonService'
 import isLastChild from '@/utils/isLastChild'
 import useResponsive from '@/utils/hooks/useResponsive'
@@ -42,17 +43,22 @@ const _Notification = ({ className }: { className?: string }) => {
     const [notificationList, setNotificationList] = useState<
         NotificationList[]
     >([])
-    const onNotificationClick = (notification: NotificationList) => {
+    const { setUnreadCount, decrementUnreadCount } = useNotificationStore()
+
+    const onNotificationClick = async (notification: NotificationList) => {
         if (!notification.readed) {
-            // Mark as read and decrease count
-            apiMarkAsRead(notification.id).then(() => {
+            try {
+                // Mark as read and decrease count
+                await apiMarkNotificationAsRead(notification.id)
                 setNotificationList(prev =>
                     prev.map(item =>
                         item.id === notification.id ? { ...item, readed: true } : item
                     )
                 )
-                setUnreadCount(prev => Math.max(0, prev - 1))
-            })
+                decrementUnreadCount()
+            } catch (err) {
+                console.error('Failed to mark notification as read', err)
+            }
         }
 
         // Navigate if needed
@@ -60,14 +66,33 @@ const _Notification = ({ className }: { className?: string }) => {
             navigate(`/concepts/tasks`)
         }
     }
-    const { setUnreadCount } = useNotificationStore()
     const [noResult, setNoResult] = useState(false)
     const [loading, setLoading] = useState(false)
     // Track previous count to trigger sound only on increase
     const previousCount = useRef(0)
 
     // Real-time notifications
-    const { unreadCount: realtimeUnreadCount } = useRealTimeNotifications()
+    const { unreadCount: realtimeUnreadCount, latestNotification } = useRealTimeNotifications()
+
+    useEffect(() => {
+        if (latestNotification) {
+            const mappedItem: NotificationList = {
+                id: latestNotification.id,
+                target: latestNotification.title,
+                description: latestNotification.description,
+                date: new Date(latestNotification.createdAt).toLocaleString(),
+                readed: false,
+                type: 0,
+                image: '',
+                location: '',
+                locationLabel: '',
+                status: '',
+                metadata: latestNotification.metadata
+            }
+            setNotificationList(prev => [mappedItem, ...prev])
+            setNoResult(false)
+        }
+    }, [latestNotification])
 
     const { larger } = useResponsive()
 
@@ -96,14 +121,15 @@ const _Notification = ({ className }: { className?: string }) => {
     }
 
     useEffect(() => {
-        getNotificationCount()
+        // Initial count fetch - commented out since SSE provides real-time count
+        // getNotificationCount()
 
-        // Simple polling every 15 seconds to check for new notifications
-        const interval = setInterval(() => {
-            getNotificationCount()
-        }, 15000)
+        // Polling removed - using SSE for real-time updates instead
+        // const interval = setInterval(() => {
+        //     getNotificationCount()
+        // }, 15000)
 
-        return () => clearInterval(interval)
+        // return () => clearInterval(interval)
     }, [])
 
     const onNotificationOpen = async () => {
@@ -144,20 +170,6 @@ const _Notification = ({ className }: { className?: string }) => {
         }
     }
 
-    const onMarkAsRead = (id: string) => {
-        const list = notificationList.map((item) => {
-            if (item.id === id) {
-                item.readed = true
-            }
-            return item
-        })
-        setNotificationList(list)
-        const hasUnread = notificationList.some((item) => !item.readed)
-
-        if (!hasUnread) {
-            setUnreadCount(0)
-        }
-    }
 
     const notificationDropdownRef = useRef<DropdownRef>(null)
 
@@ -203,7 +215,7 @@ const _Notification = ({ className }: { className?: string }) => {
                         <div key={item.id}>
                             <div
                                 className={`relative rounded-xl flex px-4 py-3 cursor-pointer hover:bg-gray-100 active:bg-gray-100 dark:hover:bg-gray-700`}
-                                onClick={() => onMarkAsRead(item.id)}
+                                onClick={() => onNotificationClick(item)}
                             >
                                 <div>
                                     <NotificationAvatar {...item} />

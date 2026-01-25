@@ -70,7 +70,7 @@ export const useRealTimeNotifications = () => {
                         >
                             {actualEvent.notification.description}
                         </Notification>,
-                        { placement: 'top-end' }
+                        { placement: 'top-center' }
                     )
                 }
                 break

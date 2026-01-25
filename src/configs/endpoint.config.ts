@@ -90,6 +90,7 @@ const endpointConfig = {
     notifications: '/notifications',
     unreadCount: '/notifications/unread-count',
     markAllNotificationsRead: '/notifications/mark-all-read',
+    markNotificationRead: '/notifications/:id/read',
 }
 
 export default endpointConfig
