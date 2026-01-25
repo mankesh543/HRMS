@@ -55,8 +55,8 @@ export type VerifyLoginOtpPayload = {
 }
 
 export type VerifyLoginOtpResponse = {
-    accessToken: string
-    refreshToken: string
+    accessToken?: string
+    refreshToken?: string
     sessionId: string
     user: User
 }
@@ -142,13 +142,11 @@ export const apiLogin = async (
 
     const payload = response.data || response
 
-    // If OTP was skipped, backend returned tokens and user (indicated by presence of accessToken)
-    // We need to map the user object to match frontend structure (same as verifyLoginOtp)
-    if (payload.accessToken && payload.user) {
+    // If OTP was skipped, backend returned user data directly (tokens are now in cookies)
+    if (payload.otpSkipped && payload.user) {
         const role = payload.user.role === 'EMPLOYEE' ? 'USER' : payload.user.role
         return {
             ...payload,
-            otpSkipped: true, // Manually set this so AuthProvider knows to skip OTP
             user: {
                 userId: payload.user.id,
                 email: payload.user.email,
@@ -212,7 +210,7 @@ export const apiRefreshToken = async (
 /**
  * Get current user profile (restore session on refresh)
  */
-export const apiMe = async (): Promise<User> => {
+export const apiMe = async (): Promise<{ user: User, sessionId: string }> => {
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.me,
         method: 'get',
@@ -220,15 +218,19 @@ export const apiMe = async (): Promise<User> => {
 
     const payload = response.data || response
     const userData = payload.user || payload
+    const sessionId = payload.sessionId
 
     // Map backend user to frontend User type
     const role = userData.role === 'EMPLOYEE' ? 'USER' : userData.role
     return {
-        userId: userData.id,
-        email: userData.email,
-        userName: `${userData.firstName || ''} ${userData.lastName || ''}`.trim(),
-        authority: role ? [role] : [],
-        avatar: userData.avatar,
+        user: {
+            userId: userData.id,
+            email: userData.email,
+            userName: `${userData.firstName || ''} ${userData.lastName || ''}`.trim(),
+            authority: role ? [role] : [],
+            avatar: userData.avatar,
+        },
+        sessionId
     }
 }
 

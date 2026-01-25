@@ -35,38 +35,37 @@ function AuthProvider({ children }: AuthProviderProps) {
     const setSessionSignedIn = useSessionUser(
         (state) => state.setSessionSignedIn,
     )
+    const sessionId = useSessionUser((state) => state.sessionId)
+    const setSessionId = useSessionUser((state) => state.setSessionId)
 
     /* ---------- Local state ---------- */
     const [authStep, setAuthStep] = useState<AuthStep>('LOGIN')
     const [authenticated, setAuthenticated] = useState<boolean>(false)
     const [loading, setLoading] = useState<boolean>(true)
     const [currentEmail, setCurrentEmail] = useState<string | null>(null)
-    const [sessionId, setSessionId] = useState<string | null>(null)
-    const [refreshToken, setRefreshToken] = useState<string | null>(null)
     const [user, setLocalUser] = useState<User | null>(null)
 
     /* ---------- Restore session on refresh ---------- */
     useEffect(() => {
-        if (!token) {
-            setLoading(false)
-            return
-        }
-
         apiMe()
             .then((res) => {
-                if (!res.authority || res.authority.length === 0) {
+                const { user: userData, sessionId: sid } = res
+
+                if (!userData.authority || userData.authority.length === 0) {
                     throw new Error('No authority')
                 }
 
                 setAuthenticated(true)
                 setAuthStep('AUTHENTICATED')
-                setLocalUser(res)
+                setLocalUser(userData)
+                setSessionId(sid)
 
-                setUser(res)
+                setUser(userData)
                 setSessionSignedIn(true)
             })
             .catch(() => {
-                handleSignOut()
+                setSessionSignedIn(false)
+                setAuthenticated(false)
             })
             .finally(() => setLoading(false))
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -171,7 +170,6 @@ function AuthProvider({ children }: AuthProviderProps) {
                 })
 
                 if (resp.user?.authority && resp.user.authority.length > 0) {
-                    setToken(resp.accessToken)
                     setAuthenticated(true)
                     setAuthStep('AUTHENTICATED')
                     setLocalUser(resp.user)
@@ -190,10 +188,8 @@ function AuthProvider({ children }: AuthProviderProps) {
 
             // CHECK FOR DIRECT LOGIN (OTP DISABLED)
             // If backend returned tokens directly, complete the login process here
-            if (resp.otpSkipped && resp.accessToken && resp.user) {
+            if (resp.otpSkipped && resp.user) {
                 if (resp.user.authority && resp.user.authority.length > 0) {
-                    setToken(resp.accessToken)
-                    setRefreshToken(resp.refreshToken || '')
                     setSessionId(resp.sessionId || '')
 
                     setAuthenticated(true)
@@ -260,9 +256,7 @@ function AuthProvider({ children }: AuthProviderProps) {
                 }
             }
 
-            // Store tokens and session
-            setToken(resp.accessToken)
-            setRefreshToken(resp.refreshToken)
+            // Store tokens and session (Tokens are in HTTP-only cookies)
             setSessionId(resp.sessionId)
 
             setAuthenticated(true)
@@ -296,12 +290,11 @@ function AuthProvider({ children }: AuthProviderProps) {
             }
         } finally {
             clearToken()
+            setSessionId(null)
             setSessionSignedIn(false)
             setAuthenticated(false)
             setAuthStep('LOGIN')
             setCurrentEmail(null)
-            setSessionId(null)
-            setRefreshToken(null)
             setLocalUser(null)
             navigate('/')
         }

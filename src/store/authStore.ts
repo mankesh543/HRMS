@@ -14,11 +14,13 @@ type Session = {
 type AuthState = {
     session: Session
     user: User
+    sessionId: string | null
 }
 
 type AuthAction = {
     setSessionSignedIn: (payload: boolean) => void
     setUser: (payload: User) => void
+    setSessionId: (payload: string | null) => void
 }
 
 /* ---------- Storage Resolver ---------- */
@@ -47,6 +49,7 @@ const initialState: AuthState = {
         email: '',
         authority: [],
     },
+    sessionId: null,
 }
 
 /* ---------- Session + User Store ---------- */
@@ -68,6 +71,10 @@ export const useSessionUser = create<AuthState & AuthAction>()(
                         ...state.user,
                         ...payload,
                     },
+                })),
+            setSessionId: (payload) =>
+                set(() => ({
+                    sessionId: payload,
                 })),
         }),
         {

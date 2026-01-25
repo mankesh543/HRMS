@@ -18,12 +18,6 @@ const AxiosBase = axios.create({
 /* ---------- REQUEST INTERCEPTOR ---------- */
 AxiosBase.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-        const token = getAuthToken()
-
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`
-        }
-
         return AxiosRequestIntrceptorConfigCallback(config)
     },
     (error) => Promise.reject(error),
