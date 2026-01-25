@@ -28,7 +28,7 @@ const FileManagerInviteDialog = () => {
                 type="success"
                 title="Invitation send!"
             ></Notification>,
-            { placement: 'top-end' },
+            { placement: 'top-center' },
         )
         setInviting(false)
     }
@@ -36,7 +36,7 @@ const FileManagerInviteDialog = () => {
     const handleCopy = async () => {
         toast.push(
             <Notification type="success" title="Copied!"></Notification>,
-            { placement: 'top-end' },
+            { placement: 'top-center' },
         )
         navigator.clipboard.writeText(window.location.href)
     }

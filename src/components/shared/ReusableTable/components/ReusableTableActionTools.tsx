@@ -6,7 +6,6 @@ import Button from '@/components/ui/Button'
 import Select from '@/components/ui/Select'
 import { toast, Notification } from '@/components/ui'
 import cloneDeep from 'lodash/cloneDeep'
-import ReusableTableTableFilter from './ReusableTableTableFilter'
 import Dropdown from '@/components/ui/Dropdown'
 import Drawer from '@/components/ui/Drawer'
 import { GoMultiSelect } from 'react-icons/go'
@@ -19,6 +18,7 @@ import {
 import useReusableTable from '../hooks/useReusableTable'
 import Dialog from '@/components/ui/Dialog'
 import useAuth from '@/auth/useAuth'
+import { utils, writeFile } from 'xlsx'
 
 const ReusableTableActionTools = ({
     title,
@@ -53,7 +53,7 @@ const ReusableTableActionTools = ({
         setViewTitle,
     } = useReusableTable(fetchData, swrKey || 'default-table')
 
-    const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.csv`
+    const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.xlsx`
 
     const getNestedValue = (obj: any, path: string) => {
         return path
@@ -86,7 +86,7 @@ const ReusableTableActionTools = ({
                 ...tableData,
                 ...filterData,
                 pageIndex: 1,
-                pageSize: 10000000, // Increased limit to 1 crore (10 million) records
+                pageSize: 10000000,
             })
 
             const list = Array.isArray(response)
@@ -124,16 +124,15 @@ const ReusableTableActionTools = ({
                 return newRow
             })
 
-            const csv = Papa.unparse(dataToExport)
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-            const url = URL.createObjectURL(blob)
-            const link = document.createElement('a')
-            link.setAttribute('href', url)
-            link.setAttribute('download', filename)
-            link.style.visibility = 'hidden'
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
+            // Create worksheet from data
+            const worksheet = utils.json_to_sheet(dataToExport)
+
+            // Create workbook and append worksheet
+            const workbook = utils.book_new()
+            utils.book_append_sheet(workbook, worksheet, 'Data')
+
+            // Generate Excel file and download
+            writeFile(workbook, filename)
 
             toast.push(
                 <Notification title="Download successful" type="success" />,

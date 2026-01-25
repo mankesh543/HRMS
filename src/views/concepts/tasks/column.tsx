@@ -221,7 +221,7 @@ export const taskColumns = (
         {
             header: 'In Review Time',
             id: 'reviewedTime',
-            accessorFn: (row) => formatDate(row.reviewedTime),
+            accessorFn: (row) => formatDateList(row.reviewedTime),
         },
         {
             header: 'Completed Time',
