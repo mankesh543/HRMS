@@ -210,8 +210,8 @@ const ReusableTableActionTools = ({
                         <>
                             <Dropdown.Item
                                 onClick={() => {
-                                    setFilterData({ viewMode: 'MY_PENDING' })
-                                    setTableData({ ...tableData, pageIndex: 1 })
+                                    setFilterData({ viewMode: 'MY_PENDING', search: '' })
+                                    setTableData({ pageIndex: 1, pageSize: tableData.pageSize })
                                     setViewTitle('My Pending Tasks')
                                     mutate()
                                 }}
@@ -221,8 +221,8 @@ const ReusableTableActionTools = ({
 
                             <Dropdown.Item
                                 onClick={() => {
-                                    setFilterData({ viewMode: 'TEAM_PENDING' })
-                                    setTableData({ ...tableData, pageIndex: 1 })
+                                    setFilterData({ viewMode: 'TEAM_PENDING', search: '' })
+                                    setTableData({ pageIndex: 1, pageSize: tableData.pageSize })
                                     setViewTitle('Team Pending Tasks')
                                     mutate()
                                 }}
@@ -234,8 +234,9 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({
                                         viewMode: 'REVIEW_PENDING_BY_ME',
+                                        search: ''
                                     })
-                                    setTableData({ ...tableData, pageIndex: 1 })
+                                    setTableData({ pageIndex: 1, pageSize: tableData.pageSize })
                                     setViewTitle('Review Pending by Me')
                                     mutate()
                                 }}
@@ -247,8 +248,9 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({
                                         viewMode: 'REVIEW_PENDING_BY_TEAM',
+                                        search: ''
                                     })
-                                    setTableData({ ...tableData, pageIndex: 1 })
+                                    setTableData({ pageIndex: 1, pageSize: tableData.pageSize })
                                     setViewTitle('Review Pending by Team')
                                     mutate()
                                 }}
@@ -258,8 +260,8 @@ const ReusableTableActionTools = ({
 
                             <Dropdown.Item
                                 onClick={() => {
-                                    setFilterData({ viewMode: 'MY_COMPLETED' })
-                                    setTableData({ ...tableData, pageIndex: 1 })
+                                    setFilterData({ viewMode: 'MY_COMPLETED', search: '' })
+                                    setTableData({ pageIndex: 1, pageSize: tableData.pageSize })
                                     setViewTitle('My Completed Tasks')
                                     mutate()
                                 }}
@@ -271,8 +273,9 @@ const ReusableTableActionTools = ({
                                 onClick={() => {
                                     setFilterData({
                                         viewMode: 'TEAM_COMPLETED',
+                                        search: ''
                                     })
-                                    setTableData({ ...tableData, pageIndex: 1 })
+                                    setTableData({ pageIndex: 1, pageSize: tableData.pageSize })
                                     setViewTitle('Team Completed Tasks')
                                     mutate()
                                 }}
