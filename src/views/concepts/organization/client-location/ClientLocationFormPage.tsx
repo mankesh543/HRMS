@@ -186,7 +186,8 @@ const ClientLocationFormPage = () => {
             const payload = {
                 locationName: values.name,
                 locationCode: values.code,
-                companyId: values.company,
+                clientGroupId: values.group,
+                companyId: values.company || undefined,
                 address: values.address,
                 status: values.status,
                 remark: values.note,

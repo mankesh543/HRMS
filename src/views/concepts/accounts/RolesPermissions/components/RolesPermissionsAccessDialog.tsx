@@ -133,6 +133,18 @@ const RolesPermissionsAccessDialog = ({
         )
     }, [])
 
+    const parseAccessRights = (rights: any): Record<string, string[]> => {
+        if (!rights) return {}
+        if (typeof rights === 'string') {
+            try {
+                return JSON.parse(rights)
+            } catch {
+                return {}
+            }
+        }
+        return rights
+    }
+
     return (
         <Dialog
             isOpen={roleDialog.open}
@@ -181,18 +193,20 @@ const RolesPermissionsAccessDialog = ({
                                                     {module.name}
                                                 </h6>
                                                 <p className="text-[14px] text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
-                                                    {module.description}
+                                                    {module.description || ''}
                                                 </p>
                                             </div>
                                             <div className="flex-1">
                                                 <Segment
                                                     className="bg-transparent dark:bg-transparent border-0 flex flex-nowrap items-center gap-2 min-w-max px-1"
                                                     selectionType="multiple"
-                                                    value={
-                                                        roleDialog.type === 'new'
-                                                            ? accessRight[module.id] || []
-                                                            : modules?.accessRight[module.id] || []
-                                                    }
+                                                    value={(() => {
+                                                        const rights = roleDialog.type === 'new'
+                                                            ? accessRight
+                                                            : parseAccessRights(modules?.accessRight)
+                                                        const moduleRights = rights[module.id]
+                                                        return Array.isArray(moduleRights) ? moduleRights : []
+                                                    })()}
                                                     onChange={(val) =>
                                                         handleChange(val as string[], module.id)
                                                     }
@@ -250,12 +264,12 @@ const RolesPermissionsAccessDialog = ({
                     </Button>
                     {isViewMode && (
                         <Button
-                            variant="twoTone"
+                            variant="default"
                             size="md"
                             color="red-600"
                             icon={<TbTrash />}
                             onClick={handleDelete}
-                            className="font-bold px-6 rounded-xl"
+                            className="font-bold px-6 rounded-xl hover:bg-red-50 hover:text-red-600 hover:border-red-600 dark:hover:bg-red-950"
                         >
                             Delete Role
                         </Button>

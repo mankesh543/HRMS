@@ -214,8 +214,9 @@ const ClientSubLocationFormPage = () => {
             const payload = {
                 subLocationName: values.name,
                 subLocationCode: values.code,
-                companyId: values.company,
-                locationId: values.location,
+                clientGroupId: values.clientGroup,
+                companyId: values.company || undefined,
+                locationId: values.location || undefined,
                 address: values.address,
                 status: values.status,
                 remark: values.note,
