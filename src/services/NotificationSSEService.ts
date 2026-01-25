@@ -22,6 +22,8 @@ class NotificationSSEService {
     private lastHeartbeat: number = Date.now()
 
     connect(token: string) {
+        console.log('🌊🌊🌊 SSE CONNECT CALLED with token length:', token?.length)
+        
         if (this.eventSource?.readyState === EventSource.OPEN) {
             console.log('✅ SSE already connected')
             return
@@ -35,6 +37,9 @@ class NotificationSSEService {
         this.isConnecting = true
         this.currentToken = token
         const url = `${appConfig.apiBaseUrl}${appConfig.apiPrefix}/notifications/stream`
+        
+        console.log('🌊 SSE URL:', url)
+        console.log('🌊 SSE Token (first 20 chars):', token?.substring(0, 20) + '...')
 
         try {
             // Close existing connection if any
@@ -43,7 +48,9 @@ class NotificationSSEService {
             }
 
             // EventSource doesn't support custom headers, so we pass token as query param
-            this.eventSource = new EventSource(`${url}?token=${token}`)
+            const fullUrl = `${url}?token=${token}`
+            console.log('🌊 SSE Creating EventSource with URL:', fullUrl.substring(0, 100) + '...')
+            this.eventSource = new EventSource(fullUrl)
 
             this.eventSource.onopen = () => {
                 console.log('✅ SSE Connection established')
@@ -77,15 +84,20 @@ class NotificationSSEService {
             }
 
             this.eventSource.onerror = (error) => {
-                console.error('❌ SSE Connection error')
+                console.error('❌❌❌ SSE Connection ERROR')
+                console.error('Error object:', error)
+                console.error('EventSource readyState:', this.eventSource?.readyState)
+                console.error('EventSource url:', this.eventSource?.url)
                 this.isConnecting = false
                 this.stopHeartbeatMonitor()
 
                 // Only disconnect and reconnect if not already closed
                 if (this.eventSource?.readyState !== EventSource.CLOSED) {
+                    console.log('🔄 SSE: Disconnecting after error...')
                     this.disconnect()
                 }
 
+                console.log('🔄 SSE: Scheduling reconnect...')
                 this.scheduleReconnect()
             }
         } catch (error) {

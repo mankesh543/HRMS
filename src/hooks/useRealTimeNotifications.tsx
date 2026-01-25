@@ -2,23 +2,35 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { notificationSSE, NotificationEvent } from '@/services/NotificationSSEService'
 import { toast, Notification } from '@/components/ui'
 import useAuth from '@/auth/useAuth'
-import { useToken } from '@/store/authStore'
+import { getAuthToken } from '@/store/authStore'
 import { registerPushNotification } from '@/services/PushNotificationService'
 import { useNotificationStore } from '@/store/notificationStore'
 import { NotificationSoundService } from '@/services/NotificationSoundService'
+import { apiGetNotificationCount } from '@/services/CommonService'
 
 export const useRealTimeNotifications = () => {
-    const { setUnreadCount, incrementUnreadCount, unreadCount } = useNotificationStore()
-    const [latestNotification, setLatestNotification] = useState<any>(null)
+    const setUnreadCount = useNotificationStore((state) => state.setUnreadCount)
+    const incrementUnreadCount = useNotificationStore((state) => state.incrementUnreadCount)
+    const unreadCount = useNotificationStore((state) => state.unreadCount)
+    const setLatestNotification = useNotificationStore((state) => state.setLatestNotification)
     const { authenticated } = useAuth()
-    const { token } = useToken()
+    const [token, setToken] = useState<string | null>(null)
+    
+    // Get token reactively
+    useEffect(() => {
+        const authToken = getAuthToken()
+        console.log('🔑 Token check:', { authToken: authToken ? 'EXISTS' : 'NULL', length: authToken?.length })
+        setToken(authToken)
+    }, [authenticated])
+    
+    console.log('🎯 useRealTimeNotifications RENDER:', { authenticated, hasToken: !!token, tokenLength: token?.length, unreadCount })
 
     // Unlock audio on mount
     useEffect(() => {
         NotificationSoundService.unlock()
     }, [])
 
-    const handleNotificationEvent = useCallback((event: NotificationEvent | any) => {
+    const handleNotificationEvent = useCallback(async (event: NotificationEvent | any) => {
         console.log('Notification event received:', event)
 
         // Handle nested data structure
@@ -37,16 +49,59 @@ export const useRealTimeNotifications = () => {
 
         switch (actualEvent.type) {
             case 'unread-count':
-                console.log('📊 Setting unread count to:', actualEvent.count)
-                setUnreadCount(actualEvent.count || 0)
-                console.log('✅ Unread count set! Store should update now.')
+                console.log('📊 SSE: unread-count event:', actualEvent.count)
+                const countToSet = actualEvent.count || 0
+                console.log('📊 SSE: Calling setUnreadCount with:', countToSet)
+                setUnreadCount(countToSet)
+                console.log('📊 SSE: setUnreadCount called, checking store...')
+                setTimeout(() => {
+                    const currentCount = useNotificationStore.getState().unreadCount
+                    console.log('📊 SSE: Store verification after 100ms:', currentCount)
+                }, 100)
                 break
 
             case 'new-notification':
                 if (actualEvent.notification) {
+                    console.log('🚨 NEW NOTIFICATION EVENT:', actualEvent.notification.title)
+                    console.log('🚨 RAW EVENT DATA:', JSON.stringify(actualEvent, null, 2))
+                    console.log('🚨 Count in payload:', actualEvent.count, 'Type:', typeof actualEvent.count)
+                    
+                    // UPDATE COUNT FIRST - THIS IS CRITICAL FOR BADGE
+                    let finalCount: number
+                    
+                    if (typeof actualEvent.count === 'number') {
+                        console.log('🔴 BADGE UPDATE: Using count from SSE:', actualEvent.count)
+                        finalCount = actualEvent.count
+                    } else {
+                        // Fallback: fetch from server immediately
+                        console.log('⚠️ No count in SSE, FETCHING from server NOW')
+                        try {
+                            const resp: any = await apiGetNotificationCount()
+                            finalCount = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
+                            console.log('🔴 BADGE UPDATE: Fetched count from API:', finalCount)
+                        } catch (error) {
+                            console.error('Failed to fetch count, incrementing locally')
+                            const currentCount = useNotificationStore.getState().unreadCount
+                            finalCount = currentCount + 1
+                            console.log('🔴 BADGE UPDATE: Fallback increment to:', finalCount)
+                        }
+                    }
+                    
+                    console.log('🔴🔴🔴 SETTING FINAL COUNT:', finalCount)
+                    setUnreadCount(finalCount)
+                    
+                    // Force verify
+                    setTimeout(() => {
+                        const storeCount = useNotificationStore.getState().unreadCount
+                        console.log('🔴 BADGE VERIFY: Store count is now:', storeCount)
+                        if (storeCount !== finalCount) {
+                            console.error('❌ MISMATCH! Expected:', finalCount, 'Got:', storeCount, '- FORCING UPDATE')
+                            setUnreadCount(finalCount)
+                        }
+                    }, 100)
+                    
+                    // Then update notification list
                     setLatestNotification(actualEvent.notification)
-                    console.log('➕ Incrementing unread count')
-                    incrementUnreadCount()
 
                     // Play sound
                     NotificationSoundService.play()
@@ -80,13 +135,74 @@ export const useRealTimeNotifications = () => {
                 console.log('Heartbeat received')
                 break
         }
-    }, [setUnreadCount, incrementUnreadCount])
+    }, [setUnreadCount, incrementUnreadCount, unreadCount])
+
+    // Initial unread count load to paint the bell badge immediately
+    useEffect(() => {
+        const bootstrapUnreadCount = async () => {
+            console.log('🚀 BOOTSTRAP: Fetching initial unread count...')
+            try {
+                const resp: any = await apiGetNotificationCount()
+                console.log('🚀 BOOTSTRAP: ===== RAW API RESPONSE =====')
+                console.log('🚀 BOOTSTRAP: Full response:', resp)
+                console.log('🚀 BOOTSTRAP: resp.data:', resp.data)
+                console.log('🚀 BOOTSTRAP: resp.data?.count:', resp.data?.count)
+                console.log('🚀 BOOTSTRAP: resp.count:', resp.count)
+                console.log('🚀 BOOTSTRAP: ===========================')
+                
+                const count = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
+                console.log('🚀 BOOTSTRAP: Extracted count:', count, 'Type:', typeof count)
+                
+                if (count === 0) {
+                    console.warn('⚠️⚠️⚠️ BOOTSTRAP: COUNT IS ZERO! Check if notifications are marked as read or API is wrong!')
+                }
+                
+                setUnreadCount(count)
+                console.log('🚀 BOOTSTRAP: Called setUnreadCount with:', count)
+                
+                // Verify store update
+                setTimeout(() => {
+                    const storeCount = useNotificationStore.getState().unreadCount
+                    console.log('🚀 BOOTSTRAP: Store verification:', storeCount)
+                    if (storeCount !== count) {
+                        console.error('❌ BOOTSTRAP: STORE MISMATCH! Expected:', count, 'Got:', storeCount)
+                    } else {
+                        console.log('✅ BOOTSTRAP: Store updated successfully!')
+                    }
+                }, 200)
+            } catch (error) {
+                console.error('❌ BOOTSTRAP: Failed to fetch initial unread count:', error)
+            }
+        }
+
+        // If authenticated, just fetch - API interceptors handle token
+        if (authenticated) {
+            console.log('🚀 BOOTSTRAP: Starting... (authenticated:', authenticated, ')')
+            bootstrapUnreadCount()
+        } else {
+            console.log('⚠️ BOOTSTRAP: Skipped - not authenticated')
+        }
+    }, [authenticated, setUnreadCount])
 
     useEffect(() => {
-        if (!authenticated || !token || typeof token !== 'string') {
+        console.log('🔄 SSE EFFECT: Running... authenticated:', authenticated)
+        
+        if (!authenticated) {
+            console.log('❌ SSE EFFECT: Not authenticated, disconnecting')
             notificationSSE.disconnect()
             return
         }
+
+        // Get fresh token
+        const authToken = getAuthToken()
+        console.log('🔑 SSE EFFECT: Got token:', authToken ? `YES (${authToken.length} chars)` : 'NO')
+        
+        if (!authToken) {
+            console.log('⚠️ SSE: No token available, skipping SSE connection')
+            return
+        }
+
+        console.log('🌊🌊🌊 SSE: STARTING CONNECTION with token length:', authToken.length)
 
         // Request browser notification permission
         const requestNotificationPermission = async () => {
@@ -109,10 +225,19 @@ export const useRealTimeNotifications = () => {
         requestNotificationPermission()
 
         // Connect to SSE
-        notificationSSE.connect(token)
+        console.log('🚀 SSE: Calling notificationSSE.connect()...')
+        notificationSSE.connect(authToken)
+        console.log('🚀 SSE: connect() called, now subscribing...')
 
         // Subscribe to events
         const unsubscribe = notificationSSE.subscribe(handleNotificationEvent)
+        console.log('🚀 SSE: Subscribed to events')
+        
+        // Verify connection after short delay
+        setTimeout(() => {
+            const connected = notificationSSE.isConnected()
+            console.log('🔍 SSE: Connection status after 1s:', connected ? 'CONNECTED ✅' : 'DISCONNECTED ❌')
+        }, 1000)
 
         // Handle visibility change - reconnect when tab becomes visible
         const handleVisibilityChange = () => {
@@ -159,7 +284,7 @@ export const useRealTimeNotifications = () => {
             document.removeEventListener('visibilitychange', handleVisibilityChange)
             clearInterval(pollingInterval)
         }
-    }, [authenticated, token, handleNotificationEvent, unreadCount, setUnreadCount])
+    }, [authenticated, handleNotificationEvent, unreadCount, setUnreadCount])
 
     const resetUnreadCount = useCallback(() => {
         setUnreadCount(0)
@@ -167,7 +292,6 @@ export const useRealTimeNotifications = () => {
 
     return {
         unreadCount,
-        latestNotification,
         resetUnreadCount,
         isConnected: notificationSSE.isConnected()
     }

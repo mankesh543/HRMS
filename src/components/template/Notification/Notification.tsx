@@ -18,7 +18,6 @@ import {
 import isLastChild from '@/utils/isLastChild'
 import useResponsive from '@/utils/hooks/useResponsive'
 import { useNavigate } from 'react-router'
-import { useRealTimeNotifications } from '@/hooks/useRealTimeNotifications'
 import { useNotificationStore } from '@/store/notificationStore'
 
 import type { DropdownRef } from '@/components/ui/Dropdown'
@@ -43,7 +42,33 @@ const _Notification = ({ className }: { className?: string }) => {
     const [notificationList, setNotificationList] = useState<
         NotificationList[]
     >([])
-    const { setUnreadCount, decrementUnreadCount } = useNotificationStore()
+    const { setUnreadCount, decrementUnreadCount, latestNotification } = useNotificationStore()
+    const [noResult, setNoResult] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const { larger } = useResponsive()
+    const navigate = useNavigate()
+
+    // Listen to latest notification from store and update list
+    useEffect(() => {
+        if (latestNotification) {
+            console.log('🆕 Notification.tsx: Adding new notification to list:', latestNotification.title)
+            const mappedItem: NotificationList = {
+                id: latestNotification.id,
+                target: latestNotification.title,
+                description: latestNotification.description,
+                date: new Date(latestNotification.createdAt).toLocaleString(),
+                readed: false,
+                type: 0,
+                image: '',
+                location: '',
+                locationLabel: '',
+                status: '',
+                metadata: latestNotification.metadata
+            }
+            setNotificationList(prev => [mappedItem, ...prev])
+            setNoResult(false)
+        }
+    }, [latestNotification])
 
     const onNotificationClick = async (notification: NotificationList) => {
         if (!notification.readed) {
@@ -66,71 +91,6 @@ const _Notification = ({ className }: { className?: string }) => {
             navigate(`/concepts/tasks`)
         }
     }
-    const [noResult, setNoResult] = useState(false)
-    const [loading, setLoading] = useState(false)
-    // Track previous count to trigger sound only on increase
-    const previousCount = useRef(0)
-
-    // Real-time notifications
-    const { unreadCount: realtimeUnreadCount, latestNotification } = useRealTimeNotifications()
-
-    useEffect(() => {
-        if (latestNotification) {
-            const mappedItem: NotificationList = {
-                id: latestNotification.id,
-                target: latestNotification.title,
-                description: latestNotification.description,
-                date: new Date(latestNotification.createdAt).toLocaleString(),
-                readed: false,
-                type: 0,
-                image: '',
-                location: '',
-                locationLabel: '',
-                status: '',
-                metadata: latestNotification.metadata
-            }
-            setNotificationList(prev => [mappedItem, ...prev])
-            setNoResult(false)
-        }
-    }, [latestNotification])
-
-    const { larger } = useResponsive()
-
-    const navigate = useNavigate()
-
-    const getNotificationCount = async () => {
-        try {
-            const resp: any = await apiGetNotificationCount()
-            // Robust check for count in various response structures
-            const count = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
-
-            console.log('Notification Poll -> Count:', count, 'Prev:', previousCount.current)
-
-            if (count > 0) {
-                setNoResult(false)
-                setUnreadCount(count)
-            } else {
-                setNoResult(true)
-                setUnreadCount(0)
-            }
-
-            previousCount.current = count
-        } catch (e) {
-            console.error('Failed to get notification count', e)
-        }
-    }
-
-    useEffect(() => {
-        // Initial count fetch - commented out since SSE provides real-time count
-        // getNotificationCount()
-
-        // Polling removed - using SSE for real-time updates instead
-        // const interval = setInterval(() => {
-        //     getNotificationCount()
-        // }, 15000)
-
-        // return () => clearInterval(interval)
-    }, [])
 
     const onNotificationOpen = async () => {
         if (notificationList.length === 0) {
@@ -187,7 +147,6 @@ const _Notification = ({ className }: { className?: string }) => {
                 <NotificationToggle
                     dot={false}
                     className={className}
-                    unreadCount={realtimeUnreadCount}
                 />
             }
             menuClass="min-w-[280px] md:min-w-[340px]"

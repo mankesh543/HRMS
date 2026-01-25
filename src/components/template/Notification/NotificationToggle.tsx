@@ -2,6 +2,7 @@ import classNames from '@/utils/classNames'
 import Badge from '@/components/ui/Badge'
 import { PiBellDuotone } from 'react-icons/pi'
 import { useNotificationStore } from '@/store/notificationStore'
+import { useEffect } from 'react'
 
 export type NotificationToggleProps = {
     dot?: boolean
@@ -9,23 +10,20 @@ export type NotificationToggleProps = {
     unreadCount?: number
 }
 
-const NotificationToggle = ({ className, unreadCount }: NotificationToggleProps) => {
-    const { unreadCount: storeUnreadCount } = useNotificationStore()
-    const totalUnread = unreadCount || storeUnreadCount
-    const hasUnread = totalUnread > 0
-
-    // DEBUG
-    console.log('🔔 NotificationToggle render:', {
-        propCount: unreadCount,
-        storeCount: storeUnreadCount,
-        totalUnread,
-        hasUnread
+const NotificationToggle = ({ className }: NotificationToggleProps) => {
+    const unreadCount = useNotificationStore((state) => {
+        console.log('🎯 NotificationToggle: Zustand selector FIRED, count:', state.unreadCount)
+        return state.unreadCount
     })
+    const hasUnread = unreadCount > 0
+
+    console.log('🔔 NotificationToggle RENDER - count:', unreadCount, 'hasUnread:', hasUnread, 'WILL SHOW BADGE:', hasUnread ? 'YES ✅' : 'NO ❌')
 
     return (
         <div className={classNames('text-2xl pt-1.5', className)}>
             {hasUnread ? (
                 <Badge
+                    key={`badge-${unreadCount}`}
                     badgeStyle={{
                         top: '-2px',
                         right: '-2px',
@@ -36,7 +34,7 @@ const NotificationToggle = ({ className, unreadCount }: NotificationToggleProps)
                     }}
                     innerClass="absolute bg-red-500 text-white"
                     className="flex p-0"
-                    content={totalUnread}
+                    content={unreadCount}
                 >
                     <PiBellDuotone />
                 </Badge>
