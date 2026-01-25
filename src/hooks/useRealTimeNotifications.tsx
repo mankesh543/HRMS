@@ -18,17 +18,34 @@ export const useRealTimeNotifications = () => {
         NotificationSoundService.unlock()
     }, [])
 
-    const handleNotificationEvent = useCallback((event: NotificationEvent) => {
+    const handleNotificationEvent = useCallback((event: NotificationEvent | any) => {
         console.log('Notification event received:', event)
 
-        switch (event.type) {
+        // Handle nested data structure
+        let actualEvent = event
+        if (event.data && typeof event.data === 'string') {
+            try {
+                actualEvent = JSON.parse(event.data)
+            } catch (e) {
+                console.error('Failed to parse event.data:', e)
+            }
+        } else if (event.data && typeof event.data === 'object') {
+            actualEvent = event.data
+        }
+
+        console.log('Actual event after parsing:', actualEvent)
+
+        switch (actualEvent.type) {
             case 'unread-count':
-                setUnreadCount(event.count || 0)
+                console.log('📊 Setting unread count to:', actualEvent.count)
+                setUnreadCount(actualEvent.count || 0)
+                console.log('✅ Unread count set! Store should update now.')
                 break
 
             case 'new-notification':
-                if (event.notification) {
-                    setLatestNotification(event.notification)
+                if (actualEvent.notification) {
+                    setLatestNotification(actualEvent.notification)
+                    console.log('➕ Incrementing unread count')
                     incrementUnreadCount()
 
                     // Play sound
@@ -36,33 +53,34 @@ export const useRealTimeNotifications = () => {
 
                     // Show browser notification
                     if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
-                        new window.Notification(event.notification.title, {
-                            body: event.notification.description,
+                        new window.Notification(actualEvent.notification.title, {
+                            body: actualEvent.notification.description,
                             icon: '/logo.png',
                             badge: '/logo.png',
-                            tag: event.notification.id,
+                            tag: actualEvent.notification.id,
                         })
                     }
 
                     // Show toast notification
                     toast.push(
                         <Notification
-                            title={event.notification.title}
-                            type="info"
-                            duration={5000}
+                            title={actualEvent.notification.title}
+                            type="success"
+                            duration={4000}
                         >
-                            {event.notification.description}
-                        </Notification>
+                            {actualEvent.notification.description}
+                        </Notification>,
+                        { placement: 'top-end' }
                     )
                 }
                 break
 
             case 'heartbeat':
-                // Just keep connection alive
+                // Just acknowledge
                 console.log('Heartbeat received')
                 break
         }
-    }, [])
+    }, [setUnreadCount, incrementUnreadCount])
 
     useEffect(() => {
         if (!authenticated || !token || typeof token !== 'string') {

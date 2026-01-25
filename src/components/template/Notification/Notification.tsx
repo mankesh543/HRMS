@@ -33,6 +33,7 @@ type NotificationList = {
     locationLabel: string
     status: string
     readed: boolean
+    metadata?: { taskId?: string } // Added metadata to type
 }
 
 const notificationHeight = 'h-[280px]'
@@ -41,6 +42,24 @@ const _Notification = ({ className }: { className?: string }) => {
     const [notificationList, setNotificationList] = useState<
         NotificationList[]
     >([])
+    const onNotificationClick = (notification: NotificationList) => {
+        if (!notification.readed) {
+            // Mark as read and decrease count
+            apiMarkAsRead(notification.id).then(() => {
+                setNotificationList(prev =>
+                    prev.map(item =>
+                        item.id === notification.id ? { ...item, readed: true } : item
+                    )
+                )
+                setUnreadCount(prev => Math.max(0, prev - 1))
+            })
+        }
+
+        // Navigate if needed
+        if (notification.metadata?.taskId) {
+            navigate(`/concepts/tasks`)
+        }
+    }
     const { setUnreadCount } = useNotificationStore()
     const [noResult, setNoResult] = useState(false)
     const [loading, setLoading] = useState(false)
