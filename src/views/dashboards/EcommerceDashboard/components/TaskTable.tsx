@@ -9,7 +9,8 @@ import {
     TbEye,
     TbBellFilled,
     TbChevronDown,
-    TbChevronUp
+    TbChevronUp,
+    TbInfoCircle
 } from 'react-icons/tb'
 import dayjs from 'dayjs'
 import { useNavigate } from 'react-router-dom'
@@ -18,9 +19,11 @@ import Pagination from '@/components/ui/Pagination'
 
 import { apiSendReminder, type Task } from '@/services/TaskService'
 import RemarkModal from '@/components/shared/TaskRemarks/RemarkModal'
+import TaskDetailModal from '@/components/shared/TaskRemarks/TaskDetailModal'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from '@/components/ui/toast'
 import Notification from '@/components/ui/Notification'
+import Tooltip from '@/components/ui/Tooltip'
 
 type TaskTableProps = {
     title: string
@@ -55,6 +58,7 @@ const TaskTable = ({
     const navigate = useNavigate()
     const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
+    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
     const [selectedTask, setSelectedTask] = useState<Task | null>(null)
     const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed)
 
@@ -186,8 +190,21 @@ const TaskTable = ({
 
                                             {/* Row 2: Created at ... Deadline ... */}
                                             <div className="flex items-center justify-between text-[10px] sm:text-xs text-slate-500 font-medium overflow-hidden">
-                                                <div className="whitespace-nowrap flex-1">
+                                                <div className="whitespace-nowrap flex-1 flex items-center gap-2">
                                                     Priority: {task.priority}
+                                                    <Tooltip title="View Task Details & Activity">
+                                                        <button
+                                                            type="button"
+                                                            className="text-indigo-500 hover:text-indigo-700 transition-colors text-sm cursor-pointer"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setSelectedTask(task);
+                                                                setIsDetailModalOpen(true);
+                                                            }}
+                                                        >
+                                                            <TbInfoCircle />
+                                                        </button>
+                                                    </Tooltip>
                                                 </div>
                                                 <div className="whitespace-nowrap text-[#fb2c36] flex-1 text-center">
                                                     Deadline: {dayjs(task.deadline).format('DD-MM-YYYY HH:mm')}
@@ -247,6 +264,14 @@ const TaskTable = ({
                 }}
                 task={selectedTask}
                 onSuccess={handleModalSuccess}
+            />
+            <TaskDetailModal
+                isOpen={isDetailModalOpen}
+                onClose={() => {
+                    setIsDetailModalOpen(false)
+                    setSelectedTask(null)
+                }}
+                task={selectedTask as any}
             />
         </Card>
     )

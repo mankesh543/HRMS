@@ -1,7 +1,7 @@
 import appConfig from '@/configs/app.config'
 import Tooltip from '@/components/ui/Tooltip'
 import { IoIosAttach } from 'react-icons/io'
-import { TbPencil, TbEye, TbCheck } from 'react-icons/tb'
+import { TbPencil, TbEye, TbCheck, TbInfoCircle } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
 
@@ -43,6 +43,7 @@ type TaskTableActions = {
     onView?: (row: TaskRow) => void
     onCopy?: (row: TaskRow) => void
     onComplete?: (row: TaskRow) => void
+    onViewDetails?: (row: TaskRow) => void
     currentUserId?: string
 }
 
@@ -177,6 +178,25 @@ export const taskColumns = (
             header: 'Priority',
             id: 'priority',
             accessorKey: 'priority',
+            cell: ({ row }) => {
+                const data = row.original
+                return (
+                    <div className="flex items-center gap-2">
+                        <span>{data.priority}</span>
+                        {actions.onViewDetails && (
+                            <Tooltip title="View Task Details & Activity">
+                                <button
+                                    type="button"
+                                    className="text-lg cursor-pointer text-indigo-500 hover:text-indigo-700 transition-colors"
+                                    onClick={() => actions.onViewDetails?.(data)}
+                                >
+                                    <TbInfoCircle />
+                                </button>
+                            </Tooltip>
+                        )}
+                    </div>
+                )
+            }
         },
         {
             header: 'Document',

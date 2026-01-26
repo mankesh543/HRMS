@@ -3,6 +3,7 @@ import {
   HiOutlineUpload, HiX, HiEye, HiPhotograph, HiFilm, HiDocument
 } from 'react-icons/hi';
 import { TbFileText } from 'react-icons/tb';
+import appConfig from '@/configs/app.config';
 
 export type FilePasteUploadProps = {
   value?: File[];
@@ -144,7 +145,18 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
     return <HiDocument className="h-5 w-5 text-gray-500" />;
   };
 
-  const openPreview = (file: File) => {
+  const openPreview = (file: File | string) => {
+    if (typeof file === 'string') {
+      const isImage = file.match(/\.(jpg|jpeg|png|gif|webp)$/i);
+      if (isImage) {
+        setSelectedImage(file.startsWith('http') ? file : `${appConfig.apiBaseUrl}${file}`);
+      } else {
+        const fullUrl = file.startsWith('http') ? file : `${appConfig.apiBaseUrl}${file}`;
+        window.open(fullUrl, '_blank');
+      }
+      return;
+    }
+
     if (file.type.startsWith('image/')) {
       setSelectedImage(URL.createObjectURL(file));
     } else {
@@ -247,7 +259,14 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
 
           <div className="flex flex-wrap gap-2">
             {files.map((file, idx) => {
-              const isImage = file.type.startsWith('image/');
+              const item = typeof file === 'string' ? {
+                name: file.split('/').pop() || 'Existing File',
+                size: 0,
+                type: 'application/octet-stream',
+                url: file
+              } : file;
+
+              const isImage = item.type?.startsWith('image/');
 
               return (
                 <div
@@ -257,21 +276,21 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
                 >
                   {/* File Icon */}
                   <div className="flex-shrink-0">
-                    {getFileIcon(file.type)}
+                    {getFileIcon(item.type || '')}
                   </div>
 
                   {/* File Info */}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate group-hover:text-blue-700 transition-colors">
-                      {file.name}
+                      {item.name}
                     </p>
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs text-gray-500">
-                        {formatSize(file.size)}
+                        {item.size ? formatSize(item.size) : 'External'}
                       </span>
                       <span className="text-gray-300">•</span>
                       <span className="text-xs text-gray-400 capitalize">
-                        {file.type.split('/')[0] || 'file'}
+                        {item.type?.split('/')[0] || 'file'}
                       </span>
                     </div>
                   </div>

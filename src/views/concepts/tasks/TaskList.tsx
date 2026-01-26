@@ -15,6 +15,7 @@ import { toast, Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import RemarkModal from '@/components/shared/TaskRemarks/RemarkModal'
+import TaskDetailModal from '@/components/shared/TaskRemarks/TaskDetailModal'
 
 import useAuth from '@/auth/useAuth'
 
@@ -26,11 +27,17 @@ const TaskList = () => {
     const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
 
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
+    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
     const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
     const handleComplete = (row: TaskRow) => {
         setSelectedTask(row as any)
         setIsRemarkModalOpen(true)
+    }
+
+    const handleViewDetails = (row: TaskRow) => {
+        setSelectedTask(row as any)
+        setIsDetailModalOpen(true)
     }
 
     const allColumns = useMemo(
@@ -51,6 +58,7 @@ const TaskList = () => {
                         state: { copyFrom: row }
                     }),
                 onComplete: handleComplete,
+                onViewDetails: handleViewDetails,
                 currentUserId: user?.userId || undefined,
             }),
         [navigate, user?.userId],
@@ -153,6 +161,11 @@ const TaskList = () => {
                 onClose={() => setIsRemarkModalOpen(false)}
                 task={selectedTask}
                 onSuccess={triggerRefresh}
+            />
+            <TaskDetailModal
+                isOpen={isDetailModalOpen}
+                onClose={() => setIsDetailModalOpen(false)}
+                task={selectedTask as any}
             />
         </>
     )
