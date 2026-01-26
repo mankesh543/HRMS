@@ -103,35 +103,35 @@ const TaskTable = ({
         <Card className="mb-4 overflow-hidden" bodyClass="p-0 border-none shadow-sm">
             {/* Header Section - Theme Light Background */}
             <div
-                className={`bg-primary-subtle px-4 py-3 flex items-center justify-between gap-4 rounded-t-lg transition-all ${collapsible ? 'cursor-pointer hover:bg-primary-subtle/80' : ''}`}
+                className={`bg-primary-subtle px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2 rounded-t-lg transition-all ${collapsible ? 'cursor-pointer hover:bg-primary-subtle/80' : ''}`}
                 onClick={toggleCollapse}
             >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
                     {collapsible && (
-                        <div className="text-primary-deep text-xl">
+                        <div className="text-primary-deep text-lg flex-shrink-0">
                             {isCollapsed ? <TbChevronDown /> : <TbChevronUp />}
                         </div>
                     )}
-                    <h5 className="font-bold text-primary-deep text-base sm:text-lg">
+                    <h5 className="font-bold text-primary-deep text-sm sm:text-base md:text-lg truncate">
                         {title} ({count})
                     </h5>
                 </div>
-                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                     {viewAllRoute && (
                         <Button
-                            size="sm"
+                            size="xs"
                             variant="plain"
-                            className="bg-white shadow-sm text-primary-deep text-xs hover:bg-gray-50 focus:bg-gray-50"
+                            className="bg-white shadow-sm text-primary-deep text-[10px] sm:text-xs hover:bg-gray-50 h-8 px-2 sm:px-3"
                             icon={<TbEye />}
                             onClick={() => navigate(viewAllRoute)}
                         >
-                            View All
+                            <span className="hidden xs:inline">View All</span>
                         </Button>
                     )}
                     <Button
-                        size="sm"
+                        size="xs"
                         variant="plain"
-                        className="bg-white shadow-sm text-primary hover:bg-gray-50 focus:bg-gray-50"
+                        className="bg-white shadow-sm text-primary hover:bg-gray-50 h-8 w-8 min-w-[32px] flex items-center justify-center p-0"
                         icon={<TbPlus />}
                         onClick={() => createTaskRoute && navigate(createTaskRoute)}
                     />
@@ -189,10 +189,12 @@ const TaskTable = ({
                                             </div>
 
                                             {/* Row 2: Created at ... Deadline ... */}
-                                            <div className="flex items-center justify-between text-[10px] sm:text-xs text-slate-500 font-medium overflow-hidden">
-                                                <div className="whitespace-nowrap flex-1 flex items-center gap-2">
-                                                    Priority: {task.priority}
-                                                    <Tooltip title="View Task Details & Activity">
+                                            <div className="flex flex-col sm:grid sm:grid-cols-3 sm:items-center text-[10px] sm:text-xs text-slate-500 font-medium gap-1 sm:gap-4 mt-0.5">
+                                                {/* Left: Priority */}
+                                                <div className="whitespace-nowrap flex items-center gap-2">
+                                                    <span className="opacity-70">Priority:</span>
+                                                    <span className="font-bold text-slate-700 dark:text-slate-300">{task.priority}</span>
+                                                    <Tooltip title="Details">
                                                         <button
                                                             type="button"
                                                             className="text-indigo-500 hover:text-indigo-700 transition-colors text-sm cursor-pointer"
@@ -206,15 +208,19 @@ const TaskTable = ({
                                                         </button>
                                                     </Tooltip>
                                                 </div>
-                                                <div className="whitespace-nowrap text-[#fb2c36] flex-1 text-center">
+
+                                                {/* Center: Deadline */}
+                                                <div className="whitespace-nowrap text-[#fb2c36] flex items-center justify-start sm:justify-center gap-1">
                                                     Deadline: {dayjs(task.deadline).format('DD-MM-YYYY HH:mm')}
                                                 </div>
-                                                <div className="flex-1" /> {/* Spacer to balance centering */}
+
+                                                {/* Right: Empty Spacer for Centering alignment */}
+                                                <div className="hidden sm:block" />
                                             </div>
                                         </div>
 
                                         {/* Action Buttons (Right Aligned) */}
-                                        <div className="flex items-center gap-1 ml-2 transition-opacity whitespace-nowrap">
+                                        <div className="flex items-center gap-1 sm:gap-2 ml-2 transition-opacity whitespace-nowrap self-start sm:self-center pt-1 sm:pt-0">
                                             {(task.createdBy === currentUserId || title === 'Team Pending Tasks') && (
                                                 <Button
                                                     size="sm"
