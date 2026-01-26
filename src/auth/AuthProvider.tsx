@@ -40,10 +40,14 @@ function AuthProvider({ children }: AuthProviderProps) {
 
     /* ---------- Local state ---------- */
     const [authStep, setAuthStep] = useState<AuthStep>('LOGIN')
-    const [authenticated, setAuthenticated] = useState<boolean>(false)
+    const [authenticated, setAuthenticated] = useState<boolean>(
+        useSessionUser.getState().session.signedIn,
+    )
     const [loading, setLoading] = useState<boolean>(true)
     const [currentEmail, setCurrentEmail] = useState<string | null>(null)
-    const [user, setLocalUser] = useState<User | null>(null)
+    const [user, setLocalUser] = useState<User | null>(
+        useSessionUser.getState().user,
+    )
 
     /* ---------- Restore session on refresh ---------- */
     useEffect(() => {
@@ -300,9 +304,11 @@ function AuthProvider({ children }: AuthProviderProps) {
         }
     }
 
-    if (loading) {
-        return null
-    }
+    /**
+     * NOTE: We NO LONGER return null when loading.
+     * This allows the app to render the Login page (or Dashboard) immediately.
+     * The apiMe check runs in the background to verify/restore the session.
+     */
 
     return (
         <AuthContext.Provider

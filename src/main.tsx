@@ -4,8 +4,7 @@ import './index.css'
 import { BrowserRouter } from 'react-router-dom'
 import { registerSW } from 'virtual:pwa-register'
 
-// Lazy load the main App component to reduce initial bundle size
-const App = React.lazy(() => import('./App'))
+import App from './App'
 
 // Lightweight loading component
 const LoadingFallback = () => (
@@ -32,9 +31,7 @@ registerSW({
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
-      <React.Suspense fallback={<LoadingFallback />}>
-        <App />
-      </React.Suspense>
+      <App />
     </BrowserRouter>
   </React.StrictMode>
 )
