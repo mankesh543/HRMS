@@ -89,9 +89,9 @@ export const searchQueryPoolData = [
         categoryTitle: 'Dashboard',
     },
     {
-        key: 'dashboard.project',
-        path: `${DASHBOARDS_PREFIX_PATH}/project`,
-        title: 'Project',
+        key: 'dashboard.taskBoard',
+        path: `${DASHBOARDS_PREFIX_PATH}/task-board`,
+        title: 'Task Board',
         icon: 'dashboardProject',
         category: 'Dashboard',
         categoryTitle: 'Dashboard',

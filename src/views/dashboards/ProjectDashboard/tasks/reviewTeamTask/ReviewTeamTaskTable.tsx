@@ -16,8 +16,8 @@ const ReviewTeamTaskTable = () => {
     const allColumns = useMemo(
         () =>
             taskColumns({
-                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/review-team/edit/${row.id}`, { state: { rowData: row } }),
-                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/review-team/view/${row.id}`, { state: { rowData: row } }),
+                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/review-team/edit/${row.id}`, { state: { rowData: row } }),
+                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/review-team/view/${row.id}`, { state: { rowData: row } }),
             }),
         [navigate],
     )
@@ -54,7 +54,7 @@ const ReviewTeamTaskTable = () => {
             columns={filteredColumns}
             fetchData={apiGetProjectTasks}
             swrKey="review-team-tasks"
-            onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/review-team/create`)}
+            onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/review-team/create`)}
             sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="task"

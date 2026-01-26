@@ -7,7 +7,7 @@ import classNames from '@/utils/classNames'
 import isLastChild from '@/utils/isLastChild'
 import { TbCircleCheck, TbCircleCheckFilled, TbCalendar } from 'react-icons/tb'
 import dayjs from 'dayjs'
-import { Link,useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import type { Task } from '../types'
 
 
@@ -26,12 +26,12 @@ export const labelClass: Record<string, string> = {
     Low: 'bg-purple-200 dark:bg-purple-200 dark:text-gray-900',
 }
 
-const CurrentTasks = ({ data, title ,endpoint}: CurrentTasksProps) => {
+const CurrentTasks = ({ data, title, endpoint }: CurrentTasksProps) => {
     const [tasks, setTasks] = useState<Task[]>([])
 
     const SHOW_VIEW_ALL_AFTER = 4
 
-    const navigate=useNavigate();
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (tasks.length === 0) {
@@ -53,11 +53,6 @@ const CurrentTasks = ({ data, title ,endpoint}: CurrentTasksProps) => {
         <Card>
             <div className="flex items-center justify-between">
                 <h4>{title}</h4>
-                <Link to={`${endpoint}/create`}>
-                    <Button asElement="div" size="sm">
-                        Add tasks
-                    </Button>
-                </Link>
             </div>
             <div className="mt-4">
                 {tasks.map((task, index) => (
@@ -86,7 +81,7 @@ const CurrentTasks = ({ data, title ,endpoint}: CurrentTasksProps) => {
                                     className={classNames(
                                         'heading-text font-semibold mb-1 leading-snug',
                                         task.checked &&
-                                            'line-through opacity-50',
+                                        'line-through opacity-50',
                                     )}
                                 >
                                     {task.name}
@@ -119,8 +114,8 @@ const CurrentTasks = ({ data, title ,endpoint}: CurrentTasksProps) => {
                                                 <span className="ml-1 font-semibold text-gray-900 dark:text-gray-100">
                                                     {task.dueDate
                                                         ? dayjs(
-                                                              task.dueDate,
-                                                          ).format('MMM DD')
+                                                            task.dueDate,
+                                                        ).format('MMM DD')
                                                         : '-'}
                                                 </span>
                                             </span>
@@ -131,11 +126,10 @@ const CurrentTasks = ({ data, title ,endpoint}: CurrentTasksProps) => {
                         </div>
                         <div>
                             <Tag
-                                className={`mr-2 rtl:ml-2 mb-2 ${
-                                    task.priority
-                                        ? labelClass[task.priority]
-                                        : ''
-                                }`}
+                                className={`mr-2 rtl:ml-2 mb-2 ${task.priority
+                                    ? labelClass[task.priority]
+                                    : ''
+                                    }`}
                             >
                                 {task.priority}
                             </Tag>
@@ -148,7 +142,7 @@ const CurrentTasks = ({ data, title ,endpoint}: CurrentTasksProps) => {
                         variant="solid"
                         size="md"
                         className="sm:size-md md:size-lg"
-                        onClick={()=>navigate(`${endpoint}`)}
+                        onClick={() => navigate(`${endpoint}`)}
                     >
                         View All
                     </Button>

@@ -16,8 +16,8 @@ const MyCompletedTaskTable = () => {
     const allColumns = useMemo(
         () =>
             taskColumns({
-                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/edit/${row.id}`, { state: { rowData: row } }),
-                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/view/${row.id}`, { state: { rowData: row } }),
+                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/my-completed/edit/${row.id}`, { state: { rowData: row } }),
+                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/my-completed/view/${row.id}`, { state: { rowData: row } }),
             }),
         [navigate],
     )
@@ -54,7 +54,7 @@ const MyCompletedTaskTable = () => {
             columns={filteredColumns}
             fetchData={apiGetProjectTasks}
             swrKey="my-completed-tasks"
-            onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-completed/create`)}
+            onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/my-completed/create`)}
             sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="task"

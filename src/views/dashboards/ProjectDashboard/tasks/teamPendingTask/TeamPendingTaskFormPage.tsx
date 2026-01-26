@@ -123,7 +123,7 @@ const TeamPendingTaskFormPage = () => {
         // Handle PWA share fallback or use history back
         const params = new URLSearchParams(location.search)
         if (params.get('origin') === 'shared') {
-            navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending`)
+            navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/team-pending`)
         } else {
             navigate(-1)
         }
@@ -138,7 +138,7 @@ const TeamPendingTaskFormPage = () => {
     const handleBack = () => {
         const params = new URLSearchParams(location.search)
         if (params.get('origin') === 'shared') {
-            navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending`)
+            navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/team-pending`)
         } else {
             navigate(-1)
         }

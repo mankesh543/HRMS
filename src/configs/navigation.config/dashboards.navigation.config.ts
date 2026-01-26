@@ -32,16 +32,16 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
-                key: 'dashboard.project',
-                path: `${DASHBOARDS_PREFIX_PATH}/project`,
-                title: 'Project',
-                translateKey: 'nav.dashboard.project',
+                key: 'dashboard.taskBoard',
+                path: `${DASHBOARDS_PREFIX_PATH}/task-board`,
+                title: 'Task Board',
+                translateKey: 'nav.dashboard.taskBoard',
                 icon: 'dashboardProject',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 subMenu: [],
             },
-            
+
         ],
     },
 ]

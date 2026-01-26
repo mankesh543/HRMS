@@ -26,7 +26,7 @@ const TeamPendingTaskTable = () => {
             // Redirect to create page to handle the file
             // Use replace: true to prevent back button loop
             navigate(
-                `${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/create?origin=shared`,
+                `${DASHBOARDS_PREFIX_PATH}/task-board/tasks/team-pending/create?origin=shared`,
                 { replace: true },
             )
         }
@@ -35,8 +35,8 @@ const TeamPendingTaskTable = () => {
     const allColumns = useMemo(
         () =>
             taskColumns({
-                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/edit/${row.id}`, { state: { rowData: row } }),
-                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/view/${row.id}`, { state: { rowData: row } }),
+                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/team-pending/edit/${row.id}`, { state: { rowData: row } }),
+                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/team-pending/view/${row.id}`, { state: { rowData: row } }),
             }),
         [navigate],
     )

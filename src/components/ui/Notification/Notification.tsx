@@ -53,7 +53,11 @@ const Notification = (props: NotificationProps) => {
         [onClose, clear, triggerByToast],
     )
 
-    const notificationClass = classNames('notification', className)
+    const notificationClass = classNames(
+        'notification',
+        type && `notification-${type}`,
+        className
+    )
 
     if (display === 'hide') {
         return null

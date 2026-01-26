@@ -46,6 +46,7 @@ export type Task = {
     checked: boolean
     progress: string
     priority: string
+    createdAt?: number | string
     assignee: {
         name: string
         img: string

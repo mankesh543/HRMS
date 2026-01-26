@@ -1,10 +1,57 @@
 @layer components {
   .notification {
-    @apply bg-white shadow-xl dark:shadow-2xl rounded-xl mb-3 relative border border-gray-100 dark:bg-gray-700 dark:border-transparent font-semibold;
+    @apply bg-white/95 dark:bg-gray-800/95 rounded-[1.25rem] mb-4 relative border border-gray-100 dark:border-gray-700/50 overflow-hidden transition-all duration-300;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    font-family: 'Inter', sans-serif;
+
+    &::before {
+      content: '';
+      @apply absolute left-0 top-0 bottom-0 w-[6px];
+    }
+
+    &.notification-success {
+      &::before {
+        @apply bg-success;
+      }
+
+      .notification-content span svg {
+        @apply text-success;
+      }
+    }
+
+    &.notification-info {
+      &::before {
+        @apply bg-info;
+      }
+
+      .notification-content span svg {
+        @apply text-info;
+      }
+    }
+
+    &.notification-warning {
+      &::before {
+        @apply bg-warning;
+      }
+
+      .notification-content span svg {
+        @apply text-warning;
+      }
+    }
+
+    &.notification-danger {
+      &::before {
+        @apply bg-error;
+      }
+
+      .notification-content span svg {
+        @apply text-error;
+      }
+    }
   }
 
   .notification-content {
-    @apply py-5 px-6 flex;
+    @apply py-4 px-6 flex items-center;
 
     &.no-child {
       @apply items-center;
@@ -12,10 +59,18 @@
   }
 
   .notification-title {
-    @apply font-bold text-base text-gray-800 dark:text-white;
+    @apply font-extrabold text-[13px] uppercase tracking-[0.05em] text-gray-800 dark:text-white mb-0.5;
+  }
+
+  .notification-description {
+    @apply text-sm text-gray-500 dark:text-gray-400 font-medium leading-normal;
   }
 
   .notification-close {
-    @apply top-5 ltr:right-4 rtl:left-4;
+    @apply top-1/2 -translate-y-1/2 ltr:right-4 rtl:left-4 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full p-1 transition-all opacity-40 hover:opacity-100;
   }
+}
+
+.dark .notification {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
 }

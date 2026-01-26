@@ -1,14 +1,15 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { apiGetStickyNotes, apiCreateStickyNote, apiUpdateStickyNote, apiDeleteStickyNote } from '@/services/StickyNoteService'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
 import Dialog from '@/components/ui/Dialog'
-import { HiPlus, HiX, HiPencil, HiTrash, HiChevronUp, HiChevronDown } from 'react-icons/hi'
+import { HiPlus, HiX, HiPencil, HiTrash, HiChevronUp, HiChevronDown, HiDocumentText } from 'react-icons/hi'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from '@/components/ui/toast'
 import Notification from '@/components/ui/Notification'
 import ScrollBar from '@/components/ui/ScrollBar'
+import useRootClose from '@/components/ui/hooks/useRootClose'
 
 type StickyNote = {
     id: string
@@ -26,6 +27,15 @@ const StickyNotes = () => {
     const [noteContent, setNoteContent] = useState('')
     const [selectedColor, setSelectedColor] = useState(colors[0])
     const [editingNote, setEditingNote] = useState<StickyNote | null>(null)
+
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const overlayRef = useRef<HTMLDivElement>(null)
+
+    useRootClose(() => setIsOpen(false), {
+        triggerTarget: triggerRef,
+        overlayTarget: overlayRef,
+        disabled: !isOpen
+    })
 
     const fetchNotes = async () => {
         try {
@@ -86,21 +96,25 @@ const StickyNotes = () => {
     }
 
     return (
-        <div className="fixed bottom-4 right-4 z-[1000] flex flex-col items-end max-w-[calc(100vw-2rem)]">
+        <div className="fixed bottom-6 right-6 z-[1000] flex flex-col items-end">
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
-                        initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                        ref={overlayRef}
+                        initial={{ opacity: 0, y: 20, scale: 0.9, transformOrigin: 'bottom right' }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        className="mb-4 w-[280px] sm:w-80 bg-white dark:bg-gray-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+                        exit={{ opacity: 0, y: 20, scale: 0.9 }}
+                        className="mb-4 w-[300px] sm:w-[360px] bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] border border-white/20 dark:border-gray-700/50 overflow-hidden"
                     >
-                        <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/50">
+                        <div className="p-5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <span className="text-gray-900 dark:text-white font-bold">Sticky Notes</span>
-                                <span className="bg-primary text-white text-xs px-2 py-0.5 rounded-full font-bold">
-                                    {notes.length}
-                                </span>
+                                <div className="p-2 bg-primary/10 rounded-xl">
+                                    <HiDocumentText className="text-primary text-xl" />
+                                </div>
+                                <div>
+                                    <h6 className="text-sm font-bold text-gray-900 dark:text-white leading-none">Sticky Notes</h6>
+                                    <span className="text-[10px] text-gray-500 uppercase tracking-widest font-black">{notes.length} Active Notes</span>
+                                </div>
                             </div>
                             <div className="flex items-center gap-2">
                                 <button
@@ -109,46 +123,44 @@ const StickyNotes = () => {
                                         setNoteContent('')
                                         setIsAddModalOpen(true)
                                     }}
-                                    className="flex items-center gap-1 text-xs bg-primary/10 text-primary hover:bg-primary/20 dark:bg-primary/20 dark:text-primary-mild dark:hover:bg-primary/30 px-2 py-1 rounded-lg border border-primary/20 transition-all font-semibold"
+                                    className="p-2 bg-gray-100 dark:bg-gray-800 hover:bg-primary hover:text-white dark:hover:bg-primary transition-all rounded-xl text-gray-600 dark:text-gray-400"
                                 >
-                                    <HiPlus className="text-sm" /> Add Note
+                                    <HiPlus className="text-lg" />
                                 </button>
-                                <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors">
-                                    <HiChevronDown className="text-xl" />
+                                <button onClick={() => setIsOpen(false)} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all rounded-xl text-gray-400">
+                                    <HiX />
                                 </button>
                             </div>
                         </div>
-                        <ScrollBar className="max-h-[550px]">
-                            <div className="p-3 space-y-3">
+                        <ScrollBar className="max-h-[500px]">
+                            <div className="p-4 space-y-4">
                                 {notes.length === 0 ? (
-                                    <div className="text-center py-8 text-gray-400 dark:text-gray-500 text-sm italic">
-                                        No notes yet. Click "Add Note" to start.
+                                    <div className="text-center py-12">
+                                        <div className="w-16 h-16 bg-gray-50 dark:bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4 opacity-50">
+                                            <HiDocumentText className="text-3xl text-gray-300" />
+                                        </div>
+                                        <p className="text-gray-400 dark:text-gray-500 text-xs font-semibold">No notes found</p>
                                     </div>
                                 ) : (
                                     notes.map((note) => (
                                         <motion.div
                                             key={note.id}
                                             layout
-                                            className="relative rounded-xl p-4 text-white shadow-lg overflow-hidden group"
-                                            style={{ backgroundColor: note.color }}
+                                            className="relative rounded-2xl p-5 text-white shadow-lg group overflow-hidden"
+                                            style={{ backgroundColor: note.color, boxShadow: `0 10px 30px -5px ${note.color}99` }}
                                         >
-                                            <div className="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2 bg-black/20 rounded-bl-xl backdrop-blur-sm">
-                                                <button onClick={(e) => handleEdit(note, e)} className="hover:text-blue-200 transition-colors">
-                                                    <HiPencil />
+                                            <div className="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-all flex gap-1 transform translate-y-[-10px] group-hover:translate-y-0">
+                                                <button onClick={(e) => handleEdit(note, e)} className="p-1.5 bg-white/20 hover:bg-white/40 rounded-lg backdrop-blur-md transition-all">
+                                                    <HiPencil className="text-xs text-white" />
                                                 </button>
-                                                <button onClick={(e) => handleDelete(note.id, e)} className="hover:text-red-200 transition-colors">
-                                                    <HiTrash />
+                                                <button onClick={(e) => handleDelete(note.id, e)} className="p-1.5 bg-white/20 hover:bg-red-500 rounded-lg backdrop-blur-md transition-all text-white">
+                                                    <HiTrash className="text-xs text-white" />
                                                 </button>
                                             </div>
-                                            <p className="text-sm line-clamp-4 pr-12 font-medium">{note.content}</p>
-                                            <div className="mt-4 pt-2 border-t border-white/20 flex items-center justify-between text-[10px] opacity-80">
-                                                <span>Updated: {new Date(note.updatedAt).toLocaleTimeString()}</span>
-                                                <div className="flex gap-1.5 overflow-hidden">
-                                                    <div className="flex gap-2">
-                                                        <span className="cursor-pointer hover:underline flex items-center gap-0.5" onClick={(e) => handleEdit(note, e)}><HiPencil className="text-xs" /> Edit</span>
-                                                        <span className="cursor-pointer hover:underline flex items-center gap-0.5 text-white/90" onClick={(e) => handleDelete(note.id, e)}><HiTrash className="text-xs" /> Delete</span>
-                                                    </div>
-                                                </div>
+                                            <p className="text-[13px] font-bold leading-relaxed mb-4 font-sans">{note.content}</p>
+                                            <div className="flex items-center justify-between opacity-60">
+                                                <span className="text-[10px] font-black uppercase tracking-[0.1em]">{new Date(note.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                                                <div className="h-1.5 w-1.5 rounded-full bg-white ring-4 ring-white/20" />
                                             </div>
                                         </motion.div>
                                     ))
@@ -160,19 +172,23 @@ const StickyNotes = () => {
             </AnimatePresence>
 
             <button
+                ref={triggerRef}
                 onClick={() => setIsOpen(!isOpen)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full shadow-2xl transition-all duration-300 transform border border-white/10 ${isOpen ? 'bg-white dark:bg-gray-800 text-primary dark:text-white border-primary/20' : 'bg-primary text-white hover:scale-105 hover:bg-primary-deep'
+                className={`group relative flex items-center justify-center w-14 h-14 rounded-2xl shadow-2xl transition-all duration-500 transform ${isOpen
+                    ? 'bg-white dark:bg-gray-800 rotate-90 scale-90 border border-primary/20'
+                    : 'bg-primary text-white hover:scale-110 hover:-translate-y-1 shadow-[0_10px_25px_-5px_var(--primary)]'
                     }`}
             >
                 {isOpen ? (
-                    <HiChevronDown className="text-xl" />
+                    <HiX className="text-2xl text-primary" />
                 ) : (
                     <>
-                        <span className="font-bold text-sm hidden sm:block">Sticky Notes</span>
-                        <div className="bg-white/20 px-2 py-0.5 rounded-full text-[10px] font-bold">
-                            {notes.length}
-                        </div>
-                        <HiChevronUp className="text-xl" />
+                        <HiDocumentText className="text-2xl transition-transform group-hover:scale-110" />
+                        {notes.length > 0 && (
+                            <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-black text-white border-2 border-white dark:border-gray-900 shadow-xl animate-bounce">
+                                {notes.length}
+                            </span>
+                        )}
                     </>
                 )}
             </button>

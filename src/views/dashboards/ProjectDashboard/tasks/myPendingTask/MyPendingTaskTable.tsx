@@ -16,8 +16,8 @@ const MyPendingTaskTable = () => {
     const allColumns = useMemo(
         () =>
             taskColumns({
-                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending/edit/${row.id}`, { state: { rowData: row } }),
-                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending/view/${row.id}`, { state: { rowData: row } }),
+                onEdit: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/my-pending/edit/${row.id}`, { state: { rowData: row } }),
+                onView: (row: TaskRow) => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/my-pending/view/${row.id}`, { state: { rowData: row } }),
             }),
         [navigate],
     )
@@ -54,7 +54,7 @@ const MyPendingTaskTable = () => {
             columns={filteredColumns}
             fetchData={apiGetProjectTasks}
             swrKey="my-pending-tasks"
-            onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/my-pending/create`)}
+            onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/my-pending/create`)}
             sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
                     entityKey="task"

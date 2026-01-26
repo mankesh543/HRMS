@@ -11,7 +11,7 @@ const ProjectDashboard = () => {
     const data: GetProjectDashboardResponse = projectData as unknown as GetProjectDashboardResponse
     const isLoading = false
 
-    const taskPrefix = `${DASHBOARDS_PREFIX_PATH}/project/tasks`
+    const taskPrefix = `${DASHBOARDS_PREFIX_PATH}/task-board/tasks`
 
     return (
         <Loading loading={isLoading}>

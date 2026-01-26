@@ -52,7 +52,7 @@ const TaskFormPage = () => {
             console.log('Update task', id, values)
         }
 
-        navigate('/dashboards/project')
+        navigate('/dashboards/task-board')
     }
 
     /* ================= TITLE ================= */

@@ -116,10 +116,10 @@ self.addEventListener('fetch', (event) => {
                         await saveSharedFiles(files);
                     }
 
-                    return Response.redirect('/dashboards/project/tasks/team-pending?action=shared', 303);
+                    return Response.redirect('/dashboards/task-board/tasks/team-pending?action=shared', 303);
                 } catch (e) {
                     console.error('Share target failed', e);
-                    return Response.redirect('/dashboards/project/tasks/team-pending', 303);
+                    return Response.redirect('/dashboards/task-board/tasks/team-pending', 303);
                 }
             })()
         );
