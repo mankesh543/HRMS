@@ -71,7 +71,7 @@ const TaskFormPage = () => {
             console.log('User data:', user)
             if (permissions.self) {
                 assignToOptions.push({
-                    label: '👤 Assign to Self',
+                    label: 'Assign to Self',
                     value: `USER:${user?.userId || ''}`,
                 })
             }
@@ -85,7 +85,7 @@ const TaskFormPage = () => {
                     if (Array.isArray(myGroups) && myGroups.length > 0) {
                         myGroups.forEach((group: any) => {
                             assignToOptions.push({
-                                label: `📁 ${group.groupName}`,
+                                label: `👥 ${group.groupName}`,
                                 value: `GROUP:${group.id}`,
                             })
                         })
@@ -149,7 +149,7 @@ const TaskFormPage = () => {
 
                     filteredTeams.forEach((team: any) => {
                         assignToOptions.push({
-                            label: `👥 ${team.teamName || team.name || ''} (${team.email || ''})`,
+                            label: `${team.teamName || team.name || ''} (${team.email || ''})`,
                             value: `TEAM:${team.id}`,
                         })
                     })

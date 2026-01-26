@@ -313,7 +313,7 @@ export const userFormConfig = {
         { name: 'phone', label: 'Phone', type: 'text', colSpan: 1, showAsterisk: true, maxLength: 10 },
         {
             name: 'taskAssignPermission',
-            label: 'Role (Task Assign Permission)',
+            label: 'Role & Permission',
             type: 'select',
             colSpan: 1,
             options: [],
