@@ -1,7 +1,7 @@
 import { ZodType } from 'zod'
 import { FieldValues } from 'react-hook-form'
 
-export type FieldType =
+export type FieldType = // 🔹 DATE / DATETIME
     | 'text'
     | 'number'
     | 'email'
@@ -9,6 +9,7 @@ export type FieldType =
     | 'select'
     | 'textarea'
     | 'date'
+    | 'datetime'
     | 'checkbox'
     | 'radio'
     | 'file-paste'

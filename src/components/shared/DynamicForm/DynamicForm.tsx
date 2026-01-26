@@ -6,6 +6,8 @@ import { Form, FormItem } from '@/components/ui/Form'
 import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import Button from '@/components/ui/Button'
+import DatePicker from '@/components/ui/DatePicker'
+import DateTimepicker from '@/components/ui/DatePicker/DateTimepicker'
 import FilePasteUpload from '../FilePasteUpload'
 import { DynamicCreateFormProps } from './types'
 import InputGroup from '@/components/ui/InputGroup'
@@ -215,6 +217,19 @@ const DynamicForm = ({
                                                         disabled={isViewMode || field.disabled}
                                                     />
                                                 </div>
+                                            )
+                                        }
+
+                                        // 🔹 DATE / DATETIME
+                                        if (field.type === 'date' || field.type === 'datetime') {
+                                            const Component = field.type === 'date' ? DatePicker : DateTimepicker
+                                            return (
+                                                <Component
+                                                    {...controllerField}
+                                                    placeholder={field.placeholder}
+                                                    disabled={isViewMode || field.disabled}
+                                                    inputFormat={field.type === 'datetime' ? 'DD-MM-YYYY hh:mm A' : 'DD-MM-YYYY'}
+                                                />
                                             )
                                         }
 

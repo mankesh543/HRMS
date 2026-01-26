@@ -28,7 +28,7 @@ const TaskFormPage = () => {
     const [loading, setLoading] = useState(false)
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({
         priority: 'Medium',
-        // assignedTo will be set after options load
+        deadline: new Date(Date.now() + 3 * 60 * 60 * 1000),
     })
     const [fields, setFields] = useState(FORM_CONFIG_MAP.task.fields)
 

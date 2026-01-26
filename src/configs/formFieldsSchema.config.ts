@@ -583,7 +583,7 @@ export const taskFormConfig = {
             showAsterisk: true,
         },
         { name: 'projectId', label: 'Project', type: 'select', colSpan: 1, showAsterisk: true },
-        { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1, showAsterisk: true },
+        { name: 'deadline', label: 'Deadline', type: 'datetime', colSpan: 1, showAsterisk: true },
         {
             name: 'priority',
             label: 'Priority',
@@ -612,7 +612,7 @@ export const taskFormConfig = {
         targetGroupId: z.string().optional(),
         projectId: z.string().optional(),
         priority: z.string().optional(),
-        deadline: z.any().optional(),
+        deadline: z.any().refine(val => !!val && val !== '', 'Deadline is required'),
         remark: z.string().optional(),
         document: z.any().optional(),
     }),

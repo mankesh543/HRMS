@@ -11,9 +11,10 @@ const TaskFormPage = () => {
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
-    const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>(
-        {}
-    )
+    const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({
+        priority: 'Medium',
+        deadline: new Date(Date.now() + 3 * 60 * 60 * 1000),
+    })
 
     const formMode: FormMode = mode ?? 'create'
     const taskConfig = FORM_CONFIG_MAP.task
