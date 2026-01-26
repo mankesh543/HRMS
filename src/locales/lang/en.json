@@ -110,6 +110,8 @@
             "charts": "Charts",
             "maps": "Maps"
         },
+        "teams": "Teams",
+        "teamsDesc": "Manage your teams",
         "pages": {
             "pages": "Pages",
             "welcome": "Welcome",

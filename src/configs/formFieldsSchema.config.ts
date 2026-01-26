@@ -310,7 +310,7 @@ export const userFormConfig = {
     fields: [
         { name: 'name', label: 'Team Name', type: 'text', colSpan: 1, showAsterisk: true },
         { name: 'email', label: 'Email', type: 'email', colSpan: 1, showAsterisk: true },
-        { name: 'phone', label: 'Phone', type: 'phone', colSpan: 2, showAsterisk: true, disabled: true },
+        { name: 'phone', label: 'Phone', type: 'phone', colSpan: 2, showAsterisk: true },
         {
             name: 'taskAssignPermission',
             label: 'Role & Permission',
