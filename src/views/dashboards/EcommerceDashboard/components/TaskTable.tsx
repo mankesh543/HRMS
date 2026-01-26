@@ -6,7 +6,8 @@ import {
     TbPlus,
     TbPencil,
     TbTrash,
-    TbEye
+    TbEye,
+    TbBellFilled 
 } from 'react-icons/tb'
 import dayjs from 'dayjs'
 import { useNavigate } from 'react-router-dom'
@@ -84,7 +85,7 @@ const TaskTable = ({
                         size="sm"
                         variant="plain"
                         className="bg-white shadow-sm text-primary hover:bg-gray-50 focus:bg-gray-50"
-                        icon={<TbPlus />}
+                        icon={<TbPlus/>}
                         onClick={() => createTaskRoute && navigate(createTaskRoute)}
                     />
                 </div>
@@ -95,7 +96,7 @@ const TaskTable = ({
                 <div className="space-y-3">
                     {data.length === 0 && (
                         <div className="text-center py-6 text-slate-400 text-sm italic">
-                            No tasks found
+                            No record found
                         </div>
                     )}
                     {data.map((task) => (
@@ -105,6 +106,7 @@ const TaskTable = ({
                         >
                             {/* Checkbox */}
                             <div className="mr-3 sm:mr-4 pt-1 sm:pt-0">
+
                                 {task.taskStatus !== 'Completed' && (
                                     <Checkbox
                                         checked={selectedTaskIds.includes(task.id)}
@@ -117,7 +119,7 @@ const TaskTable = ({
                             <div className="flex-grow flex flex-col justify-center min-w-0">
                                 {/* Title (Project Theme Font) */}
                                 <div className="flex items-center gap-2 mb-1">
-                                    <span className={`font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus === 'Completed' ? 'line-through decoration-primary-deep decoration-2 opacity-60 ' : ''}`}>
+                                    <span className={`font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus === 'Completed' ? 'line-through decoration-2 opacity-60 ' : ''}`}>
                                         {task.taskNo} {task.taskTitle} {task.assignedTo === currentUserId && <span className="text-primary text-xs sm:text-sm font-semibold">(Me)</span>}
                                     </span>
                                 </div>
@@ -125,9 +127,9 @@ const TaskTable = ({
                                 {/* Row 2: Created at ... Deadline ... */}
                                 <div className="flex items-center justify-between text-[10px] sm:text-xs text-slate-500 font-medium overflow-hidden">
                                     <div className="whitespace-nowrap flex-1">
-                                        Created: {dayjs(task.createdTime).format('DD-MM-YYYY HH:mm')}
+                                        Priority: {task.priority}
                                     </div>
-                                    <div className="whitespace-nowrap text-primary-deep flex-1 text-center">
+                                    <div className="whitespace-nowrap text-[#fb2c36] flex-1 text-center">
                                         Deadline: {dayjs(task.deadline).format('DD-MM-YYYY HH:mm')}
                                     </div>
                                     <div className="flex-1" /> {/* Spacer to balance centering */}
@@ -139,14 +141,21 @@ const TaskTable = ({
                                 <Button
                                     size="sm"
                                     variant="plain"
-                                    icon={<TbPencil className="text-red-500 text-lg hover:text-red-700 transition-colors" />}
+                                    icon={<TbBellFilled  className="text-red-500 text-md hover:text-red-700 transition-colors" />}
                                     className="p-1 h-auto w-auto min-h-0 min-w-0"
                                     onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, { state: { rowData: task } })}
                                 />
                                 <Button
                                     size="sm"
                                     variant="plain"
-                                    icon={<TbTrash className="text-red-500 text-lg hover:text-red-700 transition-colors" />}
+                                    icon={<TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />}
+                                    className="p-1 h-auto w-auto min-h-0 min-w-0"
+                                    onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, { state: { rowData: task } })}
+                                />
+                                <Button
+                                    size="sm"
+                                    variant="plain"
+                                    icon={<TbTrash className="text-red-500 text-md hover:text-red-700 transition-colors" />}
                                     className="p-1 h-auto w-auto min-h-0 min-w-0"
                                     onClick={() => { /* Handle delete logic if shared */ }}
                                 />

@@ -22,16 +22,6 @@ const dashboardsNavigationConfig: NavigationTree[] = [
         },
         subMenu: [
             {
-                key: 'dashboard.project',
-                path: `${DASHBOARDS_PREFIX_PATH}/project`,
-                title: 'Project',
-                translateKey: 'nav.dashboard.project',
-                icon: 'dashboardProject',
-                type: NAV_ITEM_TYPE_ITEM,
-                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
-                subMenu: [],
-            },
-            {
                 key: 'dashboard.overview',
                 path: `${DASHBOARDS_PREFIX_PATH}/overview`,
                 title: 'Overview',
@@ -41,6 +31,17 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
                 subMenu: [],
             },
+            {
+                key: 'dashboard.project',
+                path: `${DASHBOARDS_PREFIX_PATH}/project`,
+                title: 'Project',
+                translateKey: 'nav.dashboard.project',
+                icon: 'dashboardProject',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                subMenu: [],
+            },
+            
         ],
     },
 ]

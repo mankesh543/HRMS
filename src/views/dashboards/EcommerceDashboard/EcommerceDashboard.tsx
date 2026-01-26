@@ -84,27 +84,9 @@ const SalesDashboard = () => {
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
-                    title="My Completed Tasks"
-                    count={tasks.myCompleted.total}
-                    data={tasks.myCompleted.data}
-                    currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks"
-                    onRefresh={fetchTasks}
-                />
-                <TaskTable
                     title="Team Pending Tasks"
                     count={tasks.teamPending.total}
                     data={tasks.teamPending.data}
-                    currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks"
-                    onRefresh={fetchTasks}
-                />
-                <TaskTable
-                    title="Team Completed Tasks"
-                    count={tasks.teamCompleted.total}
-                    data={tasks.teamCompleted.data}
                     currentUserId={user?.userId || undefined}
                     createTaskRoute="/concepts/tasks/create"
                     viewAllRoute="/concepts/tasks"
@@ -128,6 +110,27 @@ const SalesDashboard = () => {
                     viewAllRoute="/concepts/tasks"
                     onRefresh={fetchTasks}
                 />
+                <TaskTable
+                    title="My Completed Tasks"
+                    count={tasks.myCompleted.total}
+                    data={tasks.myCompleted.data}
+                    currentUserId={user?.userId || undefined}
+                    createTaskRoute="/concepts/tasks/create"
+                    viewAllRoute="/concepts/tasks"
+                    onRefresh={fetchTasks}
+                />
+                
+                <TaskTable
+                    title="Team Completed Tasks"
+                    count={tasks.teamCompleted.total}
+                    data={tasks.teamCompleted.data}
+                    currentUserId={user?.userId || undefined}
+                    createTaskRoute="/concepts/tasks/create"
+                    viewAllRoute="/concepts/tasks"
+                    onRefresh={fetchTasks}
+                />
+                
+                
             </div>
         </div>
     )

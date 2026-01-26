@@ -67,7 +67,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                 <h4 className="text-center mb-2 font-semibold text-gray-800">
                     {isReviewPending
                         ? 'Approve and Finalize Task completion'
-                        : 'Enter Remarks to mark as completed'}
+                        : 'Enter Remarks to mark as Done'}
                 </h4>
                 {task && (
                     <div className="text-center mb-6">

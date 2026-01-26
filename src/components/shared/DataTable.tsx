@@ -523,7 +523,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                     <>
                                                         <FileNotFound />
                                                         <span className="font-semibold">
-                                                            No data found!
+                                                            No record found!
                                                         </span>
                                                     </>
                                                 )}
