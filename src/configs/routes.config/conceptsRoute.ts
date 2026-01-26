@@ -532,6 +532,15 @@ const conceptsRoute: Routes = [
             pageContainerType: 'gutterless',
         },
     },
+    {
+        key: 'concepts.account.settings',
+        path: `${CONCEPTS_PREFIX_PATH}/account/settings`,
+        component: lazy(() => import('@/views/concepts/accounts/Settings/Settings')),
+        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        meta: {
+            pageContainerType: 'contained',
+        },
+    },
 
     // Other Concepts Routes ----------------------------------------------
     {

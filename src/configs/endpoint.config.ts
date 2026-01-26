@@ -12,6 +12,7 @@ const endpointConfig = {
     setPassword: '/auth/set-password',
     refreshToken: '/auth/refresh',
     me: '/auth/profile',
+    changePassword: '/auth/change-password',
 
     // RBAC endpoints
     rbacPrefix: '/rbac',

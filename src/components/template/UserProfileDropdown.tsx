@@ -8,6 +8,7 @@ import {
     PiGearDuotone,
     PiPulseDuotone,
     PiSignOutDuotone,
+    PiLockDuotone,
 } from 'react-icons/pi'
 import { useAuth } from '@/auth'
 import type { JSX } from 'react'
@@ -20,19 +21,9 @@ type DropdownList = {
 
 const dropdownItemList: DropdownList[] = [
     {
-        label: 'Profile',
+        label: 'Change Password',
         path: '/concepts/account/settings',
-        icon: <PiUserDuotone />,
-    },
-    {
-        label: 'Account Setting',
-        path: '/concepts/account/settings',
-        icon: <PiGearDuotone />,
-    },
-    {
-        label: 'Activity Log',
-        path: '/concepts/account/activity-log',
-        icon: <PiPulseDuotone />,
+        icon: <PiLockDuotone />,
     },
 ]
 
@@ -73,7 +64,6 @@ const _UserDropdown = () => {
                     </div>
                 </div>
             </Dropdown.Item>
-            <Dropdown.Item variant="divider" />
             {dropdownItemList.map((item) => (
                 <Dropdown.Item
                     key={item.label}
@@ -88,7 +78,6 @@ const _UserDropdown = () => {
                     </Link>
                 </Dropdown.Item>
             ))}
-            <Dropdown.Item variant="divider" />
             <Dropdown.Item
                 eventKey="Sign Out"
                 className="gap-3 px-4 py-2"

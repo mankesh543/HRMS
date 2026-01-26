@@ -117,7 +117,7 @@ const TaskTable = ({
                             <div className="flex-grow flex flex-col justify-center min-w-0">
                                 {/* Title (Project Theme Font) */}
                                 <div className="flex items-center gap-2 mb-1">
-                                    <span className={`font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-base truncate ${task.taskStatus === 'Completed' ? 'line-through decoration-primary-deep decoration-2 opacity-60' : ''}`}>
+                                    <span className={`font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus === 'Completed' ? 'line-through decoration-primary-deep decoration-2 opacity-60 ' : ''}`}>
                                         {task.taskNo} {task.taskTitle} {task.assignedTo === currentUserId && <span className="text-primary text-xs sm:text-sm font-semibold">(Me)</span>}
                                     </span>
                                 </div>

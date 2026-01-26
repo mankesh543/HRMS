@@ -84,6 +84,11 @@ export type ResetPasswordPayload = {
     password: string
 }
 
+export type ChangePasswordPayload = {
+    oldPassword: string
+    newPassword: string
+}
+
 export type SetPasswordPayload = {
     email: string
     token: string
@@ -284,6 +289,19 @@ export const apiSetPassword = async <T = boolean>(
     return ApiService.fetchDataWithAxios<T>({
         url: endpointConfig.setPassword,
         method: 'post',
+        data,
+    })
+}
+
+/**
+ * Change Password
+ */
+export const apiChangePassword = async <T = any>(
+    data: ChangePasswordPayload,
+): Promise<T> => {
+    return ApiService.fetchDataWithAxios<T>({
+        url: endpointConfig.changePassword,
+        method: 'patch',
         data,
     })
 }
