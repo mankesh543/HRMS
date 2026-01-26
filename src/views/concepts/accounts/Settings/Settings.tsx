@@ -1,18 +1,26 @@
-import { useState } from 'react'
-import Card from '@/components/ui/Card'
-import Input from '@/components/ui/Input'
-import Button from '@/components/ui/Button'
-import { FormItem, FormContainer } from '@/components/ui/Form'
-import { toast, Notification } from '@/components/ui'
-import { apiChangePassword } from '@/services/AuthService'
+import { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
+import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
+import { profileFormConfig } from '@/configs/formFieldsSchema.config'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { PiLockDuotone } from 'react-icons/pi'
+import { toast, Notification } from '@/components/ui'
+import { apiChangePassword, apiMe, apiUpdateProfile } from '@/services/AuthService'
 import PasswordInput from '@/components/shared/PasswordInput'
+import Button from '@/components/ui/Button'
+import { FormItem, FormContainer } from '@/components/ui/Form'
+import type { ShellView, ShellMenuItem } from '@/components/layouts/StandardFormLayout/ShellMenu'
+import Avatar from '@/components/ui/Avatar'
+import Upload from '@/components/ui/Upload'
+import { HiOutlineUser } from 'react-icons/hi'
+import { useSessionUser } from '@/store/authStore'
+import { TbUserSquare } from 'react-icons/tb'
+import { PiLockDuotone } from 'react-icons/pi'
 
-const validationSchema = z.object({
-    oldPassword: z.string().min(1, 'Old password is required'),
+const passwordValidationSchema = z.object({
+    oldPassword: z.string().min(1, 'Current password is required'),
     newPassword: z.string().min(6, 'Password must be at least 6 characters'),
     confirmPassword: z.string().min(1, 'Please confirm your password'),
 }).refine((data) => data.newPassword === data.confirmPassword, {
@@ -20,18 +28,54 @@ const validationSchema = z.object({
     path: ["confirmPassword"],
 })
 
-type ValidationSchema = z.infer<typeof validationSchema>
+type PasswordValidationSchema = z.infer<typeof passwordValidationSchema>
+
+const settingsSideNavItems: ShellMenuItem[] = [
+    { label: 'Profile', value: 'profile', icon: <TbUserSquare /> },
+    { label: 'Security', value: 'security', icon: <PiLockDuotone /> },
+]
 
 const Settings = () => {
+    const location = useLocation()
+    const { user, setUser } = useSessionUser()
+    const [activeView, setActiveView] = useState<ShellView>(
+        location.state?.activeView || 'profile'
+    )
     const [loading, setLoading] = useState(false)
+    const [profileData, setProfileData] = useState<any>(null)
+    const [avatarUrl, setAvatarUrl] = useState<string>(user.avatar || '')
+
+    useEffect(() => {
+        const fetchProfile = async () => {
+            try {
+                const resp = await apiMe()
+                setProfileData({
+                    firstName: resp.user?.firstName || '',
+                    userName: resp.user?.lastName || '', // This is lastName in our schema, but label says userName, let's map correctly
+                    email: resp.user?.email || '',
+                    phone: resp.user?.phone || '',
+                    address: resp.user?.address || '',
+                    city: resp.user?.city || '',
+                    postcode: resp.user?.postcode || '',
+                    country: resp.user?.country || '',
+                })
+                if (resp.user?.avatar) {
+                    setAvatarUrl(resp.user.avatar)
+                }
+            } catch (e) {
+                console.error('Failed to fetch profile', e)
+            }
+        }
+        fetchProfile()
+    }, [])
 
     const {
-        handleSubmit,
-        formState: { errors },
-        control,
-        reset,
-    } = useForm<ValidationSchema>({
-        resolver: zodResolver(validationSchema),
+        handleSubmit: handlePasswordSubmit,
+        formState: { errors: passwordErrors },
+        control: passwordControl,
+        reset: resetPassword,
+    } = useForm<PasswordValidationSchema>({
+        resolver: zodResolver(passwordValidationSchema),
         defaultValues: {
             oldPassword: '',
             newPassword: '',
@@ -39,7 +83,7 @@ const Settings = () => {
         },
     })
 
-    const onSubmit = async (data: ValidationSchema) => {
+    const onPasswordSubmit = async (data: PasswordValidationSchema) => {
         setLoading(true)
         try {
             await apiChangePassword({
@@ -47,15 +91,114 @@ const Settings = () => {
                 newPassword: data.newPassword,
             })
             toast.push(
-                <Notification title="Success" type="success">
-                    Password changed successfully
+                <Notification title="Password Updated" type="success">
+                    Your password has been changed successfully.
                 </Notification>
             )
-            reset()
+            resetPassword()
         } catch (error: any) {
+            const message = error?.response?.data?.message || 'We could not update your password. Please try again later.'
             toast.push(
-                <Notification title="Error" type="danger">
-                    {error?.response?.data?.message || 'Failed to change password'}
+                <Notification title="Update Failed" type="danger">
+                    {message}
+                </Notification>
+            )
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const onProfileSubmit = async (values: any) => {
+        setLoading(true)
+        try {
+            // Map FE fields back to backend naming convention
+            const payload = {
+                firstName: values.firstName,
+                lastName: values.userName, // we use userName field for lastName in this form
+                phone: values.phone,
+                address: values.address,
+                city: values.city,
+                postcode: values.postcode,
+                country: values.country,
+            }
+
+            const resp = await apiUpdateProfile(payload)
+            setUser({ ...user, ...resp.user, userName: `${resp.user.firstName} ${resp.user.lastName}`.trim() })
+
+            // Update local form state too
+            setProfileData({
+                firstName: resp.user.firstName,
+                userName: resp.user.lastName,
+                email: resp.user.email,
+                phone: resp.user.phone,
+                address: resp.user.address,
+                city: resp.user.city,
+                postcode: resp.user.postcode,
+                country: resp.user.country,
+            })
+
+            toast.push(
+                <Notification title="Profile Updated" type="success">
+                    Your personal information has been saved.
+                </Notification>
+            )
+        } catch (error: any) {
+            const message = error?.response?.data?.message || 'We could not save your profile changes. Please try again later.'
+            toast.push(
+                <Notification title="Save Failed" type="danger">
+                    {message}
+                </Notification>
+            )
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handleFileUpload = async (files: File[]) => {
+        if (files.length > 0) {
+            const file = files[0]
+            const reader = new FileReader()
+            reader.onloadend = async () => {
+                const b64 = reader.result as string
+                try {
+                    setLoading(true)
+                    const resp = await apiUpdateProfile({ avatar: b64 })
+                    setAvatarUrl(b64)
+                    setUser({ ...user, avatar: b64 })
+                    toast.push(
+                        <Notification title="Profile Picture Updated" type="success">
+                            Your profile image has been updated.
+                        </Notification>
+                    )
+                } catch (error: any) {
+                    toast.push(
+                        <Notification title="Upload Failed" type="danger">
+                            Failed to save the image. Please try a smaller file.
+                        </Notification>
+                    )
+                } finally {
+                    setLoading(false)
+                }
+            }
+            reader.readAsDataURL(file)
+        }
+    }
+
+    const handleRemoveAvatar = async () => {
+        try {
+            setLoading(true)
+            await apiUpdateProfile({ avatar: '' })
+            setAvatarUrl('')
+            setUser({ ...user, avatar: '' })
+            toast.push(
+                <Notification title="Image Removed" type="success">
+                    Your profile image has been removed.
+                </Notification>
+            )
+        } catch (error) {
+            toast.push(
+                <Notification title="Action Failed" type="danger">
+                    Failed to remove the image.
                 </Notification>
             )
         } finally {
@@ -64,81 +207,118 @@ const Settings = () => {
     }
 
     return (
-        <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-                <h3 className="font-bold">Account Settings</h3>
-            </div>
-            <Card>
-                <div className="max-w-[600px]">
-                    <div className="mb-6">
-                        <h4>Change Password</h4>
-                        <p>Change your account password to keep it secure.</p>
+        <StandardFormLayout
+            activeView={activeView}
+            onViewChange={(view) => setActiveView(view)}
+            sideNavItems={settingsSideNavItems}
+        >
+            {activeView === 'profile' && (
+                <div className="flex flex-col gap-6">
+                    <div>
+                        <h3 className="text-xl font-bold">Personal information</h3>
                     </div>
-                    <form onSubmit={handleSubmit(onSubmit)}>
+
+                    <div className="flex items-center gap-4">
+                        <Avatar
+                            size={80}
+                            shape="circle"
+                            src={avatarUrl}
+                            icon={<HiOutlineUser />}
+                        />
+                        <div className="flex gap-2">
+                            <Upload showList={false} onChange={handleFileUpload}>
+                                <Button size="sm" variant="solid">
+                                    + Upload Image
+                                </Button>
+                            </Upload>
+                            <Button size="sm" variant="plain" onClick={handleRemoveAvatar}>
+                                Remove
+                            </Button>
+                        </div>
+                    </div>
+
+                    <DynamicForm
+                        config={profileFormConfig.fields}
+                        defaultValues={profileData}
+                        validationSchema={profileFormConfig.validationSchema}
+                        submitButtonLabel="Save"
+                        onSubmit={onProfileSubmit}
+                    />
+                </div>
+            )}
+
+            {activeView === 'security' && (
+                <div className="flex flex-col gap-6">
+                    <div>
+                        <h3 className="text-xl font-bold">Password</h3>
+                        <p className="text-gray-500 mt-1 max-w-[800px]">
+                            Remember, your password is your digital key to your account. Keep it safe, keep it secure!
+                        </p>
+                    </div>
+                    <form onSubmit={handlePasswordSubmit(onPasswordSubmit)}>
                         <FormContainer>
                             <FormItem
-                                label="Old Password"
-                                invalid={Boolean(errors.oldPassword)}
-                                errorMessage={errors.oldPassword?.message}
+                                label="Current password"
+                                invalid={Boolean(passwordErrors.oldPassword)}
+                                errorMessage={passwordErrors.oldPassword?.message}
                             >
                                 <Controller
                                     name="oldPassword"
-                                    control={control}
+                                    control={passwordControl}
                                     render={({ field }) => (
                                         <PasswordInput
                                             {...field}
-                                            placeholder="Enter old password"
+                                            placeholder="••••••••"
                                         />
                                     )}
                                 />
                             </FormItem>
                             <FormItem
-                                label="New Password"
-                                invalid={Boolean(errors.newPassword)}
-                                errorMessage={errors.newPassword?.message}
+                                label="New password"
+                                invalid={Boolean(passwordErrors.newPassword)}
+                                errorMessage={passwordErrors.newPassword?.message}
                             >
                                 <Controller
                                     name="newPassword"
-                                    control={control}
+                                    control={passwordControl}
                                     render={({ field }) => (
                                         <PasswordInput
                                             {...field}
-                                            placeholder="Enter new password"
+                                            placeholder="••••••••"
                                         />
                                     )}
                                 />
                             </FormItem>
                             <FormItem
-                                label="Confirm New Password"
-                                invalid={Boolean(errors.confirmPassword)}
-                                errorMessage={errors.confirmPassword?.message}
+                                label="Confirm new password"
+                                invalid={Boolean(passwordErrors.confirmPassword)}
+                                errorMessage={passwordErrors.confirmPassword?.message}
                             >
                                 <Controller
                                     name="confirmPassword"
-                                    control={control}
+                                    control={passwordControl}
                                     render={({ field }) => (
                                         <PasswordInput
                                             {...field}
-                                            placeholder="Confirm new password"
+                                            placeholder="••••••••"
                                         />
                                     )}
                                 />
                             </FormItem>
-                            <div className="flex justify-end mt-4">
+                            <div className="flex justify-end mt-6">
                                 <Button
                                     loading={loading}
                                     variant="solid"
                                     type="submit"
-                                    icon={<PiLockDuotone />}
                                 >
-                                    Change Password
+                                    Update
                                 </Button>
                             </div>
                         </FormContainer>
                     </form>
                 </div>
-            </Card>
-        </div>
+            )}
+        </StandardFormLayout>
     )
 }
 

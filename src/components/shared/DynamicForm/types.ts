@@ -12,6 +12,8 @@ export type FieldType =
     | 'checkbox'
     | 'radio'
     | 'file-paste'
+    | 'section'
+    | 'phone'
 
 export interface SelectOption {
     label: string
@@ -32,6 +34,7 @@ export interface FormFieldConfig {
     defaultValue?: any
     showAsterisk?: boolean
     maxLength?: number
+    isCountry?: boolean
 }
 
 export interface DynamicCreateFormProps {

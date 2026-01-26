@@ -95,6 +95,17 @@ export type SetPasswordPayload = {
     password: string
 }
 
+export type UpdateProfilePayload = {
+    firstName?: string
+    lastName?: string
+    phone?: string
+    avatar?: string
+    address?: string
+    city?: string
+    postcode?: string
+    country?: string
+}
+
 /* =========================================================
    AUTH APIs - REGISTRATION FLOW (2-STEP)
 ========================================================= */
@@ -158,6 +169,13 @@ export const apiLogin = async (
                 userName: `${payload.user.firstName || ''} ${payload.user.lastName || ''}`.trim(),
                 authority: role ? [role] : [],
                 avatar: payload.user.avatar,
+                phone: payload.user.phone,
+                address: payload.user.address,
+                city: payload.user.city,
+                postcode: payload.user.postcode,
+                country: payload.user.country,
+                firstName: payload.user.firstName,
+                lastName: payload.user.lastName,
             },
         }
     }
@@ -234,6 +252,13 @@ export const apiMe = async (): Promise<{ user: User, sessionId: string }> => {
             userName: `${userData.firstName || ''} ${userData.lastName || ''}`.trim(),
             authority: role ? [role] : [],
             avatar: userData.avatar,
+            phone: userData.phone,
+            address: userData.address,
+            city: userData.city,
+            postcode: userData.postcode,
+            country: userData.country,
+            firstName: userData.firstName,
+            lastName: userData.lastName,
         },
         sessionId
     }
@@ -301,6 +326,19 @@ export const apiChangePassword = async <T = any>(
 ): Promise<T> => {
     return ApiService.fetchDataWithAxios<T>({
         url: endpointConfig.changePassword,
+        method: 'patch',
+        data,
+    })
+}
+
+/**
+ * Update Profile
+ */
+export const apiUpdateProfile = async <T = any>(
+    data: UpdateProfilePayload,
+): Promise<T> => {
+    return ApiService.fetchDataWithAxios<T>({
+        url: endpointConfig.me, // '/auth/profile'
         method: 'patch',
         data,
     })

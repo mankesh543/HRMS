@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { FormFieldConfig } from '@/components/shared/DynamicForm/types'
-import countryList from 'react-select-country-list'
+import { countryList } from '@/constants/countries.constant'
 
 /* ======================================================
    CLIENT GROUP  (Excel Row: Client Group)
@@ -20,8 +20,8 @@ export const clientGroupFormConfig = {
             label: 'Country',
             defaultValue: 'India',
             type: 'select',
+            isCountry: true,
             colSpan: 1,
-            options: countryList().getData().map(c => ({ label: c.label, value: c.label })),
             showAsterisk: true,
         },
 
@@ -310,7 +310,7 @@ export const userFormConfig = {
     fields: [
         { name: 'name', label: 'Team Name', type: 'text', colSpan: 1, showAsterisk: true },
         { name: 'email', label: 'Email', type: 'email', colSpan: 1, showAsterisk: true },
-        { name: 'phone', label: 'Phone', type: 'text', colSpan: 1, showAsterisk: true, maxLength: 10 },
+        { name: 'phone', label: 'Phone', type: 'phone', colSpan: 2, showAsterisk: true },
         {
             name: 'taskAssignPermission',
             label: 'Role & Permission',
@@ -523,6 +523,43 @@ export const groupFormConfig = {
         sublocation: z.string().optional(),
         status: z.string(),
         note: z.string().optional().or(z.literal('')),
+    }),
+}
+
+/* ======================================================
+   PROFILE (Settings)
+====================================================== */
+
+export const profileFormConfig = {
+    title: 'Personal information',
+    submitLabel: 'Save',
+    fields: [
+        { name: 'firstName', label: 'First name', type: 'text', colSpan: 1 },
+        { name: 'userName', label: 'User name', type: 'text', colSpan: 1 },
+        { name: 'email', label: 'Email', type: 'text', colSpan: 2 },
+        { name: 'phone', label: 'Phone number', type: 'phone', colSpan: 2 },
+
+        { type: 'section', label: 'Address information', colSpan: 2 },
+        {
+            name: 'country',
+            label: 'Country',
+            type: 'select',
+            isCountry: true,
+            colSpan: 2,
+        },
+        { name: 'address', label: 'Address', type: 'textarea', colSpan: 2 },
+        { name: 'city', label: 'City', type: 'text', colSpan: 1 },
+        { name: 'postcode', label: 'Postal Code', type: 'text', colSpan: 1 },
+    ] as FormFieldConfig[],
+    validationSchema: z.object({
+        firstName: z.string().min(1, 'First name is required'),
+        userName: z.string().min(1, 'User name is required'),
+        email: z.string().email('Invalid email'),
+        phone: z.string().optional(),
+        country: z.string().optional(),
+        address: z.string().optional(),
+        city: z.string().optional(),
+        postcode: z.string().optional(),
     }),
 }
 

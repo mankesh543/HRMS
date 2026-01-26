@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
 import AdaptiveCard from '@/components/shared/AdaptiveCard'
 import useResponsive from '@/utils/hooks/useResponsive'
-import ShellMenu, { ShellView } from './ShellMenu'
+import ShellMenu, { ShellView, ShellMenuItem } from './ShellMenu'
 import { TbArrowLeft } from 'react-icons/tb'
 import Button from '@/components/ui/Button'
 import { useNavigate } from 'react-router-dom'
@@ -13,6 +13,8 @@ interface StandardFormLayoutProps {
     onViewChange?: (view: ShellView) => void
     mode?: string
     onBack?: () => void
+    showSidebar?: boolean
+    sideNavItems?: ShellMenuItem[]
 }
 
 const StandardFormLayout = ({
@@ -21,7 +23,9 @@ const StandardFormLayout = ({
     activeView = 'profile',
     onViewChange,
     mode,
-    onBack
+    onBack,
+    showSidebar = true,
+    sideNavItems
 }: StandardFormLayoutProps) => {
     const { larger } = useResponsive()
     const navigate = useNavigate()
@@ -46,11 +50,12 @@ const StandardFormLayout = ({
             </div>
             <AdaptiveCard>
                 <div className="flex flex-auto">
-                    {larger.lg && (
+                    {larger.lg && showSidebar && (
                         <div className="w-[200px] xl:w-[280px]">
                             <ShellMenu
                                 activeView={activeView}
                                 onSelect={onViewChange}
+                                items={sideNavItems}
                             />
                         </div>
                     )}

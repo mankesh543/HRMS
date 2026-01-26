@@ -8,6 +8,8 @@ import Select from '@/components/ui/Select'
 import Button from '@/components/ui/Button'
 import FilePasteUpload from '../FilePasteUpload'
 import { DynamicCreateFormProps } from './types'
+import InputGroup from '@/components/ui/InputGroup'
+import { countryList } from '@/constants/countries.constant'
 
 const DynamicForm = ({
     config,
@@ -101,6 +103,15 @@ const DynamicForm = ({
                     if (field.hidden && typeof field.hidden === 'function' && field.hidden(formValues)) {
                         return null
                     }
+
+                    if (field.type === 'section') {
+                        return (
+                            <div key={field.label} className="md:col-span-2 mt-4 mb-2">
+                                <h4 className="font-bold">{field.label}</h4>
+                            </div>
+                        )
+                    }
+
                     const colSpanClass =
                         field.colSpan === 2 ? 'md:col-span-2' : 'md:col-span-1'
 
@@ -119,12 +130,19 @@ const DynamicForm = ({
                                         if (field.type === 'select') {
                                             return (
                                                 <Select
-                                                    options={field.options}
-                                                    value={field.options?.find(
-                                                        (option) =>
-                                                            option.value ===
-                                                            controllerField.value,
-                                                    )}
+                                                    options={field.isCountry && (!field.options || field.options.length === 0)
+                                                        ? countryList.map(c => ({ label: c.label, value: c.label }))
+                                                        : field.options}
+                                                    value={(field.isCountry && (!field.options || field.options.length === 0)
+                                                        ? (() => {
+                                                            const list = countryList.map(c => ({ label: c.label, value: c.label }));
+                                                            return list.find(o => o.value === controllerField.value);
+                                                        })()
+                                                        : field.options?.find(
+                                                            (option) =>
+                                                                option.value ===
+                                                                controllerField.value,
+                                                        ))}
                                                     onChange={(option: any) => {
                                                         const newValue = option?.value
                                                         controllerField.onChange(newValue)
@@ -139,7 +157,64 @@ const DynamicForm = ({
                                                         isViewMode ||
                                                         field.disabled
                                                     }
+                                                    {...(field.isCountry ? {
+                                                        formatOptionLabel: (option: any) => {
+                                                            const country = countryList.find(c => c.label === option.label || c.value === option.value);
+                                                            const flagCode = country ? country.value.toLowerCase() : 'in';
+                                                            return (
+                                                                <div className="flex items-center gap-3">
+                                                                    <div className="w-[20px] h-[20px] rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                                                                        <img
+                                                                            alt={option.label}
+                                                                            src={`https://flagcdn.com/w80/${flagCode}.png`}
+                                                                            className="w-full h-full object-cover"
+                                                                        />
+                                                                    </div>
+                                                                    <span className="font-medium text-gray-700 dark:text-gray-200">{option.label}</span>
+                                                                </div>
+                                                            );
+                                                        }
+                                                    } : {})}
                                                 />
+                                            )
+                                        }
+
+                                        // 🔹 PHONE (NEW)
+                                        if (field.type === 'phone') {
+                                            const phoneOptions = countryList.map(c => ({
+                                                label: c.dialCode.trim(),
+                                                value: c.value,
+                                                dialCode: c.dialCode.trim()
+                                            }))
+                                            return (
+                                                <div className="flex items-center gap-4">
+                                                    <div className="min-w-[140px]">
+                                                        <Select
+                                                            options={phoneOptions}
+                                                            defaultValue={phoneOptions.find(o => o.value === 'IN')}
+                                                            formatOptionLabel={(option: any) => (
+                                                                <div className="flex items-center gap-2">
+                                                                    <div className="w-[20px] h-[20px] rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                                                                        <img
+                                                                            alt={option.label}
+                                                                            src={`https://flagcdn.com/w80/${option.value.toLowerCase()}.png`}
+                                                                            className="w-full h-full object-cover"
+                                                                        />
+                                                                    </div>
+                                                                    <span className="font-medium">{option.label}</span>
+                                                                </div>
+                                                            )}
+                                                            components={{
+                                                                IndicatorSeparator: () => null
+                                                            }}
+                                                        />
+                                                    </div>
+                                                    <Input
+                                                        {...controllerField}
+                                                        placeholder={field.placeholder || 'Phone number'}
+                                                        disabled={isViewMode || field.disabled}
+                                                    />
+                                                </div>
                                             )
                                         }
 
@@ -198,7 +273,11 @@ const DynamicForm = ({
                     >
                         Cancel
                     </Button>
-                    <Button variant="solid" type="submit" loading={loading}>
+                    <Button
+                        variant="solid"
+                        type="submit"
+                        loading={loading}
+                    >
                         {submitButtonLabel}
                     </Button>
                 </div>

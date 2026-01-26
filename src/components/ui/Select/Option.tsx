@@ -10,7 +10,7 @@ type DefaultOptionProps<T> = {
 const Option = <T,>(
     props: ReactSelectOptionProps<T> & DefaultOptionProps<T>,
 ) => {
-    const { innerProps, label, isSelected, isDisabled, data, customLabel } =
+    const { innerProps, label, isSelected, isDisabled, data, customLabel, children } =
         props
 
     return (
@@ -18,8 +18,8 @@ const Option = <T,>(
             className={classNames(
                 'select-option',
                 !isDisabled &&
-                    !isSelected &&
-                    'hover:text-gray-800 dark:hover:text-gray-100',
+                !isSelected &&
+                'hover:text-gray-800 dark:hover:text-gray-100',
                 isSelected && 'text-primary bg-primary-subtle',
                 isDisabled && 'opacity-50 cursor-not-allowed',
             )}
@@ -28,9 +28,11 @@ const Option = <T,>(
             {customLabel ? (
                 customLabel(data, label)
             ) : (
-                <span className="ml-2">{label}</span>
+                <div className="flex items-center w-full">
+                    {children}
+                </div>
             )}
-            {isSelected && <HiCheck className="text-xl" />}
+            {isSelected && <HiCheck className="text-xl shrink-0 ml-auto" />}
         </div>
     )
 }

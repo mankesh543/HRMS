@@ -17,6 +17,7 @@ type DropdownList = {
     label: string
     path: string
     icon: JSX.Element
+    state?: any
 }
 
 const dropdownItemList: DropdownList[] = [
@@ -24,6 +25,7 @@ const dropdownItemList: DropdownList[] = [
         label: 'Change Password',
         path: '/concepts/account/settings',
         icon: <PiLockDuotone />,
+        state: { activeView: 'security' },
     },
 ]
 
@@ -70,7 +72,11 @@ const _UserDropdown = () => {
                     eventKey={item.label}
                     className="px-0"
                 >
-                    <Link className="flex h-full w-full px-4 py-2" to={item.path}>
+                    <Link
+                        className="flex h-full w-full px-4 py-2"
+                        to={item.path}
+                        state={item.state}
+                    >
                         <span className="flex gap-3 items-center w-full">
                             <span className="text-2xl opacity-80">{item.icon}</span>
                             <span className="font-semibold text-gray-700 dark:text-gray-200">{item.label}</span>
