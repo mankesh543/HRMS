@@ -22,7 +22,7 @@ import {
     PiLockKeyOpenDuotone,
     PiKeyDuotone,
     PiShoppingCartSimpleDuotone,
-    PiRocketDuotone,
+    PiPresentationChart ,
     PiChartBarDuotone,
     PiMegaphoneDuotone,
     PiSpeedometerDuotone,
@@ -90,7 +90,23 @@ import {
     PiDotsThreeCircleDuotone,
     PiCircleHalfTiltDuotone,
     PiHouseLineDuotone,
+    PiProjectorScreenChartLight,
+    PiBuildings,
+    PiListChecks,
+    PiUserSquareLight,
+    PiUsersThreeLight,
+    PiGlobeLight,
+    PiUserGear,
+    PiCalendar,
+    PiFilesDuotone,
+    PiEnvelopeOpen ,
+    PiChatCircleTextBold,
+    PiCpu,
+    PiBinoculars ,
 } from 'react-icons/pi'
+
+
+
 import type { JSX } from 'react'
 
 export type NavigationIcons = Record<string, JSX.Element>
@@ -180,8 +196,8 @@ const navigationIcon: NavigationIcons = {
     resetPassword: <PiKeyholeDuotone />,
     otpVerification: <PiPasswordDuotone />,
     dashboard: <PiSpeedometerDuotone />,
-    dashboardEcommerce: <PiShoppingCartSimpleDuotone />,
-    dashboardProject: <PiRocketDuotone />,
+    dashboardOverview: <PiBinoculars  />,
+    dashboardProject: <PiPresentationChart  />,
     dashboardAnalytic: <PiChartBarDuotone />,
     dashboardMarketing: <PiMegaphoneDuotone />,
     others: <PiDotsThreeCircleDuotone />,
@@ -191,6 +207,18 @@ const navigationIcon: NavigationIcons = {
     sharedComponentDoc: <PiShareNetworkDuotone />,
     utilsDoc: <PiToolboxDuotone />,
     changeLog: <PiCodeDuotone />,
+    projectsIcon:<PiProjectorScreenChartLight />,
+    organizationIcon:<PiBuildings />,
+    tasksIcon:<PiListChecks />,
+    teamIcon:<PiUserSquareLight/>,
+    groupIcon:<PiUsersThreeLight />,
+    ipAddressIcon:<PiGlobeLight/>,
+    accountIcon:<PiUserGear />,
+    calendarIcon:<PiCalendar />,
+    filesManagerIcon:<PiFilesDuotone />,
+    mailIcon:<PiEnvelopeOpen />,
+    chatIcon:<PiChatCircleTextBold />,
+    aiIcon:<PiCpu />
 }
 
 export default navigationIcon

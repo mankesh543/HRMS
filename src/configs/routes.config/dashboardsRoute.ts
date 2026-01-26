@@ -7,8 +7,8 @@ const dashboardsRoute: Routes = [
     /* ================= DASHBOARDS ================= */
 
     {
-        key: 'dashboard.ecommerce',
-        path: `${DASHBOARDS_PREFIX_PATH}/ecommerce`,
+        key: 'dashboard.overview',
+        path: `${DASHBOARDS_PREFIX_PATH}/overview`,
         component: lazy(() => import('@/views/dashboards/EcommerceDashboard')),
         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
         meta: { pageContainerType: 'contained' },

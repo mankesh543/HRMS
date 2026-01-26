@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { eCommerceData, projectData } from '@/mock/data/dashboardData'
-import type { GetEcommerceDashboardResponse, Project } from './types'
+// import type { GetEcommerceDashboardResponse, Project } from './types'
 import ProjectOverview from './components/ProjectOverview'
 import TaskTable from './components/TaskTable'
 import { apiGetTasks, TaskViewMode, Task } from '@/services/TaskService'
