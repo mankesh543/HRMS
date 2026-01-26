@@ -35,6 +35,7 @@ export interface FormFieldConfig {
     showAsterisk?: boolean
     maxLength?: number
     isCountry?: boolean
+    accept?: string
 }
 
 export interface DynamicCreateFormProps {

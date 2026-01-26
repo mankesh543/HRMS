@@ -36,9 +36,31 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
       setError(`File too large: ${file.name} (max ${formatSize(maxFileSize)})`);
       return false;
     }
-    if (accept && !accept.split(',').some(t => file.type.match(t.trim().replace('*', '.*')))) {
-      setError(`Invalid file type: ${file.name}`);
-      return false;
+
+    if (accept) {
+      const allowed = accept.split(',').map(t => t.trim().toLowerCase());
+      const fileType = file.type.toLowerCase();
+      const fileName = file.name.toLowerCase();
+      const fileExtension = '.' + fileName.split('.').pop();
+
+      const isAllowed = allowed.some(type => {
+        if (type.startsWith('.')) {
+          // Check extension
+          return fileExtension === type;
+        }
+        if (type.includes('/*')) {
+          // Check mime type category (e.g., image/*)
+          const baseType = type.split('/')[0];
+          return fileType.startsWith(baseType + '/');
+        }
+        // Check exact mime type
+        return fileType === type;
+      });
+
+      if (!isAllowed) {
+        setError(`Invalid file type: ${file.name}. Only ${accept} files are allowed.`);
+        return false;
+      }
     }
     return true;
   };

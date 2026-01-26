@@ -602,6 +602,7 @@ export const taskFormConfig = {
             label: 'Document',
             type: 'file-paste',
             colSpan: 2,
+            accept: '.png,.jpeg,.jpg,.pdf,.doc,.docx,.xls,.xlsx,.txt',
         },
         { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],

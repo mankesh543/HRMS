@@ -1,4 +1,6 @@
+import appConfig from '@/configs/app.config'
 import Tooltip from '@/components/ui/Tooltip'
+import { IoIosAttach } from 'react-icons/io'
 import { TbPencil, TbEye, TbCheck } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
@@ -179,7 +181,38 @@ export const taskColumns = (
         {
             header: 'Document',
             id: 'document',
-            accessorFn: (row) => row.document ? '📎 View' : '-',
+            cell: ({ row }) => {
+                const { document } = row.original
+                if (!document) return <div className="flex justify-center">-</div>
+
+                const files = document.split(',')
+                const baseUrl = appConfig.apiBaseUrl
+
+                return (
+                    <div className="flex justify-center gap-1">
+                        {files.map((file, index) => {
+                            const trimmedFile = file.trim()
+                            if (!trimmedFile) return null
+                            const fullUrl = `${baseUrl}${trimmedFile}`
+                            const fileName = trimmedFile.split('/').pop() || 'attachment'
+
+                            return (
+                                <Tooltip key={index} title={`Download: ${fileName}`}>
+                                    <a
+                                        href={fullUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        download={fileName}
+                                        className="text-primary text-xl hover:text-primary-dark transition-colors cursor-pointer"
+                                    >
+                                        <IoIosAttach />
+                                    </a>
+                                </Tooltip>
+                            )
+                        })}
+                    </div>
+                )
+            },
         },
         {
             header: 'Project',

@@ -229,6 +229,7 @@ const DynamicForm = ({
                                                     onChange={
                                                         controllerField.onChange
                                                     }
+                                                    accept={field.accept}
                                                     multiple
                                                     disabled={isViewMode}
                                                 />

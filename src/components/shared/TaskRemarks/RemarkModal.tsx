@@ -109,6 +109,19 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                     <Upload
                         multiple
                         showList={false}
+                        accept=".png,.jpeg,.jpg,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+                        beforeUpload={(files) => {
+                            const allowedExtensions = ['png', 'jpeg', 'jpg', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt']
+                            if (files) {
+                                for (const file of Array.from(files)) {
+                                    const extension = file.name.split('.').pop()?.toLowerCase()
+                                    if (!extension || !allowedExtensions.includes(extension)) {
+                                        return `File type not allowed: ${file.name}. Please upload PNG, JPG, PDF, Word, Excel, or TXT files.`
+                                    }
+                                }
+                            }
+                            return true
+                        }}
                         onChange={(updatedFiles) => setFiles(updatedFiles)}
                         fileList={files}
                     >
