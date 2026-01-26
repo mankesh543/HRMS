@@ -171,9 +171,13 @@ const TaskTable = ({
                                         <div className="flex-grow flex flex-col justify-center min-w-0">
                                             {/* Title (Project Theme Font) */}
                                             <div className="flex items-center gap-2 mb-1">
-                                                <span className={`font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus === 'Completed' ? 'line-through decoration-2 opacity-60 ' : ''}`}>
+                                                <span className={`font-bold text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus === 'Completed'
+                                                    ? 'line-through decoration-2 opacity-60 text-gray-900 dark:text-gray-100'
+                                                    : (task.deadline && dayjs(task.deadline).isBefore(dayjs())
+                                                        ? 'text-[#fb2c36]'
+                                                        : 'text-gray-900 dark:text-gray-100')
+                                                    }`}>
                                                     {task.taskNo} {task.taskTitle}
-                                                    {task.assignedTo === currentUserId && <span className="text-primary text-xs sm:text-sm font-semibold ml-1">(Me)</span>}
                                                     <span className="text-gray-400 dark:text-gray-500 text-[10px] sm:text-xs font-normal ml-2 italic">
                                                         {task.createdBy === currentUserId ? '(By me)' : (task.creator ? `(By ${[task.creator.firstName, task.creator.lastName].filter(Boolean).join(' ')})` : '')}
                                                     </span>
@@ -208,7 +212,12 @@ const TaskTable = ({
                                                 variant="plain"
                                                 icon={<TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />}
                                                 className="p-1 h-auto w-auto min-h-0 min-w-0"
-                                                onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, { state: { rowData: task } })}
+                                                onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, {
+                                                    state: {
+                                                        rowData: task,
+                                                        returnUrl: window.location.pathname
+                                                    }
+                                                })}
                                             />
                                         </div>
                                     </div>

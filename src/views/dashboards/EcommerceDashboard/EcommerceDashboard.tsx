@@ -34,12 +34,12 @@ const SalesDashboard = () => {
 
         try {
             const results = await Promise.all([
-                apiGetTasks({ viewMode: TaskViewMode.MY_PENDING, limit: 5 }),
-                apiGetTasks({ viewMode: TaskViewMode.MY_COMPLETED, limit: 5 }),
-                apiGetTasks({ viewMode: TaskViewMode.TEAM_PENDING, limit: 5 }),
-                apiGetTasks({ viewMode: TaskViewMode.TEAM_COMPLETED, limit: 5 }),
-                apiGetTasks({ viewMode: TaskViewMode.REVIEW_PENDING_BY_ME, limit: 5 }),
-                apiGetTasks({ viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM, limit: 5 }),
+                apiGetTasks({ viewMode: TaskViewMode.MY_PENDING, limit: 10 }),
+                apiGetTasks({ viewMode: TaskViewMode.MY_COMPLETED, limit: 10 }),
+                apiGetTasks({ viewMode: TaskViewMode.TEAM_PENDING, limit: 10 }),
+                apiGetTasks({ viewMode: TaskViewMode.TEAM_COMPLETED, limit: 10 }),
+                apiGetTasks({ viewMode: TaskViewMode.REVIEW_PENDING_BY_ME, limit: 10 }),
+                apiGetTasks({ viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM, limit: 10 }),
             ])
 
             const extract = (res: any) => {

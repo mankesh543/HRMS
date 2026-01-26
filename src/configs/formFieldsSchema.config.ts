@@ -574,7 +574,7 @@ export const taskFormConfig = {
     title: 'Task Details',
     submitLabel: 'Create Task',
     fields: [
-        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 2, showAsterisk: true },
+        { name: 'taskTitle', label: 'Task Title', type: 'text', colSpan: 2, showAsterisk: true, maxLength: 80 },
         {
             name: 'assignedTo',
             label: 'Assign To',
@@ -606,7 +606,7 @@ export const taskFormConfig = {
         { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
-        taskTitle: z.string().min(1, 'Task Title is required'),
+        taskTitle: z.string().min(1, 'Task Title is required').max(80, 'Task Title must be under 80 characters'),
         assignedTo: z.string().optional(),
         targetGroupId: z.string().optional(),
         projectId: z.string().optional(),

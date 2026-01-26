@@ -289,8 +289,9 @@ const TaskFormPage = () => {
             await mutate(endpointConfig.tasks)
             useReusableTableStore.getState().triggerRefresh()
 
+            const returnUrl = (location.state as any)?.returnUrl
             setTimeout(() => {
-                navigate(`${CONCEPTS_PREFIX_PATH}/tasks`)
+                navigate(returnUrl || `${CONCEPTS_PREFIX_PATH}/tasks`)
             }, 100)
         } catch (error: any) {
             toast.push(<Notification title="Error" type="danger">{error?.response?.data?.message || 'Failed to submit'}</Notification>)
