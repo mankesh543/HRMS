@@ -15,14 +15,14 @@ export const useRealTimeNotifications = () => {
     const setLatestNotification = useNotificationStore((state) => state.setLatestNotification)
     const { authenticated } = useAuth()
     const [token, setToken] = useState<string | null>(null)
-    
+
     // Get token reactively
     useEffect(() => {
         const authToken = getAuthToken()
         console.log('🔑 Token check:', { authToken: authToken ? 'EXISTS' : 'NULL', length: authToken?.length })
         setToken(authToken)
     }, [authenticated])
-    
+
     console.log('🎯 useRealTimeNotifications RENDER:', { authenticated, hasToken: !!token, tokenLength: token?.length, unreadCount })
 
     // Unlock audio on mount
@@ -31,25 +31,30 @@ export const useRealTimeNotifications = () => {
     }, [])
 
     const handleNotificationEvent = useCallback(async (event: NotificationEvent | any) => {
-        console.log('Notification event received:', event)
+        console.log('🎬🎬🎬 handleNotificationEvent CALLED 🎬🎬🎬')
+        console.log('🎬 Event received:', event)
+        console.log('🎬 Event type:', event.type)
 
         // Handle nested data structure
         let actualEvent = event
         if (event.data && typeof event.data === 'string') {
             try {
                 actualEvent = JSON.parse(event.data)
+                console.log('🎬 Parsed nested data:', actualEvent)
             } catch (e) {
                 console.error('Failed to parse event.data:', e)
             }
         } else if (event.data && typeof event.data === 'object') {
             actualEvent = event.data
+            console.log('🎬 Using nested object data:', actualEvent)
         }
 
-        console.log('Actual event after parsing:', actualEvent)
+        console.log('🎬 Actual event after parsing:', actualEvent)
+        console.log('🎬 Actual event type:', actualEvent.type)
 
         switch (actualEvent.type) {
             case 'unread-count':
-                console.log('📊 SSE: unread-count event:', actualEvent.count)
+                console.log('📊📊📊 SSE: unread-count event:', actualEvent.count)
                 const countToSet = actualEvent.count || 0
                 console.log('📊 SSE: Calling setUnreadCount with:', countToSet)
                 setUnreadCount(countToSet)
@@ -61,46 +66,28 @@ export const useRealTimeNotifications = () => {
                 break
 
             case 'new-notification':
+                console.log('🚨🚨🚨 NEW NOTIFICATION EVENT HANDLER TRIGGERED 🚨🚨🚨')
                 if (actualEvent.notification) {
                     console.log('🚨 NEW NOTIFICATION EVENT:', actualEvent.notification.title)
-                    console.log('🚨 RAW EVENT DATA:', JSON.stringify(actualEvent, null, 2))
-                    console.log('🚨 Count in payload:', actualEvent.count, 'Type:', typeof actualEvent.count)
-                    
-                    // UPDATE COUNT FIRST - THIS IS CRITICAL FOR BADGE
-                    let finalCount: number
-                    
-                    if (typeof actualEvent.count === 'number') {
-                        console.log('🔴 BADGE UPDATE: Using count from SSE:', actualEvent.count)
-                        finalCount = actualEvent.count
-                    } else {
-                        // Fallback: fetch from server immediately
-                        console.log('⚠️ No count in SSE, FETCHING from server NOW')
+
+                    // OPTIMISTIC UPDATE: Increment count immediately for instant badge update
+                    console.log('⚡ INSTANT UPDATE: Incrementing count immediately')
+                    incrementUnreadCount()
+
+                    // Sync with server in background to ensure accuracy
+                    setTimeout(async () => {
                         try {
+                            console.log('🔄 Background sync: Fetching actual count from server')
                             const resp: any = await apiGetNotificationCount()
-                            finalCount = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
-                            console.log('🔴 BADGE UPDATE: Fetched count from API:', finalCount)
+                            const actualCount = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
+                            console.log('🔄 Background sync: Got actual count:', actualCount)
+                            setUnreadCount(actualCount)
                         } catch (error) {
-                            console.error('Failed to fetch count, incrementing locally')
-                            const currentCount = useNotificationStore.getState().unreadCount
-                            finalCount = currentCount + 1
-                            console.log('🔴 BADGE UPDATE: Fallback increment to:', finalCount)
+                            console.error('❌ Background sync failed:', error)
                         }
-                    }
-                    
-                    console.log('🔴🔴🔴 SETTING FINAL COUNT:', finalCount)
-                    setUnreadCount(finalCount)
-                    
-                    // Force verify
-                    setTimeout(() => {
-                        const storeCount = useNotificationStore.getState().unreadCount
-                        console.log('🔴 BADGE VERIFY: Store count is now:', storeCount)
-                        if (storeCount !== finalCount) {
-                            console.error('❌ MISMATCH! Expected:', finalCount, 'Got:', storeCount, '- FORCING UPDATE')
-                            setUnreadCount(finalCount)
-                        }
-                    }, 100)
-                    
-                    // Then update notification list
+                    }, 500)
+
+                    // Update notification list
                     setLatestNotification(actualEvent.notification)
 
                     // Play sound
@@ -127,15 +114,20 @@ export const useRealTimeNotifications = () => {
                         </Notification>,
                         { placement: 'top-center' }
                     )
+                } else {
+                    console.error('🚨 NEW NOTIFICATION EVENT BUT NO NOTIFICATION DATA!')
                 }
                 break
 
             case 'heartbeat':
                 // Just acknowledge
-                console.log('Heartbeat received')
+                console.log('💓 Heartbeat received')
                 break
+
+            default:
+                console.warn('⚠️ Unknown event type:', actualEvent.type)
         }
-    }, [setUnreadCount, incrementUnreadCount, unreadCount])
+    }, [setUnreadCount, incrementUnreadCount])
 
     // Initial unread count load to paint the bell badge immediately
     useEffect(() => {
@@ -149,17 +141,17 @@ export const useRealTimeNotifications = () => {
                 console.log('🚀 BOOTSTRAP: resp.data?.count:', resp.data?.count)
                 console.log('🚀 BOOTSTRAP: resp.count:', resp.count)
                 console.log('🚀 BOOTSTRAP: ===========================')
-                
+
                 const count = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
                 console.log('🚀 BOOTSTRAP: Extracted count:', count, 'Type:', typeof count)
-                
+
                 if (count === 0) {
                     console.warn('⚠️⚠️⚠️ BOOTSTRAP: COUNT IS ZERO! Check if notifications are marked as read or API is wrong!')
                 }
-                
+
                 setUnreadCount(count)
                 console.log('🚀 BOOTSTRAP: Called setUnreadCount with:', count)
-                
+
                 // Verify store update
                 setTimeout(() => {
                     const storeCount = useNotificationStore.getState().unreadCount
@@ -186,7 +178,7 @@ export const useRealTimeNotifications = () => {
 
     useEffect(() => {
         console.log('🔄 SSE EFFECT: Running... authenticated:', authenticated)
-        
+
         if (!authenticated) {
             console.log('❌ SSE EFFECT: Not authenticated, disconnecting')
             notificationSSE.disconnect()
@@ -195,14 +187,7 @@ export const useRealTimeNotifications = () => {
 
         // Get fresh token
         const authToken = getAuthToken()
-        console.log('🔑 SSE EFFECT: Got token:', authToken ? `YES (${authToken.length} chars)` : 'NO')
-        
-        if (!authToken) {
-            console.log('⚠️ SSE: No token available, skipping SSE connection')
-            return
-        }
-
-        console.log('🌊🌊🌊 SSE: STARTING CONNECTION with token length:', authToken.length)
+        console.log('🌊🌊🌊 SSE: STARTING CONNECTION with token presence:', !!authToken)
 
         // Request browser notification permission
         const requestNotificationPermission = async () => {
@@ -226,13 +211,13 @@ export const useRealTimeNotifications = () => {
 
         // Connect to SSE
         console.log('🚀 SSE: Calling notificationSSE.connect()...')
-        notificationSSE.connect(authToken)
+        notificationSSE.connect(authToken || '')
         console.log('🚀 SSE: connect() called, now subscribing...')
 
         // Subscribe to events
         const unsubscribe = notificationSSE.subscribe(handleNotificationEvent)
         console.log('🚀 SSE: Subscribed to events')
-        
+
         // Verify connection after short delay
         setTimeout(() => {
             const connected = notificationSSE.isConnected()
@@ -284,7 +269,7 @@ export const useRealTimeNotifications = () => {
             document.removeEventListener('visibilitychange', handleVisibilityChange)
             clearInterval(pollingInterval)
         }
-    }, [authenticated, handleNotificationEvent, unreadCount, setUnreadCount])
+    }, [authenticated, handleNotificationEvent])
 
     const resetUnreadCount = useCallback(() => {
         setUnreadCount(0)

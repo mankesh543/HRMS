@@ -17,6 +17,11 @@ const NotificationToggle = ({ className }: NotificationToggleProps) => {
     })
     const hasUnread = unreadCount > 0
 
+    // Debug: Log every time count changes
+    useEffect(() => {
+        console.log('🔔🔔🔔 NotificationToggle: COUNT CHANGED TO:', unreadCount)
+    }, [unreadCount])
+
     console.log('🔔 NotificationToggle RENDER - count:', unreadCount, 'hasUnread:', hasUnread, 'WILL SHOW BADGE:', hasUnread ? 'YES ✅' : 'NO ❌')
 
     return (
