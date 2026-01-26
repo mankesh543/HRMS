@@ -1,11 +1,13 @@
 import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import Upload from '@/components/ui/Upload'
 import { useState } from 'react'
 import { apiSubmitForReview, apiFinalizeComplete } from '@/services/TaskService'
 import type { Task } from '@/services/TaskService'
 import toast from '@/components/ui/toast'
 import Notification from '@/components/ui/Notification'
+import { HiOutlinePaperClip, HiX } from 'react-icons/hi'
 
 interface RemarkModalProps {
     isOpen: boolean
@@ -16,6 +18,7 @@ interface RemarkModalProps {
 
 const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => {
     const [remarks, setRemarks] = useState('')
+    const [files, setFiles] = useState<File[]>([])
     const [isSubmitting, setIsSubmitting] = useState(false)
 
     const isReviewPending = task?.taskStatus === 'ReviewPending'
@@ -26,14 +29,14 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
         setIsSubmitting(true)
         try {
             if (isReviewPending) {
-                await apiFinalizeComplete(task.id, remarks)
+                await apiFinalizeComplete(task.id, remarks, files)
                 toast.push(
                     <Notification title="Success" type="success">
                         Task finalized and moved to completed
                     </Notification>
                 )
             } else {
-                await apiSubmitForReview(task.id, remarks)
+                await apiSubmitForReview(task.id, remarks, files)
                 toast.push(
                     <Notification title="Success" type="success">
                         Task submitted for review
@@ -42,6 +45,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
             }
 
             setRemarks('')
+            setFiles([])
             onSuccess?.()
             onClose()
         } catch (error) {
@@ -56,57 +60,103 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
         }
     }
 
+    const handleRemoveFile = (index: number) => {
+        const updatedFiles = [...files]
+        updatedFiles.splice(index, 1)
+        setFiles(updatedFiles)
+    }
+
     return (
         <Dialog
             isOpen={isOpen}
             onClose={onClose}
             onRequestClose={onClose}
             contentClassName="p-0"
+            closable={false}
         >
-            <div className="p-6">
-                <h4 className="text-center mb-2 font-semibold text-gray-800">
+            <div className="p-5 sm:p-6 max-w-[95vw] mx-auto sm:max-w-none">
+                <h4 className="text-center mb-2 font-semibold text-gray-800 text-lg sm:text-xl">
                     {isReviewPending
                         ? 'Approve and Finalize Task completion'
                         : 'Enter Remarks to mark as Done'}
                 </h4>
                 {task && (
-                    <div className="text-center mb-6">
-                        <p className="text-gray-600 font-medium text-xs mb-1">
-                            {task.taskNo}: {task.taskTitle}
+                    <div className="text-center mb-4 sm:mb-6 px-2">
+                        <p className="text-gray-800 font-semibold text-[13px] sm:text-sm mb-1 break-words">
+                            #{task.taskNo}: {task.taskTitle}
                         </p>
                         {isReviewPending && (task as any).remarkChat && (
-                            <div className="bg-slate-50 p-2 rounded-lg text-left mt-3 border border-slate-100">
+                            <div className="bg-slate-50 p-2 rounded-lg text-left mt-2 border border-slate-100">
                                 <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Worker's Remark:</span>
-                                <p className="text-xs text-slate-600 italic">"{(task as any).remarkChat}"</p>
+                                <p className="text-[11px] sm:text-xs text-slate-600 italic leading-relaxed">"{(task as any).remarkChat}"</p>
                             </div>
                         )}
                     </div>
                 )}
 
-                <div className="mb-6">
+                <div className="mb-4">
                     <Input
                         textArea
                         placeholder={isReviewPending ? "Enter final remarks (optional)..." : "What did you do in this task?"}
                         value={remarks}
                         onChange={(e) => setRemarks(e.target.value)}
-                        rows={4}
-                        className="resize-none"
+                        rows={3}
+                        className="resize-none rounded-xl text-sm sm:text-base border-gray-200 focus:border-primary"
                     />
                 </div>
 
-                <div className="flex items-center justify-center gap-4 mt-2">
+                <div className="mb-6">
+                    <Upload
+                        multiple
+                        showList={false}
+                        onChange={(updatedFiles) => setFiles(updatedFiles)}
+                        fileList={files}
+                    >
+                        <div className="flex items-center gap-2 text-gray-600 cursor-pointer hover:text-primary transition-colors w-fit group py-1">
+                            <HiOutlinePaperClip className="text-xl group-hover:rotate-12 transition-transform" />
+                            <span className="text-sm font-semibold">Attach Files (Multi)</span>
+                        </div>
+                    </Upload>
+
+                    {files.length > 0 && (
+                        <div className="mt-3 border-t border-gray-100 pt-2 max-h-[140px] overflow-y-auto custom-scrollbar">
+                            {files.map((file, index) => (
+                                <div key={index} className="flex items-center justify-between py-1.5 px-1 hover:bg-gray-50/50 rounded-lg transition-all group/item mb-0.5 last:mb-0">
+                                    <div className="flex items-center gap-2 overflow-hidden flex-1">
+                                        <div className="w-1 h-1 rounded-full bg-slate-300 flex-shrink-0" />
+                                        <span className="text-xs font-medium text-gray-600 truncate" title={file.name}>
+                                            {file.name}
+                                        </span>
+                                        <span className="text-[10px] text-slate-400 flex-shrink-0">
+                                            ({(file.size / 1024).toFixed(0)}kb)
+                                        </span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRemoveFile(index)}
+                                        className="text-slate-300 hover:text-red-500 p-1 transition-colors opacity-0 group-hover/item:opacity-100"
+                                    >
+                                        <HiX className="text-sm" />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-2 font-medium">
                     <Button
                         variant="solid"
                         loading={isSubmitting}
                         onClick={handleSubmit}
-                        className="min-w-[130px] rounded-xl shadow-lg shadow-primary/20"
+                        className="w-full sm:min-w-[140px] rounded-xl shadow-lg shadow-primary/25 h-11"
                     >
-                        {isReviewPending ? 'Finalize' : 'Submit'}
+                        {isReviewPending ? 'Finalize Task' : 'Submit Done'}
                     </Button>
                     <Button
                         variant="default"
                         onClick={onClose}
-                        className="min-w-[130px] rounded-xl bg-slate-100 hover:bg-slate-200 border-none text-slate-600"
+                        className="w-full sm:min-w-[140px] rounded-xl bg-slate-100/80 hover:bg-slate-200 border-none text-slate-600 h-11"
                     >
                         Cancel
                     </Button>

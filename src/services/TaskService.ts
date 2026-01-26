@@ -143,20 +143,42 @@ export const apiDeleteTask = async (id: string): Promise<void> => {
     })
 }
 
-export const apiSubmitForReview = async (id: string, remark: string): Promise<Task> => {
+export const apiSubmitForReview = async (id: string, remark: string, files?: File[]): Promise<Task> => {
+    const formData = new FormData()
+    formData.append('remark', remark)
+    if (files && files.length > 0) {
+        files.forEach((file) => {
+            formData.append('attachments', file)
+        })
+    }
+
     const response = await ApiService.fetchDataWithAxios<Task>({
         url: `${endpointConfig.tasks}/${id}/submit-review`,
         method: 'patch',
-        data: { remark },
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
     })
     return response
 }
 
-export const apiFinalizeComplete = async (id: string, remark: string): Promise<Task> => {
+export const apiFinalizeComplete = async (id: string, remark: string, files?: File[]): Promise<Task> => {
+    const formData = new FormData()
+    formData.append('remark', remark)
+    if (files && files.length > 0) {
+        files.forEach((file) => {
+            formData.append('attachments', file)
+        })
+    }
+
     const response = await ApiService.fetchDataWithAxios<Task>({
         url: `${endpointConfig.tasks}/${id}/finalize-complete`,
         method: 'patch',
-        data: { remark },
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
     })
     return response
 }

@@ -240,7 +240,11 @@ const TaskTable = ({
 
             <RemarkModal
                 isOpen={isRemarkModalOpen}
-                onClose={() => setIsRemarkModalOpen(false)}
+                onClose={() => {
+                    setIsRemarkModalOpen(false)
+                    setSelectedTaskIds([])
+                    setSelectedTask(null)
+                }}
                 task={selectedTask}
                 onSuccess={handleModalSuccess}
             />
