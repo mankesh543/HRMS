@@ -7,7 +7,9 @@ import {
     TbPencil,
     TbTrash,
     TbEye,
-    TbBellFilled 
+    TbBellFilled,
+    TbChevronDown,
+    TbChevronUp
 } from 'react-icons/tb'
 import dayjs from 'dayjs'
 import { useNavigate } from 'react-router-dom'
@@ -16,6 +18,7 @@ import Pagination from '@/components/ui/Pagination'
 
 import type { Task } from '@/services/TaskService'
 import RemarkModal from '@/components/shared/TaskRemarks/RemarkModal'
+import { motion, AnimatePresence } from 'framer-motion'
 
 type TaskTableProps = {
     title: string
@@ -30,6 +33,8 @@ type TaskTableProps = {
     viewAllRoute?: string
     currentUserId?: string
     onRefresh?: () => void
+    collapsible?: boolean
+    defaultCollapsed?: boolean
 }
 
 const TaskTable = ({
@@ -40,13 +45,16 @@ const TaskTable = ({
     createTaskRoute,
     viewAllRoute,
     currentUserId,
-    onRefresh
+    onRefresh,
+    collapsible = false,
+    defaultCollapsed = false
 }: TaskTableProps) => {
 
     const navigate = useNavigate()
     const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
     const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+    const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed)
 
     const handleSelectOne = (checked: boolean, task: Task) => {
         if (checked) {
@@ -62,14 +70,30 @@ const TaskTable = ({
         onRefresh?.()
     }
 
+    const toggleCollapse = () => {
+        if (collapsible) {
+            setIsCollapsed(!isCollapsed)
+        }
+    }
+
     return (
-        <Card className="mb-4" bodyClass="p-0 overflow-hidden border-none shadow-sm">
+        <Card className="mb-4 overflow-hidden" bodyClass="p-0 border-none shadow-sm">
             {/* Header Section - Theme Light Background */}
-            <div className="bg-primary-subtle px-4 py-3 flex items-center justify-between gap-4 rounded-t-lg">
-                <h5 className="font-bold text-primary-deep text-base sm:text-lg">
-                    {title} ({count})
-                </h5>
+            <div
+                className={`bg-primary-subtle px-4 py-3 flex items-center justify-between gap-4 rounded-t-lg transition-all ${collapsible ? 'cursor-pointer hover:bg-primary-subtle/80' : ''}`}
+                onClick={toggleCollapse}
+            >
                 <div className="flex items-center gap-2">
+                    {collapsible && (
+                        <div className="text-primary-deep text-xl">
+                            {isCollapsed ? <TbChevronDown /> : <TbChevronUp />}
+                        </div>
+                    )}
+                    <h5 className="font-bold text-primary-deep text-base sm:text-lg">
+                        {title} ({count})
+                    </h5>
+                </div>
+                <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                     {viewAllRoute && (
                         <Button
                             size="sm"
@@ -85,95 +109,104 @@ const TaskTable = ({
                         size="sm"
                         variant="plain"
                         className="bg-white shadow-sm text-primary hover:bg-gray-50 focus:bg-gray-50"
-                        icon={<TbPlus/>}
+                        icon={<TbPlus />}
                         onClick={() => createTaskRoute && navigate(createTaskRoute)}
                     />
                 </div>
             </div>
 
             {/* Content Section */}
-            <div className="p-3 sm:p-4 bg-white dark:bg-gray-900">
-                <div className="space-y-3">
-                    {data.length === 0 && (
-                        <div className="text-center py-6 text-slate-400 text-sm italic">
-                            No record found
-                        </div>
-                    )}
-                    {data.map((task) => (
-                        <div
-                            key={task.id}
-                            className={`flex items-start sm:items-center p-3 rounded-lg group transition-colors ${selectedTaskIds.includes(task.id) ? 'bg-primary-subtle dark:bg-primary/10' : 'bg-[#F8F9FB] dark:bg-gray-800/30 hover:bg-[#F1F5F9] dark:hover:bg-gray-800/50'}`}
-                        >
-                            {/* Checkbox */}
-                            <div className="mr-3 sm:mr-4 pt-1 sm:pt-0">
-
-                                {task.taskStatus !== 'Completed' && (
-                                    <Checkbox
-                                        checked={selectedTaskIds.includes(task.id)}
-                                        onChange={(checked) => handleSelectOne(checked as boolean, task)}
-                                    />
+            <AnimatePresence initial={false}>
+                {!isCollapsed && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: 'easeInOut' }}
+                        className="overflow-hidden"
+                    >
+                        <div className="p-3 sm:p-4 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
+                            <div className="space-y-3">
+                                {data.length === 0 && (
+                                    <div className="text-center py-6 text-slate-400 text-sm italic">
+                                        No record found
+                                    </div>
                                 )}
-                            </div>
+                                {data.map((task) => (
+                                    <div
+                                        key={task.id}
+                                        className={`flex items-start sm:items-center p-3 rounded-lg group transition-colors ${selectedTaskIds.includes(task.id) ? 'bg-primary-subtle dark:bg-primary/10' : 'bg-[#F8F9FB] dark:bg-gray-800/30 hover:bg-[#F1F5F9] dark:hover:bg-gray-800/50'}`}
+                                    >
+                                        {/* Checkbox */}
+                                        <div className="mr-3 sm:mr-4 pt-1 sm:pt-0">
 
-                            {/* Task Content Layout */}
-                            <div className="flex-grow flex flex-col justify-center min-w-0">
-                                {/* Title (Project Theme Font) */}
-                                <div className="flex items-center gap-2 mb-1">
-                                    <span className={`font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus === 'Completed' ? 'line-through decoration-2 opacity-60 ' : ''}`}>
-                                        {task.taskNo} {task.taskTitle} {task.assignedTo === currentUserId && <span className="text-primary text-xs sm:text-sm font-semibold">(Me)</span>}
-                                    </span>
-                                </div>
+                                            {task.taskStatus !== 'Completed' && (
+                                                <Checkbox
+                                                    checked={selectedTaskIds.includes(task.id)}
+                                                    onChange={(checked) => handleSelectOne(checked as boolean, task)}
+                                                />
+                                            )}
+                                        </div>
 
-                                {/* Row 2: Created at ... Deadline ... */}
-                                <div className="flex items-center justify-between text-[10px] sm:text-xs text-slate-500 font-medium overflow-hidden">
-                                    <div className="whitespace-nowrap flex-1">
-                                        Priority: {task.priority}
+                                        {/* Task Content Layout */}
+                                        <div className="flex-grow flex flex-col justify-center min-w-0">
+                                            {/* Title (Project Theme Font) */}
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <span className={`font-bold text-gray-900 dark:text-gray-100 text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus === 'Completed' ? 'line-through decoration-2 opacity-60 ' : ''}`}>
+                                                    {task.taskNo} {task.taskTitle}
+                                                    {task.assignedTo === currentUserId && <span className="text-primary text-xs sm:text-sm font-semibold ml-1">(Me)</span>}
+                                                    <span className="text-gray-400 dark:text-gray-500 text-[10px] sm:text-xs font-normal ml-2 italic">
+                                                        {task.createdBy === currentUserId ? '(By me)' : (task.creator ? `(By ${[task.creator.firstName, task.creator.lastName].filter(Boolean).join(' ')})` : '')}
+                                                    </span>
+                                                </span>
+                                            </div>
+
+                                            {/* Row 2: Created at ... Deadline ... */}
+                                            <div className="flex items-center justify-between text-[10px] sm:text-xs text-slate-500 font-medium overflow-hidden">
+                                                <div className="whitespace-nowrap flex-1">
+                                                    Priority: {task.priority}
+                                                </div>
+                                                <div className="whitespace-nowrap text-[#fb2c36] flex-1 text-center">
+                                                    Deadline: {dayjs(task.deadline).format('DD-MM-YYYY HH:mm')}
+                                                </div>
+                                                <div className="flex-1" /> {/* Spacer to balance centering */}
+                                            </div>
+                                        </div>
+
+                                        {/* Action Buttons (Right Aligned) */}
+                                        <div className="flex items-center gap-1 ml-2 transition-opacity whitespace-nowrap">
+                                            <Button
+                                                size="sm"
+                                                variant="plain"
+                                                icon={<TbBellFilled className="text-red-500 text-md hover:text-red-700 transition-colors" />}
+                                                className="p-1 h-auto w-auto min-h-0 min-w-0"
+                                                onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, { state: { rowData: task } })}
+                                            />
+                                            <Button
+                                                size="sm"
+                                                variant="plain"
+                                                icon={<TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />}
+                                                className="p-1 h-auto w-auto min-h-0 min-w-0"
+                                                onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, { state: { rowData: task } })}
+                                            />
+                                        </div>
                                     </div>
-                                    <div className="whitespace-nowrap text-[#fb2c36] flex-1 text-center">
-                                        Deadline: {dayjs(task.deadline).format('DD-MM-YYYY HH:mm')}
-                                    </div>
-                                    <div className="flex-1" /> {/* Spacer to balance centering */}
-                                </div>
-                            </div>
-
-                            {/* Action Buttons (Right Aligned) */}
-                            <div className="flex items-center gap-1 ml-2 transition-opacity whitespace-nowrap">
-                                <Button
-                                    size="sm"
-                                    variant="plain"
-                                    icon={<TbBellFilled  className="text-red-500 text-md hover:text-red-700 transition-colors" />}
-                                    className="p-1 h-auto w-auto min-h-0 min-w-0"
-                                    onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, { state: { rowData: task } })}
-                                />
-                                <Button
-                                    size="sm"
-                                    variant="plain"
-                                    icon={<TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />}
-                                    className="p-1 h-auto w-auto min-h-0 min-w-0"
-                                    onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, { state: { rowData: task } })}
-                                />
-                                <Button
-                                    size="sm"
-                                    variant="plain"
-                                    icon={<TbTrash className="text-red-500 text-md hover:text-red-700 transition-colors" />}
-                                    className="p-1 h-auto w-auto min-h-0 min-w-0"
-                                    onClick={() => { /* Handle delete logic if shared */ }}
-                                />
+                                ))}
                             </div>
                         </div>
-                    ))}
-                </div>
-            </div>
 
-            {/* Footer / Pagination - Global Component */}
-            <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900">
-                <Pagination
-                    currentPage={pagingData.pageIndex}
-                    total={pagingData.total}
-                    pageSize={pagingData.pageSize}
-                    onChange={() => { }}
-                />
-            </div>
+                        {/* Footer / Pagination - Global Component */}
+                        <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900">
+                            <Pagination
+                                currentPage={pagingData.pageIndex}
+                                total={pagingData.total}
+                                pageSize={pagingData.pageSize}
+                                onChange={() => { }}
+                            />
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             <RemarkModal
                 isOpen={isRemarkModalOpen}

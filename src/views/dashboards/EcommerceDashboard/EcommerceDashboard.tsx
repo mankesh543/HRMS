@@ -118,8 +118,10 @@ const SalesDashboard = () => {
                     createTaskRoute="/concepts/tasks/create"
                     viewAllRoute="/concepts/tasks"
                     onRefresh={fetchTasks}
+                    collapsible
+                    defaultCollapsed
                 />
-                
+
                 <TaskTable
                     title="Team Completed Tasks"
                     count={tasks.teamCompleted.total}
@@ -128,9 +130,11 @@ const SalesDashboard = () => {
                     createTaskRoute="/concepts/tasks/create"
                     viewAllRoute="/concepts/tasks"
                     onRefresh={fetchTasks}
+                    collapsible
+                    defaultCollapsed
                 />
-                
-                
+
+
             </div>
         </div>
     )
