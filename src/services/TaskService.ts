@@ -160,3 +160,11 @@ export const apiFinalizeComplete = async (id: string, remark: string): Promise<T
     })
     return response
 }
+
+export const apiSendReminder = async (id: string): Promise<{ message: string }> => {
+    const response = await ApiService.fetchDataWithAxios<{ message: string }>({
+        url: `${endpointConfig.tasks}/${id}/reminder`,
+        method: 'patch',
+    })
+    return response
+}

@@ -16,9 +16,11 @@ import { useNavigate } from 'react-router-dom'
 
 import Pagination from '@/components/ui/Pagination'
 
-import type { Task } from '@/services/TaskService'
+import { apiSendReminder, type Task } from '@/services/TaskService'
 import RemarkModal from '@/components/shared/TaskRemarks/RemarkModal'
 import { motion, AnimatePresence } from 'framer-motion'
+import toast from '@/components/ui/toast'
+import Notification from '@/components/ui/Notification'
 
 type TaskTableProps = {
     title: string
@@ -73,6 +75,23 @@ const TaskTable = ({
     const toggleCollapse = () => {
         if (collapsible) {
             setIsCollapsed(!isCollapsed)
+        }
+    }
+
+    const handleSendReminder = async (id: string) => {
+        try {
+            await apiSendReminder(id)
+            toast.push(
+                <Notification title="Reminder Sent" type="success">
+                    The reminder has been sent to the assignee successfully.
+                </Notification>
+            )
+        } catch (error: any) {
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error?.response?.data?.message || 'Failed to send reminder'}
+                </Notification>
+            )
         }
     }
 
@@ -175,13 +194,15 @@ const TaskTable = ({
 
                                         {/* Action Buttons (Right Aligned) */}
                                         <div className="flex items-center gap-1 ml-2 transition-opacity whitespace-nowrap">
-                                            <Button
-                                                size="sm"
-                                                variant="plain"
-                                                icon={<TbBellFilled className="text-red-500 text-md hover:text-red-700 transition-colors" />}
-                                                className="p-1 h-auto w-auto min-h-0 min-w-0"
-                                                onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, { state: { rowData: task } })}
-                                            />
+                                            {(task.createdBy === currentUserId || title === 'Team Pending Tasks') && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="plain"
+                                                    icon={<TbBellFilled className="text-red-500 text-md hover:text-red-700 transition-colors" />}
+                                                    className="p-1 h-auto w-auto min-h-0 min-w-0"
+                                                    onClick={() => handleSendReminder(task.id)}
+                                                />
+                                            )}
                                             <Button
                                                 size="sm"
                                                 variant="plain"
