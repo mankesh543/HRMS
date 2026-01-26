@@ -310,7 +310,7 @@ export const userFormConfig = {
     fields: [
         { name: 'name', label: 'Team Name', type: 'text', colSpan: 1, showAsterisk: true },
         { name: 'email', label: 'Email', type: 'email', colSpan: 1, showAsterisk: true },
-        { name: 'phone', label: 'Phone', type: 'phone', colSpan: 2, showAsterisk: true },
+        { name: 'phone', label: 'Phone', type: 'phone', colSpan: 2, showAsterisk: true, disabled: true },
         {
             name: 'taskAssignPermission',
             label: 'Role & Permission',
@@ -534,9 +534,9 @@ export const profileFormConfig = {
     title: 'Personal information',
     submitLabel: 'Save',
     fields: [
-        { name: 'firstName', label: 'First name', type: 'text', colSpan: 1 },
-        { name: 'userName', label: 'User name', type: 'text', colSpan: 1 },
-        { name: 'email', label: 'Email', type: 'text', colSpan: 2 },
+        { name: 'firstName', label: 'First name', type: 'text', colSpan: 1, showAsterisk: true, disabled: true },
+        { name: 'lastName', label: 'Last name', type: 'text', colSpan: 1, showAsterisk: true, disabled: true },
+        { name: 'email', label: 'Email', type: 'text', colSpan: 2, disabled: true },
         { name: 'phone', label: 'Phone number', type: 'phone', colSpan: 2 },
 
         { type: 'section', label: 'Address information', colSpan: 2 },
@@ -553,7 +553,7 @@ export const profileFormConfig = {
     ] as FormFieldConfig[],
     validationSchema: z.object({
         firstName: z.string().min(1, 'First name is required'),
-        userName: z.string().min(1, 'User name is required'),
+        lastName: z.string().min(1, 'Last name is required'),
         email: z.string().email('Invalid email'),
         phone: z.string().optional(),
         country: z.string().optional(),

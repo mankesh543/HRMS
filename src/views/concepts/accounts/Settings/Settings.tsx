@@ -51,7 +51,7 @@ const Settings = () => {
                 const resp = await apiMe()
                 setProfileData({
                     firstName: resp.user?.firstName || '',
-                    userName: resp.user?.lastName || '', // This is lastName in our schema, but label says userName, let's map correctly
+                    lastName: resp.user?.lastName || '',
                     email: resp.user?.email || '',
                     phone: resp.user?.phone || '',
                     address: resp.user?.address || '',
@@ -111,10 +111,9 @@ const Settings = () => {
     const onProfileSubmit = async (values: any) => {
         setLoading(true)
         try {
-            // Map FE fields back to backend naming convention
             const payload = {
-                firstName: values.firstName,
-                lastName: values.userName, // we use userName field for lastName in this form
+                firstName: values.firstName || profileData?.firstName,
+                lastName: values.lastName || profileData?.lastName,
                 phone: values.phone,
                 address: values.address,
                 city: values.city,
@@ -123,25 +122,29 @@ const Settings = () => {
             }
 
             const resp = await apiUpdateProfile(payload)
-            setUser({ ...user, ...resp.user, userName: `${resp.user.firstName} ${resp.user.lastName}`.trim() })
+            const updatedUser = resp.data?.user || resp.user
 
-            // Update local form state too
-            setProfileData({
-                firstName: resp.user.firstName,
-                userName: resp.user.lastName,
-                email: resp.user.email,
-                phone: resp.user.phone,
-                address: resp.user.address,
-                city: resp.user.city,
-                postcode: resp.user.postcode,
-                country: resp.user.country,
-            })
+            if (updatedUser) {
+                setUser({ ...user, ...updatedUser, userName: `${updatedUser.firstName} ${updatedUser.lastName}`.trim() })
 
-            toast.push(
-                <Notification title="Profile Updated" type="success">
-                    Your personal information has been saved.
-                </Notification>
-            )
+                // Update local form state too
+                setProfileData({
+                    firstName: updatedUser.firstName,
+                    lastName: updatedUser.lastName,
+                    email: updatedUser.email,
+                    phone: updatedUser.phone,
+                    address: updatedUser.address,
+                    city: updatedUser.city,
+                    postcode: updatedUser.postcode,
+                    country: updatedUser.country,
+                })
+
+                toast.push(
+                    <Notification title="Profile Updated" type="success">
+                        Your personal information has been saved.
+                    </Notification>
+                )
+            }
         } catch (error: any) {
             const message = error?.response?.data?.message || 'We could not save your profile changes. Please try again later.'
             toast.push(
