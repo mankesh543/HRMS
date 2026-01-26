@@ -13,7 +13,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
         path: '',
         title: 'Concepts',
         translateKey: 'nav.concepts',
-        icon: '',
+        icon: 'concepts',
         type: NAV_ITEM_TYPE_TITLE,
         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
         meta: {
