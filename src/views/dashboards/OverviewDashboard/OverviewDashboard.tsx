@@ -6,7 +6,7 @@ import TaskTable from './components/TaskTable'
 import { apiGetTasks, TaskViewMode, Task } from '@/services/TaskService'
 import useAuth from '@/auth/useAuth'
 
-const SalesDashboard = () => {
+const OverviewDashboard = () => {
     const { user } = useAuth()
     const [dashboardData] = useState<any>({
         ...eCommerceData,
@@ -140,4 +140,4 @@ const SalesDashboard = () => {
     )
 }
 
-export default SalesDashboard
+export default OverviewDashboard

@@ -7,7 +7,7 @@ import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 import { projectData } from '@/mock/data/dashboardData'
 import type { GetProjectDashboardResponse } from './types'
 
-const ProjectDashboard = () => {
+const TaskBoardDashboard = () => {
     const data: GetProjectDashboardResponse = projectData as unknown as GetProjectDashboardResponse
     const isLoading = false
 
@@ -79,4 +79,4 @@ const ProjectDashboard = () => {
     )
 }
 
-export default ProjectDashboard
+export default TaskBoardDashboard

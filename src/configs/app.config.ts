@@ -29,7 +29,7 @@ const accessTokenPersistStrategy = validStrategies.includes(rawStrategy)
 const appConfig: AppConfig = {
     apiPrefix,
     apiBaseUrl,
-    authenticatedEntryPath: '/dashboards/task-board',
+    authenticatedEntryPath: '/dashboards/overview',
     unAuthenticatedEntryPath: '/sign-in',
     locale: 'en',
     accessTokenPersistStrategy,
