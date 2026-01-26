@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { notificationSSE, NotificationEvent } from '@/services/NotificationSSEService'
+import appConfig from '@/configs/app.config'
 import { toast, Notification } from '@/components/ui'
 import useAuth from '@/auth/useAuth'
 import { getAuthToken } from '@/store/authStore'
@@ -242,13 +243,17 @@ export const useRealTimeNotifications = () => {
             if (!notificationSSE.isConnected()) {
                 console.log('⚠️ SSE not connected, using polling fallback')
                 try {
-                    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}/api/v1/notifications/unread-count`, {
+                    const baseUrl = appConfig.apiBaseUrl || window.location.origin
+                    const apiUrl = `${baseUrl}${appConfig.apiPrefix}/notifications/unread-count`
+                    const response = await fetch(apiUrl, {
                         headers: {
                             'Authorization': `Bearer ${token}`
                         }
                     })
-                    const count = await response.json()
-                    if (typeof count === 'number' && count !== unreadCount) {
+                    const data = await response.json()
+                    const count = (typeof data?.count === 'number') ? data.count : (typeof data === 'number' ? data : 0)
+
+                    if (count !== unreadCount) {
                         console.log('📊 Polling detected change:', count)
                         setUnreadCount(count)
 
