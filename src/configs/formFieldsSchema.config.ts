@@ -292,7 +292,7 @@ export const projectFormConfig = {
         name: z.string().min(1, 'Project Name is required'),
         status: z.string().min(1, 'Status is required'),
         priority: z.string().min(1, 'Priority is required'),
-        deadline: z.string().optional(),
+        deadline: z.any().refine(val => !!val, { message: "Deadline is required" }),
         note: z.string().optional(),
     }),
 }

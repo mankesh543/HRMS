@@ -255,7 +255,7 @@ const ProjectFormPage = () => {
                 companyId: values.company || undefined,
                 locationId: values.location || undefined,
                 subLocationId: values.sublocation || undefined,
-                deadline: values.deadline,
+                deadline: values.deadline ? new Date(values.deadline).toISOString() : undefined,
                 priority: values.priority,
                 status: values.status,
                 remark: values.note,
