@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from './column'
@@ -21,6 +21,7 @@ import useAuth from '@/auth/useAuth'
 
 const TaskList = () => {
     const navigate = useNavigate()
+    const location = useLocation()
     const { user } = useAuth()
     const swrKey = endpointConfig.tasks
 
@@ -50,7 +51,7 @@ const TaskList = () => {
             taskColumns({
                 onEdit: (row: TaskRow) => {
                     navigate(`${CONCEPTS_PREFIX_PATH}/tasks/edit/${row.id}`, {
-                        state: { rowData: row }
+                        state: { rowData: row, returnUrl: location.pathname }
                     })
                 },
                 onView: (row: TaskRow) => {
@@ -60,14 +61,14 @@ const TaskList = () => {
                 },
                 onCopy: (row: TaskRow) =>
                     navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`, {
-                        state: { copyFrom: row }
+                        state: { copyFrom: row, returnUrl: location.pathname }
                     }),
                 onComplete: handleComplete,
                 onViewDetails: handleViewDetails,
                 currentUserId: user?.userId || undefined,
                 canEdit
             }),
-        [navigate, user?.userId, canEdit],
+        [navigate, user?.userId, canEdit, location.pathname],
     )
 
     const [visibleColumns, setVisibleColumns] = useState<string[]>(() =>
@@ -125,7 +126,9 @@ const TaskList = () => {
                 title="Tasks"
                 columns={filteredColumns}
                 filterColumns={allColumns}
-                onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`)}
+                onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`, {
+                    state: { returnUrl: location.pathname }
+                })}
                 fetchData={apiGetTasks}
                 swrKey={swrKey}
                 // onDelete removed to disable delete option in table

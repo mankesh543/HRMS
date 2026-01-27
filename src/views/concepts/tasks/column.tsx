@@ -146,14 +146,14 @@ export const taskColumns = (
 
                 // Fallback for Team (Check Object first, then try ID lookup if data is missing)
                 if (row.targetTeam) {
-                    let teamName = `👥 ${row.targetTeam.teamName}`
+                    let teamName = `${row.targetTeam.teamName}`
                     if (row.targetTeamId === currentUserId) teamName += ' (Me)'
                     return teamName
                 }
 
                 // Fallback for Group
                 if (row.targetGroup) {
-                    return `📁 ${row.targetGroup.groupName}`
+                    return `👥 ${row.targetGroup.groupName}`
                 }
 
                 // Explicit Debugging: If ID exists but no object, it means backend didn't join it or data is corrupt

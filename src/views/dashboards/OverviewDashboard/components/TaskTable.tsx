@@ -13,7 +13,7 @@ import {
     TbInfoCircle
 } from 'react-icons/tb'
 import dayjs from 'dayjs'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 
 import Pagination from '@/components/ui/Pagination'
 
@@ -56,6 +56,7 @@ const TaskTable = ({
 }: TaskTableProps) => {
 
     const navigate = useNavigate()
+    const location = useLocation()
     const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
@@ -133,7 +134,9 @@ const TaskTable = ({
                         variant="plain"
                         className="bg-white shadow-sm text-primary hover:bg-gray-50 h-8 w-8 min-w-[32px] flex items-center justify-center p-0"
                         icon={<TbPlus />}
-                        onClick={() => createTaskRoute && navigate(createTaskRoute)}
+                        onClick={() => createTaskRoute && navigate(createTaskRoute, {
+                            state: { returnUrl: location.pathname }
+                        })}
                     />
                 </div>
             </div>
@@ -238,7 +241,7 @@ const TaskTable = ({
                                                 onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, {
                                                     state: {
                                                         rowData: task,
-                                                        returnUrl: window.location.pathname
+                                                        returnUrl: location.pathname
                                                     }
                                                 })}
                                             />
