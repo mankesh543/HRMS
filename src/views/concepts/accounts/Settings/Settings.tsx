@@ -221,14 +221,14 @@ const Settings = () => {
                         <h3 className="text-xl font-bold">Personal information</h3>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+                    <div className="flex flex-row items-center gap-4">
                         <Avatar
                             size={80}
                             shape="circle"
                             src={avatarUrl}
                             icon={<HiOutlineUser />}
                         />
-                        <div className="flex flex-col sm:flex-row gap-2">
+                        <div className="flex flex-row gap-2">
                             <Upload showList={false} onChange={handleFileUpload}>
                                 <Button size="sm" variant="solid">
                                     + Upload Image

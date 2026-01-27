@@ -5,21 +5,25 @@ import { useAuth } from '@/auth'
 import { useThemeStore } from '@/store/themeStore'
 import PostLoginLayout from './PostLoginLayout'
 import PreLoginLayout from './PreLoginLayout'
+import authRoute from '@/configs/routes.config/authRoute'
+import { useLocation } from 'react-router'
 
 const Layout = ({ children }: CommonProps) => {
     const layoutType = useThemeStore((state) => state.layout.type)
-
     const { authenticated } = useAuth()
+    const location = useLocation()
+
+    const isAuthPath = authRoute.some((route) => route.path === location.pathname)
 
     return (
         <Suspense
             fallback={
-                <div className="flex flex-auto flex-col h-[100vh]]">
+                <div className="flex flex-auto flex-col h-[100vh]">
                     <Loading loading={true} />
                 </div>
             }
         >
-            {authenticated ? (
+            {authenticated && !isAuthPath ? (
                 <PostLoginLayout layoutType={layoutType}>
                     {children}
                 </PostLoginLayout>
