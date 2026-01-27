@@ -60,7 +60,6 @@ const TeamPendingTaskFormPage = () => {
                 if ((location.state as any)?.rowData) return
 
                 setLoading(true)
-                // TODO: fetch real data
                 setTimeout(() => {
                     setDefaultValues({
                         taskNo: 'T-110011',

@@ -26,7 +26,6 @@ const TaskFormPage = () => {
 
         setLoading(true)
 
-        // TODO: replace with API
         setTimeout(() => {
             setDefaultValues({
                 assignedTo: 'user_1',

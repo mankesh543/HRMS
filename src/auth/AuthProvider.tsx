@@ -190,7 +190,7 @@ function AuthProvider({ children }: AuthProviderProps) {
 
             const resp = await apiLogin(payload)
 
-            // CHECK FOR DIRECT LOGIN (OTP DISABLED)
+            // Handle direct login scenarios where OTP is bypassed
             // If backend returned tokens directly, complete the login process here
             if (resp.otpSkipped && resp.user) {
                 if (resp.user.authority && resp.user.authority.length > 0) {

@@ -86,12 +86,11 @@ const ReviewTeamTaskFormPage = () => {
             console.log('Update task', id, values)
         }
 
-        // ✅ typo fix
         navigate(-1)
     }
 
     /* ================= TITLE ================= */
-    // ❗ title same rahega
+    // Maintain static title
     const pageTitle = 'Team Review Task'
 
     return (

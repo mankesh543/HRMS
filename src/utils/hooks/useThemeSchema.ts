@@ -26,7 +26,7 @@ function useThemeSchema() {
     const mode = useThemeStore((state) => state.mode)
 
     const applyTheme = (theme: string): void => {
-        // 🔴 FIX: fallback to default theme
+        // Fallback to default theme if no custom theme is found
         const safeTheme =
             theme && presetThemeSchemaConfig[theme]
                 ? theme

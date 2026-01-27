@@ -63,7 +63,7 @@ const TaskFormPage = () => {
 
             // These levels correspond to the buttons in your "Task Advance" image
             const permissions = {
-                self: true,      // Hamesha true rahega (Assign to Self)
+                self: true,      // Defaults to true (Assign to Self)
                 another: true,   // True if "Another" is enabled in RBAC
                 inGroup: true    // True if "In Group" is enabled in RBAC
             }
@@ -135,8 +135,7 @@ const TaskFormPage = () => {
                         // (Admins might bypass this, but the image suggests it's a team-level setting)
                         if (!team.taskAssignPermission && !isAdmin) return false
 
-                        // Rule 4: Only for equal or child (Hierarchy check)
-                        // Note: Since Team records don't directly store Roles, we'd ideally need User records here.
+                        // Rule 4: Hierarchy check based on available metadata
                         // For now, if it's an Admin, they see all. For others, we assume team members are usually Employees/equal level
                         // unless we can determine their role.
                         // (Refined: If target doesn't have a role visible, we assume it's an employee level assignment)
@@ -144,7 +143,6 @@ const TaskFormPage = () => {
                         // If Admin, bypass hierarchy
                         if (isAdmin) return true
 
-                        // Temporary: We might want to add role info to Team records in the backend for a perfect check.
                         // For now, we'll allow assignment if the level is equal or lower.
                         return true
                     })

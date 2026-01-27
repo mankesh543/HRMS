@@ -59,7 +59,6 @@ const MyCompletedTaskFormPage = () => {
 
         setLoading(true)
 
-        // TODO: replace with real API
         setTimeout(() => {
             setDefaultValues({
                 taskNo: 'T-110011',

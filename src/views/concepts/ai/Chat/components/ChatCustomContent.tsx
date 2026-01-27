@@ -15,7 +15,7 @@ type ChatCustomContentProps = {
 const AIWriter = ({
     children,
     delay = 25,
-    onFinish = () => {},
+    onFinish = () => { },
 }: CommonProps & { delay?: number; onFinish?: () => void }) => {
     const [pos, setPos] = useState(0)
 
@@ -41,7 +41,6 @@ const AIWriter = ({
                 }
             }
 
-            // TODO mb try checking if it's a react element
             if (typeof nodeChildren === 'object') {
                 traverseNodesAndCountTokens(nodeChildren)
             }
