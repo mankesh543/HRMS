@@ -7,7 +7,7 @@ import {
 } from 'react-simple-maps'
 import classNames from '@/utils/classNames'
 import { PatternCircles } from '@visx/pattern'
-import WorldMap from '@/assets/maps/world-countries-sans-antarctica.json'
+// import WorldMap from '@/assets/maps/world-countries-sans-antarctica.json'
 import { Tooltip as ReactTooltip } from 'react-tooltip'
 
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
@@ -39,7 +39,7 @@ type MapChartProps = MapProps & {
     setTooltipContent: Dispatch<SetStateAction<string>>
 }
 
-const geoUrl = WorldMap
+const geoUrl = {}
 
 const getRegionValue = (
     name: unknown,
@@ -107,10 +107,10 @@ const MapChart = (props: MapChartProps) => {
                                 style={
                                     hoverable
                                         ? {
-                                              hover: {
-                                                  fill: "url('#map-dots-hover')",
-                                              },
-                                          }
+                                            hover: {
+                                                fill: "url('#map-dots-hover')",
+                                            },
+                                        }
                                         : {}
                                 }
                                 onMouseEnter={() => {
