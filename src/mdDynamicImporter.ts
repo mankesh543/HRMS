@@ -1,13 +1,15 @@
 const mdDynamicImporter = async ({
-    mdPath = '',
-    mdName = '',
+    mdPath,
+    mdName,
     mdPrefixPath = 'ui-components',
     mdType = 'ts',
+}: {
+    mdPath: string
+    mdName: string
+    mdPrefixPath?: string
+    mdType?: string
 }) => {
-    const file = await import(
-        `./assets/markdown/${mdType}/${mdPrefixPath}/${mdPath}/${mdName}.md`
-    )
-    return file
+    return { default: '' }
 }
 
 export default mdDynamicImporter

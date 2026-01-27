@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { eCommerceData, projectData } from '@/mock/data/dashboardData'
+import { projectData } from '@/mock/data/dashboardData'
 // import type { GetEcommerceDashboardResponse, Project } from './types'
 import ProjectOverview from './components/ProjectOverview'
 import TaskTable from './components/TaskTable'
@@ -9,7 +9,6 @@ import useAuth from '@/auth/useAuth'
 const OverviewDashboard = () => {
     const { user } = useAuth()
     const [dashboardData] = useState<any>({
-        ...eCommerceData,
         projectOverview: projectData.projectOverview
     })
 

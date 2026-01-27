@@ -1,7 +1,7 @@
-import { eCommerceData, projectData } from '@/mock/data/dashboardData'
+import { projectData } from '@/mock/data/dashboardData'
 
 export async function apiGetEcommerceDashboard<T>() {
-    return eCommerceData as T
+    return {} as T
 }
 
 export async function apiGetProjectDashboard<T>() {
