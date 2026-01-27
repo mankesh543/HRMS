@@ -92,11 +92,12 @@ const StickyNotes = () => {
         setEditingNote(note)
         setNoteContent(note.content)
         setSelectedColor(note.color)
+        setIsOpen(false)
         setIsAddModalOpen(true)
     }
 
     return (
-        <div className="fixed bottom-6 right-6 z-[1000] flex flex-col items-end">
+        <div className="fixed bottom-6 right-6 z-[999] flex flex-col items-end">
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
@@ -121,6 +122,7 @@ const StickyNotes = () => {
                                     onClick={() => {
                                         setEditingNote(null)
                                         setNoteContent('')
+                                        setIsOpen(false)
                                         setIsAddModalOpen(true)
                                     }}
                                     className="p-2 bg-gray-100 dark:bg-gray-800 hover:bg-primary hover:text-white dark:hover:bg-primary transition-all rounded-xl text-gray-600 dark:text-gray-400"
@@ -171,32 +173,35 @@ const StickyNotes = () => {
                 )}
             </AnimatePresence>
 
-            <button
-                ref={triggerRef}
-                onClick={() => setIsOpen(!isOpen)}
-                className={`group relative flex items-center justify-center w-14 h-14 rounded-2xl shadow-2xl transition-all duration-500 transform ${isOpen
-                    ? 'bg-white dark:bg-gray-800 rotate-90 scale-90 border border-primary/20'
-                    : 'bg-primary text-white hover:scale-110 hover:-translate-y-1 shadow-[0_10px_25px_-5px_var(--primary)]'
-                    }`}
-            >
-                {isOpen ? (
-                    <HiX className="text-2xl text-primary" />
-                ) : (
-                    <>
-                        <HiDocumentText className="text-2xl transition-transform group-hover:scale-110" />
-                        {notes.length > 0 && (
-                            <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-black text-white border-2 border-white dark:border-gray-900 shadow-xl animate-bounce">
-                                {notes.length}
-                            </span>
-                        )}
-                    </>
-                )}
-            </button>
+            {!isAddModalOpen && (
+                <button
+                    ref={triggerRef}
+                    onClick={() => setIsOpen(!isOpen)}
+                    className={`group relative flex items-center justify-center w-14 h-14 rounded-2xl shadow-2xl transition-all duration-500 transform ${isOpen
+                        ? 'bg-white dark:bg-gray-800 rotate-90 scale-90 border border-primary/20'
+                        : 'bg-primary text-white hover:scale-110 hover:-translate-y-1 shadow-[0_10px_25px_-5px_var(--primary)]'
+                        }`}
+                >
+                    {isOpen ? (
+                        <HiX className="text-2xl text-primary" />
+                    ) : (
+                        <>
+                            <HiDocumentText className="text-2xl transition-transform group-hover:scale-110" />
+                            {notes.length > 0 && (
+                                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-black text-white border-2 border-white dark:border-gray-900 shadow-xl animate-bounce">
+                                    {notes.length}
+                                </span>
+                            )}
+                        </>
+                    )}
+                </button>
+            )}
 
             <Dialog
                 isOpen={isAddModalOpen}
                 onClose={() => setIsAddModalOpen(false)}
                 onRequestClose={() => setIsAddModalOpen(false)}
+                className="z-[1100]"
             >
                 <div className="p-4">
                     <h5 className="mb-4 text-gray-900 dark:text-white">{editingNote ? 'Edit Sticky Note' : 'Add New Sticky Note'}</h5>

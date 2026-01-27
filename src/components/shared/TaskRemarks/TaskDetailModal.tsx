@@ -63,11 +63,11 @@ const TaskDetailModal = ({ isOpen, onClose, task }: TaskDetailModalProps) => {
             onRequestClose={onClose}
             contentClassName="p-0 overflow-hidden"
             closable={false}
-            width={600}
+            className="max-w-[95vw] sm:max-w-[600px]"
         >
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-primary to-primary-dark p-6 text-white relative">
+                <div className="bg-gradient-to-r from-primary to-primary-dark p-4 sm:p-6 text-white relative">
                     <div className="absolute top-0 right-0 p-4 opacity-10">
                         <HiOutlineDocumentText size={120} />
                     </div>
@@ -75,7 +75,7 @@ const TaskDetailModal = ({ isOpen, onClose, task }: TaskDetailModalProps) => {
                         <span className="bg-white/20 text-xs font-bold px-2 py-1 rounded-full backdrop-blur-sm mb-2 inline-block">
                             {task.taskNo || '---'}
                         </span>
-                        <h3 className="text-2xl font-bold mb-1 leading-tight line-clamp-2 break-words">
+                        <h3 className="text-lg sm:text-2xl font-bold mb-1 leading-tight break-words overflow-wrap-anywhere">
                             {task.taskTitle}
                         </h3>
                         <p className="text-white/80 text-sm font-medium">
@@ -84,7 +84,7 @@ const TaskDetailModal = ({ isOpen, onClose, task }: TaskDetailModalProps) => {
                     </div>
                 </div>
 
-                <div className="p-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                <div className="p-4 sm:p-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Project Section */}
                         <div className="space-y-4">
@@ -94,7 +94,7 @@ const TaskDetailModal = ({ isOpen, onClose, task }: TaskDetailModalProps) => {
                                 </div>
                                 <div>
                                     <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Project</h4>
-                                    <p className="text-gray-800 dark:text-gray-200 font-semibold truncate max-w-[200px]">
+                                    <p className="text-gray-800 dark:text-gray-200 font-semibold break-words">
                                         {task.project?.projectName || 'No Project Assigned'}
                                     </p>
                                 </div>
@@ -146,6 +146,7 @@ const TaskDetailModal = ({ isOpen, onClose, task }: TaskDetailModalProps) => {
                             </div>
                         </div>
 
+
                         {/* Activity Log Section */}
                         <div className="border-l border-slate-100 dark:border-gray-700 pl-6">
                             <div className="flex items-center gap-3 mb-4">
@@ -155,37 +156,39 @@ const TaskDetailModal = ({ isOpen, onClose, task }: TaskDetailModalProps) => {
                                 <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Activity Log</h4>
                             </div>
 
-                            <div className="relative space-y-4 before:absolute before:inset-y-0 before:left-[11px] before:w-0.5 before:bg-slate-100 dark:before:bg-gray-700">
-                                <AnimatePresence initial={false}>
-                                    {activityLog.map((log, index) => (
-                                        <motion.div
-                                            key={index}
-                                            initial={{ opacity: 0, x: -10 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: index * 0.05 }}
-                                            className="relative pl-8"
-                                        >
-                                            <div className={`absolute left-0 top-0.5 w-6 h-6 rounded-full ${log.color} flex items-center justify-center border-2 border-white dark:border-gray-800 z-10 shadow-sm`}>
-                                                {log.icon}
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-bold text-gray-800 dark:text-gray-200 leading-none mb-1">
-                                                    {log.event}
-                                                </p>
-                                                <p className="text-[10px] text-gray-400 font-medium">
-                                                    {formatDate(log.time)}
-                                                </p>
-                                            </div>
-                                        </motion.div>
-                                    ))}
-                                </AnimatePresence>
+                            <div className="max-h-[300px] overflow-y-auto custom-scrollbar pr-2">
+                                <div className="relative space-y-4 before:absolute before:inset-y-0 before:left-[11px] before:w-0.5 before:bg-slate-100 dark:before:bg-gray-700">
+                                    <AnimatePresence initial={false}>
+                                        {activityLog.map((log, index) => (
+                                            <motion.div
+                                                key={index}
+                                                initial={{ opacity: 0, x: -10 }}
+                                                animate={{ opacity: 1, x: 0 }}
+                                                transition={{ delay: index * 0.05 }}
+                                                className="relative pl-8"
+                                            >
+                                                <div className={`absolute left-0 top-0.5 w-6 h-6 rounded-full ${log.color} flex items-center justify-center border-2 border-white dark:border-gray-800 z-10 shadow-sm`}>
+                                                    {log.icon}
+                                                </div>
+                                                <div>
+                                                    <p className="text-sm font-bold text-gray-800 dark:text-gray-200 leading-none mb-1">
+                                                        {log.event}
+                                                    </p>
+                                                    <p className="text-[10px] text-gray-400 font-medium">
+                                                        {formatDate(log.time)}
+                                                    </p>
+                                                </div>
+                                            </motion.div>
+                                        ))}
+                                    </AnimatePresence>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 bg-slate-50 dark:bg-gray-800/80 border-t border-slate-100 dark:border-gray-700 flex justify-end">
+                <div className="p-4 sm:p-6 bg-slate-50 dark:bg-gray-800/80 border-t border-slate-100 dark:border-gray-700 flex justify-end">
                     <Button
                         variant="solid"
                         onClick={onClose}
