@@ -62,7 +62,7 @@ const ReusableTableSelected = ({ onDelete, swrKey, fetchData }: ReusableTableSel
         }
     }
 
-    
+
 
     return (
         <>
@@ -92,18 +92,20 @@ const ReusableTableSelected = ({ onDelete, swrKey, fetchData }: ReusableTableSel
                             </span>
 
                             <div className="flex items-center">
-                                <Button
-                                    size="sm"
-                                    className="ltr:mr-3 rtl:ml-3"
-                                    type="button"
-                                    customColorClass={() =>
-                                        'border-error ring-1 ring-error text-error hover:border-error hover:ring-error hover:text-error'
-                                    }
-                                    onClick={handleDelete}
-                                    loading={isDeleting}
-                                >
-                                    Delete
-                                </Button>
+                                {onDelete && (
+                                    <Button
+                                        size="sm"
+                                        className="ltr:mr-3 rtl:ml-3"
+                                        type="button"
+                                        customColorClass={() =>
+                                            'border-error ring-1 ring-error text-error hover:border-error hover:ring-error hover:text-error'
+                                        }
+                                        onClick={handleDelete}
+                                        loading={isDeleting}
+                                    >
+                                        Delete
+                                    </Button>
+                                )}
                             </div>
                         </div>
                     </div>

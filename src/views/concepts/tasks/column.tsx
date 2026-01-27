@@ -45,6 +45,7 @@ type TaskTableActions = {
     onComplete?: (row: TaskRow) => void
     onViewDetails?: (row: TaskRow) => void
     currentUserId?: string
+    canEdit?: boolean
 }
 
 /* ================= COLUMNS ================= */
@@ -52,7 +53,7 @@ type TaskTableActions = {
 export const taskColumns = (
     actions: TaskTableActions
 ): ColumnDef<TaskRow>[] => {
-    const { onEdit, onView, currentUserId } = actions
+    const { onEdit, onView, currentUserId, canEdit } = actions
 
     return [
         {
@@ -67,7 +68,7 @@ export const taskColumns = (
 
                 return (
                     <div className="flex items-center gap-3">
-                        {onEdit && (
+                        {onEdit && canEdit && (
                             <Tooltip title="Edit">
                                 <button
                                     type="button"

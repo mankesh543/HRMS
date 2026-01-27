@@ -40,6 +40,11 @@ const TaskList = () => {
         setIsDetailModalOpen(true)
     }
 
+    const canEdit = useMemo(() => {
+        if (!user?.authority) return false
+        return user.authority.includes('ADMIN') || user.authority.includes('SUPER_ADMIN')
+    }, [user?.authority])
+
     const allColumns = useMemo(
         () =>
             taskColumns({
@@ -60,8 +65,9 @@ const TaskList = () => {
                 onComplete: handleComplete,
                 onViewDetails: handleViewDetails,
                 currentUserId: user?.userId || undefined,
+                canEdit
             }),
-        [navigate, user?.userId],
+        [navigate, user?.userId, canEdit],
     )
 
     const [visibleColumns, setVisibleColumns] = useState<string[]>(() =>
@@ -80,6 +86,8 @@ const TaskList = () => {
         [allColumns, visibleColumns],
     )
 
+    // Delete functionality removed as per user request
+    /*
     const handleDelete = async (items: any[]) => {
         try {
             for (const item of items) {
@@ -99,6 +107,7 @@ const TaskList = () => {
             )
         }
     }
+    */
 
     const handleFilterChange = (filters: Record<string, any>) => {
         setFilterData(filters)
@@ -119,7 +128,7 @@ const TaskList = () => {
                 onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`)}
                 fetchData={apiGetTasks}
                 swrKey={swrKey}
-                onDelete={handleDelete}
+                // onDelete removed to disable delete option in table
                 onReset={() => {
                     setVisibleColumns(
                         allColumns
