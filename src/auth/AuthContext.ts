@@ -67,6 +67,11 @@ export type AuthContextType = {
      * Logout user
      */
     signOut: () => void
+
+    /**
+     * Initialization state
+     */
+    loading: boolean
 }
 
 const defaultAsyncHandler = async (): Promise<AuthResponse> => {
@@ -81,6 +86,7 @@ const AuthContext = createContext<AuthContextType>({
     authStep: 'LOGIN',
     user: null,
     currentEmail: null,
+    loading: true,
 
     signUp: defaultAsyncHandler,
     verifyRegistrationOtp: defaultAsyncHandler,

@@ -3,6 +3,7 @@ import PublicRoute from './PublicRoute'
 import AuthorityGuard from './AuthorityGuard'
 import AppRoute from './AppRoute'
 import PageContainer from '@/components/template/PageContainer'
+import Loading from '@/components/shared/Loading'
 import { protectedRoutes, publicRoutes } from '@/configs/routes.config'
 import appConfig from '@/configs/app.config'
 import { useAuth } from '@/auth'
@@ -19,7 +20,11 @@ type AllRoutesProps = ViewsProps
 const { authenticatedEntryPath, unAuthenticatedEntryPath } = appConfig
 
 const AllRoutes = (props: AllRoutesProps) => {
-    const { user, authenticated } = useAuth()
+    const { user, authenticated, loading } = useAuth()
+
+    if (loading) {
+        return <Loading loading={true} className="h-screen w-full" />
+    }
 
     return (
         <Routes>

@@ -39,7 +39,11 @@ function AuthProvider({ children }: AuthProviderProps) {
     const setSessionId = useSessionUser((state) => state.setSessionId)
 
     /* ---------- Local state ---------- */
-    const [authStep, setAuthStep] = useState<AuthStep>('LOGIN')
+    const [authStep, setAuthStep] = useState<AuthStep>(
+        useSessionUser.getState().session.signedIn
+            ? 'AUTHENTICATED'
+            : 'LOGIN',
+    )
     const [authenticated, setAuthenticated] = useState<boolean>(
         useSessionUser.getState().session.signedIn,
     )
@@ -70,6 +74,7 @@ function AuthProvider({ children }: AuthProviderProps) {
             .catch(() => {
                 setSessionSignedIn(false)
                 setAuthenticated(false)
+                setAuthStep('LOGIN')
             })
             .finally(() => setLoading(false))
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -322,6 +327,7 @@ function AuthProvider({ children }: AuthProviderProps) {
                 signIn,
                 verifyLoginOtp,
                 signOut: handleSignOut,
+                loading,
             }}
         >
             {children}
