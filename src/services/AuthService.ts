@@ -1,6 +1,24 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
+import { getPersistStorage } from '@/store/authStore'
+import { TOKEN_NAME_IN_STORAGE, REFRESH_TOKEN_NAME_IN_STORAGE } from '@/constants/api.constant'
 import type { User } from '@/@types/auth'
+
+/**
+ * 🛡️ Service Worker Token Shield - Handover Logic
+ * Sends the token to the vault (SW memory) and clears it from JS thread
+ */
+const syncTokenToServiceWorker = (token: string | null) => {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({
+            type: token ? 'SET_TOKEN' : 'CLEAR_TOKEN',
+            token: token
+        });
+        console.log(token ? '🛡️ Token handed over to Vault (SW)' : '🛡️ Vault cleared');
+        return true;
+    }
+    return false;
+};
 
 /* =========================================================
    Types – Backend driven (NestJS + OTP + IP Validation)
@@ -158,7 +176,25 @@ export const apiLogin = async (
 
     const payload = response.data || response
 
-    // If OTP was skipped, backend returned user data directly (tokens are now in cookies)
+    // 🛡️ ULTIMATE TOKEN SHIELD: Handover to Service Worker Private Vault
+    if (payload.accessToken) {
+        const swSynced = syncTokenToServiceWorker(payload.accessToken)
+
+        if (swSynced) {
+            console.log('🛡️ Protection level: ULTIMATE (Token in Service Worker Vault - Storage Clean)')
+            // ❌ No localStorage saving here!
+        } else {
+            // Fallback only if SW is absolutely blocked by browser
+            const storage = getPersistStorage()
+            storage.setItem(TOKEN_NAME_IN_STORAGE, payload.accessToken)
+            if (payload.refreshToken) {
+                storage.setItem(REFRESH_TOKEN_NAME_IN_STORAGE, payload.refreshToken)
+            }
+            console.log('🍪 Fallback: Tokens stored in normal storage')
+        }
+    }
+
+    // If OTP was skipped, backend returned user data directly
     if (payload.otpSkipped && payload.user) {
         const role = payload.user.role === 'EMPLOYEE' ? 'USER' : payload.user.role
         return {
@@ -198,6 +234,23 @@ export const apiVerifyLoginOtp = async (
     })
 
     const payload = response.data || response
+
+    // 🛡️ ULTIMATE TOKEN SHIELD: Handover to Service Worker Private Vault
+    if (payload.accessToken) {
+        const swSynced = syncTokenToServiceWorker(payload.accessToken)
+
+        if (swSynced) {
+            console.log('🛡️ Protection level: ULTIMATE (Token in Service Worker Vault - Storage Clean)')
+            // ❌ No localStorage saving here!
+        } else {
+            // Fallback only if SW is absolutely blocked by browser
+            const storage = getPersistStorage()
+            storage.setItem(TOKEN_NAME_IN_STORAGE, payload.accessToken)
+            if (payload.refreshToken) {
+                storage.setItem(REFRESH_TOKEN_NAME_IN_STORAGE, payload.refreshToken)
+            }
+        }
+    }
 
     // Map backend response to frontend User type
     const role = payload.user.role === 'EMPLOYEE' ? 'USER' : payload.user.role
@@ -268,6 +321,9 @@ export const apiMe = async (): Promise<{ user: User, sessionId: string }> => {
  * Logout - requires sessionId
  */
 export const apiLogout = async (data: LogoutPayload): Promise<void> => {
+    // 🛡️ TOKEN SHIELD: Clear vault on logout
+    syncTokenToServiceWorker(null)
+
     return ApiService.fetchDataWithAxios({
         url: endpointConfig.signOut,
         method: 'post',

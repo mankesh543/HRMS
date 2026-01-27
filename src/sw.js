@@ -12,10 +12,25 @@ clientsClaim()
 
 cleanupOutdatedCaches()
 
+// 🛡️ TOKEN SHIELD - Private Memory Storage
+let protectedToken = null;
+
+// Listen for secure token handover or clearing
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SET_TOKEN') {
+        protectedToken = event.data.token;
+        console.log('🛡️ Service Worker Shield: Token secured in private memory');
+    }
+    if (event.data && event.data.type === 'CLEAR_TOKEN') {
+        protectedToken = null;
+        console.log('🛡️ Service Worker Shield: Token cleared');
+    }
+});
+
 // Precache
 precacheAndRoute(self.__WB_MANIFEST)
 
-// Google Fonts Cache (from original vite config)
+// Google Fonts Cache
 registerRoute(
     /^https:\/\/fonts\.googleapis\.com\/.*/i,
     new CacheFirst({
@@ -67,13 +82,12 @@ self.addEventListener('push', (event) => {
         data: data.data || {},
         vibrate: [100, 50, 100],
         tag: data.tag || 'generic-notification',
-        renotify: true, // Overwrite if same tag
+        renotify: true,
         actions: [
             { action: 'open', title: 'View Task' }
         ]
     };
 
-    // Ensure notification is shown even if permission check is weird in some browsers
     event.waitUntil(
         self.registration.showNotification(data.title, options)
             .catch(err => console.error('Error showing notification:', err))
@@ -83,43 +97,33 @@ self.addEventListener('push', (event) => {
 // Notification Click Handler
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-
     const urlToOpen = event.notification.data?.url || '/';
-
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-            // If a window is already open, focus it
             for (const client of clientList) {
                 if (client.url === urlToOpen || client.url.includes(new URL(urlToOpen, self.location.origin).pathname)) {
-                    if ('focus' in client) {
-                        return client.focus();
-                    }
+                    if ('focus' in client) return client.focus();
                 }
             }
-            // Otherwise open a new window
-            if (clients.openWindow) {
-                return clients.openWindow(urlToOpen);
-            }
+            if (clients.openWindow) return clients.openWindow(urlToOpen);
         })
     );
 });
 
-// Share Target Handler
-// When a user shares a file to the PWA, this handles the POST request
+// FETCH INTERCEPTOR
 self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
 
+    // 1. Handle Share Target
     if (event.request.method === 'POST' && url.pathname === '/share-target-handler') {
         event.respondWith(
             (async () => {
                 try {
                     const formData = await event.request.formData();
-                    const files = formData.getAll('shared_files'); // 'shared_files' matches manifest.json
-
+                    const files = formData.getAll('shared_files');
                     if (files && files.length > 0) {
                         await saveSharedFiles(files);
                     }
-
                     return Response.redirect('/dashboards/task-board/tasks/team-pending?action=shared', 303);
                 } catch (e) {
                     console.error('Share target failed', e);
@@ -127,5 +131,36 @@ self.addEventListener('fetch', (event) => {
                 }
             })()
         );
+        return;
     }
+
+    // 2. 🛡️ TOKEN SHIELD INTERCEPTOR
+    // We ONLY intercept API calls if we have a protected token (InPrivate mode fallback)
+    // AND we ensure we don't break SSE mapping or large streams
+    if (protectedToken && url.pathname.includes('/api/v1/')) {
+
+        // Strategy: Only add header if it's NOT already there
+        if (!event.request.headers.has('Authorization')) {
+            const modifiedHeaders = new Headers(event.request.headers);
+            modifiedHeaders.set('Authorization', `Bearer ${protectedToken}`);
+
+            try {
+                // We create a new request but preserve EVERY possible metadata to avoid breaking SSE/CORS
+                const modifiedRequest = new Request(event.request, {
+                    headers: modifiedHeaders,
+                    mode: event.request.mode === 'navigate' ? 'same-origin' : event.request.mode,
+                    credentials: event.request.credentials,
+                    // Note: 'body' cannot be set if original request is GET/HEAD
+                    body: (event.request.method !== 'GET' && event.request.method !== 'HEAD') ? event.request.body : undefined
+                });
+
+                event.respondWith(fetch(modifiedRequest));
+                return;
+            } catch (err) {
+                console.error('🛡️ Token Shield: Failed to modify request, falling back to original', err);
+            }
+        }
+    }
+
+    // Default: Browser handles the fetch normally
 });

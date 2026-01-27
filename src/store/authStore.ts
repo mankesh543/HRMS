@@ -25,7 +25,7 @@ type AuthAction = {
 
 /* ---------- Storage Resolver ---------- */
 
-const getPersistStorage = () => {
+export const getPersistStorage = () => {
     if (appConfig.accessTokenPersistStrategy === 'localStorage') {
         return localStorage
     }

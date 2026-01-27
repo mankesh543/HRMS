@@ -11,9 +11,11 @@ const AxiosRequestIntrceptorConfigCallback = (
 ): InternalAxiosRequestConfig => {
     const strategy = appConfig.accessTokenPersistStrategy
 
-    // When using cookies strategy, tokens are sent automatically via httpOnly cookies
-    // No need to add Authorization header
-    if (strategy === 'cookies') {
+    // 🛡️ TOKEN SHIELD / COOKIE STRATEGY
+    // When Service Worker is active or strategy is 'cookies', 
+    // we don't manually add the Authorization header.
+    // Service Worker handles injection from its private memory (XSS Protection).
+    if (strategy === 'cookies' || (navigator.serviceWorker && navigator.serviceWorker.controller)) {
         return config
     }
 
