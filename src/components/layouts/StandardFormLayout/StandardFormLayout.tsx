@@ -5,6 +5,7 @@ import ShellMenu, { ShellView, ShellMenuItem } from './ShellMenu'
 import { TbArrowLeft } from 'react-icons/tb'
 import Button from '@/components/ui/Button'
 import { useNavigate } from 'react-router-dom'
+import ToggleDrawer from '@/components/shared/ToggleDrawer'
 
 interface StandardFormLayoutProps {
     title?: string
@@ -60,6 +61,21 @@ const StandardFormLayout = ({
                         </div>
                     )}
                     <div className="xl:ltr:pl-6 xl:rtl:pr-6 flex-1 py-2">
+                        {!larger.lg && sideNavItems && (
+                            <div className="mb-4 flex justify-between items-center">
+                                <ToggleDrawer
+                                    placement="left"
+                                    title="Menu"
+                                    bodyClass="p-0"
+                                >
+                                    <ShellMenu
+                                        activeView={activeView}
+                                        onSelect={onViewChange}
+                                        items={sideNavItems}
+                                    />
+                                </ToggleDrawer>
+                            </div>
+                        )}
                         {title && <h3 className="mb-4 text-xl">{title}</h3>}
 
                         {children}

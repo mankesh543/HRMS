@@ -189,8 +189,8 @@ const DynamicForm = ({
                                                 dialCode: c.dialCode.trim()
                                             }))
                                             return (
-                                                <div className="flex items-center gap-4">
-                                                    <div className="min-w-[140px]">
+                                                <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
+                                                    <div className="w-full sm:w-[140px] flex-shrink-0">
                                                         <Select
                                                             options={phoneOptions}
                                                             defaultValue={phoneOptions.find(o => o.value === 'IN')}
@@ -215,6 +215,7 @@ const DynamicForm = ({
                                                         {...controllerField}
                                                         placeholder={field.placeholder || 'Phone number'}
                                                         disabled={isViewMode || field.disabled}
+                                                        maxLength={field.maxLength}
                                                     />
                                                 </div>
                                             )

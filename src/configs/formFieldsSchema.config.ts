@@ -310,7 +310,7 @@ export const userFormConfig = {
     fields: [
         { name: 'name', label: 'Team Name', type: 'text', colSpan: 1, showAsterisk: true },
         { name: 'email', label: 'Email', type: 'email', colSpan: 1, showAsterisk: true },
-        { name: 'phone', label: 'Phone', type: 'phone', colSpan: 2, showAsterisk: true },
+        { name: 'phone', label: 'Phone', type: 'phone', colSpan: 2, showAsterisk: true, maxLength: 10 },
         {
             name: 'taskAssignPermission',
             label: 'Role & Permission',
@@ -537,7 +537,7 @@ export const profileFormConfig = {
         { name: 'firstName', label: 'First name', type: 'text', colSpan: 1, showAsterisk: true, disabled: true },
         { name: 'lastName', label: 'Last name', type: 'text', colSpan: 1, showAsterisk: true, disabled: true },
         { name: 'email', label: 'Email', type: 'text', colSpan: 2, disabled: true },
-        { name: 'phone', label: 'Phone number', type: 'phone', colSpan: 2 },
+        { name: 'phone', label: 'Phone number', type: 'phone', colSpan: 2, maxLength: 10 },
 
         { type: 'section', label: 'Address information', colSpan: 2 },
         {
@@ -555,7 +555,7 @@ export const profileFormConfig = {
         firstName: z.string().min(1, 'First name is required'),
         lastName: z.string().min(1, 'Last name is required'),
         email: z.string().email('Invalid email'),
-        phone: z.string().optional(),
+        phone: z.string().length(10, 'Phone must be exactly 10 characters').optional().or(z.literal('')),
         country: z.string().optional(),
         address: z.string().optional(),
         city: z.string().optional(),
