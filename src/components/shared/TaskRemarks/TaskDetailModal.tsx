@@ -75,7 +75,7 @@ const TaskDetailModal = ({ isOpen, onClose, task }: TaskDetailModalProps) => {
                         <span className="bg-white/20 text-xs font-bold px-2 py-1 rounded-full backdrop-blur-sm mb-2 inline-block">
                             {task.taskNo || '---'}
                         </span>
-                        <h3 className="text-2xl font-bold mb-1 leading-tight">
+                        <h3 className="text-2xl font-bold mb-1 leading-tight line-clamp-2 break-words">
                             {task.taskTitle}
                         </h3>
                         <p className="text-white/80 text-sm font-medium">

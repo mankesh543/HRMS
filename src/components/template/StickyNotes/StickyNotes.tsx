@@ -157,9 +157,9 @@ const StickyNotes = () => {
                                                     <HiTrash className="text-xs text-white" />
                                                 </button>
                                             </div>
-                                            <p className="text-[13px] font-bold leading-relaxed mb-4 font-sans">{note.content}</p>
-                                            <div className="flex items-center justify-between opacity-60">
-                                                <span className="text-[10px] font-black uppercase tracking-[0.1em]">{new Date(note.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                                            <p className="text-sm font-semibold leading-relaxed mb-4 font-['Inter'] break-words line-clamp-3">{note.content}</p>
+                                            <div className="flex items-center justify-between opacity-70">
+                                                <span className="text-[11px] font-semibold uppercase tracking-wider font-['Inter']">{new Date(note.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
                                                 <div className="h-1.5 w-1.5 rounded-full bg-white ring-4 ring-white/20" />
                                             </div>
                                         </motion.div>

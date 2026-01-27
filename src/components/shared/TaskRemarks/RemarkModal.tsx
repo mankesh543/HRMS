@@ -82,8 +82,8 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                 </h4>
                 {task && (
                     <div className="text-center mb-4 sm:mb-6 px-2">
-                        <p className="text-gray-800 font-semibold text-[13px] sm:text-sm mb-1 break-words">
-                            #{task.taskNo}: {task.taskTitle}
+                        <p className="text-gray-800 dark:text-gray-200 font-semibold text-[13px] sm:text-sm mb-1 break-words line-clamp-2">
+                            {task.taskNo}: {task.taskTitle}
                         </p>
                         {isReviewPending && (task as any).remarkChat && (
                             <div className="bg-slate-50 p-2 rounded-lg text-left mt-2 border border-slate-100">
