@@ -81,3 +81,68 @@ export const clearSharedFiles = async () => {
         request.onerror = () => reject(request.error);
     });
 };
+
+/**
+ * Shows a browser notification using Service Worker for better PWA support
+ */
+export const showBrowserNotification = async (title: string, options: NotificationOptions = {}) => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+        console.warn('This browser does not support notifications');
+        return;
+    }
+
+    // Ensure we have permission
+    let permission = window.Notification.permission;
+    if (permission === 'default') {
+        permission = await window.Notification.requestPermission();
+    }
+
+    if (permission !== 'granted') {
+        console.warn('Notification permission not granted:', permission);
+        return;
+    }
+
+    const notificationOptions: any = {
+        icon: '/pwa-192x192.png',
+        badge: '/pwa-192x192.png',
+        timestamp: Date.now(),
+        vibrate: [100, 50, 100],
+        requireInteraction: true, // Ensuring it stays visible on Windows/Edge
+        data: {
+            url: window.location.href,
+            ...options.data
+        },
+        ...options
+    };
+
+    // Try to use service worker registration for better PWA consistency
+    if ('serviceWorker' in navigator) {
+        try {
+            // Use a timeout to prevent hanging if SW is not responding (e.g. InPrivate mode)
+            const registration = await Promise.race([
+                navigator.serviceWorker.ready,
+                new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500))
+            ]);
+
+            if (registration && 'showNotification' in registration) {
+                await registration.showNotification(title, notificationOptions);
+                console.log('✅ Notification shown via ServiceWorker');
+                return;
+            }
+        } catch (e) {
+            console.warn('Service worker notification failed, falling back to window.Notification', e);
+        }
+    }
+
+    // Fallback to standard window Notification (works better in some foreground/incognito scenarios)
+    try {
+        const n = new window.Notification(title, notificationOptions);
+        n.onclick = () => {
+            window.focus();
+            n.close();
+        };
+        console.log('✅ Notification shown via Window Object');
+    } catch (e) {
+        console.error('Failed to show notification:', e);
+    }
+};

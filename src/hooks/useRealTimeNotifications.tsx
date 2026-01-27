@@ -8,6 +8,7 @@ import { registerPushNotification } from '@/services/PushNotificationService'
 import { useNotificationStore } from '@/store/notificationStore'
 import { NotificationSoundService } from '@/services/NotificationSoundService'
 import { apiGetNotificationCount } from '@/services/CommonService'
+import { showBrowserNotification } from '@/utils/pwa-utils'
 
 export const useRealTimeNotifications = () => {
     const setUnreadCount = useNotificationStore((state) => state.setUnreadCount)
@@ -95,14 +96,10 @@ export const useRealTimeNotifications = () => {
                     NotificationSoundService.play()
 
                     // Show browser notification
-                    if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
-                        new window.Notification(actualEvent.notification.title, {
-                            body: actualEvent.notification.description,
-                            icon: '/logo.png',
-                            badge: '/logo.png',
-                            tag: actualEvent.notification.id,
-                        })
-                    }
+                    showBrowserNotification(actualEvent.notification.title, {
+                        body: actualEvent.notification.description,
+                        tag: actualEvent.notification.id,
+                    })
 
                     // Show toast notification
                     toast.push(

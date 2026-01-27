@@ -84,18 +84,22 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
 
+    const urlToOpen = event.notification.data?.url || '/';
+
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-            if (clientList.length > 0) {
-                let client = clientList[0];
-                for (let i = 0; i < clientList.length; i++) {
-                    if (clientList[i].focused) {
-                        client = clientList[i];
+            // If a window is already open, focus it
+            for (const client of clientList) {
+                if (client.url === urlToOpen || client.url.includes(new URL(urlToOpen, self.location.origin).pathname)) {
+                    if ('focus' in client) {
+                        return client.focus();
                     }
                 }
-                return client.focus();
             }
-            return clients.openWindow('/');
+            // Otherwise open a new window
+            if (clients.openWindow) {
+                return clients.openWindow(urlToOpen);
+            }
         })
     );
 });

@@ -18,6 +18,8 @@ import useAuth from '@/auth/useAuth'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import { revalidateTable } from '@/utils/revalidate'
 import endpointConfig from '@/configs/endpoint.config'
+import { showBrowserNotification } from '@/utils/pwa-utils'
+import { NotificationSoundService } from '@/services/NotificationSoundService'
 
 const TaskFormPage = () => {
     const { id } = useParams<{ id?: string }>()
@@ -182,13 +184,6 @@ const TaskFormPage = () => {
     }, [user?.userId])
 
     // Request notification permission on component mount
-    useEffect(() => {
-        if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission !== 'granted') {
-            window.Notification.requestPermission().then((perm: NotificationPermission) => {
-                console.log('Notification permission:', perm)
-            })
-        }
-    }, [])
 
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
@@ -267,11 +262,10 @@ const TaskFormPage = () => {
                 await apiCreateTask(formData)
                 toast.push(<Notification title="Success" type="success">Task created successfully</Notification>)
                 // Trigger browser notification
-                if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
-                    const audio = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=') // simple beep
-                    audio.play().catch(() => { })
-                    new window.Notification('New Task Assigned', { body: `Task "${values.taskTitle}" has been created.` })
-                }
+                NotificationSoundService.play()
+                showBrowserNotification('New Task Assigned', {
+                    body: `Task "${values.taskTitle}" has been created.`
+                })
             } else if (formMode === 'edit' && id) {
                 // For update, we might want to support JSON if no new file is uploaded
                 // but let's keep it consistent for now.
