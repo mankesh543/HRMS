@@ -11,6 +11,12 @@ const AxiosRequestIntrceptorConfigCallback = (
 ): InternalAxiosRequestConfig => {
     const strategy = appConfig.accessTokenPersistStrategy
 
+    // When using cookies strategy, tokens are sent automatically via httpOnly cookies
+    // No need to add Authorization header
+    if (strategy === 'cookies') {
+        return config
+    }
+
     let accessToken: string | null = null
 
     if (strategy === 'localStorage') {
@@ -20,8 +26,6 @@ const AxiosRequestIntrceptorConfigCallback = (
     if (strategy === 'sessionStorage') {
         accessToken = sessionStorage.getItem(TOKEN_NAME_IN_STORAGE)
     }
-
-    // Headers are managed by Axios interceptor
 
     if (accessToken) {
         config.headers[REQUEST_HEADER_AUTH_KEY] =

@@ -50,7 +50,15 @@ const AxiosResponseIntrceptorErrorCallback = async (
             return
         }
 
-        // 🔄 Attempt to refresh the access token before forcing logout
+        // 🍪 When using cookies strategy, backend manages token refresh via httpOnly cookies
+        // Frontend cannot and should not attempt to refresh tokens manually
+        if (appConfig.accessTokenPersistStrategy === 'cookies') {
+            console.warn('Session expired. Redirecting to login...')
+            forceLogout()
+            return
+        }
+
+        // 🔄 Attempt to refresh the access token before forcing logout (localStorage/sessionStorage only)
         const refreshToken = getRefreshToken()
 
         if (refreshToken && !isRefreshing) {

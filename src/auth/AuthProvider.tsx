@@ -55,28 +55,39 @@ function AuthProvider({ children }: AuthProviderProps) {
 
     /* ---------- Restore session on refresh ---------- */
     useEffect(() => {
-        apiMe()
-            .then((res) => {
-                const { user: userData, sessionId: sid } = res
+        const storedSignedIn = useSessionUser.getState().session.signedIn
 
-                if (!userData.authority || userData.authority.length === 0) {
-                    throw new Error('No authority')
-                }
+        // Only attempt to restore session if user was previously signed in
+        if (storedSignedIn) {
+            apiMe()
+                .then((res) => {
+                    const { user: userData, sessionId: sid } = res
 
-                setAuthenticated(true)
-                setAuthStep('AUTHENTICATED')
-                setLocalUser(userData)
-                setSessionId(sid)
+                    if (!userData.authority || userData.authority.length === 0) {
+                        throw new Error('No authority')
+                    }
 
-                setUser(userData)
-                setSessionSignedIn(true)
-            })
-            .catch(() => {
-                setSessionSignedIn(false)
-                setAuthenticated(false)
-                setAuthStep('LOGIN')
-            })
-            .finally(() => setLoading(false))
+                    setAuthenticated(true)
+                    setAuthStep('AUTHENTICATED')
+                    setLocalUser(userData)
+                    setSessionId(sid)
+
+                    setUser(userData)
+                    setSessionSignedIn(true)
+                })
+                .catch(() => {
+                    // Session expired or invalid
+                    setSessionSignedIn(false)
+                    setAuthenticated(false)
+                    setAuthStep('LOGIN')
+                })
+                .finally(() => setLoading(false))
+        } else {
+            // No previous session, skip apiMe call
+            setAuthenticated(false)
+            setAuthStep('LOGIN')
+            setLoading(false)
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 

@@ -79,7 +79,7 @@ export const useSessionUser = create<AuthState & AuthAction>()(
         }),
         {
             name: 'sessionUser',
-            storage: createJSONStorage(() => localStorage),
+            storage: createJSONStorage(() => getPersistStorage()),
         },
     ),
 )
@@ -113,5 +113,7 @@ export const useToken = () => {
  */
 export const getAuthToken = (): string | null => {
     const storage = getPersistStorage()
-    return storage.getItem(TOKEN_NAME_IN_STORAGE)
+    const token = storage.getItem(TOKEN_NAME_IN_STORAGE)
+    // Handle both sync and async storage (though our implementations are all sync)
+    return typeof token === 'string' ? token : null
 }
