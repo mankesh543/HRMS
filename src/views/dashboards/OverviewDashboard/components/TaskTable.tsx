@@ -196,14 +196,14 @@ const TaskTable = ({
                                                 {/* Left: Dynamic Documents, Activity Log & Priority */}
                                                 <div className="whitespace-nowrap flex items-center gap-2">
                                                     {/* Dynamic Document Icons */}
-                                                    {task.document && task.document.split(',').filter(Boolean).map((doc, idx) => (
+                                                    {task.document && task.document.split(',').map(s => s.trim()).filter(Boolean).map((doc, idx) => (
                                                         <Tooltip key={idx} title={`Download: ${doc.split('/').pop()}`}>
                                                             <button
                                                                 type="button"
                                                                 className="text-red-500 hover:text-red-700 transition-colors text-lg cursor-pointer"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
-                                                                    window.open(`${appConfig.apiBaseUrl}${doc.trim()}`, '_blank');
+                                                                    window.open(`${appConfig.apiBaseUrl}${doc}`, '_blank');
                                                                 }}
                                                             >
                                                                 <TbPaperclip />

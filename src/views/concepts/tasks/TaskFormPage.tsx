@@ -203,7 +203,7 @@ const TaskFormPage = () => {
                 deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
                 priority: rowData.priority,
                 remark: rowData.additionalNote || '',
-                document: rowData.document ? [rowData.document] : [],
+                document: rowData.document ? rowData.document.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
             })
         }
     }, [location.state, formMode])
@@ -234,10 +234,21 @@ const TaskFormPage = () => {
             // Append all fields to FormData
             Object.keys(payload).forEach(key => {
                 if (key === 'document') {
-                    if (Array.isArray(values.document) && values.document[0] instanceof File) {
-                        formData.append('files', values.document[0])
+                    const existingPaths: string[] = []
+                    if (Array.isArray(values.document)) {
+                        values.document.forEach((item: any) => {
+                            if (item instanceof File) {
+                                formData.append('files', item)
+                            } else if (typeof item === 'string' && item) {
+                                existingPaths.push(item)
+                            }
+                        })
                     }
-                } else if (payload[key] !== undefined) {
+                    if (existingPaths.length > 0) {
+                        formData.append('document', existingPaths.join(','))
+                    }
+                }
+                else if (payload[key] !== undefined) {
                     // Send 'null' string if value is null to explicitly clear it in backend
                     let value = payload[key];
                     if (value === null) {

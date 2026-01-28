@@ -180,14 +180,11 @@ export const taskColumns = (
             header: 'Priority',
             id: 'priority',
             accessorKey: 'priority',
-            cell: ({ row }) => {
-                const data = row.original
-                return (
-                    <div className="flex items-center gap-2">
-                        <span>{data.priority}</span>
-                    </div>
-                )
-            }
+            cell: ({ row }) => (
+                <div className="flex items-center gap-2">
+                    <span>{row.original.priority}</span>
+                </div>
+            )
         },
         {
             header: 'Document',
@@ -196,16 +193,14 @@ export const taskColumns = (
                 const { document } = row.original
                 if (!document) return <div className="flex justify-center">-</div>
 
-                const files = document.split(',')
+                const files = document.split(',').map(s => s.trim()).filter(Boolean)
                 const baseUrl = appConfig.apiBaseUrl
 
                 return (
                     <div className="flex justify-center gap-1">
                         {files.map((file, index) => {
-                            const trimmedFile = file.trim()
-                            if (!trimmedFile) return null
-                            const fullUrl = `${baseUrl}${trimmedFile}`
-                            const fileName = trimmedFile.split('/').pop() || 'attachment'
+                            const fullUrl = `${baseUrl}${file}`
+                            const fileName = file.split('/').pop() || 'attachment'
 
                             return (
                                 <Tooltip key={index} title={`Download: ${fileName}`}>
@@ -214,7 +209,7 @@ export const taskColumns = (
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         download={fileName}
-                                        className="text-xl hover:text-primary transition-colors cursor-pointer"
+                                        className="text-xl hover:text-primary transition-colors cursor-pointer text-slate-500"
                                     >
                                         <TbPaperclip />
                                     </a>
