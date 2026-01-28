@@ -1,7 +1,7 @@
 import appConfig from '@/configs/app.config'
 import Tooltip from '@/components/ui/Tooltip'
-import { IoIosAttach } from 'react-icons/io'
-import { TbPencil, TbEye, TbCheck, TbInfoCircle } from 'react-icons/tb'
+import Checkbox from '@/components/ui/Checkbox'
+import { TbPencil, TbEye, TbCheck, TbInfoCircle, TbHistory, TbPaperclip } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
 
@@ -44,6 +44,7 @@ type TaskTableActions = {
     onCopy?: (row: TaskRow) => void
     onComplete?: (row: TaskRow) => void
     onViewDetails?: (row: TaskRow) => void
+    onViewActivityLog?: (row: TaskRow) => void
     currentUserId?: string
     canEdit?: boolean
 }
@@ -92,14 +93,14 @@ export const taskColumns = (
                             </Tooltip>
                         )}
 
-                        {actions.onComplete && data.taskStatus !== 'Completed' && (
-                            <Tooltip title="Mark as Complete/Submit for Review">
+                        {actions.onViewActivityLog && (
+                            <Tooltip title="History / Activity Log">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer text-green-500 hover:text-green-700 font-bold"
-                                    onClick={() => actions.onComplete?.(data)}
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
+                                    onClick={() => actions.onViewActivityLog?.(data)}
                                 >
-                                    <TbCheck />
+                                    <TbHistory />
                                 </button>
                             </Tooltip>
                         )}
@@ -184,17 +185,6 @@ export const taskColumns = (
                 return (
                     <div className="flex items-center gap-2">
                         <span>{data.priority}</span>
-                        {actions.onViewDetails && (
-                            <Tooltip title="View Task Details & Activity">
-                                <button
-                                    type="button"
-                                    className="text-lg cursor-pointer text-indigo-500 hover:text-indigo-700 transition-colors"
-                                    onClick={() => actions.onViewDetails?.(data)}
-                                >
-                                    <TbInfoCircle />
-                                </button>
-                            </Tooltip>
-                        )}
                     </div>
                 )
             }
@@ -224,9 +214,9 @@ export const taskColumns = (
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         download={fileName}
-                                        className="text-primary text-xl hover:text-primary-dark transition-colors cursor-pointer"
+                                        className="text-xl hover:text-primary transition-colors cursor-pointer"
                                     >
-                                        <IoIosAttach />
+                                        <TbPaperclip />
                                     </a>
                                 </Tooltip>
                             )

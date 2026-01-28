@@ -20,7 +20,7 @@ type StickyNote = {
     updatedAt: string
 }
 
-const colors = ['#2a85ff', '#0069f6', '#4996ff', '#10b981', '#f59e0b', '#ff6a55']
+const colors = ['#dbeafe', '#f1f5f9', '#dcfce7', '#f3e8ff', '#ffedd5', '#fce7f3']
 
 const StickyNotes = () => {
     const [notes, setNotes] = useState<StickyNote[]>([])
@@ -150,21 +150,21 @@ const StickyNotes = () => {
                                         <motion.div
                                             key={note.id}
                                             layout
-                                            className="relative rounded-2xl p-5 text-white shadow-lg group overflow-hidden"
+                                            className="relative rounded-2xl p-5 shadow-lg group overflow-hidden border border-black/5"
                                             style={{ backgroundColor: note.color, boxShadow: `0 10px 30px -5px ${note.color}99` }}
                                         >
                                             <div className="absolute top-0 right-0 p-2 opacity-0 group-hover:opacity-100 transition-all flex gap-1 transform translate-y-[-10px] group-hover:translate-y-0">
-                                                <button onClick={(e) => handleEdit(note, e)} className="p-1.5 bg-white/20 hover:bg-white/40 rounded-lg backdrop-blur-md transition-all">
-                                                    <HiPencil className="text-xs text-white" />
+                                                <button onClick={(e) => handleEdit(note, e)} className="p-1.5 bg-black/5 hover:bg-black/10 rounded-lg backdrop-blur-md transition-all">
+                                                    <HiPencil className="text-xs text-gray-600" />
                                                 </button>
-                                                <button onClick={(e) => handleDelete(note.id, e)} className="p-1.5 bg-white/20 hover:bg-red-500 rounded-lg backdrop-blur-md transition-all text-white">
-                                                    <HiTrash className="text-xs text-white" />
+                                                <button onClick={(e) => handleDelete(note.id, e)} className="p-1.5 bg-black/5 hover:bg-red-500 hover:text-white rounded-lg backdrop-blur-md transition-all text-gray-600">
+                                                    <HiTrash className="text-xs" />
                                                 </button>
                                             </div>
-                                            <p className="text-sm font-semibold leading-relaxed mb-4 font-['Inter'] break-words line-clamp-3">{note.content}</p>
-                                            <div className="flex items-center justify-between opacity-70">
-                                                <span className="text-[11px] font-semibold uppercase tracking-wider font-['Inter']">{new Date(note.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
-                                                <div className="h-1.5 w-1.5 rounded-full bg-white ring-4 ring-white/20" />
+                                            <p className="text-sm font-bold text-gray-900 leading-relaxed mb-4 font-['Inter'] break-words line-clamp-3">{note.content}</p>
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider font-['Inter']">{new Date(note.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                                                <div className="h-1.5 w-1.5 rounded-full bg-gray-400 ring-4 ring-black/5" />
                                             </div>
                                         </motion.div>
                                     ))

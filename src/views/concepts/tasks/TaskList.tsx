@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
@@ -25,11 +25,22 @@ const TaskList = () => {
     const { user } = useAuth()
     const swrKey = endpointConfig.tasks
 
-    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, triggerRefresh, selectedCustomer, setSelectAllCustomer } = useReusableTableStore()
 
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
     const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+
+    // Trigger modal when row is selected from the table's "starting" checkbox
+    useEffect(() => {
+        if (selectedCustomer.length > 0) {
+            const task = selectedCustomer[selectedCustomer.length - 1] as any
+            if (task && task.taskStatus !== 'Completed') {
+                setSelectedTask(task)
+                setIsRemarkModalOpen(true)
+            }
+        }
+    }, [selectedCustomer])
 
     const handleComplete = (row: TaskRow) => {
         setSelectedTask(row as any)
@@ -65,6 +76,7 @@ const TaskList = () => {
                     }),
                 onComplete: handleComplete,
                 onViewDetails: handleViewDetails,
+                onViewActivityLog: () => navigate('/concepts/account/activity-log'),
                 currentUserId: user?.userId || undefined,
                 canEdit
             }),
@@ -170,9 +182,15 @@ const TaskList = () => {
             />
             <RemarkModal
                 isOpen={isRemarkModalOpen}
-                onClose={() => setIsRemarkModalOpen(false)}
+                onClose={() => {
+                    setIsRemarkModalOpen(false)
+                    setSelectAllCustomer([])
+                }}
                 task={selectedTask}
-                onSuccess={triggerRefresh}
+                onSuccess={() => {
+                    triggerRefresh()
+                    setSelectAllCustomer([])
+                }}
             />
             <TaskDetailModal
                 isOpen={isDetailModalOpen}

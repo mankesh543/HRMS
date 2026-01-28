@@ -12,13 +12,12 @@ import {
     TbChevronUp,
     TbInfoCircle,
     TbPaperclip,
-    TbHistory  
+    TbHistory
 } from 'react-icons/tb'
 import dayjs from 'dayjs'
 import { useNavigate, useLocation } from 'react-router-dom'
-
 import Pagination from '@/components/ui/Pagination'
-
+import appConfig from '@/configs/app.config'
 import { apiSendReminder, type Task } from '@/services/TaskService'
 import RemarkModal from '@/components/shared/TaskRemarks/RemarkModal'
 import TaskDetailModal from '@/components/shared/TaskRemarks/TaskDetailModal'
@@ -167,7 +166,6 @@ const TaskTable = ({
                                     >
                                         {/* Checkbox */}
                                         <div className="mr-3 sm:mr-4 pt-1 sm:pt-0">
-
                                             {task.taskStatus !== 'Completed' && (
                                                 <Checkbox
                                                     checked={selectedTaskIds.includes(task.id)}
@@ -178,7 +176,7 @@ const TaskTable = ({
 
                                         {/* Task Content Layout */}
                                         <div className="flex-grow flex flex-col justify-center min-w-0">
-                                            {/* Title (Project Theme Font) */}
+                                            {/* Row 1: Title (Project Theme Font) */}
                                             <div className="flex items-center gap-2 mb-1">
                                                 <span className={`text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus === 'Completed'
                                                     ? 'line-through decoration-2 opacity-60 text-gray-900 dark:text-gray-100'
@@ -193,47 +191,42 @@ const TaskTable = ({
                                                 </span>
                                             </div>
 
-                                            {/* Row 2: Created at ... Deadline ... */}
+                                            {/* Row 2: Documents/Priority & Deadline */}
                                             <div className="flex flex-col sm:grid sm:grid-cols-3 sm:items-center text-[10px] sm:text-xs text-slate-500 font-medium gap-1 sm:gap-4 mt-0.5">
-                                                {/* Left: Priority */}
+                                                {/* Left: Dynamic Documents, Activity Log & Priority */}
                                                 <div className="whitespace-nowrap flex items-center gap-2">
-                                                    <span className="opacity-70">Priority:</span>
-                                                    <span className="text-[12px] text-slate-700 dark:text-slate-300">{task.priority}</span>
-                                                    <Tooltip title="Details">
+                                                    {/* Dynamic Document Icons */}
+                                                    {task.document && task.document.split(',').filter(Boolean).map((doc, idx) => (
+                                                        <Tooltip key={idx} title={`Download: ${doc.split('/').pop()}`}>
+                                                            <button
+                                                                type="button"
+                                                                className="text-red-500 hover:text-red-700 transition-colors text-lg cursor-pointer"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    window.open(`${appConfig.apiBaseUrl}${doc.trim()}`, '_blank');
+                                                                }}
+                                                            >
+                                                                <TbPaperclip />
+                                                            </button>
+                                                        </Tooltip>
+                                                    ))}
+
+                                                    {/* Activity Log / History Icon */}
+                                                    <Tooltip title="History / Activity Log">
                                                         <button
                                                             type="button"
-                                                            className="text-indigo-500 hover:text-indigo-700 transition-colors text-sm cursor-pointer"
+                                                            className="text-red-500 hover:text-red-700 transition-colors text-lg cursor-pointer"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
-                                                                setSelectedTask(task);
-                                                                setIsDetailModalOpen(true);
+                                                                navigate('/concepts/account/activity-log');
                                                             }}
                                                         >
-                                                            <TbPaperclip  />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="text-indigo-500 hover:text-indigo-700 transition-colors text-sm cursor-pointer"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                setSelectedTask(task);
-                                                                setIsDetailModalOpen(true);
-                                                            }}
-                                                        >
-                                                            <TbHistory   />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="text-indigo-500 hover:text-indigo-700 transition-colors text-sm cursor-pointer"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                setSelectedTask(task);
-                                                                setIsDetailModalOpen(true);
-                                                            }}
-                                                        >
-                                                            <TbPaperclip  />
+                                                            <TbHistory />
                                                         </button>
                                                     </Tooltip>
+
+                                                    <span className="opacity-70">Priority:</span>
+                                                    <span className="text-[12px] text-slate-700 dark:text-slate-300">{task.priority}</span>
                                                 </div>
 
                                                 {/* Center: Deadline */}
@@ -274,19 +267,19 @@ const TaskTable = ({
                                 ))}
                             </div>
                         </div>
-
-                        {/* Footer / Pagination - Global Component */}
-                        <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900">
-                            <Pagination
-                                currentPage={pagingData.pageIndex}
-                                total={pagingData.total}
-                                pageSize={pagingData.pageSize}
-                                onChange={() => { }}
-                            />
-                        </div>
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            {/* Footer / Pagination - Global Component */}
+            <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900 border-none">
+                <Pagination
+                    currentPage={pagingData.pageIndex}
+                    total={pagingData.total}
+                    pageSize={pagingData.pageSize}
+                    onChange={() => { }}
+                />
+            </div>
 
             <RemarkModal
                 isOpen={isRemarkModalOpen}
