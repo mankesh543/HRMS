@@ -256,9 +256,10 @@ const TaskTable = ({
                                             </div>
                                         </div>
 
+
                                         {/* Action Buttons (Right Aligned) */}
                                         <div className="flex items-center gap-1 sm:gap-2 ml-2 transition-opacity whitespace-nowrap self-start sm:self-center pt-1 sm:pt-0">
-                                            {(task.createdBy === currentUserId || title === 'Team Pending Tasks') && (
+                                            {(task.createdBy === currentUserId || title === 'Team Pending Tasks') && task.assignedTo !== currentUserId && task.taskStatus !== 'Completed' && (
                                                 <Button
                                                     size="sm"
                                                     variant="plain"
@@ -267,18 +268,20 @@ const TaskTable = ({
                                                     onClick={() => handleSendReminder(task.id)}
                                                 />
                                             )}
-                                            <Button
-                                                size="sm"
-                                                variant="plain"
-                                                icon={<TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />}
-                                                className="p-1 h-auto w-auto min-h-0 min-w-0"
-                                                onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, {
-                                                    state: {
-                                                        rowData: task,
-                                                        returnUrl: location.pathname
-                                                    }
-                                                })}
-                                            />
+                                            {task.createdBy === currentUserId && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="plain"
+                                                    icon={<TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />}
+                                                    className="p-1 h-auto w-auto min-h-0 min-w-0"
+                                                    onClick={() => navigate(`/concepts/tasks/edit/${task.id}`, {
+                                                        state: {
+                                                            rowData: task,
+                                                            returnUrl: location.pathname
+                                                        }
+                                                    })}
+                                                />
+                                            )}
                                         </div>
                                     </div>
                                 ))}
@@ -288,15 +291,17 @@ const TaskTable = ({
                 )}
             </AnimatePresence>
 
-            {/* Footer / Pagination - Global Component */}
-            <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900 border-none">
-                <Pagination
-                    currentPage={pagingData.pageIndex}
-                    total={pagingData.total}
-                    pageSize={pagingData.pageSize}
-                    onChange={() => { }}
-                />
-            </div>
+            {/* Footer / Pagination - Only show when expanded */}
+            {!isCollapsed && (
+                <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900 border-none">
+                    <Pagination
+                        currentPage={pagingData.pageIndex}
+                        total={pagingData.total}
+                        pageSize={pagingData.pageSize}
+                        onChange={() => { }}
+                    />
+                </div>
+            )}
 
             <RemarkModal
                 isOpen={isRemarkModalOpen}

@@ -111,8 +111,17 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
             contentClassName="p-0"
             closable={false}
         >
-            <div className="p-5 sm:p-6 max-w-[95vw] mx-auto sm:max-w-none">
-                <h4 className="text-center mb-2 font-semibold text-gray-800 text-lg sm:text-xl">
+            <div className="p-5 sm:p-6 max-w-[95vw] mx-auto sm:max-w-none relative">
+                {isReviewPending && (
+                    <button
+                        onClick={onClose}
+                        className="absolute right-4 top-4 p-2 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer rounded-full hover:bg-slate-50"
+                        aria-label="Close"
+                    >
+                        <HiX className="text-xl" />
+                    </button>
+                )}
+                <h4 className="text-center mb-2 font-semibold text-gray-800 text-lg sm:text-xl px-8">
                     {isReviewPending
                         ? 'Approve and Finalize Task completion'
                         : 'Enter Remarks to mark as Done'}
@@ -201,15 +210,15 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                                 variant="solid"
                                 loading={isSubmitting}
                                 onClick={handleSubmit}
-                                className="w-full sm:min-w-[140px] rounded-xl shadow-lg shadow-primary/25 h-11 bg-blue-600 hover:bg-blue-700"
+                                className="w-full sm:min-w-[140px] rounded-xl shadow-lg shadow-primary/25 h-11"
                             >
                                 Finalize Task
                             </Button>
                             <Button
-                                variant="solid"
+                                variant="default"
                                 loading={isSubmitting}
                                 onClick={handleReject}
-                                className="w-full sm:min-w-[140px] rounded-xl shadow-lg h-11 bg-red-500 hover:bg-red-600 border-none text-white"
+                                className="w-full sm:min-w-[140px] rounded-xl bg-slate-100/80 hover:bg-slate-200 border-none text-slate-600 h-11"
                             >
                                 Reject Task
                             </Button>
