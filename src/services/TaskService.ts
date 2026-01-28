@@ -190,3 +190,23 @@ export const apiSendReminder = async (id: string): Promise<{ message: string }> 
     })
     return response
 }
+
+export const apiRejectTask = async (id: string, remark: string, files?: File[]): Promise<Task> => {
+    const formData = new FormData()
+    formData.append('remark', remark)
+    if (files && files.length > 0) {
+        files.forEach((file) => {
+            formData.append('attachments', file)
+        })
+    }
+
+    const response = await ApiService.fetchDataWithAxios<Task>({
+        url: `${endpointConfig.tasks}/${id}/reject`,
+        method: 'patch',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    })
+    return response
+}

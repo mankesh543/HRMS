@@ -3,7 +3,7 @@ import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Upload from '@/components/ui/Upload'
 import { useState } from 'react'
-import { apiSubmitForReview, apiFinalizeComplete } from '@/services/TaskService'
+import { apiSubmitForReview, apiFinalizeComplete, apiRejectTask } from '@/services/TaskService'
 import type { Task } from '@/services/TaskService'
 import toast from '@/components/ui/toast'
 import Notification from '@/components/ui/Notification'
@@ -53,6 +53,43 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
             toast.push(
                 <Notification title="Error" type="danger">
                     Failed to update task. Please try again.
+                </Notification>
+            )
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
+    const handleReject = async () => {
+        if (!task) return
+        if (!remarks) {
+            toast.push(
+                <Notification title="Action Required" type="warning">
+                    Please provide a reason for rejection in remarks.
+                </Notification>
+            )
+            return
+        }
+
+        setIsSubmitting(true)
+        try {
+            await apiRejectTask(task.id, remarks, files)
+
+            toast.push(
+                <Notification title="Task Rejected" type="success">
+                    Task has been rejected and moved back to pending.
+                </Notification>
+            )
+
+            setRemarks('')
+            setFiles([])
+            onSuccess?.()
+            onClose()
+        } catch (error) {
+            console.error('Failed to reject task', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    Failed to reject task. Please try again.
                 </Notification>
             )
         } finally {
@@ -158,21 +195,44 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-2 font-medium">
-                    <Button
-                        variant="solid"
-                        loading={isSubmitting}
-                        onClick={handleSubmit}
-                        className="w-full sm:min-w-[140px] rounded-xl shadow-lg shadow-primary/25 h-11"
-                    >
-                        {isReviewPending ? 'Finalize Task' : 'Mark Done'}
-                    </Button>
-                    <Button
-                        variant="default"
-                        onClick={onClose}
-                        className="w-full sm:min-w-[140px] rounded-xl bg-slate-100/80 hover:bg-slate-200 border-none text-slate-600 h-11"
-                    >
-                        Cancel
-                    </Button>
+                    {isReviewPending ? (
+                        <>
+                            <Button
+                                variant="solid"
+                                loading={isSubmitting}
+                                onClick={handleSubmit}
+                                className="w-full sm:min-w-[140px] rounded-xl shadow-lg shadow-primary/25 h-11 bg-blue-600 hover:bg-blue-700"
+                            >
+                                Finalize Task
+                            </Button>
+                            <Button
+                                variant="solid"
+                                loading={isSubmitting}
+                                onClick={handleReject}
+                                className="w-full sm:min-w-[140px] rounded-xl shadow-lg h-11 bg-red-500 hover:bg-red-600 border-none text-white"
+                            >
+                                Reject Task
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button
+                                variant="solid"
+                                loading={isSubmitting}
+                                onClick={handleSubmit}
+                                className="w-full sm:min-w-[140px] rounded-xl shadow-lg shadow-primary/25 h-11"
+                            >
+                                Mark Done
+                            </Button>
+                            <Button
+                                variant="default"
+                                onClick={onClose}
+                                className="w-full sm:min-w-[140px] rounded-xl bg-slate-100/80 hover:bg-slate-200 border-none text-slate-600 h-11"
+                            >
+                                Cancel
+                            </Button>
+                        </>
+                    )}
                 </div>
             </div>
         </Dialog>
