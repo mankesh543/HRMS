@@ -139,6 +139,7 @@ const ReusableTable = <T,>({
                                 swrKey={swrKey}
                                 onMenuClick={() => setToolbarOpen(!toolbarOpen)}
                                 isMenuOpen={toolbarOpen}
+                                onDelete={onDelete}
                             />
                         </div>
 

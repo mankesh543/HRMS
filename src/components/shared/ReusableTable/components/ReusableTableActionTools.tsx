@@ -21,6 +21,7 @@ import Dialog from '@/components/ui/Dialog'
 import useAuth from '@/auth/useAuth'
 import { utils, writeFile } from 'xlsx'
 import MobileToolbar from './MobileToolbar'
+import { TaskViewMode } from '@/services/TaskService'
 
 const ReusableTableActionTools = ({
     title,
@@ -32,7 +33,8 @@ const ReusableTableActionTools = ({
     fetchData,
     swrKey,
     onMenuClick,
-    isMenuOpen
+    isMenuOpen,
+    onDelete
 }: {
     title?: string
     onAddNew?: () => void
@@ -44,12 +46,18 @@ const ReusableTableActionTools = ({
     swrKey?: string
     onMenuClick?: () => void
     isMenuOpen?: boolean
+    onDelete?: (items: any[]) => Promise<void>
 }) => {
     const navigate = useNavigate()
     const {
         mutate,
         tableData,
         filterData,
+        selectedCustomer,
+        setFilterData,
+        setSelectAllCustomer,
+        setViewTitle,
+        entityList,
     } = useReusableTable(fetchData, swrKey || 'default-table')
 
     const filename = `${title?.toLowerCase().replace(/\s+/g, '-') || 'data'}-list.xlsx`
@@ -67,32 +75,44 @@ const ReusableTableActionTools = ({
     const [isDownloading, setIsDownloading] = useState(false)
     const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-    const handleDownload = async () => {
-        if (onDownload) {
+    const handleDownload = async (dataToUse?: any[]) => {
+        const listToExport = dataToUse || []
+
+        if (!dataToUse && onDownload) {
             onDownload()
             return
         }
 
-        if (!fetchData) return
+        let list = listToExport
+        if (!dataToUse) {
+            if (!fetchData) return
+            setIsDownloading(true)
+            try {
+                const response = await fetchData({
+                    ...tableData,
+                    ...filterData,
+                    pageIndex: 1,
+                    pageSize: 10000000,
+                })
 
-        setIsDownloading(true)
-        try {
-            const response = await fetchData({
-                ...tableData,
-                ...filterData,
-                pageIndex: 1,
-                pageSize: 10000000,
-            })
-
-            const list = Array.isArray(response)
-                ? response
-                : response?.data?.data || response?.list || response?.data || []
-
-            if (!list || list.length === 0) {
-                toast.push(<Notification title="No data to download" type="warning" />)
+                list = Array.isArray(response)
+                    ? response
+                    : response?.data?.data || response?.list || response?.data || []
+            } catch (error) {
+                console.error('Download error:', error)
+                toast.push(<Notification title="Download failed" type="danger" />)
+                setIsDownloading(false)
                 return
             }
+        }
 
+        if (!list || list.length === 0) {
+            toast.push(<Notification title="No data to download" type="warning" />)
+            setIsDownloading(false)
+            return
+        }
+
+        try {
             const dataToExport = list.map((row: any, index: number) => {
                 const newRow: any = {}
                 newRow['#'] = index + 1
@@ -115,8 +135,8 @@ const ReusableTableActionTools = ({
             writeFile(workbook, filename)
             toast.push(<Notification title="Download successful" type="success" />)
         } catch (error) {
-            console.error('Download error:', error)
-            toast.push(<Notification title="Download failed" type="danger" />)
+            console.error('Export error:', error)
+            toast.push(<Notification title="Export failed" type="danger" />)
         } finally {
             setIsDownloading(false)
         }
@@ -149,16 +169,83 @@ const ReusableTableActionTools = ({
                         </Button>
                     }
                 >
-                    {isTaskTable && (
+                    {isTaskTable ? (
                         <>
-                            {/* Task filter items remain same */}
-                            {/* Shortened for clarity in edit */}
+                            <Dropdown.Item onClick={() => {
+                                setFilterData({})
+                                setViewTitle('All Tasks')
+                            }}>
+                                Show All Tasks
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {
+                                setFilterData({ viewMode: TaskViewMode.MY_PENDING })
+                                setViewTitle('My Pending Tasks')
+                            }}>
+                                My Pending Tasks
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {
+                                setFilterData({ viewMode: TaskViewMode.MY_COMPLETED })
+                                setViewTitle('My Completed Tasks')
+                            }}>
+                                My Completed Tasks
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {
+                                setFilterData({ viewMode: TaskViewMode.TEAM_PENDING })
+                                setViewTitle('Team Pending Tasks')
+                            }}>
+                                Team Pending Tasks
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {
+                                setFilterData({ viewMode: TaskViewMode.TEAM_COMPLETED })
+                                setViewTitle('Team Completed Tasks')
+                            }}>
+                                Team Completed Tasks
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {
+                                setFilterData({ viewMode: TaskViewMode.REVIEW_PENDING_BY_ME })
+                                setViewTitle('Review Pending by Me')
+                            }}>
+                                Review Pending by Me
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {
+                                setFilterData({ viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM })
+                                setViewTitle('Review Pending by Team')
+                            }}>
+                                Review Pending by Team
+                            </Dropdown.Item>
+                        </>
+                    ) : (
+                        <>
+                            <Dropdown.Item onClick={() => { }}>
+                                Select All
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => { }}>
+                                Clear Selection
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => { }}>
+                                Mark as Active
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => { }}>
+                                Mark as Inactive
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => { }}>
+                                Assign to Group
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => { }}>
+                                Export Selected
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => { }}>
+                                Share
+                            </Dropdown.Item>
+                            <Dropdown.Item onClick={() => { }}>
+                                Delete Selected
+                            </Dropdown.Item>
                         </>
                     )}
                 </Dropdown>
 
                 <Button variant="default" icon={<TbCloudUpload className="text-xl" />} onClick={handleUploadClick}>Upload</Button>
-                <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={handleDownload} loading={isDownloading}>Download</Button>
+                <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading}>Download</Button>
                 <Button variant="solid" icon={<IoMdAdd className="text-xl" />} onClick={() => onAddNew?.()}>Add new</Button>
             </div>
 
