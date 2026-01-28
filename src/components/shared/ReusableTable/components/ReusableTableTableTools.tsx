@@ -44,16 +44,20 @@ const ReusableTableTableTools = ({
             <ReusableTableSearch value={tableData.query} onInputChange={handleInputChange} />
             <div className="flex items-center gap-2">
                 <div className="hidden md:flex gap-2">
-                    {actionTools}
+                    
                     <Tooltip title="Reset Table">
                         <Button
                             className="flex items-center justify-center p-2"
                             customColorClass={() => 'text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary border border-gray-200 dark:border-gray-700'}
                             onClick={handleReset}
-                        >
-                            <GrPowerReset className="text-xl" />
+                        >   
+                            <div className='flex gap-2'>
+                                <GrPowerReset className="text-xl" />
+                                Refresh
+                            </div>
                         </Button>
                     </Tooltip>
+                    {actionTools}
                 </div>
 
                 {sideFilter ? (

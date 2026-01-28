@@ -12,7 +12,7 @@ export const formatDateList = (
 
     if (Array.isArray(dates)) {
         if (dates.length === 0) return '-'
-        return dates.map((d) => formatDate(d)).join('_')
+        return dates.map(d => formatDate(d)).join('\u00A0__\u00A0');
     }
 
     return formatDate(dates)

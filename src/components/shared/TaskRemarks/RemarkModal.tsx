@@ -164,7 +164,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                         onClick={handleSubmit}
                         className="w-full sm:min-w-[140px] rounded-xl shadow-lg shadow-primary/25 h-11"
                     >
-                        {isReviewPending ? 'Finalize Task' : 'Submit Done'}
+                        {isReviewPending ? 'Finalize Task' : 'Mark Done'}
                     </Button>
                     <Button
                         variant="default"

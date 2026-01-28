@@ -358,8 +358,8 @@ const ReusableTableActionTools = ({
                     height="100%"
                     title="Menu"
                 >
-                    <div className="flex flex-col gap-6 py-2">
-                        <div className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-4 py-2">
+                        <div className="flex flex-col gap-4">
                             <div className="flex gap-2">
                                 <Button
                                     block
@@ -422,6 +422,18 @@ const ReusableTableActionTools = ({
                                 />
                             </div>
                             {actionTools}
+                        </div>
+
+                        <div className='w-full flex justify-center'>
+                            <Button
+                                    block
+                                    variant="default"
+                                    // icon={<TbCloudUpload className="text-xl" />}
+                                    onClick={handleUploadClick}
+                                    className="w-[50%]"
+                                >
+                                    Refresh
+                            </Button>
                         </div>
                     </div>
                 </Drawer>

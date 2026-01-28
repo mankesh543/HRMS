@@ -10,7 +10,9 @@ import {
     TbBellFilled,
     TbChevronDown,
     TbChevronUp,
-    TbInfoCircle
+    TbInfoCircle,
+    TbPaperclip,
+    TbHistory  
 } from 'react-icons/tb'
 import dayjs from 'dayjs'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -178,7 +180,7 @@ const TaskTable = ({
                                         <div className="flex-grow flex flex-col justify-center min-w-0">
                                             {/* Title (Project Theme Font) */}
                                             <div className="flex items-center gap-2 mb-1">
-                                                <span className={`font-bold text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus === 'Completed'
+                                                <span className={`text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus === 'Completed'
                                                     ? 'line-through decoration-2 opacity-60 text-gray-900 dark:text-gray-100'
                                                     : (task.deadline && dayjs(task.deadline).isBefore(dayjs())
                                                         ? 'text-[#fb2c36]'
@@ -196,7 +198,7 @@ const TaskTable = ({
                                                 {/* Left: Priority */}
                                                 <div className="whitespace-nowrap flex items-center gap-2">
                                                     <span className="opacity-70">Priority:</span>
-                                                    <span className="font-bold text-slate-700 dark:text-slate-300">{task.priority}</span>
+                                                    <span className="text-[12px] text-slate-700 dark:text-slate-300">{task.priority}</span>
                                                     <Tooltip title="Details">
                                                         <button
                                                             type="button"
@@ -207,7 +209,29 @@ const TaskTable = ({
                                                                 setIsDetailModalOpen(true);
                                                             }}
                                                         >
-                                                            <TbInfoCircle />
+                                                            <TbPaperclip  />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="text-indigo-500 hover:text-indigo-700 transition-colors text-sm cursor-pointer"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setSelectedTask(task);
+                                                                setIsDetailModalOpen(true);
+                                                            }}
+                                                        >
+                                                            <TbHistory   />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="text-indigo-500 hover:text-indigo-700 transition-colors text-sm cursor-pointer"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setSelectedTask(task);
+                                                                setIsDetailModalOpen(true);
+                                                            }}
+                                                        >
+                                                            <TbPaperclip  />
                                                         </button>
                                                     </Tooltip>
                                                 </div>

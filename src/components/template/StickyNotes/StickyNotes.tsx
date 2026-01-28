@@ -5,7 +5,9 @@ import Card from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
 import Dialog from '@/components/ui/Dialog'
 import { HiPlus, HiX, HiPencil, HiTrash, HiChevronUp, HiChevronDown, HiDocumentText } from 'react-icons/hi'
+import { PiCaretCircleUpLight } from "react-icons/pi"
 import { motion, AnimatePresence } from 'framer-motion'
+
 import toast from '@/components/ui/toast'
 import Notification from '@/components/ui/Notification'
 import ScrollBar from '@/components/ui/ScrollBar'
@@ -139,7 +141,7 @@ const StickyNotes = () => {
                                 {notes.length === 0 ? (
                                     <div className="text-center py-12">
                                         <div className="w-16 h-16 bg-gray-50 dark:bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4 opacity-50">
-                                            <HiDocumentText className="text-3xl text-gray-300" />
+                                            {/* <HiDocumentText className="text-3xl text-gray-300" /> */}
                                         </div>
                                         <p className="text-gray-400 dark:text-gray-500 text-xs font-semibold">No notes found</p>
                                     </div>
@@ -177,22 +179,15 @@ const StickyNotes = () => {
                 <button
                     ref={triggerRef}
                     onClick={() => setIsOpen(!isOpen)}
-                    className={`group relative flex items-center justify-center w-14 h-14 rounded-2xl shadow-2xl transition-all duration-500 transform ${isOpen
-                        ? 'bg-white dark:bg-gray-800 rotate-90 scale-90 border border-primary/20'
-                        : 'bg-primary text-white hover:scale-110 hover:-translate-y-1 shadow-[0_10px_25px_-5px_var(--primary)]'
+                    className={`group relative flex items-center justify-center transition-all duration-500 transform ${isOpen
+                        ? 'rotate-90 scale-90 text-gray-500 dark:text-gray-400'
+                        : 'text-primary hover:scale-110 hover:-translate-y-1'
                         }`}
                 >
                     {isOpen ? (
-                        <HiX className="text-2xl text-primary" />
+                        <HiX className="text-2xl" />
                     ) : (
-                        <>
-                            <HiDocumentText className="text-2xl transition-transform group-hover:scale-110" />
-                            {notes.length > 0 && (
-                                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-black text-white border-2 border-white dark:border-gray-900 shadow-xl animate-bounce">
-                                    {notes.length}
-                                </span>
-                            )}
-                        </>
+                        <PiCaretCircleUpLight className="text-4xl transition-transform group-hover:scale-110" />
                     )}
                 </button>
             )}
