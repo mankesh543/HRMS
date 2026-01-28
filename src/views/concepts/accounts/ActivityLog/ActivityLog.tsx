@@ -1,30 +1,36 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import AdaptiveCard from '@/components/shared/AdaptiveCard'
 import Log from './components/Log'
 import LogAction from './components/LogAction'
 import { apiGetLogs } from '@/services/LogService'
+import { useNavigate, useLocation } from 'react-router-dom'
+import { TbArrowLeft, TbX } from 'react-icons/tb'
+import Button from '@/components/ui/Button'
 import {
-    UPDATE_TICKET,
+    UPDATE_TASK,
     COMMENT,
     COMMENT_MENTION,
-    ASSIGN_TICKET,
-    ADD_TAGS_TO_TICKET,
-    ADD_FILES_TO_TICKET,
-    CREATE_TICKET,
+    ASSIGN_TASK,
+    ADD_TAGS_TO_TASK,
+    ADD_FILES_TO_TASK,
+    CREATE_TASK,
 } from '@/components/view/Activity/constants'
 import type { GetActivityLogResponse, Activity } from './types'
+import Tag from '@/components/ui/Tag'
 
 const defaultSelectedType = [
-    UPDATE_TICKET,
+    UPDATE_TASK,
     COMMENT,
     COMMENT_MENTION,
-    ASSIGN_TICKET,
-    ADD_TAGS_TO_TICKET,
-    ADD_FILES_TO_TICKET,
-    CREATE_TICKET,
+    ASSIGN_TASK,
+    ADD_TAGS_TO_TASK,
+    ADD_FILES_TO_TASK,
+    CREATE_TASK,
 ]
 
 const ActivityLog = () => {
+    const navigate = useNavigate()
+    const location = useLocation()
     const [isLoading, setIsLoading] = useState(false)
     const [loadable, seLoadable] = useState(true)
     const [activities, setActivities] = useState<Activity[]>([])
@@ -32,6 +38,9 @@ const ActivityLog = () => {
     const [showMentionedOnly, setShowMentionedOnly] = useState(false)
     const [selectedType, setSelectedType] =
         useState<string[]>(defaultSelectedType)
+
+    // Get taskNo from state if navigated from TaskTable
+    const [filterTaskNo, setFilterTaskNo] = useState<string | null>(location.state?.taskNo || null)
 
     const getLogs = async (index: number) => {
         setIsLoading(true)
@@ -48,6 +57,15 @@ const ActivityLog = () => {
         getLogs(activityIndex)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
+
+    const filteredActivities = useMemo(() => {
+        if (!filterTaskNo) return activities
+
+        return activities.map(day => ({
+            ...day,
+            events: day.events.filter(event => event.taskNo === filterTaskNo)
+        })).filter(day => day.events.length > 0)
+    }, [activities, filterTaskNo])
 
     const handleFilterChange = (selected: string) => {
         setShowMentionedOnly(false)
@@ -75,26 +93,47 @@ const ActivityLog = () => {
     }
 
     return (
-        <AdaptiveCard>
-            <div className="max-w-[800px] mx-auto">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                    <h3>Acitvity log</h3>
-                    <LogAction
-                        selectedType={selectedType}
-                        showMentionedOnly={showMentionedOnly}
-                        onFilterChange={handleFilterChange}
-                        onCheckboxChange={handleCheckboxChange}
+        <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+                <button
+                    className="flex items-center gap-1 cursor-pointer text-slate-500 hover:text-slate-700 transition-all font-semibold"
+                    onClick={() => navigate(-1)}
+                >
+                    <TbArrowLeft className="text-lg" />
+                    <span>Back</span>
+                </button>
+                {filterTaskNo && (
+                    <Tag className="bg-primary-subtle text-primary-deep border-none flex items-center gap-2 py-1 px-3">
+                        <span className="font-bold">Showing history for: {filterTaskNo}</span>
+                        <TbX
+                            className="cursor-pointer hover:text-red-500 transition-colors"
+                            onClick={() => setFilterTaskNo(null)}
+                        />
+                    </Tag>
+                )}
+            </div>
+
+            <AdaptiveCard>
+                <div className="max-w-[800px] mx-auto">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <h3 className="mb-0">Activity log</h3>
+                        <LogAction
+                            selectedType={selectedType}
+                            showMentionedOnly={showMentionedOnly}
+                            onFilterChange={handleFilterChange}
+                            onCheckboxChange={handleCheckboxChange}
+                        />
+                    </div>
+                    <Log
+                        isLoading={isLoading}
+                        loadable={loadable}
+                        activities={filteredActivities}
+                        filter={selectedType}
+                        onLoadMore={handleLoadMore}
                     />
                 </div>
-                <Log
-                    isLoading={isLoading}
-                    loadable={loadable}
-                    activities={activities}
-                    filter={selectedType}
-                    onLoadMore={handleLoadMore}
-                />
-            </div>
-        </AdaptiveCard>
+            </AdaptiveCard>
+        </div>
     )
 }
 

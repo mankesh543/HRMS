@@ -6,13 +6,13 @@ import ReactHtmlParser from 'html-react-parser'
 import isLastChild from '@/utils/isLastChild'
 import dayjs from 'dayjs'
 import {
-    UPDATE_TICKET,
+    UPDATE_TASK,
     COMMENT,
-    ADD_TAGS_TO_TICKET,
-    ADD_FILES_TO_TICKET,
-    CREATE_TICKET,
+    ADD_TAGS_TO_TASK,
+    ADD_FILES_TO_TASK,
+    CREATE_TASK,
     COMMENT_MENTION,
-    ASSIGN_TICKET,
+    ASSIGN_TASK,
 } from './constants'
 import type { CommonProps } from '@/@types/common'
 import type { HTMLReactParserOptions } from 'html-react-parser'
@@ -21,7 +21,7 @@ type ActivityEventProps = {
     data: {
         type: string
         dateTime: number
-        ticket?: string
+        taskNo?: string
         status?: number
         userName: string
         userImg?: string
@@ -33,7 +33,7 @@ type ActivityEventProps = {
     compact?: boolean
 }
 
-const ticketStatus: Record<
+const taskStatus: Record<
     number,
     {
         label: string
@@ -52,17 +52,17 @@ const ticketStatus: Record<
         textClass: 'text-blue-500',
     },
     2: {
-        label: 'Ready to test',
+        label: 'Pending',
         bgClass: 'bg-amber-500',
         textClass: 'text-amber-500',
     },
 }
 
 const taskLabelColors: Record<string, string> = {
-    'Live Issue': 'bg-rose-500',
-    Backend: 'bg-blue-500',
-    Bug: 'bg-amber-400',
-    'Low priority': 'bg-indigo-500',
+    'Priority': 'bg-rose-500',
+    'Requirement': 'bg-blue-500',
+    'Follow up': 'bg-amber-400',
+    'Urgent': 'bg-indigo-500',
 }
 
 const UnixDateTime = ({ value }: { value: number }) => {
@@ -93,7 +93,7 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
     }
 
     switch (data.type) {
-        case UPDATE_TICKET:
+        case UPDATE_TASK:
             return compact ? (
                 <>
                     <div className="flex flex-col gap-y-0.5">
@@ -104,16 +104,16 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                     </div>
                     <div className="mt-2">
                         <span className="mx-1">has change </span>
-                        <HighlightedText>{data.ticket}</HighlightedText>
+                        <HighlightedText>{data.taskNo}</HighlightedText>
                         <span className="mx-1"> status to </span>
                         <span className="inline-flex items-center gap-1">
                             <Badge
                                 className={
-                                    ticketStatus[data.status || 0].bgClass
+                                    taskStatus[data.status || 0].bgClass
                                 }
                             />
                             <HighlightedText className="ml-1 rtl:mr-1">
-                                {ticketStatus[data.status || 0].label}
+                                {taskStatus[data.status || 0].label}
                             </HighlightedText>
                         </span>
                     </div>
@@ -121,15 +121,15 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
             ) : (
                 <p className="my-1">
                     <HighlightedText>{data.userName}</HighlightedText>
-                    <span className="mx-1">has change </span>
-                    <HighlightedText>{data.ticket}</HighlightedText>
+                    <span className="mx-1">has change task </span>
+                    <HighlightedText>{data.taskNo}</HighlightedText>
                     <span className="mx-1"> status to </span>
                     <span className="inline-flex items-center gap-1">
                         <Badge
-                            className={ticketStatus[data.status || 0].bgClass}
+                            className={taskStatus[data.status || 0].bgClass}
                         />
                         <HighlightedText>
-                            {ticketStatus[data.status || 0].label}
+                            {taskStatus[data.status || 0].label}
                         </HighlightedText>
                     </span>
                     <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
@@ -151,15 +151,15 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                                 </span>
                             </div>
                             <div className="mt-2">
-                                <span className="mx-1">comment on your</span>
-                                <HighlightedText>Post</HighlightedText>
+                                <span className="mx-1">added a remark on task </span>
+                                <HighlightedText>{data.taskNo || 'Task'}</HighlightedText>
                             </div>
                         </>
                     ) : (
                         <p className="gap-1 inline-flex items-center flex-wrap">
                             <HighlightedText>{data.userName}</HighlightedText>
-                            <span className="mx-1">comment on your</span>
-                            <HighlightedText>Post</HighlightedText>
+                            <span className="mx-1">added a remark on task </span>
+                            <HighlightedText>{data.taskNo || 'Task'}</HighlightedText>
                             <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
                                 <UnixDateTime value={data.dateTime} />
                             </span>
@@ -167,9 +167,9 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                     )}
                     <Card
                         bordered={false}
-                        className="mt-4 bg-gray-100 dark:bg-gray-700 shadow-none"
+                        className="mt-4 bg-gray-100 dark:bg-gray-700 shadow-none text-slate-500 italic"
                     >
-                        {ReactHtmlParser(data.comment || '', options)}
+                        {data.comment ? ReactHtmlParser(data.comment, options) : 'No remark'}
                     </Card>
                 </>
             )
@@ -188,18 +188,18 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                             </div>
                             <div className="mt-2">
                                 <span className="mx-1">
-                                    mentioned you in a comment
+                                    mentioned you in a remark on task
                                 </span>
-                                <HighlightedText>Post</HighlightedText>
+                                <HighlightedText>{data.taskNo || 'Task'}</HighlightedText>
                             </div>
                         </>
                     ) : (
                         <p className="my-1">
                             <HighlightedText>{data.userName}</HighlightedText>
                             <span className="mx-1">
-                                mentioned you in a comment
+                                mentioned you in a remark on task
                             </span>
-                            <HighlightedText>Post</HighlightedText>
+                            <HighlightedText>{data.taskNo || 'Task'}</HighlightedText>
                             <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
                                 <UnixDateTime value={data.dateTime} />
                             </span>
@@ -207,13 +207,13 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                     )}
                     <Card
                         bordered={false}
-                        className="mt-4 bg-gray-100 dark:bg-gray-700 shadow-none"
+                        className="mt-4 bg-gray-100 dark:bg-gray-700 shadow-none text-slate-500 italic"
                     >
-                        {ReactHtmlParser(data.comment || '', options)}
+                        {data.comment ? ReactHtmlParser(data.comment, options) : 'No remark'}
                     </Card>
                 </>
             )
-        case ADD_TAGS_TO_TICKET:
+        case ADD_TAGS_TO_TASK:
             return compact ? (
                 <>
                     <div className="flex flex-col gap-y-0.5">
@@ -256,7 +256,7 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                     </span>
                 </div>
             )
-        case ADD_FILES_TO_TICKET:
+        case ADD_FILES_TO_TASK:
             return compact ? (
                 <>
                     <div className="flex flex-col gap-y-0.5">
@@ -266,7 +266,7 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                         </span>
                     </div>
                     <div className="mt-2">
-                        <span className="mx-1">added</span>
+                        <span className="mx-1">attached</span>
                         {data?.files?.map((file, index) => (
                             <HighlightedText key={file + index}>
                                 {file}
@@ -282,7 +282,7 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
             ) : (
                 <div className="inline-flex items-center flex-wrap">
                     <HighlightedText>{data.userName} </HighlightedText>
-                    <span className="mx-1">added</span>
+                    <span className="mx-1">attached</span>
                     {data?.files?.map((file, index) => (
                         <HighlightedText key={file + index}>
                             {file}
@@ -291,14 +291,14 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                             )}
                         </HighlightedText>
                     ))}
-                    <span className="mx-1">to ticket</span>
-                    <HighlightedText>{data.ticket} </HighlightedText>
+                    <span className="mx-1">to task</span>
+                    <HighlightedText>{data.taskNo} </HighlightedText>
                     <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
                         <UnixDateTime value={data.dateTime} />
                     </span>
                 </div>
             )
-        case ASSIGN_TICKET:
+        case ASSIGN_TASK:
             return compact ? (
                 <>
                     <div className="flex flex-col gap-y-0.5">
@@ -308,8 +308,8 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                         </span>
                     </div>
                     <div className="mt-2">
-                        <span className="mx-1">assigned ticket</span>
-                        <HighlightedText>{data.ticket}</HighlightedText>
+                        <span className="mx-1">assigned task</span>
+                        <HighlightedText>{data.taskNo}</HighlightedText>
                         <span className="mx-1">to</span>
                         <HighlightedText>{data?.assignee} </HighlightedText>
                     </div>
@@ -317,8 +317,8 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
             ) : (
                 <div>
                     <HighlightedText>{data.userName} </HighlightedText>
-                    <span className="mx-1">assigned ticket</span>
-                    <HighlightedText>{data.ticket}</HighlightedText>
+                    <span className="mx-1">assigned task</span>
+                    <HighlightedText>{data.taskNo}</HighlightedText>
                     <span className="mx-1">to</span>
                     <HighlightedText>{data.assignee} </HighlightedText>
                     <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
@@ -326,12 +326,12 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                     </span>
                 </div>
             )
-        case CREATE_TICKET:
+        case CREATE_TASK:
             return (
                 <div className="inline-flex items-center flex-wrap">
                     <HighlightedText>{data.userName} </HighlightedText>
-                    <span className="mx-1">has created ticket</span>
-                    <HighlightedText>{data.ticket}</HighlightedText>
+                    <span className="mx-1">has created task</span>
+                    <HighlightedText>{data.taskNo}</HighlightedText>
                     <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
                         <UnixDateTime value={data.dateTime} />
                     </span>

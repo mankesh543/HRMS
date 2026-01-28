@@ -5,10 +5,10 @@ import classNames from '@/utils/classNames'
 import useRandomBgColor from '@/utils/hooks/useRandomBgColor'
 import { TbUser, TbTag, TbFileText, TbTicket, TbRefresh } from 'react-icons/tb'
 import {
-    ADD_TAGS_TO_TICKET,
-    ADD_FILES_TO_TICKET,
-    UPDATE_TICKET,
-    CREATE_TICKET,
+    ADD_TAGS_TO_TASK,
+    ADD_FILES_TO_TASK,
+    UPDATE_TASK,
+    CREATE_TASK,
     avatarType,
     iconType,
 } from './constants'
@@ -24,13 +24,13 @@ type ActivityAvatar = {
 
 const Icon = ({ type }: { type: string }) => {
     switch (type) {
-        case ADD_TAGS_TO_TICKET:
+        case ADD_TAGS_TO_TASK:
             return <TbTag />
-        case ADD_FILES_TO_TICKET:
+        case ADD_FILES_TO_TASK:
             return <TbFileText />
-        case UPDATE_TICKET:
+        case UPDATE_TASK:
             return <TbRefresh />
-        case CREATE_TICKET:
+        case CREATE_TASK:
             return <TbTicket />
         default:
             return <TbUser />

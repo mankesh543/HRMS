@@ -220,7 +220,7 @@ const TaskTable = ({
                                                             className="text-red-500 hover:text-red-700 transition-colors text-lg cursor-pointer"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
-                                                                navigate('/concepts/account/activity-log');
+                                                                navigate('/concepts/account/activity-log', { state: { taskNo: task.taskNo } });
                                                             }}
                                                         >
                                                             <TbHistory />
