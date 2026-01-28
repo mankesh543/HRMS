@@ -139,17 +139,18 @@ export const taskColumns = (
                         ? parts.join(' ')
                         : (row.assignee.teamName || row.assignee.email || row.assignee.userName || 'Unknown User')
 
-                    // Visual Hint: (Me)
-                    if (row.assignedTo === currentUserId || row.assignee.id === currentUserId) {
+                    // Visual Hint: Removed (Me) logic as requested
+                    /* if (row.assignedTo === currentUserId || row.assignee.id === currentUserId) {
                         name += ' (Me)'
-                    }
+                    } */
                     return name
                 }
 
                 // Fallback for Team (Check Object first, then try ID lookup if data is missing)
                 if (row.targetTeam) {
                     let teamName = `${row.targetTeam.teamName}`
-                    if (row.targetTeamId === currentUserId) teamName += ' (Me)'
+                    // Removed (Me) logic as requested
+                    // if (row.targetTeamId === currentUserId) teamName += ' (Me)'
                     return teamName
                 }
 
@@ -167,7 +168,8 @@ export const taskColumns = (
                     if (row.targetGroupId) return `📁 Group ID: ${row.targetGroupId.substring(0, 8)}...`
                     if (row.assignedTo) {
                         let text = `👤 User ID: ${row.assignedTo.substring(0, 8)}...`
-                        if (row.assignedTo === currentUserId) text += ' (Me)'
+                        // Removed (Me) logic as requested
+                        // if (row.assignedTo === currentUserId) text += ' (Me)'
                         return text
                     }
 

@@ -185,9 +185,11 @@ const TaskTable = ({
                                                         : 'text-gray-900 dark:text-gray-100')
                                                     }`}>
                                                     {task.taskNo} {task.taskTitle}
-                                                    <span className="text-gray-400 dark:text-gray-500 text-[10px] sm:text-xs font-normal ml-2 italic">
-                                                        {task.createdBy === currentUserId ? '(By me)' : (task.creator ? `(By ${[task.creator.firstName, task.creator.lastName].filter(Boolean).join(' ')})` : '')}
-                                                    </span>
+                                                    {title !== 'Team Pending Tasks' && (
+                                                        <span className="text-gray-400 dark:text-gray-500 text-[10px] sm:text-xs font-normal ml-2 italic">
+                                                            {task.createdBy === currentUserId ? '(By me)' : (task.creator ? `(By ${[task.creator.firstName, task.creator.lastName].filter(Boolean).join(' ')})` : '')}
+                                                        </span>
+                                                    )}
                                                 </span>
                                             </div>
 
