@@ -7,10 +7,11 @@ type ReusableTableSearchProps = {
     onInputChange: (value: string) => void
     ref?: Ref<HTMLInputElement>
     value?: string
+    size?: 'sm' | 'md' | 'lg'
 }
 
 const ReusableTableSearch = (props: ReusableTableSearchProps) => {
-    const { onInputChange, ref, value: externalValue } = props
+    const { onInputChange, ref, value: externalValue, size = 'md' } = props
     const [innerValue, setInnerValue] = useState(externalValue || '')
 
     // Maintain a ref to the latest onInputChange to avoid stale closures in the stable debounce
@@ -68,6 +69,7 @@ const ReusableTableSearch = (props: ReusableTableSearchProps) => {
     return (
         <Input
             ref={ref}
+            size={size}
             value={innerValue}
             placeholder="Quick search..."
             suffix={<TbSearch className="text-lg" />}
