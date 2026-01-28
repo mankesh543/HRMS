@@ -85,13 +85,14 @@ export const taskColumns = (
                             <Tooltip title="View">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />
                                 </button>
                             </Tooltip>
                         )}
+
 
                         {actions.onViewActivityLog && (
                             <Tooltip title="History / Activity Log">

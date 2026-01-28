@@ -225,6 +225,21 @@ const TaskTable = ({
                                                         </button>
                                                     </Tooltip>
 
+                                                    {/* Remark / Details Icon */}
+                                                    <Tooltip title="Remark / Details">
+                                                        <button
+                                                            type="button"
+                                                            className="text-red-500 hover:text-red-700 transition-colors text-lg cursor-pointer"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setSelectedTask(task);
+                                                                setIsDetailModalOpen(true);
+                                                            }}
+                                                        >
+                                                            <TbInfoCircle />
+                                                        </button>
+                                                    </Tooltip>
+
                                                     <span className="opacity-70">Priority:</span>
                                                     <span className="text-[12px] text-slate-700 dark:text-slate-300">{task.priority}</span>
                                                 </div>
