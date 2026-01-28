@@ -221,22 +221,35 @@ const Settings = () => {
                         <h3 className="text-xl font-bold">Personal information</h3>
                     </div>
 
-                    <div className="flex flex-row items-center gap-4">
-                        <Avatar
-                            size={80}
-                            shape="circle"
-                            src={avatarUrl}
-                            icon={<HiOutlineUser />}
-                        />
-                        <div className="flex flex-row gap-2">
-                            <Upload showList={false} onChange={handleFileUpload}>
-                                <Button size="sm" variant="solid">
-                                    + Upload Image
+                    <div className="flex flex-col sm:flex-row items-center sm:items-center gap-6">
+                        <div className="relative">
+                            <Avatar
+                                size={100}
+                                shape="circle"
+                                src={avatarUrl}
+                                icon={<HiOutlineUser />}
+                                className="border-4 border-white shadow-md"
+                            />
+                        </div>
+                        <div className="flex flex-col items-center sm:items-start gap-3">
+                            <div className="flex flex-wrap justify-center sm:justify-start gap-2">
+                                <Upload showList={false} onChange={handleFileUpload}>
+                                    <Button size="sm" variant="solid" className="bg-primary">
+                                        + Upload Image
+                                    </Button>
+                                </Upload>
+                                <Button
+                                    size="sm"
+                                    variant="plain"
+                                    className="text-gray-600 hover:text-red-500 font-bold"
+                                    onClick={handleRemoveAvatar}
+                                >
+                                    Remove
                                 </Button>
-                            </Upload>
-                            <Button size="sm" variant="plain" onClick={handleRemoveAvatar}>
-                                Remove
-                            </Button>
+                            </div>
+                            <p className="text-xs text-gray-400">
+                                Recommended: Square JPG, PNG or GIF. Max 2MB.
+                            </p>
                         </div>
                     </div>
 
