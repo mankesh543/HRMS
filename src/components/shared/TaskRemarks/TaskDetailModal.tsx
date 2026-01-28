@@ -34,21 +34,13 @@ const TaskDetailModal = ({ isOpen, onClose, task }: TaskDetailModalProps) => {
         >
             <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border-none text-primary flex flex-col max-h-[90vh]">
                 {/* Header - Responsive height */}
-                <div className="bg-primary-subtle p-5 sm:p-6 relative min-h-[130px] sm:min-h-[160px] flex flex-col justify-end border-b border-primary/10 shrink-0">
-                    {/* Background Icon Decoration - Scales on mobile */}
-                    <div className="absolute top-0 right-0 p-2 sm:p-4 opacity-[0.07] pointer-events-none text-primary">
-                        <HiOutlineChatAlt2 className="text-[100px] sm:text-[140px]" />
-                    </div>
-
-                    <div className="relative z-10 space-y-1.5 sm:space-y-2">
-                        <div className="bg-primary/10 text-[9px] sm:text-[10px] font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block tracking-wider uppercase text-primary border border-primary/20">
-                            Task #{task.taskNo || '---'}
-                        </div>
-                        <h2 className="text-lg sm:text-2xl font-black tracking-tight leading-tight break-words text-primary uppercase">
+                <div className="bg-primary-subtle p-5 sm:p-6 relative min-h-[80px] border-b border-primary/10 shrink-0 text-2xl">
+                    <div className="flex z-10  gap-2">
+                        <p>
+                            {task.taskNo || '---'}
+                        </p>
+                        <p>
                             {task.taskTitle}
-                        </h2>
-                        <p className="text-primary/60 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest">
-                            Task Remark Details
                         </p>
                     </div>
                 </div>

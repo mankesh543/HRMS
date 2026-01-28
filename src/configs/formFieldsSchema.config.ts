@@ -368,9 +368,9 @@ export const userFormConfig = {
             colSpan: 1,
             options: [
                 { label: 'General', value: 'General' },
-                { label: 'Otp', value: 'Otp' },
-                { label: 'Ip address', value: 'Ip_address' },
-                { label: 'Ip & Otp', value: 'Ip_Otp' },
+                { label: 'IP Address', value: 'Ip_address' },
+                { label: 'One Time Password', value: 'Otp' },
+                { label: 'IP Address & One Time Password', value: 'Ip_Otp' },
             ],
             showAsterisk: true,
         },

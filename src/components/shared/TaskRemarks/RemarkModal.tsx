@@ -229,7 +229,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                                 variant="solid"
                                 loading={isSubmitting}
                                 onClick={handleSubmit}
-                                className="w-full sm:min-w-[140px] rounded-xl shadow-lg shadow-primary/25 h-11"
+                                className="w-full sm:min-w-[140px] rounded-xl shadow-primary/25 h-11"
                             >
                                 Mark Done
                             </Button>
