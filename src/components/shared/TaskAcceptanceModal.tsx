@@ -23,17 +23,9 @@ const TaskAcceptanceModal = () => {
     const fetchPendingAcceptances = async () => {
         try {
             const response = await apiGetPendingAcceptances<any>()
-            console.log('Pending Acceptances Raw Response:', response);
 
             // Defensive check: response might be the array OR an object with data property
             const tasks = Array.isArray(response) ? response : (response?.data || []);
-
-            // DEBUG TOAST: Remove after fixing
-            toast.push(
-                <Notification title="Debug Status" type="info" duration={2000}>
-                    {`Type: ${Array.isArray(response) ? 'Array' : 'Object'}, Count: ${tasks.length}`}
-                </Notification>
-            )
 
             if (tasks.length > 0) {
                 setPendingTasks(tasks)
