@@ -196,6 +196,7 @@ const DynamicForm = ({
                                                     }}
                                                     placeholder={field.placeholder}
                                                     isDisabled={isViewMode || field.disabled}
+                                                    invalid={Boolean(errors[field.name])}
                                                     {...(field.checkboxSelect ? {
                                                         components: {
                                                             Option: CheckboxOption,
@@ -279,6 +280,7 @@ const DynamicForm = ({
                                                     placeholder={field.placeholder}
                                                     disabled={isViewMode || field.disabled}
                                                     inputFormat={field.type === 'datetime' ? 'DD-MM-YYYY hh:mm A' : 'DD-MM-YYYY'}
+                                                    invalid={Boolean(errors[field.name])}
                                                 />
                                             )
                                         }
@@ -318,6 +320,7 @@ const DynamicForm = ({
                                                 disabled={
                                                     isViewMode || field.disabled
                                                 }
+                                                invalid={Boolean(errors[field.name])}
                                                 maxLength={field.maxLength}
                                             />
                                         )

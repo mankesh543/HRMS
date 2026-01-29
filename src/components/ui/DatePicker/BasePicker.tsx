@@ -45,6 +45,7 @@ export interface BasePickerSharedProps {
     placeholder?: string
     size?: TypeAttributes.ControlSize
     type?: HTMLInputTypeAttribute
+    invalid?: boolean
 }
 
 interface BasePickerProps extends CommonProps, BasePickerSharedProps {
@@ -85,6 +86,7 @@ const BasePicker = (props: BasePickerProps) => {
         setDropdownOpened,
         size,
         type,
+        invalid,
     } = props
 
     const handleInputClick = () => {
@@ -177,9 +179,8 @@ const BasePicker = (props: BasePickerProps) => {
                 suffix={suffixIconSlot}
                 prefix={inputPrefix}
                 autoComplete="off"
-                type={type}
-                disabled={disabled}
                 asElement={'input'}
+                invalid={invalid}
                 onKeyDown={handleKeyDown}
                 onClick={handleInputClick}
                 onChange={onChange}
