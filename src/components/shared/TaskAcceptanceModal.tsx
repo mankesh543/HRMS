@@ -99,7 +99,7 @@ const TaskAcceptanceModal = () => {
     return (
         <Dialog
             isOpen={isOpen}
-            onClose={() => {}}
+            onClose={() => { }}
             closable={false}
             className="max-w-[95vw] sm:max-w-[500px]"
             contentClassName="p-0 overflow-hidden"
@@ -126,11 +126,11 @@ const TaskAcceptanceModal = () => {
                 <div className="px-6 py-2 space-y-5 max-h-[60vh] overflow-y-auto custom-scrollbar">
                     <div className="grid grid-cols-1 gap-4 ">
                         {/* Detail Items */}
-                       
-                            <div className="text-lg font-semibold font-medium gap-2">
-                                <span>{task.taskNo || '---'} :</span>
-                                <span>{task.taskTitle}</span>
-                            </div>
+
+                        <div className="text-lg font-semibold font-medium gap-2">
+                            <span>{task.taskNo || '---'} :</span>
+                            <span>{task.taskTitle}</span>
+                        </div>
 
                         <div className="flex items-center gap-3">
                             <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
@@ -138,7 +138,7 @@ const TaskAcceptanceModal = () => {
                             </div>
                             <div className='flex gap-1 items-center'>
                                 <p className="text-[10px] font-bold dark:text-gray-400 text-[#666566] tracking-wider">
-                                    Deadline: 
+                                    Deadline:
                                 </p>
                                 <p className="font-semibold leading-none">
                                     {task.deadline
@@ -148,7 +148,7 @@ const TaskAcceptanceModal = () => {
                                 <div className='py-2 px-3 ml-4 bg-primary/10 text-primary text-xs font-bold rounded-full'>
                                     {task.priority}
                                 </div>
-                                
+
                             </div>
                         </div>
 
@@ -168,13 +168,15 @@ const TaskAcceptanceModal = () => {
 
                         {/* Remark Section */}
                         <div className="pt-2">
-                            <div className="flex items-center gap-2 mb-2">
-                                <HiOutlineChatAlt2 className="text-lg text-slate-400" />
-                                <span className="text-[10px] font-bold dark:text-gray-400 text-[#666566] tracking-wider">
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                    <HiOutlineChatAlt2 className="text-xl text-slate-400 shrink-0" />
+                                </div>
+                                <span className="text-[10px] font-bold dark:text-gray-400 text-[#666566] tracking-wider uppercase">
                                     Remark
                                 </span>
                             </div>
-                            <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800 text-sm italic text-slate-600 dark:text-slate-300">
+                            <div className="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-xl border border-slate-100 dark:border-slate-800 text-sm italic text-slate-600 dark:text-slate-300 min-h-[80px] flex items-start">
                                 {task.additionalNote ||
                                     'No initial remarks provided.'}
                             </div>
