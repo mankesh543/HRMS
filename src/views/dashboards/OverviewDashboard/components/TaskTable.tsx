@@ -175,55 +175,82 @@ const TaskTable = ({
                                     >
                                         {/* Checkbox */}
                                         <div className="mr-3 sm:mr-4 pt-1 sm:pt-0">
-                                            {task.taskStatus !==
-                                                'Completed' && (
-                                                <Checkbox
-                                                    checked={selectedTaskIds.includes(
-                                                        task.id,
-                                                    )}
-                                                    onChange={(checked) =>
-                                                        handleSelectOne(
-                                                            checked as boolean,
-                                                            task,
-                                                        )
-                                                    }
-                                                />
-                                            )}
+                                            {task.taskStatus !== 'Completed' &&
+                                                !(
+                                                    title.includes('Review Pending') &&
+                                                    task.createdBy !== currentUserId
+                                                ) && (
+                                                    <Checkbox
+                                                        checked={selectedTaskIds.includes(
+                                                            task.id,
+                                                        )}
+                                                        onChange={(checked) =>
+                                                            handleSelectOne(
+                                                                checked as boolean,
+                                                                task,
+                                                            )
+                                                        }
+                                                    />
+                                                )}
                                         </div>
 
                                         {/* Task Content Layout */}
                                         <div className="flex-grow flex flex-col justify-center min-w-0">
                                             {/* Row 1: Title (Project Theme Font) */}
                                             <div className="flex items-center gap-2 mb-1">
-                                                <span
-                                                    className={`text-sm sm:text-[14px] sm:text-base truncate ${
-                                                        task.taskStatus ===
-                                                        'Completed'
-                                                            ? 'line-through decoration-2 opacity-60 text-gray-900 dark:text-gray-100'
+                                                <div className="flex items-center min-w-0">
+                                                    <span
+                                                        className={`text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus ===
+                                                            'Completed'
+                                                            ? 'line-through decoration-2 opacity-60'
                                                             : task.deadline &&
                                                                 dayjs(
                                                                     task.deadline,
                                                                 ).isBefore(
                                                                     dayjs(),
                                                                 )
-                                                              ? 'text-[#fb2c36]'
-                                                              : 'text-gray-900 dark:text-gray-100'
-                                                    }`}
-                                                >
-                                                    {task.taskNo}{' '}
-                                                    {task.taskTitle}
+                                                                ? 'text-[#fb2c36]'
+                                                                : ''
+                                                            } ${task.taskStatus ===
+                                                                'Completed' ||
+                                                                (task.deadline &&
+                                                                    dayjs(
+                                                                        task.deadline,
+                                                                    ).isBefore(
+                                                                        dayjs(),
+                                                                    ))
+                                                                ? ''
+                                                                : 'text-gray-900 dark:text-gray-100'
+                                                            }`}
+                                                    >
+                                                        {task.taskNo}{' '}
+                                                        {task.taskTitle}
+                                                    </span>
                                                     {title !==
                                                         'Team Pending Tasks' && (
-                                                        <span className="text-gray-400 dark:text-gray-500 text-[10px] sm:text-xs font-normal ml-2 italic">
-                                                            {task.createdBy ===
-                                                            currentUserId
-                                                                ? '(By me)'
-                                                                : task.creator
-                                                                  ? `(By ${[task.creator.firstName, task.creator.lastName].filter(Boolean).join(' ')})`
-                                                                  : ''}
-                                                        </span>
-                                                    )}
-                                                </span>
+                                                            <span className="text-gray-400 dark:text-gray-500 text-[10px] sm:text-xs font-normal ml-2 italic flex-shrink-0">
+                                                                {task.createdBy ===
+                                                                    currentUserId
+                                                                    ? '(By me)'
+                                                                    : task.creator
+                                                                        ? `(By ${[
+                                                                            task
+                                                                                .creator
+                                                                                .firstName,
+                                                                            task
+                                                                                .creator
+                                                                                .lastName,
+                                                                        ]
+                                                                            .filter(
+                                                                                Boolean,
+                                                                            )
+                                                                            .join(
+                                                                                ' ',
+                                                                            )})`
+                                                                        : ''}
+                                                            </span>
+                                                        )}
+                                                </div>
                                             </div>
 
                                             {/* Row 2: Documents/Priority & Deadline */}
@@ -325,52 +352,48 @@ const TaskTable = ({
 
                                         {/* Action Buttons (Right Aligned) */}
                                         <div className="flex items-center gap-1 sm:gap-2 ml-2 transition-opacity whitespace-nowrap self-start sm:self-center pt-1 sm:pt-0">
-                                            {(task.createdBy ===
-                                                currentUserId ||
-                                                title ===
-                                                    'Team Pending Tasks') &&
-                                                task.assignedTo !==
-                                                    currentUserId &&
-                                                task.taskStatus !==
-                                                    'Completed' && (
+                                            {task.createdBy === currentUserId &&
+                                                task.taskStatus === 'Pending' && (
+                                                    <Tooltip title="Send Reminder">
+                                                        <Button
+                                                            size="sm"
+                                                            variant="plain"
+                                                            icon={
+                                                                <TbBellFilled className="text-red-500 text-md hover:text-red-700 transition-colors" />
+                                                            }
+                                                            className="p-1 h-auto w-auto min-h-0 min-w-0"
+                                                            onClick={() =>
+                                                                handleSendReminder(
+                                                                    task.id,
+                                                                )
+                                                            }
+                                                        />
+                                                    </Tooltip>
+                                                )}
+                                            {task.createdBy ===
+                                                currentUserId && (
                                                     <Button
                                                         size="sm"
                                                         variant="plain"
                                                         icon={
-                                                            <TbBellFilled className="text-red-500 text-md hover:text-red-700 transition-colors" />
+                                                            <TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />
                                                         }
                                                         className="p-1 h-auto w-auto min-h-0 min-w-0"
                                                         onClick={() =>
-                                                            handleSendReminder(
-                                                                task.id,
+                                                            navigate(
+                                                                `/concepts/tasks/edit/${task.id}`,
+                                                                {
+                                                                    state: {
+                                                                        rowData:
+                                                                            task,
+                                                                        returnUrl:
+                                                                            location.pathname,
+                                                                    },
+                                                                },
                                                             )
                                                         }
                                                     />
                                                 )}
-                                            {task.createdBy ===
-                                                currentUserId && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="plain"
-                                                    icon={
-                                                        <TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />
-                                                    }
-                                                    className="p-1 h-auto w-auto min-h-0 min-w-0"
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `/concepts/tasks/edit/${task.id}`,
-                                                            {
-                                                                state: {
-                                                                    rowData:
-                                                                        task,
-                                                                    returnUrl:
-                                                                        location.pathname,
-                                                                },
-                                                            },
-                                                        )
-                                                    }
-                                                />
-                                            )}
                                         </div>
                                     </div>
                                 ))}
@@ -387,7 +410,7 @@ const TaskTable = ({
                         currentPage={pagingData.pageIndex}
                         total={pagingData.total}
                         pageSize={pagingData.pageSize}
-                        onChange={() => {}}
+                        onChange={() => { }}
                     />
                 </div>
             )}

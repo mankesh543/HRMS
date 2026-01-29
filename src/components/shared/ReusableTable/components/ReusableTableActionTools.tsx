@@ -207,14 +207,14 @@ const ReusableTableActionTools = ({
                             }}>
                                 My Completed Tasks
                             </Dropdown.Item>
-                            
+
                             <Dropdown.Item onClick={() => {
                                 setFilterData({ viewMode: TaskViewMode.TEAM_COMPLETED })
                                 setViewTitle('Team Completed Tasks')
                             }}>
                                 Team Completed Tasks
-             git               </Dropdown.Item>
-                            
+                            </Dropdown.Item>
+
                         </>
                     ) : (
                         <>

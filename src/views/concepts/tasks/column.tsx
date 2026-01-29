@@ -1,7 +1,7 @@
 import appConfig from '@/configs/app.config'
 import Tooltip from '@/components/ui/Tooltip'
 import Checkbox from '@/components/ui/Checkbox'
-import { TbPencil, TbEye, TbCheck, TbInfoCircle, TbHistory, TbPaperclip } from 'react-icons/tb'
+import { TbPencil, TbEye, TbCheck, TbInfoCircle, TbHistory, TbPaperclip, TbBellFilled } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
 
@@ -45,6 +45,7 @@ type TaskTableActions = {
     onComplete?: (row: TaskRow) => void
     onViewDetails?: (row: TaskRow) => void
     onViewActivityLog?: (row: TaskRow) => void
+    onSendReminder?: (row: TaskRow) => void
     currentUserId?: string
     canEdit?: boolean
 }
@@ -102,6 +103,18 @@ export const taskColumns = (
                                     onClick={() => actions.onViewActivityLog?.(data)}
                                 >
                                     <TbHistory />
+                                </button>
+                            </Tooltip>
+                        )}
+
+                        {actions.onSendReminder && data.createdBy === currentUserId && data.taskStatus === 'Pending' && (
+                            <Tooltip title="Send Reminder">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
+                                    onClick={() => actions.onSendReminder?.(data)}
+                                >
+                                    <TbBellFilled className="text-red-500" />
                                 </button>
                             </Tooltip>
                         )}

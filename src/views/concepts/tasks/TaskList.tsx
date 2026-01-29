@@ -8,6 +8,7 @@ import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 import {
     apiGetTasks,
     apiDeleteTask,
+    apiSendReminder,
     Task,
 } from '@/services/TaskService'
 import endpointConfig from '@/configs/endpoint.config'
@@ -52,6 +53,23 @@ const TaskList = () => {
         setIsDetailModalOpen(true)
     }
 
+    const handleSendReminder = async (row: TaskRow) => {
+        try {
+            await apiSendReminder(row.id)
+            toast.push(
+                <Notification title="Reminder Sent" type="success">
+                    The reminder has been sent to the assignee successfully.
+                </Notification>,
+            )
+        } catch (error: any) {
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error?.response?.data?.message || 'Failed to send reminder'}
+                </Notification>,
+            )
+        }
+    }
+
     const canEdit = useMemo(() => {
         if (!user?.authority) return false
         return user.authority.includes('ADMIN') || user.authority.includes('SUPER_ADMIN')
@@ -77,6 +95,7 @@ const TaskList = () => {
                 onComplete: handleComplete,
                 onViewDetails: handleViewDetails,
                 onViewActivityLog: () => navigate('/concepts/account/activity-log'),
+                onSendReminder: handleSendReminder,
                 currentUserId: user?.userId || undefined,
                 canEdit
             }),
