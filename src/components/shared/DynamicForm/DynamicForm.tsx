@@ -12,6 +12,40 @@ import FilePasteUpload from '../FilePasteUpload'
 import { DynamicCreateFormProps } from './types'
 import InputGroup from '@/components/ui/InputGroup'
 import { countryList } from '@/constants/countries.constant'
+import Checkbox from '@/components/ui/Checkbox'
+import { components } from 'react-select'
+import type { OptionProps } from 'react-select'
+
+const CheckboxOption = (props: any) => {
+    const { children, isSelected, innerProps, isDisabled } = props
+    return (
+        <div
+            {...innerProps}
+            className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+        >
+            <Checkbox checked={isSelected} readOnly />
+            <span className="font-semibold">{children}</span>
+        </div>
+    )
+}
+
+const CustomValueContainer = ({ children, ...props }: any) => {
+    const { getValue, selectProps } = props
+    const selected = getValue()
+    const isSelected = selected && selected.length > 0
+    const placeholder = selectProps.placeholder || 'Select...'
+
+    return (
+        <components.ValueContainer {...props}>
+            <div className="flex items-center absolute pointer-events-none" style={{ left: '11px' }}>
+                <span className={isSelected ? 'text-gray-900 dark:text-gray-100 font-semibold' : 'text-gray-400'}>
+                    {isSelected ? `${selected.length} items selected` : placeholder}
+                </span>
+            </div>
+            {children}
+        </components.ValueContainer>
+    )
+}
 
 const DynamicForm = ({
     config,
@@ -55,6 +89,8 @@ const DynamicForm = ({
             : undefined,
     })
 
+    const formValues = watch()
+
     const lastDefaultValuesRef = useRef<any>(null)
 
     useEffect(() => {
@@ -65,7 +101,6 @@ const DynamicForm = ({
         }
     }, [defaultValues, reset, mergedDefaultValues])
 
-    const formValues = watch()
 
     const toTitleCase = (str: string) => {
         return str.toLowerCase().replace(/(?:^|\s|-)\S/g, (match) => match.toUpperCase())
@@ -161,6 +196,18 @@ const DynamicForm = ({
                                                     }}
                                                     placeholder={field.placeholder}
                                                     isDisabled={isViewMode || field.disabled}
+                                                    {...(field.checkboxSelect ? {
+                                                        components: {
+                                                            Option: CheckboxOption,
+                                                            ValueContainer: CustomValueContainer,
+                                                            MultiValue: () => null,
+                                                            Placeholder: () => null,
+                                                        },
+                                                        hideSelectedOptions: false,
+                                                        closeMenuOnSelect: false,
+                                                        closeMenuOnBlur: true,
+                                                        isSearchable: true,
+                                                    } : {})}
                                                     {...(field.isCountry ? {
                                                         formatOptionLabel: (option: any) => {
                                                             const country = countryList.find(c => c.label === option.label || c.value === option.value);

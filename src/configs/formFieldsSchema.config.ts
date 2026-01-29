@@ -477,6 +477,7 @@ export const groupFormConfig = {
             colSpan: 1,
             placeholder: 'Select Client Group',
             isMulti: true,
+            checkboxSelect: true,
             showAsterisk: false,
         },
         {
@@ -486,6 +487,7 @@ export const groupFormConfig = {
             colSpan: 1,
             placeholder: 'Select Client Company',
             isMulti: true,
+            checkboxSelect: true,
             showAsterisk: false,
         },
         {
@@ -495,6 +497,7 @@ export const groupFormConfig = {
             colSpan: 1,
             placeholder: 'Select Client Location',
             isMulti: true,
+            checkboxSelect: true,
             showAsterisk: false,
         },
         {
@@ -504,6 +507,7 @@ export const groupFormConfig = {
             colSpan: 1,
             placeholder: 'Select Client Sub Location',
             isMulti: true,
+            checkboxSelect: true,
             showAsterisk: false,
         },
         {
@@ -513,6 +517,7 @@ export const groupFormConfig = {
             colSpan: 1,
             placeholder: 'Select Team Members',
             isMulti: true,
+            checkboxSelect: true,
             showAsterisk: false,
         },
         {
