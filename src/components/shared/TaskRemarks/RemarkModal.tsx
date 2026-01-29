@@ -21,7 +21,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
     const [files, setFiles] = useState<File[]>([])
     const [isSubmitting, setIsSubmitting] = useState(false)
 
-    const isReviewPending = task?.taskStatus === 'ReviewPending'
+    const isReviewPending = task?.taskStatus === 'ReviewPending' || (task?.taskStatus as any) === 'Review Pending' || (task?.taskStatus as any) === 'REVIEW_PENDING'
 
     const handleSubmit = async () => {
         console.log('[RemarkModal] Submitting task:', { id: task?.id, status: task?.taskStatus, isReviewPending });

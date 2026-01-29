@@ -88,7 +88,15 @@ const OverviewDashboard = () => {
     return (
         <div className="flex flex-col gap-4">
             {/* Render Overview Component once at the top */}
-            <ProjectOverview data={dashboardData.projectOverview || projectData.projectOverview} />
+            {/* Render Overview Component with real data counts */}
+            <ProjectOverview
+                data={{
+                    ongoingProject: tasks.myPending.total + tasks.teamPending.total, // Just a sum for now or you can add a 'critical' filter later
+                    upcomingProject: tasks.myPending.total,
+                    projectCompleted: tasks.teamPending.total,
+                    totalProject: tasks.reviewMy.total + tasks.reviewTeam.total
+                } as any}
+            />
 
             {/* Render Reusable Task Table component 6 times with different titles */}
             <div className="grid grid-cols-1 gap-4">
