@@ -123,7 +123,7 @@ const MobileToolbar = ({
                                 variant="default"
                                 icon={<GrPowerReset className="text-lg" />}
                                 onClick={onRefresh}
-                                className="justify-center h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-600"
+                                className="justify-center h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-600 font-semibold"
                             >
                                 Refresh
                             </Button>
@@ -132,9 +132,9 @@ const MobileToolbar = ({
                                 <Button
                                     block
                                     variant="default"
-                                    icon={<TbFilter className="text-xl text-primary" />}
+                                    icon={<TbFilter className="text-xl" />}
                                     onClick={onFilterClick}
-                                    className="justify-center h-11 border-gray-200 dark:border-gray-700 font-semibold bg-white dark:bg-gray-900"
+                                    className="justify-center h-11 border-gray-200 dark:border-gray-700 font-semibold bg-white dark:bg-gray-900 !text-slate-600"
                                 >
                                     Filter
                                 </Button>

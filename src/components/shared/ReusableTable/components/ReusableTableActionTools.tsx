@@ -164,7 +164,7 @@ const ReusableTableActionTools = ({
                 <Dropdown
                     trigger="click"
                     renderTitle={
-                        <Button variant="default" icon={<GoMultiSelect />}>
+                        <Button variant="default" icon={<GoMultiSelect />} className="text-slate-600 dark:text-gray-300 font-semibold">
                             Bulk Action &#9660;
                         </Button>
                     }
@@ -246,8 +246,8 @@ const ReusableTableActionTools = ({
                     )}
                 </Dropdown>
 
-                <Button variant="default" icon={<TbCloudUpload className="text-xl" />} onClick={handleUploadClick}>Upload</Button>
-                <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading}>Download</Button>
+                <Button variant="default" icon={<TbCloudUpload className="text-xl" />} onClick={handleUploadClick} className="text-slate-600 dark:text-gray-300 font-semibold">Upload</Button>
+                <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading} className="text-slate-600 dark:text-gray-300 font-semibold">Download</Button>
                 <Button variant="solid" icon={<IoMdAdd className="text-xl" />} onClick={() => onAddNew?.()}>Add new</Button>
             </div>
 

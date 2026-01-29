@@ -115,7 +115,7 @@ const ReusableTableTableFilter = ({ columns, swrKey }: ReusableTableTableFilterP
             <Button
                 icon={<TbFilter />}
                 onClick={() => openDialog()}
-                className="w-full sm:w-fit"
+                className="w-full sm:w-fit text-slate-600 dark:text-gray-300 font-semibold"
             >
                 Filter
             </Button>
