@@ -123,7 +123,7 @@ const MobileToolbar = ({
                                 variant="default"
                                 icon={<GrPowerReset className="text-lg" />}
                                 onClick={onRefresh}
-                                className="h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-500 font-medium justify-center"
+                                className="justify-center h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-600"
                             >
                                 Refresh
                             </Button>
