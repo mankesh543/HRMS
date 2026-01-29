@@ -133,7 +133,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                         </p>
                         {isReviewPending && (task as any).remarkChat && (
                             <div className="bg-slate-50 p-2 rounded-lg text-left mt-2 border border-slate-100">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Worker's Remark:</span>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Remark:</span>
                                 <p className="text-[11px] sm:text-xs text-slate-600 italic leading-relaxed">"{(task as any).remarkChat}"</p>
                             </div>
                         )}
@@ -210,9 +210,9 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                                 variant="solid"
                                 loading={isSubmitting}
                                 onClick={handleSubmit}
-                                className="w-full sm:min-w-[140px] rounded-xl shadow-lg shadow-primary/25 h-11"
+                                className="w-full sm:min-w-[140px] rounded-xl h-11"
                             >
-                                Finalize Task
+                                Accept
                             </Button>
                             <Button
                                 variant="default"
@@ -220,7 +220,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                                 onClick={handleReject}
                                 className="w-full sm:min-w-[140px] rounded-xl bg-slate-100/80 hover:bg-slate-200 border-none text-slate-600 h-11"
                             >
-                                Reject Task
+                                Decline
                             </Button>
                         </>
                     ) : (
