@@ -10,9 +10,15 @@ import { useReusableTableStore } from '@/components/shared/ReusableTable/store/R
 import { revalidateTable } from '@/utils/revalidate'
 import { useAuth } from '@/auth'
 import { apiGetPendingAcceptances, apiUpdateTaskAcceptanceStatus } from '@/services/TaskService'
-
-// ...
-
+import {
+    HiOutlineUserCircle,
+    HiOutlineCalendar,
+    HiOutlineFolder,
+    HiOutlineChatAlt2,
+    HiOutlinePaperClip
+} from 'react-icons/hi'
+import { formatDate } from '@/utils/dateHelper'
+import appConfig from '@/configs/app.config'
 const TaskAcceptanceModal = () => {
     const [pendingTasks, setPendingTasks] = useState<any[]>([])
     const [currentTask, setCurrentTask] = useState<any>(null)
@@ -23,8 +29,6 @@ const TaskAcceptanceModal = () => {
     const fetchPendingAcceptances = async () => {
         try {
             const response = await apiGetPendingAcceptances<any>()
-
-            // Defensive check: response might be the array OR an object with data property
             const tasks = Array.isArray(response) ? response : (response?.data || []);
 
             if (tasks.length > 0) {
@@ -42,8 +46,7 @@ const TaskAcceptanceModal = () => {
     useEffect(() => {
         if (user) {
             fetchPendingAcceptances()
-            // Poll every 3 seconds for near real-time updates
-            const interval = setInterval(fetchPendingAcceptances, 3000)
+            const interval = setInterval(fetchPendingAcceptances, 5000)
             return () => clearInterval(interval)
         }
     }, [user])
@@ -60,7 +63,6 @@ const TaskAcceptanceModal = () => {
                 </Notification>,
             )
 
-            // Trigger refresh
             useReusableTableStore.getState().triggerRefresh()
             revalidateTable(endpointConfig.tasks)
 
@@ -84,23 +86,114 @@ const TaskAcceptanceModal = () => {
 
     if (!isOpen || !currentTask) return null
 
+    const task = currentTask.pendingTask
+    if (!task) return null
+
     return (
         <Dialog
             isOpen={isOpen}
-            onClose={() => { }} // Disallow closing without action
+            onClose={() => { }}
             closable={false}
+            className="max-w-[95vw] sm:max-w-[500px]"
+            contentClassName="p-0 overflow-hidden"
         >
-            <div className="p-4">
-                <h3 className="mb-2">New Group Task Assigned</h3>
-                <h4 className="mb-2">{currentTask.pendingTask?.taskTitle}</h4>
-                <p className="text-gray-500 mb-4">
-                    This task has been assigned to group: <strong>{currentTask.group?.groupName}</strong>.
-                    Please accept to add it to your pending tasks or reject it.
-                </p>
-                <div className="flex justify-end gap-2">
+            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border-none text-slate-700 dark:text-gray-200">
+                {/* Header Section */}
+                <div className="p-6 text-center border-b border-gray-100 dark:border-gray-800">
+                    <h2 className="text-2xl font-bold mb-1 text-slate-900 dark:text-white">New Group Task Assigned</h2>
+                    <div className="text-lg font-medium text-primary flex items-center justify-center gap-2">
+                        <span>{task.taskNo || '---'} :</span>
+                        <span>{task.taskTitle}</span>
+                    </div>
+                </div>
+
+                {/* Body Content */}
+                <div className="p-6 space-y-5 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                    <p className="text-center text-slate-500 text-sm leading-relaxed px-4">
+                        This task has been assigned to group: <strong className="text-slate-900 dark:text-white">{currentTask.group?.groupName}</strong>.
+                        Please accept it to add to your pending tasks or reject it.
+                    </p>
+
+                    <div className="grid grid-cols-1 gap-4 mt-6">
+                        {/* Detail Items */}
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <HiOutlineUserCircle className="text-xl text-slate-400" />
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Created By</p>
+                                <p className="text-slate-700 dark:text-gray-200 font-semibold leading-none">
+                                    {task.creator ? `${task.creator.firstName} ${task.creator.lastName}` : '---'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <HiOutlineCalendar className="text-xl text-slate-400" />
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Deadline</p>
+                                <p className="text-slate-700 dark:text-gray-200 font-semibold leading-none">
+                                    {task.deadline ? formatDate(new Date(task.deadline)) : 'No Deadline'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                                <HiOutlineFolder className="text-xl text-slate-400" />
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Project</p>
+                                <p className="text-slate-700 dark:text-gray-200 font-semibold leading-none">
+                                    {task.project?.projectName || 'No Project'}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Remark Section */}
+                        <div className="pt-2">
+                            <div className="flex items-center gap-2 mb-2">
+                                <HiOutlineChatAlt2 className="text-lg text-slate-400" />
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Remark</span>
+                            </div>
+                            <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800 text-sm italic text-slate-600 dark:text-slate-300">
+                                {task.additionalNote || "No initial remarks provided."}
+                            </div>
+                        </div>
+
+                        {/* Attachment Section */}
+                        {task.document && (
+                            <div className="pt-2">
+                                <div className="flex items-center gap-2 mb-2">
+                                    <HiOutlinePaperClip className="text-lg text-slate-400" />
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Attachment</span>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {task.document.split(',').map((doc: string, idx: number) => (
+                                        <a
+                                            key={idx}
+                                            href={`${appConfig.apiPrefix}${doc}`}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/5 hover:bg-primary/10 text-primary text-xs font-bold rounded-full transition-colors border border-primary/10"
+                                        >
+                                            <HiOutlinePaperClip />
+                                            Doc {idx + 1}
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Footer Buttons */}
+                <div className="p-6 grid grid-cols-2 gap-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-gray-100 dark:border-gray-800">
                     <Button
-                        variant="solid"
-                        className="bg-red-600 hover:bg-red-700 text-white"
+                        variant="default"
+                        className="rounded-xl h-11 font-bold text-slate-600 dark:text-gray-300"
                         onClick={() => handleAction('REJECTED')}
                         loading={loading}
                     >
@@ -108,10 +201,11 @@ const TaskAcceptanceModal = () => {
                     </Button>
                     <Button
                         variant="solid"
+                        className="rounded-xl h-11 font-bold"
                         onClick={() => handleAction('ACCEPTED')}
                         loading={loading}
                     >
-                        Accept
+                        Accept Task
                     </Button>
                 </div>
             </div>

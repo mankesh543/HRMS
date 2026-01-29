@@ -114,6 +114,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
             onRequestClose={onClose}
             contentClassName="p-0"
             closable={false}
+            className="max-w-[95vw] sm:max-w-[500px]"
         >
             <div className="p-5 sm:p-6 max-w-[95vw] mx-auto sm:max-w-none relative">
                 {isReviewPending && (
