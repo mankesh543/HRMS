@@ -65,11 +65,12 @@ export const taskColumns = (
         {
             id: 'action',
             header: 'Action',
+            size: 140,
             cell: ({ row }) => {
                 const data = row.original
 
                 return (
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                         {onEdit && canEdit && (
                             <Tooltip title="Edit">
                                 <button
@@ -114,7 +115,7 @@ export const taskColumns = (
                                     className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => actions.onSendReminder?.(data)}
                                 >
-                                    <TbBellFilled className="text-red-500" />
+                                    <TbBellFilled />
                                 </button>
                             </Tooltip>
                         )}
