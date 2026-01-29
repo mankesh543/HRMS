@@ -36,11 +36,6 @@ const TaskAcceptanceModal = () => {
             }
         } catch (error) {
             console.error('Failed to fetch pending acceptances', error)
-            toast.push(
-                <Notification title="Debug Error" type="danger">
-                    Failed to fetch tasks
-                </Notification>
-            )
         }
     }
 

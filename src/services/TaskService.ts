@@ -102,38 +102,38 @@ export const apiGetTasks = async (params?: any): Promise<TaskListResponse> => {
         delete mappedParams.sort
     }
 
-    const response = await ApiService.fetchDataWithAxios<TaskListResponse>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.tasks,
         method: 'get',
         params: mappedParams,
     })
-    return response
+    return response as TaskListResponse
 }
 
 export const apiGetTaskById = async (id: string): Promise<Task> => {
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.tasks}/${id}`,
         method: 'get',
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export const apiCreateTask = async (data: CreateTaskPayload | FormData): Promise<Task> => {
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.tasks,
         method: 'post',
         data,
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export const apiUpdateTask = async (id: string, data: UpdateTaskPayload | FormData): Promise<Task> => {
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.tasks}/${id}`,
         method: 'patch',
         data,
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export const apiDeleteTask = async (id: string): Promise<void> => {
@@ -152,7 +152,7 @@ export const apiSubmitForReview = async (id: string, remark: string, files?: Fil
         })
     }
 
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.tasks}/${id}/submit-review`,
         method: 'patch',
         data: formData,
@@ -160,7 +160,7 @@ export const apiSubmitForReview = async (id: string, remark: string, files?: Fil
             'Content-Type': 'multipart/form-data',
         },
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export const apiFinalizeComplete = async (id: string, remark: string, files?: File[]): Promise<Task> => {
@@ -172,7 +172,7 @@ export const apiFinalizeComplete = async (id: string, remark: string, files?: Fi
         })
     }
 
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.tasks}/${id}/finalize-complete`,
         method: 'patch',
         data: formData,
@@ -180,7 +180,7 @@ export const apiFinalizeComplete = async (id: string, remark: string, files?: Fi
             'Content-Type': 'multipart/form-data',
         },
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export const apiSendReminder = async (id: string): Promise<{ message: string }> => {
@@ -200,7 +200,7 @@ export const apiRejectTask = async (id: string, remark: string, files?: File[]):
         })
     }
 
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.tasks}/${id}/reject`,
         method: 'patch',
         data: formData,
@@ -208,7 +208,7 @@ export const apiRejectTask = async (id: string, remark: string, files?: File[]):
             'Content-Type': 'multipart/form-data',
         },
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export async function apiGetPendingAcceptances<T>() {

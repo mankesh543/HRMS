@@ -24,11 +24,13 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
     const isReviewPending = task?.taskStatus === 'ReviewPending'
 
     const handleSubmit = async () => {
+        console.log('[RemarkModal] Submitting task:', { id: task?.id, status: task?.taskStatus, isReviewPending });
         if (!task) return
 
         setIsSubmitting(true)
         try {
             if (isReviewPending) {
+                console.log('[RemarkModal] Calling apiFinalizeComplete');
                 await apiFinalizeComplete(task.id, remarks, files)
                 toast.push(
                     <Notification title="Success" type="success">
@@ -36,6 +38,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                     </Notification>
                 )
             } else {
+                console.log('[RemarkModal] Calling apiSubmitForReview');
                 await apiSubmitForReview(task.id, remarks, files)
                 toast.push(
                     <Notification title="Success" type="success">
@@ -48,11 +51,12 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
             setFiles([])
             onSuccess?.()
             onClose()
-        } catch (error) {
+        } catch (error: any) {
             console.error('Failed to update task', error)
+            const errorMsg = error?.response?.data?.message || error?.message || 'Unknown Error: Please check console'
             toast.push(
-                <Notification title="Error" type="danger">
-                    Failed to update task. Please try again.
+                <Notification title="Error" type="danger" duration={5000}>
+                    {errorMsg}
                 </Notification>
             )
         } finally {
