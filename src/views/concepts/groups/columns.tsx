@@ -7,14 +7,17 @@ import type { ColumnDef } from '@/components/shared/DataTable'
 export type GroupRow = {
     id: string
     groupName: string
-    groupCode: string
     groupNo: string
     status: string
     remark?: string
-    clientGroup?: { groupName: string }
-    company?: { companyName: string }
-    location?: { locationName: string }
-    subLocation?: { subLocationName: string }
+    clientGroupIds: string[]
+    companyIds: string[]
+    locationIds: string[]
+    subLocationIds: string[]
+    clientGroupName?: string
+    companyName?: string
+    locationName?: string
+    subLocationName?: string
 }
 
 /* ================= ACTIONS ================= */
@@ -89,10 +92,6 @@ export const groupColumns = (
         {
             header: 'Group Name',
             accessorKey: 'groupName',
-        },
-        {
-            header: 'Group Code',
-            accessorKey: 'groupCode',
         },
 
         {

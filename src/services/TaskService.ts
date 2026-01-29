@@ -210,3 +210,19 @@ export const apiRejectTask = async (id: string, remark: string, files?: File[]):
     })
     return response
 }
+
+export async function apiGetPendingAcceptances<T>() {
+    return ApiService.fetchDataWithAxios<T>({
+        url: '/tasks/acceptances/pending',
+        method: 'get'
+    })
+}
+
+export const apiUpdateTaskAcceptanceStatus = async (id: string, status: string): Promise<any> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `/tasks/acceptances/${id}`,
+        method: 'patch',
+        data: { status }
+    })
+    return response
+}

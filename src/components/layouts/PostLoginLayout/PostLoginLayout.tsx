@@ -13,6 +13,7 @@ import type { LazyExoticComponent, JSX } from 'react'
 import type { LayoutType } from '@/@types/theme'
 import StickyNotes from '@/components/template/StickyNotes'
 import NotificationProvider from '@/components/template/NotificationProvider'
+import TaskAcceptanceModal from '@/components/shared/TaskAcceptanceModal'
 
 type Layouts = Record<
     string,
@@ -48,6 +49,7 @@ const PostLoginLayout = ({ layoutType, children }: PostLoginLayoutProps) => {
             <AppLayout>{children}</AppLayout>
             <StickyNotes />
             <NotificationProvider />
+            <TaskAcceptanceModal />
         </Suspense>
     )
 }

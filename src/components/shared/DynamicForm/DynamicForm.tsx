@@ -130,35 +130,37 @@ const DynamicForm = ({
                                     render={({ field: controllerField }) => {
                                         // 🔹 SELECT
                                         if (field.type === 'select') {
+                                            const options = field.isCountry && (!field.options || field.options.length === 0)
+                                                ? countryList.map(c => ({ label: c.label, value: c.label }))
+                                                : field.options || [];
+
+                                            const getSelectValue = () => {
+                                                if (field.isMulti) {
+                                                    const values = Array.isArray(controllerField.value) ? controllerField.value : [];
+                                                    return options.filter(opt => values.includes(opt.value));
+                                                }
+                                                return options.find(opt => opt.value === controllerField.value) || null;
+                                            };
+
                                             return (
                                                 <Select
-                                                    options={field.isCountry && (!field.options || field.options.length === 0)
-                                                        ? countryList.map(c => ({ label: c.label, value: c.label }))
-                                                        : field.options}
-                                                    value={(field.isCountry && (!field.options || field.options.length === 0)
-                                                        ? (() => {
-                                                            const list = countryList.map(c => ({ label: c.label, value: c.label }));
-                                                            return list.find(o => o.value === controllerField.value);
-                                                        })()
-                                                        : field.options?.find(
-                                                            (option) =>
-                                                                option.value ===
-                                                                controllerField.value,
-                                                        ))}
-                                                    onChange={(option: any) => {
-                                                        const newValue = option?.value
-                                                        controllerField.onChange(newValue)
+                                                    isMulti={field.isMulti}
+                                                    options={options}
+                                                    value={getSelectValue()}
+                                                    onChange={(newValue: any) => {
+                                                        let val;
+                                                        if (field.isMulti) {
+                                                            val = newValue ? newValue.map((opt: any) => opt.value) : [];
+                                                        } else {
+                                                            val = newValue?.value;
+                                                        }
+                                                        controllerField.onChange(val)
                                                         if (onFieldChange) {
-                                                            onFieldChange(field.name, newValue, { setValue, getValues })
+                                                            onFieldChange(field.name, val, { setValue, getValues })
                                                         }
                                                     }}
-                                                    placeholder={
-                                                        field.placeholder
-                                                    }
-                                                    isDisabled={
-                                                        isViewMode ||
-                                                        field.disabled
-                                                    }
+                                                    placeholder={field.placeholder}
+                                                    isDisabled={isViewMode || field.disabled}
                                                     {...(field.isCountry ? {
                                                         formatOptionLabel: (option: any) => {
                                                             const country = countryList.find(c => c.label === option.label || c.value === option.value);

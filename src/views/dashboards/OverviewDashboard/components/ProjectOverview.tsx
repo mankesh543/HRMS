@@ -74,7 +74,7 @@ const ProjectOverview = ({ data }: ProjectOverviewProps) => {
                 />
                 <StatisticCard
                     title="Review Pending Task"
-                    className="bg-[#fee6f2] dark:bg-purple/75"
+                    className="bg-[#ffedd5] dark:bg-[#fbbf24]/75"
                     value={data.upcomingProject}
                     icon={<TbArrowDownToArc />}
                 />

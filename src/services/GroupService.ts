@@ -8,28 +8,30 @@ export type Group = {
     groupNo: string
     groupName: string
     groupCode: string
-    clientGroupId?: string
-    companyId?: string
-    locationId?: string
-    subLocationId?: string
+    clientGroupIds: string[]
+    companyIds: string[]
+    locationIds: string[]
+    subLocationIds: string[]
     status: GroupStatus
     remark?: string
     createdAt: string
     updatedAt: string
-    clientGroup?: { id: string; groupName: string; groupCode: string }
-    company?: { id: string; companyName: string; companyCode: string }
-    location?: { id: string; locationName: string; locationCode: string }
-    subLocation?: { id: string; subLocationName: string; subLocationCode: string }
+    members?: Array<{
+        id: string
+        userId: string
+        team: { id: string; firstName: string; lastName: string; teamName: string }
+    }>
 }
 
 export type CreateGroupPayload = {
     groupNo?: string
     groupName: string
-    groupCode: string
-    clientGroupId?: string
-    companyId?: string
-    locationId?: string
-    subLocationId?: string
+    groupCode?: string
+    clientGroupIds?: string[]
+    companyIds?: string[]
+    locationIds?: string[]
+    subLocationIds?: string[]
+    teamMemberIds?: string[]
     status?: GroupStatus
     remark?: string
 }
@@ -41,10 +43,10 @@ export type GroupListParams = {
     limit?: number
     search?: string
     status?: GroupStatus
-    clientGroupId?: string
-    companyId?: string
-    locationId?: string
-    subLocationId?: string
+    clientGroupIds?: string[]
+    companyIds?: string[]
+    locationIds?: string[]
+    subLocationIds?: string[]
     sortBy?: string
     sortOrder?: 'asc' | 'desc'
 }

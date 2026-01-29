@@ -184,22 +184,10 @@ const ReusableTableActionTools = ({
                                 My Pending Tasks
                             </Dropdown.Item>
                             <Dropdown.Item onClick={() => {
-                                setFilterData({ viewMode: TaskViewMode.MY_COMPLETED })
-                                setViewTitle('My Completed Tasks')
-                            }}>
-                                My Completed Tasks
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {
                                 setFilterData({ viewMode: TaskViewMode.TEAM_PENDING })
                                 setViewTitle('Team Pending Tasks')
                             }}>
                                 Team Pending Tasks
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {
-                                setFilterData({ viewMode: TaskViewMode.TEAM_COMPLETED })
-                                setViewTitle('Team Completed Tasks')
-                            }}>
-                                Team Completed Tasks
                             </Dropdown.Item>
                             <Dropdown.Item onClick={() => {
                                 setFilterData({ viewMode: TaskViewMode.REVIEW_PENDING_BY_ME })
@@ -213,6 +201,20 @@ const ReusableTableActionTools = ({
                             }}>
                                 Review Pending by Team
                             </Dropdown.Item>
+                            <Dropdown.Item onClick={() => {
+                                setFilterData({ viewMode: TaskViewMode.MY_COMPLETED })
+                                setViewTitle('My Completed Tasks')
+                            }}>
+                                My Completed Tasks
+                            </Dropdown.Item>
+                            
+                            <Dropdown.Item onClick={() => {
+                                setFilterData({ viewMode: TaskViewMode.TEAM_COMPLETED })
+                                setViewTitle('Team Completed Tasks')
+                            }}>
+                                Team Completed Tasks
+                            </Dropdown.Item>
+                            
                         </>
                     ) : (
                         <>

@@ -4,17 +4,13 @@ import StandardFormLayout from '@/components/layouts/StandardFormLayout/Standard
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
-import {
-    apiGetGroupById,
-    apiCreateGroup,
-    apiUpdateGroup,
-} from '@/services/GroupService'
-import { apiGetActiveClientGroups } from '@/services/ClientGroupService'
+import { apiGetGroupById, apiCreateGroup, apiUpdateGroup } from '@/services/GroupService'
+import { apiGetTeams } from '@/services/TeamService'
+import { apiGetClientGroups } from '@/services/ClientGroupService'
 import { apiGetClientCompanies } from '@/services/ClientCompanyService'
 import { apiGetClientLocations } from '@/services/ClientLocationService'
 import { apiGetSubLocations } from '@/services/SubLocationService'
-import { toast } from '@/components/ui'
-import { Notification } from '@/components/ui'
+import { toast, Notification } from '@/components/ui'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import { revalidateTable } from '@/utils/revalidate'
 import endpointConfig from '@/configs/endpoint.config'
@@ -39,138 +35,206 @@ const GroupFormPage = () => {
     const groupConfig = FORM_CONFIG_MAP.group
 
     // --- Field Fetchers ---
-    const fetchGroups = async () => {
+    const fetchClientGroupOptions = async () => {
         try {
-            const resp: any = await apiGetActiveClientGroups()
-            const data = resp.data?.data || resp.data || resp
-            const groups = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
+            const resp: any = await apiGetClientGroups({ status: 'Active', limit: 1000 })
+            const resolvedData = resp.data?.data || resp.data || resp
+            const groups = Array.isArray(resolvedData) ? resolvedData : []
+
             const options = groups.map((g: any) => ({
                 label: `${g.groupName} (${g.groupCode})`,
                 value: g.id,
             }))
-            setFields((prev) => prev.map((f) => (f.name === 'clientGroup' ? { ...f, options } : f)))
+            setFields((prev) => prev.map((f) => (f.name === 'clientGroupIds' ? { ...f, options } : f)))
         } catch (e) {
-            console.error('Groups Fetch Error', e)
+            console.error('Client Groups Fetch Error', e)
         }
     }
 
-    const fetchCompanies = async (groupId: string) => {
+    const fetchCompanyOptions = async (clientGroupIds: string[]) => {
         try {
-            const resp: any = await apiGetClientCompanies({ groupId, status: 'Active', limit: 1000 })
-            const data = resp.data?.data || resp.data || resp
-            const companies = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
-            const options = companies.map((c: any) => ({
-                label: `${c.companyName} (${c.companyCode})`,
+            const params: any = { limit: 1000 }
+            if (clientGroupIds?.length > 0) params.group = clientGroupIds.join(',')
+            else return []
+
+            const response: any = await apiGetClientCompanies(params)
+            const resolvedData = response.data?.data || response.data || response
+            const items = Array.isArray(resolvedData) ? resolvedData : []
+
+            return items.map((c: any) => ({
+                label: c.companyName,
                 value: c.id,
             }))
-            setFields((prev) => prev.map((f) => (f.name === 'company' ? { ...f, options } : f)))
-        } catch (e) {
-            console.error('Companies Fetch Error', e)
+        } catch (error) {
+            console.error('Failed to fetch companies:', error)
+            return []
         }
     }
 
-    const fetchLocations = async (companyId: string) => {
+    const fetchLocationOptions = async (companyIds: string[]) => {
         try {
-            const resp: any = await apiGetClientLocations({ companyId, status: 'Active', limit: 1000 })
-            const data = resp.data?.data || resp.data || resp
-            const locations = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
-            const options = locations.map((l: any) => ({
-                label: `${l.locationName} (${l.locationCode})`,
+            const params: any = { limit: 1000 }
+            if (companyIds?.length > 0) params.company = companyIds.join(',')
+            else return []
+
+            const response: any = await apiGetClientLocations(params)
+            const resolvedData = response.data?.data || response.data || response
+            const items = Array.isArray(resolvedData) ? resolvedData : []
+
+            return items.map((l: any) => ({
+                label: l.locationName,
                 value: l.id,
             }))
-            setFields((prev) => prev.map((f) => (f.name === 'location' ? { ...f, options } : f)))
-        } catch (e) {
-            console.error('Locations Fetch Error', e)
+        } catch (error) {
+            console.error('Failed to fetch locations:', error)
+            return []
         }
     }
 
-    const fetchSubLocations = async (locationId: string, companyId?: string) => {
+    const fetchSublocationOptions = async (locationIds: string[], companyIds: string[]) => {
         try {
-            const resp: any = await apiGetSubLocations({ locationId, companyId, status: 'Active', limit: 1000 })
-            const data = resp.data?.data || resp.data || resp
-            const sublocations = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
-            const options = sublocations.map((s: any) => ({
-                label: `${s.subLocationName} (${s.subLocationCode})`,
+            const params: any = { limit: 1000 }
+            if (locationIds?.length > 0) params.location = locationIds.join(',')
+            else return []
+
+            if (companyIds?.length > 0) params.company = companyIds.join(',')
+
+            const response: any = await apiGetSubLocations(params)
+            const resolvedData = response.data?.data || response.data || response
+            const items = Array.isArray(resolvedData) ? resolvedData : []
+
+            return items.map((s: any) => ({
+                label: s.subLocationName,
                 value: s.id,
             }))
-            setFields((prev) => prev.map((f) => (f.name === 'sublocation' ? { ...f, options } : f)))
-        } catch (e) {
-            console.error('SubLocations Fetch Error', e)
+        } catch (error) {
+            console.error('Failed to fetch sublocations:', error)
+            return []
+        }
+    }
+
+    const fetchTeamOptions = async (clientGroupIds: string[], companyIds: string[], locationIds: string[], subLocationIds: string[]) => {
+        try {
+            const params: any = { limit: 1000 }
+            if (clientGroupIds?.length > 0) params.clientGroup = clientGroupIds.join(',')
+            if (companyIds?.length > 0) params.company = companyIds.join(',')
+            if (locationIds?.length > 0) params.location = locationIds.join(',')
+            if (subLocationIds?.length > 0) params.sublocation = subLocationIds.join(',')
+
+            const response: any = await apiGetTeams(params)
+            const resolvedData = response.data?.data || response.data || response
+            const items = Array.isArray(resolvedData) ? resolvedData : []
+
+            return items.map((t: any) => ({
+                label: t.teamName || `${t.firstName || ''} ${t.lastName || ''}`.trim() || t.email,
+                value: t.id,
+            }))
+        } catch (error) {
+            console.error('Failed to fetch team members:', error)
+            return []
         }
     }
 
     // Initial Load
     useEffect(() => {
-        fetchGroups()
+        fetchClientGroupOptions()
+        fetchTeamOptions([], [], [], []).then(options => {
+            setFields((prev) => prev.map((f) => (f.name === 'teamMemberIds' ? { ...f, options } : f)))
+        })
     }, [])
 
-    const handleFieldChange = (fieldName: string, value: any, { setValue, getValues }: any) => {
-        if (fieldName === 'clientGroup') {
-            setValue('company', '')
-            setValue('location', '')
-            setValue('sublocation', '')
+    const handleFieldChange = async (fieldName: string, value: any, { setValue, getValues }: any) => {
+        if (fieldName === 'clientGroupIds') {
+            const options = await fetchCompanyOptions(value)
+            setFields((prev) =>
+                prev.map((f) => {
+                    if (f.name === 'companyIds') return { ...f, options }
+                    if (f.name === 'locationIds') return { ...f, options: [] }
+                    if (f.name === 'subLocationIds') return { ...f, options: [] }
+                    return f
+                }),
+            )
+            setValue('companyIds', [])
+            setValue('locationIds', [])
+            setValue('subLocationIds', [])
+        }
+        if (fieldName === 'companyIds') {
+            const options = await fetchLocationOptions(value)
+            setFields((prev) =>
+                prev.map((f) => {
+                    if (f.name === 'locationIds') return { ...f, options }
+                    if (f.name === 'subLocationIds') return { ...f, options: [] }
+                    return f
+                }),
+            )
+            setValue('locationIds', [])
+            setValue('subLocationIds', [])
+        }
+        if (fieldName === 'locationIds') {
+            const options = await fetchSublocationOptions(value, getValues('companyIds'))
             setFields((prev) =>
                 prev.map((f) =>
-                    ['company', 'location', 'sublocation'].includes(f.name)
-                        ? { ...f, options: [] }
-                        : f
-                )
+                    f.name === 'subLocationIds' ? { ...f, options } : f,
+                ),
             )
-            if (value) fetchCompanies(value)
+            setValue('subLocationIds', [])
         }
 
-        if (fieldName === 'company') {
-            setValue('location', '')
-            setValue('sublocation', '')
-            setFields((prev) =>
-                prev.map((f) =>
-                    ['location', 'sublocation'].includes(f.name) ? { ...f, options: [] } : f
-                )
-            )
-            if (value) fetchLocations(value)
-        }
+        // Fetch team members whenever any of the hierarchical fields change
+        const clientGroupIds = getValues('clientGroupIds') || []
+        const companyIds = getValues('companyIds') || []
+        const locationIds = getValues('locationIds') || []
+        const subLocationIds = getValues('subLocationIds') || []
 
-        if (fieldName === 'location') {
-            setValue('sublocation', '')
-            setFields((prev) =>
-                prev.map((f) => (f.name === 'sublocation' ? { ...f, options: [] } : f))
-            )
-            if (value) {
-                const currentCompanyId = getValues('company')
-                fetchSubLocations(value, currentCompanyId)
-            }
-        }
+        const teamOptions = await fetchTeamOptions(clientGroupIds, companyIds, locationIds, subLocationIds)
+        setFields((prev) =>
+            prev.map((f) =>
+                f.name === 'teamMemberIds' ? { ...f, options: teamOptions } : f,
+            ),
+        )
     }
 
-    // Instant Hydration
+    // Instant Hydration from state
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[INSTANT_LOAD] Group - Hydrating from state:', rowData)
+            const clientGroupIds = rowData.clientGroupIds || (rowData.clientGroupId ? [rowData.clientGroupId] : [])
+            const companyIds = rowData.companyIds || (rowData.companyId ? [rowData.companyId] : [])
+            const locationIds = rowData.locationIds || (rowData.locationId ? [rowData.locationId] : [])
+            const subLocationIds = rowData.subLocationIds || (rowData.subLocationId ? [rowData.subLocationId] : [])
+
             setDefaultValues({
-                name: rowData.groupName || rowData.name,
-                code: rowData.groupCode || rowData.code,
-                clientGroup: rowData.clientGroupId || rowData.clientGroup,
-                company: rowData.companyId || rowData.company,
-                location: rowData.locationId || rowData.location,
-                sublocation: rowData.subLocationId || rowData.sublocation,
+                name: rowData.groupName,
+                code: rowData.groupCode,
+                clientGroupIds: clientGroupIds,
+                companyIds: companyIds,
+                locationIds: locationIds,
+                subLocationIds: subLocationIds,
+                teamMemberIds: rowData.members?.map((m: any) => m.userId) || [],
                 status: rowData.status,
-                note: rowData.remark || rowData.note || '',
+                note: rowData.remark || '',
             })
 
             // Load options in background
-            if (rowData.clientGroupId || rowData.clientGroup) fetchCompanies(rowData.clientGroupId || rowData.clientGroup)
-            if (rowData.companyId || rowData.company) fetchLocations(rowData.companyId || rowData.company)
-            if (rowData.locationId || rowData.location) fetchSubLocations(rowData.locationId || rowData.location)
+            if (clientGroupIds.length > 0) fetchCompanyOptions(clientGroupIds).then(options => {
+                setFields(prev => prev.map(f => f.name === 'companyIds' ? { ...f, options } : f))
+            })
+            if (companyIds.length > 0) fetchLocationOptions(companyIds).then(options => {
+                setFields(prev => prev.map(f => f.name === 'locationIds' ? { ...f, options } : f))
+            })
+            if (locationIds.length > 0) fetchSublocationOptions(locationIds, companyIds).then(options => {
+                setFields(prev => prev.map(f => f.name === 'subLocationIds' ? { ...f, options } : f))
+            })
+
+            fetchTeamOptions(clientGroupIds, companyIds, locationIds, subLocationIds).then(options => {
+                setFields(prev => prev.map(f => f.name === 'teamMemberIds' ? { ...f, options } : f))
+            })
         }
     }, [location.state, formMode])
 
-    // Fetch Data for Edit/View
+    // Fetch Data for Edit/View if rowData not present
     useEffect(() => {
-        if (formMode === 'create' || !id) return
-
-        // Skip fetch if we already have data
-        if ((location.state as any)?.rowData) return
+        if (formMode === 'create' || !id || (location.state as any)?.rowData) return
 
         const fetchData = async () => {
             setLoading(true)
@@ -178,18 +242,36 @@ const GroupFormPage = () => {
                 const response: any = await apiGetGroupById(id)
                 const data = response.data || response
 
+                const clientGroupIds = data.clientGroupIds || (data.clientGroupId ? [data.clientGroupId] : [])
+                const companyIds = data.companyIds || (data.companyId ? [data.companyId] : [])
+                const locationIds = data.locationIds || (data.locationId ? [data.locationId] : [])
+                const subLocationIds = data.subLocationIds || (data.subLocationId ? [data.subLocationId] : [])
+
                 // Cascading Fetch
-                if (data.clientGroupId) await fetchCompanies(data.clientGroupId)
-                if (data.companyId) await fetchLocations(data.companyId)
-                if (data.locationId) await fetchSubLocations(data.locationId)
+                if (clientGroupIds.length > 0) {
+                    const options = await fetchCompanyOptions(clientGroupIds)
+                    setFields(prev => prev.map(f => f.name === 'companyIds' ? { ...f, options } : f))
+                }
+                if (companyIds.length > 0) {
+                    const options = await fetchLocationOptions(companyIds)
+                    setFields(prev => prev.map(f => f.name === 'locationIds' ? { ...f, options } : f))
+                }
+                if (locationIds.length > 0) {
+                    const options = await fetchSublocationOptions(locationIds, companyIds)
+                    setFields(prev => prev.map(f => f.name === 'subLocationIds' ? { ...f, options } : f))
+                }
+
+                const teamOptions = await fetchTeamOptions(clientGroupIds, companyIds, locationIds, subLocationIds)
+                setFields(prev => prev.map(f => f.name === 'teamMemberIds' ? { ...f, options: teamOptions } : f))
 
                 setDefaultValues({
                     name: data.groupName,
                     code: data.groupCode,
-                    clientGroup: data.clientGroupId,
-                    company: data.companyId,
-                    location: data.locationId,
-                    sublocation: data.subLocationId,
+                    clientGroupIds: clientGroupIds,
+                    companyIds: companyIds,
+                    locationIds: locationIds,
+                    subLocationIds: subLocationIds,
+                    teamMemberIds: data.members?.map((m: any) => m.userId) || [],
                     status: data.status,
                     note: data.remark || '',
                 })
@@ -209,42 +291,17 @@ const GroupFormPage = () => {
         fetchData()
     }, [formMode, id, navigate, location.state])
 
-    // Handle Copy Mode
-    useEffect(() => {
-        if (formMode !== 'create') return
-        const state = location.state as any
-        const copyFrom = state?.copyFrom
-        if (!copyFrom) return
-
-        const loadCopyData = async () => {
-            if (copyFrom.clientGroupId) await fetchCompanies(copyFrom.clientGroupId)
-            if (copyFrom.companyId) await fetchLocations(copyFrom.companyId)
-            if (copyFrom.locationId) await fetchSubLocations(copyFrom.locationId)
-
-            setDefaultValues({
-                name: copyFrom.groupName,
-                code: copyFrom.groupCode,
-                clientGroup: copyFrom.clientGroupId,
-                company: copyFrom.companyId,
-                location: copyFrom.locationId,
-                sublocation: copyFrom.subLocationId,
-                status: copyFrom.status,
-                note: copyFrom.remark || '',
-            })
-        }
-        loadCopyData()
-    }, [formMode, location.state])
-
     const handleSubmit = async (values: any) => {
         setLoading(true)
         try {
-            const payload = {
+            const payload: any = {
                 groupName: values.name,
                 groupCode: values.code,
-                clientGroupId: values.clientGroup,
-                companyId: values.company || undefined,
-                locationId: values.location || undefined,
-                subLocationId: values.sublocation || undefined,
+                clientGroupIds: values.clientGroupIds,
+                companyIds: values.companyIds,
+                locationIds: values.locationIds,
+                subLocationIds: values.subLocationIds,
+                teamMemberIds: values.teamMemberIds,
                 status: values.status,
                 remark: values.note,
             }
@@ -264,10 +321,9 @@ const GroupFormPage = () => {
                     </Notification>
                 )
             }
-            // Trigger table refresh
+
             useReusableTableStore.getState().triggerRefresh()
             revalidateTable(endpointConfig.groups)
-
             navigate(`${CONCEPTS_PREFIX_PATH}/groups`)
         } catch (error: any) {
             console.error('Submit failed', error)
