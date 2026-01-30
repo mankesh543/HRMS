@@ -193,19 +193,30 @@ const TaskAcceptanceModal = () => {
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     {task.document
-                                        .split(',')
-                                        .map((doc: string, idx: number) => (
-                                            <a
-                                                key={idx}
-                                                href={`${appConfig.apiPrefix}${doc}`}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/5 hover:bg-primary/10 text-primary text-xs font-bold rounded-full transition-colors border border-primary/10"
-                                            >
-                                                <HiOutlinePaperClip />
-                                                Doc {idx + 1}
-                                            </a>
-                                        ))}
+                                        .map((doc: string, idx: number) => {
+                                            const url = doc.startsWith('http')
+                                                ? doc
+                                                : `${appConfig.apiPrefix}${doc}`
+
+                                            // Force download for Cloudinary URLs
+                                            const finalUrl = url.includes('res.cloudinary.com')
+                                                ? url.replace('/upload/', '/upload/fl_attachment/')
+                                                : url;
+
+                                            return (
+                                                <a
+                                                    key={idx}
+                                                    href={finalUrl}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/5 hover:bg-primary/10 text-primary text-xs font-bold rounded-full transition-colors border border-primary/10"
+                                                    download // Added download attribute
+                                                >
+                                                    <HiOutlinePaperClip />
+                                                    Doc {idx + 1}
+                                                </a>
+                                            )
+                                        })}
                                 </div>
                             </div>
                         )}

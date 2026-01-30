@@ -277,10 +277,28 @@ const TaskTable = ({
                                                                             e,
                                                                         ) => {
                                                                             e.stopPropagation()
-                                                                            window.open(
-                                                                                `${appConfig.apiBaseUrl}${doc}`,
-                                                                                '_blank',
-                                                                            )
+                                                                            let url = doc.startsWith('http')
+                                                                                ? doc
+                                                                                : `${appConfig.apiBaseUrl}${doc}`
+
+                                                                            if (
+                                                                                url.includes(
+                                                                                    'res.cloudinary.com',
+                                                                                )
+                                                                            ) {
+                                                                                url =
+                                                                                    url.replace(
+                                                                                        '/upload/',
+                                                                                        '/upload/fl_attachment/',
+                                                                                    )
+                                                                            }
+                                                                            // Trigger direct download without opening a new tab
+                                                                            const link = document.createElement('a');
+                                                                            link.href = url;
+                                                                            link.setAttribute('download', '');
+                                                                            document.body.appendChild(link);
+                                                                            link.click();
+                                                                            link.remove();
                                                                         }}
                                                                     >
                                                                         <TbPaperclip />
