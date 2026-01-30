@@ -5,6 +5,7 @@ import ProjectOverview from './components/ProjectOverview'
 import TaskTable from './components/TaskTable'
 import { apiGetTasks, TaskViewMode, Task } from '@/services/TaskService'
 import useAuth from '@/auth/useAuth'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 const OverviewDashboard = () => {
     const { user } = useAuth()
@@ -81,9 +82,11 @@ const OverviewDashboard = () => {
         }
     }
 
+    const refreshCount = useReusableTableStore((state) => state.refreshCount)
+
     useEffect(() => {
         fetchTasks()
-    }, [user?.userId])
+    }, [user?.userId, refreshCount])
 
     return (
         <div className="flex flex-col gap-4">
