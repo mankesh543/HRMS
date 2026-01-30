@@ -1,7 +1,8 @@
+import PermissionCheck from '@/components/shared/PermissionCheck'
 import appConfig from '@/configs/app.config'
 import Tooltip from '@/components/ui/Tooltip'
 import Checkbox from '@/components/ui/Checkbox'
-import { TbPencil, TbEye, TbCheck, TbInfoCircle, TbHistory, TbPaperclip, TbBellFilled } from 'react-icons/tb'
+import { TbPencil, TbEye, TbCheck, TbInfoCircle, TbHistory, TbPaperclip, TbBellFilled, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
 
@@ -55,7 +56,7 @@ type TaskTableActions = {
 export const taskColumns = (
     actions: TaskTableActions
 ): ColumnDef<TaskRow>[] => {
-    const { onEdit, onView, currentUserId, canEdit } = actions
+    const { onEdit, onView, currentUserId, canEdit, onCopy } = actions
 
     return [
         {
@@ -72,7 +73,7 @@ export const taskColumns = (
                 return (
                     <div className="flex items-center gap-2">
                         {onEdit && canEdit && (
-                            <Tooltip title="Edit">
+                            <PermissionCheck module="task" action="edit">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -80,11 +81,11 @@ export const taskColumns = (
                                 >
                                     <TbPencil />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
 
                         {onView && (
-                            <Tooltip title="View">
+                            <PermissionCheck module="task" action="view">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary transition-colors"
@@ -92,12 +93,23 @@ export const taskColumns = (
                                 >
                                     <TbEye />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
 
+                        {onCopy && (
+                            <PermissionCheck module="task" action="add">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
+                                    onClick={() => onCopy(data)}
+                                >
+                                    <TbCopy />
+                                </button>
+                            </PermissionCheck>
+                        )}
 
                         {actions.onViewActivityLog && (
-                            <Tooltip title="History / Activity Log">
+                            <PermissionCheck module="task" action="view">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary transition-colors"
@@ -105,7 +117,7 @@ export const taskColumns = (
                                 >
                                     <TbHistory />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
 
                         {actions.onSendReminder && data.createdBy === currentUserId && data.taskStatus === 'Pending' && (

@@ -1,3 +1,4 @@
+import PermissionCheck from '@/components/shared/PermissionCheck'
 import Tooltip from '@/components/ui/Tooltip'
 import { TbPencil, TbEye, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
@@ -46,7 +47,7 @@ export const ipAddressesColumns = (
                 return (
                     <div className="flex items-center gap-3">
                         {onEdit && (
-                            <Tooltip title="Edit">
+                            <PermissionCheck module="ip_address" action="edit">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -54,10 +55,10 @@ export const ipAddressesColumns = (
                                 >
                                     <TbPencil />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
                         {onView && (
-                            <Tooltip title="View">
+                            <PermissionCheck module="ip_address" action="view">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -65,10 +66,10 @@ export const ipAddressesColumns = (
                                 >
                                     <TbEye />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
                         {onCopy && (
-                            <Tooltip title="Copy">
+                            <PermissionCheck module="ip_address" action="add">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -76,7 +77,7 @@ export const ipAddressesColumns = (
                                 >
                                     <TbCopy />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
                     </div>
                 )

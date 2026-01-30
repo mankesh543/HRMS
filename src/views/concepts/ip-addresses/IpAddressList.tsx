@@ -104,6 +104,7 @@ const IpAddressesList = () => {
     return (
         <ReusableTable
             title="IP Address"
+            permissionModule="ip_address"
             columns={filteredColumns}
             filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/ip-addresses/create`)}

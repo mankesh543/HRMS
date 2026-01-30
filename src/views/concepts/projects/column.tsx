@@ -1,3 +1,4 @@
+import PermissionCheck from '@/components/shared/PermissionCheck'
 import Tooltip from '@/components/ui/Tooltip'
 import { TbPencil, TbEye, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
@@ -6,15 +7,16 @@ import type { ColumnDef } from '@/components/shared/DataTable'
 
 export type ProjectRow = {
     id: string
-    projectName: string
     projectNo: string
-    subLocation?: {
-        subLocationName: string
-    }
+    name: string
+    clientGroupId?: string
+    companyId?: string
+    locationId?: string
+    sublocationId?: string
     deadline?: string
-    priority: string
     status: string
-    remark?: string
+    priority: string
+    note?: string
 }
 
 /* ================= ACTION HANDLERS ================= */
@@ -36,6 +38,7 @@ export const projectColumns = (
         {
             header: '#',
             id: 'row_index',
+            cell: ({ row }) => row.index + 1,
         },
         {
             id: 'action',
@@ -46,7 +49,7 @@ export const projectColumns = (
                 return (
                     <div className="flex items-center gap-3">
                         {onEdit && (
-                            <Tooltip title="Edit">
+                            <PermissionCheck module="project" action="edit">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -54,10 +57,10 @@ export const projectColumns = (
                                 >
                                     <TbPencil />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
                         {onView && (
-                            <Tooltip title="View">
+                            <PermissionCheck module="project" action="view">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -65,10 +68,10 @@ export const projectColumns = (
                                 >
                                     <TbEye />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
                         {onCopy && (
-                            <Tooltip title="Copy">
+                            <PermissionCheck module="project" action="add">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -76,7 +79,7 @@ export const projectColumns = (
                                 >
                                     <TbCopy />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
                     </div>
                 )
