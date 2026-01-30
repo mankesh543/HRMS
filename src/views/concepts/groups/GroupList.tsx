@@ -125,6 +125,7 @@ const GroupList = () => {
     return (
         <ReusableTable
             title="Groups"
+            permissionModule="group"
             columns={filteredColumns}
             filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/groups/create`)}

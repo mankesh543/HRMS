@@ -115,6 +115,7 @@ const ClientSubLocationList = () => {
     return (
         <ReusableTable
             title="Client Sub Location"
+            permissionModule="organization"
             columns={filteredColumns}
             filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/create`)}

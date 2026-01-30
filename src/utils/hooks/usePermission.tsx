@@ -1,8 +1,9 @@
 import { useSessionUser } from '@/store/authStore'
 import { toast, Notification } from '@/components/ui'
+import { apiRefreshPermissions } from '@/services/AuthService'
 
 export const usePermission = () => {
-    const { user } = useSessionUser()
+    const { user, setUser } = useSessionUser()
     const permissions = user?.permissions || {}
 
     const hasPermission = (module: string, action: string) => {
@@ -27,5 +28,16 @@ export const usePermission = () => {
         return permitted
     }
 
-    return { hasPermission, checkWithToast, permissions }
+    const refreshPermissions = async () => {
+        try {
+            const updatedUser = await apiRefreshPermissions()
+            setUser(updatedUser)
+            return updatedUser
+        } catch (error) {
+            console.error('Failed to refresh permissions:', error)
+            return null
+        }
+    }
+
+    return { hasPermission, checkWithToast, permissions, refreshPermissions }
 }

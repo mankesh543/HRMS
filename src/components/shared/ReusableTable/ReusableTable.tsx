@@ -29,6 +29,7 @@ const ReusableTable = <T,>({
     onDelete,
     sideFilter,
     onReset,
+    permissionModule,
 }: {
     title: string
     columns: ColumnDef<T>[]
@@ -42,6 +43,7 @@ const ReusableTable = <T,>({
     onDelete?: (items: Entity[]) => Promise<void>
     sideFilter?: (onClose: () => void, currentFilters: any) => ReactNode
     onReset?: () => void
+    permissionModule?: string
 }) => {
     const { viewTitle } = useReusableTableStore()
     const [toolbarOpen, setToolbarOpen] = useState(false)
@@ -140,6 +142,7 @@ const ReusableTable = <T,>({
                                 onMenuClick={() => setToolbarOpen(!toolbarOpen)}
                                 isMenuOpen={toolbarOpen}
                                 onDelete={onDelete}
+                                permissionModule={permissionModule}
                             />
                         </div>
 

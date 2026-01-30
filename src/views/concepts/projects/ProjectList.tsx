@@ -109,6 +109,7 @@ const ProjectList = () => {
     return (
         <ReusableTable
             title="Projects"
+            permissionModule="project"
             columns={filteredColumns}
             filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/projects/create`)}

@@ -155,6 +155,7 @@ const TaskList = () => {
         <>
             <ReusableTable
                 title="Tasks"
+                permissionModule="task"
                 columns={filteredColumns}
                 filterColumns={allColumns}
                 onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`, {

@@ -22,6 +22,7 @@ import useAuth from '@/auth/useAuth'
 import { utils, writeFile } from 'xlsx'
 import MobileToolbar from './MobileToolbar'
 import { TaskViewMode } from '@/services/TaskService'
+import PermissionCheck from '@/components/shared/PermissionCheck'
 
 const ReusableTableActionTools = ({
     title,
@@ -34,7 +35,8 @@ const ReusableTableActionTools = ({
     swrKey,
     onMenuClick,
     isMenuOpen,
-    onDelete
+    onDelete,
+    permissionModule
 }: {
     title?: string
     onAddNew?: () => void
@@ -47,6 +49,7 @@ const ReusableTableActionTools = ({
     onMenuClick?: () => void
     isMenuOpen?: boolean
     onDelete?: (items: any[]) => Promise<void>
+    permissionModule?: string
 }) => {
     const navigate = useNavigate()
     const {
@@ -161,94 +164,114 @@ const ReusableTableActionTools = ({
         <div className="flex gap-3">
             {/* ===== DESKTOP (md and up) ===== */}
             <div className="hidden md:flex items-center gap-3">
-                <Dropdown
-                    trigger="click"
-                    renderTitle={
-                        <Button variant="default" icon={<GoMultiSelect />} className="text-slate-600 dark:text-gray-300 font-semibold">
-                            Bulk Action &#9660;
-                        </Button>
-                    }
-                >
-                    {isTaskTable ? (
-                        <>
-                            <Dropdown.Item onClick={() => {
-                                setFilterData({})
-                                setViewTitle('All Tasks')
-                            }}>
-                                Show All Tasks
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {
-                                setFilterData({ viewMode: TaskViewMode.MY_PENDING })
-                                setViewTitle('My Pending Tasks')
-                            }}>
-                                My Pending Tasks
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {
-                                setFilterData({ viewMode: TaskViewMode.TEAM_PENDING })
-                                setViewTitle('Team Pending Tasks')
-                            }}>
-                                Team Pending Tasks
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {
-                                setFilterData({ viewMode: TaskViewMode.REVIEW_PENDING_BY_ME })
-                                setViewTitle('Review Pending by Me')
-                            }}>
-                                Review Pending by Me
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {
-                                setFilterData({ viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM })
-                                setViewTitle('Review Pending by Team')
-                            }}>
-                                Review Pending by Team
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => {
-                                setFilterData({ viewMode: TaskViewMode.MY_COMPLETED })
-                                setViewTitle('My Completed Tasks')
-                            }}>
-                                My Completed Tasks
-                            </Dropdown.Item>
+                <PermissionCheck module={permissionModule || ''} action="bulk">
+                    <Dropdown
+                        trigger="click"
+                        renderTitle={
+                            <Button variant="default" icon={<GoMultiSelect />} className="text-slate-600 dark:text-gray-300 font-semibold">
+                                Bulk Action &#9660;
+                            </Button>
+                        }
+                    >
+                        {isTaskTable ? (
+                            <>
+                                <Dropdown.Item onClick={() => {
+                                    setFilterData({})
+                                    setViewTitle('All Tasks')
+                                }}>
+                                    Show All Tasks
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => {
+                                    setFilterData({ viewMode: TaskViewMode.MY_PENDING })
+                                    setViewTitle('My Pending Tasks')
+                                }}>
+                                    My Pending Tasks
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => {
+                                    setFilterData({ viewMode: TaskViewMode.TEAM_PENDING })
+                                    setViewTitle('Team Pending Tasks')
+                                }}>
+                                    Team Pending Tasks
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => {
+                                    setFilterData({ viewMode: TaskViewMode.REVIEW_PENDING_BY_ME })
+                                    setViewTitle('Review Pending by Me')
+                                }}>
+                                    Review Pending by Me
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => {
+                                    setFilterData({ viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM })
+                                    setViewTitle('Review Pending by Team')
+                                }}>
+                                    Review Pending by Team
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => {
+                                    setFilterData({ viewMode: TaskViewMode.MY_COMPLETED })
+                                    setViewTitle('My Completed Tasks')
+                                }}>
+                                    My Completed Tasks
+                                </Dropdown.Item>
 
-                            <Dropdown.Item onClick={() => {
-                                setFilterData({ viewMode: TaskViewMode.TEAM_COMPLETED })
-                                setViewTitle('Team Completed Tasks')
-                            }}>
-                                Team Completed Tasks
-                            </Dropdown.Item>
+                                <Dropdown.Item onClick={() => {
+                                    setFilterData({ viewMode: TaskViewMode.TEAM_COMPLETED })
+                                    setViewTitle('Team Completed Tasks')
+                                }}>
+                                    Team Completed Tasks
+                                </Dropdown.Item>
 
-                        </>
-                    ) : (
-                        <>
-                            <Dropdown.Item onClick={() => { }}>
-                                Select All
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => { }}>
-                                Clear Selection
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => { }}>
-                                Mark as Active
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => { }}>
-                                Mark as Inactive
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => { }}>
-                                Assign to Group
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => { }}>
-                                Export Selected
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => { }}>
-                                Share
-                            </Dropdown.Item>
-                            <Dropdown.Item onClick={() => { }}>
-                                Delete Selected
-                            </Dropdown.Item>
-                        </>
-                    )}
-                </Dropdown>
+                            </>
+                        ) : (
+                            <>
+                                <Dropdown.Item onClick={() => { }}>
+                                    Select All
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => { }}>
+                                    Clear Selection
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => { }}>
+                                    Mark as Active
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => { }}>
+                                    Mark as Inactive
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => { }}>
+                                    Assign to Group
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => { }}>
+                                    Export Selected
+                                </Dropdown.Item>
+                                <Dropdown.Item onClick={() => { }}>
+                                    Share
+                                </Dropdown.Item>
+                                <PermissionCheck module={permissionModule || ''} action="delete">
+                                    <Dropdown.Item onClick={() => { }}>
+                                        Delete Selected
+                                    </Dropdown.Item>
+                                </PermissionCheck>
+                            </>
+                        )}
+                    </Dropdown>
+                </PermissionCheck>
 
-                <Button variant="default" icon={<TbCloudUpload className="text-xl" />} onClick={handleUploadClick} className="text-slate-600 dark:text-gray-300 font-semibold">Upload</Button>
-                <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading} className="text-slate-600 dark:text-gray-300 font-semibold">Download</Button>
-                <Button variant="solid" icon={<IoMdAdd className="text-xl" />} onClick={() => onAddNew?.()}>Add new</Button>
+                {permissionModule ? (
+                    <>
+                        <PermissionCheck module={permissionModule} action="upload">
+                            <Button variant="default" icon={<TbCloudUpload className="text-xl" />} onClick={handleUploadClick} className="text-slate-600 dark:text-gray-300 font-semibold">Upload</Button>
+                        </PermissionCheck>
+                        <PermissionCheck module={permissionModule} action="download">
+                            <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading} className="text-slate-600 dark:text-gray-300 font-semibold">Download</Button>
+                        </PermissionCheck>
+                        <PermissionCheck module={permissionModule} action="add">
+                            <Button variant="solid" icon={<IoMdAdd className="text-xl" />} onClick={() => onAddNew?.()}>Add new</Button>
+                        </PermissionCheck>
+                    </>
+                ) : (
+                    <>
+                        <Button variant="default" icon={<TbCloudUpload className="text-xl" />} onClick={handleUploadClick} className="text-slate-600 dark:text-gray-300 font-semibold">Upload</Button>
+                        <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading} className="text-slate-600 dark:text-gray-300 font-semibold">Download</Button>
+                        <Button variant="solid" icon={<IoMdAdd className="text-xl" />} onClick={() => onAddNew?.()}>Add new</Button>
+                    </>
+                )}
             </div>
 
             {/* ===== MOBILE Toggle Button ===== */}

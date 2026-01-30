@@ -11,6 +11,7 @@ import { mutate } from 'swr'
 import { apiGetClientGroups, apiUploadClientGroupsExcel, apiBulkDeleteClientGroups } from '@/services/ClientGroupService'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import ReusableVerticalFilter, { FilterField } from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
+import PermissionCheck from '@/components/shared/PermissionCheck'
 
 const ClientGroupList = () => {
     const navigate = useNavigate()
@@ -172,6 +173,7 @@ const ClientGroupList = () => {
             title="Client Group"
             columns={filteredColumns}
             filterColumns={allColumns}
+            permissionModule="organization"
             onAddNew={() =>
                 navigate(
                     `${CONCEPTS_PREFIX_PATH}/organization/client-group/create`,

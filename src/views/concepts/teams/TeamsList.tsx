@@ -108,6 +108,7 @@ const TeamsList = () => {
     return (
         <ReusableTable
             title="Teams"
+            permissionModule="users"
             columns={filteredColumns}
             filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/teams/create`)}
