@@ -5,7 +5,7 @@ import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
 import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
-import { apiGetProjectTasks } from '@/services/ProjectService'
+import { apiGetReviewPendingByTeamTasks } from '@/services/TaskService'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
@@ -52,7 +52,7 @@ const ReviewTeamTaskTable = () => {
         <ReusableTable
             title="Review Team Task"
             columns={filteredColumns}
-            fetchData={apiGetProjectTasks}
+            fetchData={apiGetReviewPendingByTeamTasks}
             swrKey="review-team-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/review-team/create`)}
             sideFilter={(onClose: any, defaultValues: any) => (

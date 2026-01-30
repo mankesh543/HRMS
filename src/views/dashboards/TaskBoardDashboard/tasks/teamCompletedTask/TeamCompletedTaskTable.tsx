@@ -5,7 +5,7 @@ import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
 import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
-import { apiGetProjectTasks } from '@/services/ProjectService'
+import { apiGetTeamCompletedTasks } from '@/services/TaskService'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
@@ -52,7 +52,7 @@ const TeamCompletedTaskTable = () => {
         <ReusableTable
             title="Team Completed Tasks"
             columns={filteredColumns}
-            fetchData={apiGetProjectTasks}
+            fetchData={apiGetTeamCompletedTasks}
             swrKey="team-completed-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/team-completed/create`)}
             sideFilter={(onClose: any, defaultValues: any) => (

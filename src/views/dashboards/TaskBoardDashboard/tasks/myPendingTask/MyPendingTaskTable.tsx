@@ -5,7 +5,7 @@ import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
 import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
-import { apiGetProjectTasks } from '@/services/ProjectService'
+import { apiGetMyPendingTasks } from '@/services/TaskService'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
@@ -52,7 +52,7 @@ const MyPendingTaskTable = () => {
         <ReusableTable
             title="My Pending Tasks"
             columns={filteredColumns}
-            fetchData={apiGetProjectTasks}
+            fetchData={apiGetMyPendingTasks}
             swrKey="my-pending-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/task-board/tasks/my-pending/create`)}
             sideFilter={(onClose: any, defaultValues: any) => (

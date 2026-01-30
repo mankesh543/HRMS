@@ -226,3 +226,32 @@ export const apiUpdateTaskAcceptanceStatus = async (id: string, status: string):
     })
     return response
 }
+
+// =========================================================
+// VIEW MODE SPECIFIC WRAPPERS
+// These functions wrap apiGetTasks with the correct viewMode
+// =========================================================
+
+export const apiGetMyPendingTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.MY_PENDING })
+}
+
+export const apiGetTeamPendingTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.TEAM_PENDING })
+}
+
+export const apiGetReviewPendingByMeTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.REVIEW_PENDING_BY_ME })
+}
+
+export const apiGetReviewPendingByTeamTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM })
+}
+
+export const apiGetMyCompletedTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.MY_COMPLETED })
+}
+
+export const apiGetTeamCompletedTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.TEAM_COMPLETED })
+}

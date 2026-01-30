@@ -6,7 +6,7 @@ import { taskColumns } from '../taskTableColumns'
 import type { TaskRow } from '../taskTableColumns'
 import { DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 import { toast, Notification } from '@/components/ui'
-import { apiGetProjectTasks } from '@/services/ProjectService'
+import { apiGetTeamPendingTasks } from '@/services/TaskService'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
@@ -71,7 +71,7 @@ const TeamPendingTaskTable = () => {
         <ReusableTable
             title="Team Pending Tasks"
             columns={filteredColumns}
-            fetchData={apiGetProjectTasks}
+            fetchData={apiGetTeamPendingTasks}
             swrKey="team-pending-tasks"
             onAddNew={() => navigate(`${DASHBOARDS_PREFIX_PATH}/project/tasks/team-pending/create`)}
             sideFilter={(onClose: any, defaultValues: any) => (
