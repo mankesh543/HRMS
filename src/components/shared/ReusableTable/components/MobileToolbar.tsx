@@ -65,7 +65,6 @@ const MobileToolbar = ({
                                     variant="default"
                                     icon={<TbCloudUpload className="text-xl" />}
                                     onClick={onUploadClick}
-                                    className="justify-center h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-600 font-semibold"
                                 >
                                     Upload
                                 </Button>
@@ -78,7 +77,6 @@ const MobileToolbar = ({
                                     icon={<TbCloudDownload className="text-xl" />}
                                     onClick={onDownloadClick}
                                     loading={isDownloading}
-                                    className="justify-center h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-600 font-semibold"
                                 >
                                     Download
                                 </Button>
@@ -94,7 +92,6 @@ const MobileToolbar = ({
                                         variant="solid"
                                         icon={<IoMdAdd className="text-xl" />}
                                         onClick={onAddNew}
-                                        className="justify-center h-11 shadow-sm font-semibold"
                                     >
                                         Add new
                                     </Button>

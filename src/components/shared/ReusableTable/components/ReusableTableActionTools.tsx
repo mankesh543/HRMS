@@ -256,10 +256,10 @@ const ReusableTableActionTools = ({
                 {permissionModule ? (
                     <>
                         <PermissionCheck module={permissionModule} action="upload">
-                            <Button variant="default" icon={<TbCloudUpload className="text-xl" />} onClick={handleUploadClick} className="text-slate-600 dark:text-gray-300 font-semibold">Upload</Button>
+                            <Button variant="default" icon={<TbCloudUpload className="text-xl" />} onClick={handleUploadClick}>Upload</Button>
                         </PermissionCheck>
                         <PermissionCheck module={permissionModule} action="download">
-                            <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading} className="text-slate-600 dark:text-gray-300 font-semibold">Download</Button>
+                            <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading}>Download</Button>
                         </PermissionCheck>
                         <PermissionCheck module={permissionModule} action="add">
                             <Button variant="solid" icon={<IoMdAdd className="text-xl" />} onClick={() => onAddNew?.()}>Add new</Button>
@@ -267,8 +267,8 @@ const ReusableTableActionTools = ({
                     </>
                 ) : (
                     <>
-                        <Button variant="default" icon={<TbCloudUpload className="text-xl" />} onClick={handleUploadClick} className="text-slate-600 dark:text-gray-300 font-semibold">Upload</Button>
-                        <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading} className="text-slate-600 dark:text-gray-300 font-semibold">Download</Button>
+                        <Button variant="default" icon={<TbCloudUpload className="text-xl" />} onClick={handleUploadClick}>Upload</Button>
+                        <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading}>Download</Button>
                         <Button variant="solid" icon={<IoMdAdd className="text-xl" />} onClick={() => onAddNew?.()}>Add new</Button>
                     </>
                 )}

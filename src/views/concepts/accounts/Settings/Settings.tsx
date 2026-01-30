@@ -239,14 +239,13 @@ const Settings = () => {
                         <div className="flex flex-col items-center sm:items-start gap-3">
                             <div className="flex flex-wrap justify-center sm:justify-start gap-2">
                                 <Upload showList={false} onChange={handleFileUpload}>
-                                    <Button size="sm" variant="solid" className="bg-primary">
+                                    <Button size="sm" variant="solid">
                                         + Upload Image
                                     </Button>
                                 </Upload>
                                 <Button
                                     size="sm"
                                     variant="plain"
-                                    className="text-gray-600 hover:text-red-500 font-bold"
                                     onClick={handleRemoveAvatar}
                                 >
                                     Remove
