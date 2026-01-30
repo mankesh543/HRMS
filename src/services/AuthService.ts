@@ -334,12 +334,25 @@ export const apiChangePassword = async <T = any>(
 /**
  * Update Profile
  */
-export const apiUpdateProfile = async <T = any>(
+export const apiUpdateProfile = async (
     data: UpdateProfilePayload,
-): Promise<T> => {
-    return ApiService.fetchDataWithAxios<T>({
+): Promise<any> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.me, // '/auth/profile'
         method: 'patch',
         data,
     })
+
+    const payload = response.data || response
+    if (payload.user) {
+        const userData = payload.user
+        const role = userData.role === 'EMPLOYEE' ? 'USER' : userData.role
+        payload.user = {
+            ...userData,
+            userId: userData.id,
+            authority: role ? [role] : [],
+            userName: `${userData.firstName || ''} ${userData.lastName || ''}`.trim(),
+        }
+    }
+    return payload
 }

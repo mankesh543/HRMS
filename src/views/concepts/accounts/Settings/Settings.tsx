@@ -166,8 +166,13 @@ const Settings = () => {
                 try {
                     setLoading(true)
                     const resp = await apiUpdateProfile({ avatar: b64 })
-                    setAvatarUrl(b64)
-                    setUser({ ...user, avatar: b64 })
+                    const updatedUser = resp.data?.user || resp.user
+
+                    if (updatedUser?.avatar) {
+                        setAvatarUrl(updatedUser.avatar)
+                        setUser({ ...user, avatar: updatedUser.avatar })
+                    }
+
                     toast.push(
                         <Notification title="Profile Picture Updated" type="success">
                             Your profile image has been updated.
