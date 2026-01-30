@@ -279,6 +279,7 @@ const ReusableTableActionTools = ({
                 <Button
                     variant="default"
                     icon={isMenuOpen ? <HiOutlineX className="text-xl" /> : <TbMenu2 className="text-xl" />}
+                    className="text-primary"
                     onClick={onMenuClick}
                 />
             </div>

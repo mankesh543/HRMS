@@ -235,29 +235,13 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'concepts.account.activityLog',
-                        path: `/concepts/account/activity-log`,
-                        title: 'Activity Log',
-                        translateKey: 'nav.conceptsAccount.activityLog',
-                        icon: '',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
-                        meta: {
-                            description: {
-                                translateKey: 'nav.conceptsAccount.activityLogDesc',
-                                label: 'View recent activities',
-                            },
-                        },
-                        subMenu: [],
-                    },
-                    {
                         key: 'concepts.account.rolesPermission',
                         path: `/concepts/account/rolesPermission`,
                         title: 'Roles & Permission',
                         translateKey: 'nav.conceptsAccount.rolesPermission',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                        authority: [SUPER_ADMIN, ADMIN],
                         meta: {
                             description: {
                                 translateKey:
