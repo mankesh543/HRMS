@@ -2,7 +2,7 @@ import { useState, useEffect, Fragment } from 'react'
 import Menu from '@/components/ui/Menu'
 import VerticalSingleMenuItem from './VerticalSingleMenuItem'
 import VerticalCollapsedMenuItem from './VerticalCollapsedMenuItem'
-import AuthorityCheck from '@/components/shared/AuthorityCheck'
+import AppCheck from '@/components/shared/AppCheck'
 import { themeConfig } from '@/configs/theme.config'
 import {
     NAV_ITEM_TYPE_TITLE,
@@ -113,9 +113,10 @@ const VerticalMenuContent = (props: VerticalMenuContentProps) => {
                             </VerticalCollapsedMenuItem>
                         )}
                         {nav.type === NAV_ITEM_TYPE_TITLE && (
-                            <AuthorityCheck
+                            <AppCheck
                                 userAuthority={userAuthority}
                                 authority={nav.authority}
+                                module={nav.module}
                             >
                                 <MenuGroup
                                     key={nav.key}
@@ -129,7 +130,7 @@ const VerticalMenuContent = (props: VerticalMenuContentProps) => {
                                             false,
                                         )}
                                 </MenuGroup>
-                            </AuthorityCheck>
+                            </AppCheck>
                         )}
                     </Fragment>
                 ))}

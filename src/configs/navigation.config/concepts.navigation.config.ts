@@ -32,6 +32,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'organizationIcon',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                module: 'organization',
                 meta: {
                     description: {
                         translateKey:
@@ -120,6 +121,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'projectsIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                module: 'project',
                 meta: {
                     description: {
                         translateKey: 'nav.projectsDesc',
@@ -138,6 +140,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'tasksIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                module: 'task',
                 meta: {
                     description: {
                         translateKey: 'nav.tasksDesc',
@@ -156,6 +159,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'teamIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                module: 'users',
                 meta: {
                     description: {
                         translateKey: 'nav.teamsDesc',
@@ -174,6 +178,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'groupIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                module: 'group',
                 meta: {
                     description: {
                         translateKey: 'nav.groupsDesc',
@@ -192,6 +197,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'ipAddressIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                module: 'ip_address',
                 meta: {
                     description: {
                         translateKey: 'nav.ipAddressesDesc',
@@ -226,6 +232,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                        module: 'settings',
                         meta: {
                             description: {
                                 translateKey: 'nav.conceptsAccount.settingsDesc',

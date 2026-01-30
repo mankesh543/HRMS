@@ -1,26 +1,40 @@
 import { PropsWithChildren } from 'react'
 import { Navigate } from 'react-router'
 import useAuthority from '@/utils/hooks/useAuthority'
+import { useSessionUser } from '@/store/authStore'
 
 type AuthorityGuardProps = PropsWithChildren<{
     userAuthority?: string[]
     authority?: string[]
+    module?: string
 }>
 
 const AuthorityGuard = (props: AuthorityGuardProps) => {
-    const { userAuthority = [], authority = [], children } = props
+    const { userAuthority = [], authority = [], module, children } = props
+    const user = useSessionUser((state) => state.user)
+    const permissions = user?.permissions || {}
 
-    /**
-     * ✅ If route does NOT define authority
-     * allow all authenticated users
-     */
-    if (!authority || authority.length === 0) {
-        return <>{children}</>
-    }
-
+    // Role check
     const roleMatched = useAuthority(userAuthority, authority)
 
-    return <>{roleMatched ? children : <Navigate to="/access-denied" />}</>
+    if (!roleMatched) {
+        return <Navigate to="/access-denied" />
+    }
+
+    // Module permission check
+    if (module) {
+        // Super Admin bypass
+        if (permissions.isSuperAdmin) {
+            return <>{children}</>
+        }
+
+        const modulePermissions = permissions[module] || []
+        if (modulePermissions.length === 0) {
+            return <Navigate to="/access-denied" />
+        }
+    }
+
+    return <>{children}</>
 }
 
 export default AuthorityGuard

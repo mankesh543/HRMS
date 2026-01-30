@@ -1,7 +1,7 @@
 import Menu from '@/components/ui/Menu'
 import Dropdown from '@/components/ui/Dropdown'
 import VerticalMenuIcon from './VerticalMenuIcon'
-import AuthorityCheck from '@/components/shared/AuthorityCheck'
+import AppCheck from '@/components/shared/AppCheck'
 import type { CommonProps, TraslationFn } from '@/@types/common'
 import type { Direction } from '@/@types/theme'
 import type { NavigationTree } from '@/@types/navigation'
@@ -37,7 +37,11 @@ const DefaultItem = ({
     t,
 }: DefaultItemProps) => {
     return (
-        <AuthorityCheck userAuthority={userAuthority} authority={nav.authority}>
+        <AppCheck
+            userAuthority={userAuthority}
+            authority={nav.authority}
+            module={nav.module}
+        >
             <MenuCollapse
                 key={nav.key}
                 label={
@@ -53,7 +57,7 @@ const DefaultItem = ({
             >
                 {children}
             </MenuCollapse>
-        </AuthorityCheck>
+        </AppCheck>
     )
 }
 
@@ -82,7 +86,11 @@ const CollapsedItem = ({
     )
 
     return (
-        <AuthorityCheck userAuthority={userAuthority} authority={nav.authority}>
+        <AppCheck
+            userAuthority={userAuthority}
+            authority={nav.authority}
+            module={nav.module}
+        >
             <Dropdown
                 trigger="hover"
                 renderTitle={renderAsIcon ? menuItem : dropdownItem}
@@ -90,7 +98,7 @@ const CollapsedItem = ({
             >
                 {children}
             </Dropdown>
-        </AuthorityCheck>
+        </AppCheck>
     )
 }
 
