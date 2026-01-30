@@ -5,6 +5,7 @@ import { TbCloudDownload, TbCloudUpload, TbFilter } from 'react-icons/tb'
 import { IoMdAdd } from 'react-icons/io'
 import { GrPowerReset } from 'react-icons/gr'
 import { ReactNode } from 'react'
+import PermissionCheck from '@/components/shared/PermissionCheck'
 
 interface MobileToolbarProps {
     isOpen: boolean
@@ -19,6 +20,7 @@ interface MobileToolbarProps {
     renderSearch?: () => ReactNode
     onFilterClick?: () => void
     hasFilter?: boolean
+    permissionModule?: string
 }
 
 const MobileToolbar = ({
@@ -33,7 +35,8 @@ const MobileToolbar = ({
     actionTools,
     renderSearch,
     onFilterClick,
-    hasFilter
+    hasFilter,
+    permissionModule
 }: MobileToolbarProps) => {
     const pageSizeOptions = [
         { value: 25, label: '25' },
@@ -56,40 +59,46 @@ const MobileToolbar = ({
 
                         {/* 1. Upload/Download Buttons */}
                         <div className="grid grid-cols-2 gap-3">
-                            <Button
-                                block
-                                variant="default"
-                                icon={<TbCloudUpload className="text-xl" />}
-                                onClick={onUploadClick}
-                                className="justify-center h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-600"
-                            >
-                                Upload
-                            </Button>
+                            <PermissionCheck module={permissionModule || ''} action="upload">
+                                <Button
+                                    block
+                                    variant="default"
+                                    icon={<TbCloudUpload className="text-xl" />}
+                                    onClick={onUploadClick}
+                                    className="justify-center h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-600 font-semibold"
+                                >
+                                    Upload
+                                </Button>
+                            </PermissionCheck>
 
-                            <Button
-                                block
-                                variant="default"
-                                icon={<TbCloudDownload className="text-xl" />}
-                                onClick={onDownloadClick}
-                                loading={isDownloading}
-                                className="justify-center h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-600"
-                            >
-                                Download
-                            </Button>
+                            <PermissionCheck module={permissionModule || ''} action="download">
+                                <Button
+                                    block
+                                    variant="default"
+                                    icon={<TbCloudDownload className="text-xl" />}
+                                    onClick={onDownloadClick}
+                                    loading={isDownloading}
+                                    className="justify-center h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-600 font-semibold"
+                                >
+                                    Download
+                                </Button>
+                            </PermissionCheck>
                         </div>
 
                         {/* 2. Add New Button (Moved out of grid for consistent flex gap) */}
                         {onAddNew && (
                             <div className="w-full">
-                                <Button
-                                    block
-                                    variant="solid"
-                                    icon={<IoMdAdd className="text-xl" />}
-                                    onClick={onAddNew}
-                                    className="justify-center h-11 shadow-sm"
-                                >
-                                    Add new
-                                </Button>
+                                <PermissionCheck module={permissionModule || ''} action="add">
+                                    <Button
+                                        block
+                                        variant="solid"
+                                        icon={<IoMdAdd className="text-xl" />}
+                                        onClick={onAddNew}
+                                        className="justify-center h-11 shadow-sm font-semibold"
+                                    >
+                                        Add new
+                                    </Button>
+                                </PermissionCheck>
                             </div>
                         )}
 

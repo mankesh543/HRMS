@@ -170,6 +170,7 @@ const ReusableTable = <T,>({
                                 setFilterIsOpen(true)
                                 setToolbarOpen(false)
                             }}
+                            permissionModule={permissionModule}
                         />
 
                         {sideFilter && (
