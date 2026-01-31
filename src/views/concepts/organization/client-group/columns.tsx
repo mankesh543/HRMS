@@ -89,35 +89,41 @@ export const clientGroupColumns = (
             },
         },
         {
-            header: 'Group No',
+            header: 'Group No.',
             id: 'groupNo',
             accessorKey: 'groupNo',
+            size: 120,
         },
         {
-            header: 'Group Name',
+            header: 'Client Group',
             id: 'groupName',
             accessorKey: 'groupName',
+            size: 180,
         },
         {
             header: 'Group Code',
             id: 'groupCode',
             accessorKey: 'groupCode',
+            size: 120,
         },
 
         {
             header: 'Country',
             id: 'country',
             accessorKey: 'country',
+            size: 150,
         },
         {
             header: 'Status',
             id: 'status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Remark',
             id: 'remark',
             accessorKey: 'remark',
+            size: 200,
         },
     ]
 }

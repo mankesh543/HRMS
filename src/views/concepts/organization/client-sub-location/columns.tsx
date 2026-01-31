@@ -84,31 +84,47 @@ export const clientSubLocationColumns = (
         {
             header: 'SubLocation No.',
             accessorKey: 'subLocationNo',
+            size: 120,
         },
         {
-            header: 'SubLocation Name',
+            header: 'Sublocation',
             accessorKey: 'subLocationName',
+            size: 180,
         },
         {
             header: 'SubLocation Code',
             accessorKey: 'subLocationCode',
+            size: 120,
         },
-
         {
-            header: 'Location Name',
+            header: 'Client Group',
+            accessorKey: 'location.company.group.groupName',
+            size: 150,
+        },
+        {
+            header: 'Company',
+            accessorKey: 'location.company.companyName',
+            size: 150,
+        },
+        {
+            header: 'Location',
             accessorKey: 'locationName',
+            size: 150,
         },
         {
             header: 'Address',
             accessorKey: 'address',
+            size: 200,
         },
         {
             header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
+            size: 200,
         },
     ]
 }

@@ -84,31 +84,37 @@ export const clientCompanyColumns = (
         {
             header: 'Company No.',
             accessorKey: 'companyNo',
+            size: 120,
         },
         {
-            header: 'Company Name',
+            header: 'Company',
             accessorKey: 'companyName',
+            size: 180,
         },
         {
             header: 'Company Code',
             accessorKey: 'companyCode',
+            size: 120,
         },
-
         {
-            header: 'Group Name',
+            header: 'Client Group',
             accessorKey: 'groupName',
+            size: 150,
         },
         {
             header: 'Address',
             accessorKey: 'address',
+            size: 200,
         },
         {
-            header: 'Status ',
+            header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
-            header: 'Remark ',
+            header: 'Remark',
             accessorKey: 'remark',
+            size: 200,
         },
     ]
 }

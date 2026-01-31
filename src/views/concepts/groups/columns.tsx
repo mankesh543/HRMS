@@ -89,35 +89,42 @@ export const groupColumns = (
         {
             header: 'Group No.',
             accessorKey: 'groupNo',
+            size: 120,
         },
         {
-            header: 'Group Name',
+            header: 'Group',
             accessorKey: 'groupName',
+            size: 180,
         },
-
         {
             header: 'Client Group',
             accessorKey: 'clientGroupName',
+            size: 150,
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
+            size: 150,
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
+            size: 150,
         },
         {
-            header: 'SubLocation',
+            header: 'Sublocation',
             accessorKey: 'subLocationName',
+            size: 150,
         },
         {
             header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
+            size: 200,
         },
     ]
 }

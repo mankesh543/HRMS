@@ -84,40 +84,49 @@ export const ipAddressesColumns = (
             },
         },
         {
-            header: 'IP Address No.',
+            header: 'IP No.',
             accessorKey: 'ipNo',
+            size: 120,
         },
         {
             header: 'IP Address',
             accessorKey: 'ipAddress',
+            size: 150,
         },
         {
             header: 'IP Address Name',
             accessorKey: 'ipAddressName',
+            size: 180,
         },
         {
             header: 'Client Group',
             accessorKey: 'groupName',
+            size: 150,
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
+            size: 150,
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
+            size: 150,
         },
         {
-            header: 'SubLocation',
+            header: 'Sublocation',
             accessorKey: 'subLocationName',
+            size: 150,
         },
         {
             header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
+            size: 200,
         },
     ]
 }

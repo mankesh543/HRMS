@@ -84,31 +84,42 @@ export const clientLocationColumns = (
         {
             header: 'Location No.',
             accessorKey: 'locationNo',
+            size: 120,
         },
         {
-            header: 'Location Name',
+            header: 'Location',
             accessorKey: 'locationName',
+            size: 180,
         },
         {
             header: 'Location Code',
             accessorKey: 'locationCode',
+            size: 120,
         },
-
         {
-            header: 'Company Name',
+            header: 'Client Group',
+            accessorKey: 'company.group.groupName',
+            size: 150,
+        },
+        {
+            header: 'Company',
             accessorKey: 'companyName',
+            size: 150,
         },
         {
             header: 'Address',
             accessorKey: 'address',
+            size: 200,
         },
         {
             header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
+            size: 200,
         },
     ]
 }

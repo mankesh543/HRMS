@@ -92,51 +92,63 @@ export const teamColumns = (
         {
             header: 'Team No.',
             accessorKey: 'teamNo',
+            size: 120,
         },
         {
-            header: 'Team Name',
+            header: 'Team',
             accessorKey: 'teamName',
+            size: 180,
         },
         {
             header: 'Email',
             accessorKey: 'email',
+            size: 180,
         },
         {
             header: 'Phone',
             accessorKey: 'phone',
+            size: 120,
         },
         {
             header: 'Task Assign',
             accessorKey: 'taskAssignPermission',
+            size: 100,
             cell: ({ row }) => (row.original.taskAssignPermission ? 'Yes' : 'No'),
         },
         {
             header: 'Client Group',
             accessorKey: 'groupName',
+            size: 150,
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
+            size: 150,
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
+            size: 150,
         },
         {
-            header: 'SubLocation',
+            header: 'Sublocation',
             accessorKey: 'subLocationName',
+            size: 150,
         },
         {
             header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Login Method',
             accessorKey: 'loginMethod',
+            size: 120,
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
+            size: 200,
         },
     ]
 }

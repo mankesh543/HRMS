@@ -89,39 +89,53 @@ export const projectColumns = (
         {
             header: 'Project No.',
             accessorKey: 'projectNo',
+            size: 120,
         },
         {
-            header: 'Project Name',
+            header: 'Project',
             accessorKey: 'projectName',
+            size: 180,
         },
         {
-            header: 'SubLocation Name',
-            accessorKey: 'subLocation.subLocationName',
+            header: 'Client Group',
+            accessorKey: 'subLocation.location.company.group.groupName',
+            size: 150,
         },
         {
-            header: 'Location Name',
-            accessorKey: 'subLocation.location.locationName',
-        },
-        {
-            header: 'Company Name',
+            header: 'Company',
             accessorKey: 'subLocation.location.company.companyName',
+            size: 150,
+        },
+        {
+            header: 'Location',
+            accessorKey: 'subLocation.location.locationName',
+            size: 150,
+        },
+        {
+            header: 'Sublocation',
+            accessorKey: 'subLocation.subLocationName',
+            size: 150,
         },
         {
             header: 'Deadline',
             accessorKey: 'deadline',
+            size: 150,
             cell: ({ row }) => formatDate(row.original.deadline)
         },
         {
             header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Priority',
             accessorKey: 'priority',
+            size: 100,
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
+            size: 200,
         },
     ]
 }
