@@ -18,7 +18,7 @@ import useAuth from '@/auth/useAuth'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import { revalidateTable } from '@/utils/revalidate'
 import endpointConfig from '@/configs/endpoint.config'
-import { showBrowserNotification } from '@/utils/pwa-utils'
+import { showBrowserNotification, getSharedFiles, clearSharedFiles } from '@/utils/pwa-utils'
 import { NotificationSoundService } from '@/services/NotificationSoundService'
 import { usePermission } from '@/utils/hooks/usePermission'
 
@@ -63,17 +63,17 @@ const TaskFormPage = () => {
             const isAdmin = user?.authority?.includes('ADMIN')
             const userPermissions = user?.permissions || {}
             const taskAdvancePerms = userPermissions.task_advance || []
-            
+
             // Check if user is Super Admin or has specific task_advance permissions
-            const isSuperAdmin = userPermissions.isSuperAdmin === true
-            
+            const isSuperAdmin = (userPermissions.isSuperAdmin as any) === true
+
             // These levels correspond to the buttons in your "Task Advance" section in RBAC
             const permissions = {
                 self: isSuperAdmin || taskAdvancePerms.includes('self'),
                 another: isSuperAdmin || taskAdvancePerms.includes('others'),
                 inGroup: isSuperAdmin || taskAdvancePerms.includes('groups')
             }
-            
+
             console.log('[TaskFormPage] Task Advance Permissions:', { taskAdvancePerms, isSuperAdmin, permissions })
 
 
@@ -178,7 +178,31 @@ const TaskFormPage = () => {
             }))
             console.log('✅ Fields updated with options. AssignTo count:', assignToOptions.length)
 
-            /* Default assignment logic removed as per request */
+            // Auto-select only if viewMode=TEAM_PENDING AND NOT a shared action
+            const params = new URLSearchParams(location.search)
+            const isSharedAction = params.get('action') === 'shared'
+            
+            if (params.get('viewMode') === 'TEAM_PENDING' && !isSharedAction) {
+                const firstTeamOrGroup = assignToOptions.find(opt =>
+                    opt.value.startsWith('GROUP:') || opt.value.startsWith('TEAM:')
+                )
+
+                const updateValues: any = {}
+                if (firstTeamOrGroup) {
+                    updateValues.assignedTo = firstTeamOrGroup.value
+                }
+
+                if (projectOptions.length > 0) {
+                    updateValues.projectId = projectOptions[0].value
+                }
+
+                if (Object.keys(updateValues).length > 0) {
+                    setDefaultValues(prev => ({
+                        ...prev,
+                        ...updateValues
+                    }))
+                }
+            }
         } catch (e) {
             console.error('Dropdowns Fetch Error', e)
         }
@@ -192,7 +216,10 @@ const TaskFormPage = () => {
 
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
-        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+        const sharedContent = (location.state as any)?.sharedContent
+        const isSharedAction = location.search.includes('action=shared')
+
+        if (rowData && (formMode === 'edit' || formMode === 'view' || location.state)) {
             // Convert back to prefixed format for editing
             let assignedToValue = ''
             if (rowData.targetGroupId) {
@@ -203,17 +230,70 @@ const TaskFormPage = () => {
                 assignedToValue = `USER:${rowData.assignedTo}`
             }
 
-            setDefaultValues({
+            setDefaultValues((prev) => ({
+                ...prev,
                 taskTitle: rowData.taskTitle,
                 assignedTo: assignedToValue,
                 projectId: rowData.projectId,
-                deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
+                deadline: rowData.deadline ? new Date(rowData.deadline) : prev.deadline,
                 priority: rowData.priority,
                 remark: rowData.additionalNote || '',
                 document: rowData.document ? rowData.document.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
-            })
+            }))
+        } else if (sharedContent || isSharedAction) {
+            const handleSharedData = async () => {
+                let sharedFiles: File[] = []
+                if (isSharedAction) {
+                    sharedFiles = await getSharedFiles()
+                    // Clear them after fetching so they don't persist incorrectly
+                    await clearSharedFiles()
+                }
+
+                // Sanitize shared content: Remove hashtags and problematic characters that might break backend
+                const sanitize = (str: string) => str ? str.replace(/[#]/g, '').trim() : ''
+                // Only use title from sharedContent, NOT from file name
+                const title = sanitize(sharedContent?.title || '')
+                const text = sanitize(sharedContent?.text || '')
+                const url = sharedContent?.url || ''
+                const remarkContent = [text, url].filter(Boolean).join('\n')
+
+                // Only set values that actually have content - don't override defaults
+                const updatedValues: Record<string, unknown> = {}
+                
+                if (title) {
+                    updatedValues.taskTitle = title.slice(0, 80)
+                }
+                if (remarkContent) {
+                    updatedValues.remark = remarkContent
+                }
+                if (sharedFiles.length > 0) {
+                    updatedValues.document = sharedFiles
+                }
+
+                // Only update if we have actual content to set
+                if (Object.keys(updatedValues).length > 0) {
+                    setDefaultValues((prev) => ({
+                        ...prev,
+                        ...updatedValues,
+                    }))
+                }
+            }
+            handleSharedData()
         }
-    }, [location.state, formMode])
+    }, [location.state, location.search, formMode])
+
+    const handleBack = () => {
+        const returnUrl = (location.state as any)?.returnUrl
+        const isShared = location.search.includes('action=shared')
+
+        if (returnUrl) {
+            navigate(returnUrl)
+        } else if (isShared) {
+            navigate(`${CONCEPTS_PREFIX_PATH}/tasks`)
+        } else {
+            navigate(-1)
+        }
+    }
 
     const handleSubmit = async (values: any) => {
         setLoading(true)
@@ -244,8 +324,40 @@ const TaskFormPage = () => {
                     const existingPaths: string[] = []
                     if (Array.isArray(values.document)) {
                         values.document.forEach((item: any) => {
+                            // Robust check for File objects (especially from IndexedDB)
                             if (item instanceof File) {
-                                formData.append('files', item)
+                                // Skip empty files
+                                if (item.size > 0) {
+                                    formData.append('files', item)
+                                } else {
+                                    console.warn('[TaskFormPage] Skipping empty File:', item.name)
+                                }
+                            } else if (item instanceof Blob) {
+                                // Skip empty blobs
+                                if (item.size > 0) {
+                                    // Convert Blob to File with proper name
+                                    const fileName = (item as any).name || `file_${Date.now()}`
+                                    const file = new File([item], fileName, { type: item.type })
+                                    formData.append('files', file)
+                                } else {
+                                    console.warn('[TaskFormPage] Skipping empty Blob')
+                                }
+                            } else if (item && item.name && (item.size || item.buffer || item.arrayBuffer)) {
+                                // Handle object that looks like a File but isn't (from IndexedDB)
+                                // Skip if size is 0
+                                if (item.size && item.size > 0) {
+                                    try {
+                                        const file = new File([item], item.name, { 
+                                            type: item.type || 'application/octet-stream',
+                                            lastModified: item.lastModified || Date.now()
+                                        })
+                                        formData.append('files', file)
+                                    } catch (e) {
+                                        console.error('[TaskFormPage] Failed to convert item to File:', e)
+                                    }
+                                } else {
+                                    console.warn('[TaskFormPage] Skipping empty file-like object:', item.name)
+                                }
                             } else if (typeof item === 'string' && item) {
                                 existingPaths.push(item)
                             }
@@ -258,14 +370,19 @@ const TaskFormPage = () => {
                 else if (payload[key] !== undefined) {
                     // Send 'null' string if value is null to explicitly clear it in backend
                     let value = payload[key];
-                    if (value === null) {
+                    if (value === null || value === '' || value === 'undefined' || value === 'null') {
                         value = 'null';
                     }
                     else if (key === 'deadline' && value) {
                         try {
-                            value = new Date(value).toISOString();
+                            const d = new Date(value as any)
+                            if (!isNaN(d.getTime())) {
+                                value = d.toISOString()
+                            } else {
+                                value = 'null'
+                            }
                         } catch (e) {
-                            console.error('Invalid date', value);
+                            value = 'null'
                         }
                     } else if (value instanceof Date) {
                         value = value.toISOString();
@@ -304,14 +421,20 @@ const TaskFormPage = () => {
                 navigate(returnUrl || `${CONCEPTS_PREFIX_PATH}/tasks`)
             }, 100)
         } catch (error: any) {
-            toast.push(<Notification title="Error" type="danger">{error?.response?.data?.message || 'Failed to submit'}</Notification>)
+            const errorMsg = error?.response?.data?.message || error.message || 'Failed to submit'
+            console.error('[TaskFormPage] Submission Error:', error);
+            toast.push(<Notification title="Error" type="danger">{errorMsg}</Notification>)
         } finally {
             setLoading(false)
         }
     }
 
     return (
-        <StandardFormLayout title={taskConfig.title} mode={formMode}>
+        <StandardFormLayout
+            title={taskConfig.title}
+            mode={formMode}
+            onBack={handleBack}
+        >
             <DynamicForm
                 config={fields}
                 validationSchema={formMode === 'view' ? undefined : taskConfig.validationSchema}
@@ -320,6 +443,7 @@ const TaskFormPage = () => {
                 mode={formMode}
                 loading={loading}
                 onSubmit={handleSubmit}
+                onCancel={handleBack}
             />
         </StandardFormLayout>
     )

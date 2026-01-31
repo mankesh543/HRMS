@@ -13,11 +13,14 @@ const ShareTarget = () => {
 
         console.log('Shared content received:', { title, text, url })
 
-        // You can save this to a store or redirect to a "Create Task/Post" page
-        // For now, we'll just redirect to the dashboard
+        // Redirect to task create page with shared content
         setTimeout(() => {
-            navigate('/dashboards/ecommerce')
-        }, 1000)
+            navigate('/concepts/tasks/create?viewMode=TEAM_PENDING', {
+                state: {
+                    sharedContent: { title, text, url }
+                }
+            })
+        }, 500)
     }, [searchParams, navigate])
 
     return (

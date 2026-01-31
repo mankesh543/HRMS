@@ -117,7 +117,7 @@ const DynamicForm = ({
                 }
                 // Convert other text fields to Title Case (excluding sensitive/technical fields)
                 else if (
-                    !['email', 'password', 'id', 'swrKey'].some(ex => key.toLowerCase().includes(ex)) &&
+                    !['email', 'password', 'id', 'swrKey', 'assignedto', 'target'].some(ex => key.toLowerCase().includes(ex)) &&
                     !key.endsWith('Id') && // Avoid Transforming foreign key IDs
                     !key.toLowerCase().includes('status') // Usually Status is predefined
                 ) {

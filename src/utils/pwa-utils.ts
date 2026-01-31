@@ -18,6 +18,18 @@ export const initDB = (): Promise<IDBDatabase> => {
 
 export const saveSharedFiles = async (files: File[]) => {
     const db = await initDB();
+    
+    // Convert files to ArrayBuffer before starting transaction
+    const fileRecords = await Promise.all(
+        files.map(async (file) => ({
+            buffer: await file.arrayBuffer(),
+            name: file.name,
+            type: file.type,
+            lastModified: file.lastModified,
+            timestamp: Date.now()
+        }))
+    );
+
     return new Promise<void>((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         const store = tx.objectStore(STORE_NAME);
@@ -25,31 +37,17 @@ export const saveSharedFiles = async (files: File[]) => {
         // Clear old files first to avoid buildup
         store.clear();
 
-        let completed = 0;
-        if (files.length === 0) {
+        if (fileRecords.length === 0) {
             resolve();
             return;
         }
 
-        files.forEach(file => {
-            // We can't store File objects directly in some browsers/contexts correctly if not handled right,
-            // but standard IDB supports Blobs/Files.
-            // We'll store the file and metadata.
-            const record = {
-                file: file,
-                name: file.name,
-                type: file.type,
-                lastModified: file.lastModified,
-                timestamp: Date.now()
-            };
+        // Add all file records to store
+        for (const record of fileRecords) {
             store.add(record);
-            completed++;
-            if (completed === files.length) {
-                // Wait for transaction to complete
-                tx.oncomplete = () => resolve();
-            }
-        });
+        }
 
+        tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
     });
 };
@@ -63,8 +61,28 @@ export const getSharedFiles = async (): Promise<File[]> => {
 
         request.onsuccess = () => {
             const records = request.result || [];
-            // Map back to File objects if needed, though they are stored as such
-            const files = records.map((r: any) => r.file);
+            // Reconstruct proper File objects from stored ArrayBuffer + metadata
+            const files = records.map((r: any) => {
+                // If we have a buffer, reconstruct the File
+                if (r.buffer) {
+                    return new File([r.buffer], r.name, {
+                        type: r.type,
+                        lastModified: r.lastModified
+                    });
+                }
+                // Fallback: if old format with file property, try to use it
+                if (r.file instanceof File) {
+                    return r.file;
+                }
+                // Last resort: create a File from whatever we have
+                if (r.file) {
+                    return new File([r.file], r.name || 'unknown', {
+                        type: r.type || 'application/octet-stream',
+                        lastModified: r.lastModified || Date.now()
+                    });
+                }
+                return null;
+            }).filter(Boolean);
             resolve(files);
         };
         request.onerror = () => reject(request.error);
