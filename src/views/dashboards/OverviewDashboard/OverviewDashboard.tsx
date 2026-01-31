@@ -108,8 +108,8 @@ const OverviewDashboard = () => {
                     count={tasks.myPending.total}
                     data={tasks.myPending.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks"
+                    createTaskRoute="/dashboards/task-board/tasks/my-pending/create"
+                    viewAllRoute="/dashboards/task-board/tasks/my-pending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -117,8 +117,8 @@ const OverviewDashboard = () => {
                     count={tasks.teamPending.total}
                     data={tasks.teamPending.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks"
+                    createTaskRoute="/dashboards/task-board/tasks/team-pending/create"
+                    viewAllRoute="/dashboards/task-board/tasks/team-pending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -126,7 +126,7 @@ const OverviewDashboard = () => {
                     count={tasks.reviewMy.total}
                     data={tasks.reviewMy.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/concepts/tasks"
+                    viewAllRoute="/dashboards/task-board/tasks/review-my"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -134,7 +134,7 @@ const OverviewDashboard = () => {
                     count={tasks.reviewTeam.total}
                     data={tasks.reviewTeam.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/concepts/tasks"
+                    viewAllRoute="/dashboards/task-board/tasks/review-team"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -142,7 +142,7 @@ const OverviewDashboard = () => {
                     count={tasks.myCompleted.total}
                     data={tasks.myCompleted.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/concepts/tasks"
+                    viewAllRoute="/dashboards/task-board/tasks/my-completed"
                     onRefresh={fetchTasks}
                     collapsible
                     defaultCollapsed
@@ -153,7 +153,7 @@ const OverviewDashboard = () => {
                     count={tasks.teamCompleted.total}
                     data={tasks.teamCompleted.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/concepts/tasks"
+                    viewAllRoute="/dashboards/task-board/tasks/team-completed"
                     onRefresh={fetchTasks}
                     collapsible
                     defaultCollapsed

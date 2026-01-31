@@ -26,7 +26,11 @@ const TaskList = () => {
     const { user } = useAuth()
     const swrKey = endpointConfig.tasks
 
-    const { setFilterData, setTableData, tableData, triggerRefresh, selectedCustomer, setSelectAllCustomer, filterData } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, triggerRefresh, selectedCustomer, setSelectAllCustomer, filterData, setViewTitle } = useReusableTableStore()
+
+    useEffect(() => {
+        setViewTitle('All Tasks')
+    }, [])
 
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
@@ -155,7 +159,7 @@ const TaskList = () => {
     return (
         <>
             <ReusableTable
-                title="Tasks"
+                title="All Tasks"
                 permissionModule="task"
                 columns={filteredColumns}
                 filterColumns={allColumns}
