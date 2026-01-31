@@ -296,3 +296,21 @@ export const apiUploadClientGroupsExcel = async (
         },
     })
 }
+
+export const apiDownloadClientGroups = async (params?: any): Promise<void> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.clientGroups}/download`,
+        method: 'get',
+        params,
+        responseType: 'blob',
+    })
+
+    const url = window.URL.createObjectURL(new Blob([response as any]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', 'client_groups.xlsx')
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.URL.revokeObjectURL(url)
+}

@@ -74,11 +74,7 @@ const TaskFormPage = () => {
                 inGroup: isSuperAdmin || taskAdvancePerms.includes('groups')
             }
 
-            console.log('[TaskFormPage] Task Advance Permissions:', { taskAdvancePerms, isSuperAdmin, permissions })
-
-
             // 1. Add Self (Permissions logic: check if 'Self' is allowed)
-            console.log('User data:', user)
             if (permissions.self) {
                 assignToOptions.push({
                     label: 'Assign to Self',
@@ -91,7 +87,6 @@ const TaskFormPage = () => {
             if (permissions.inGroup) {
                 try {
                     const myGroups = getData(groupsResp)
-                    console.log('Groups fetched:', myGroups)
                     if (Array.isArray(myGroups) && myGroups.length > 0) {
                         myGroups.forEach((group: any) => {
                             assignToOptions.push({
@@ -176,12 +171,11 @@ const TaskFormPage = () => {
                 if (f.name === 'projectId') return { ...f, options: projectOptions }
                 return f
             }))
-            console.log('✅ Fields updated with options. AssignTo count:', assignToOptions.length)
 
             // Auto-select only if viewMode=TEAM_PENDING AND NOT a shared action
             const params = new URLSearchParams(location.search)
             const isSharedAction = params.get('action') === 'shared'
-            
+
             if (params.get('viewMode') === 'TEAM_PENDING' && !isSharedAction) {
                 const firstTeamOrGroup = assignToOptions.find(opt =>
                     opt.value.startsWith('GROUP:') || opt.value.startsWith('TEAM:')
@@ -259,7 +253,7 @@ const TaskFormPage = () => {
 
                 // Only set values that actually have content - don't override defaults
                 const updatedValues: Record<string, unknown> = {}
-                
+
                 if (title) {
                     updatedValues.taskTitle = title.slice(0, 80)
                 }
@@ -302,7 +296,6 @@ const TaskFormPage = () => {
 
             // Parse the prefixed assignedTo value
             const assignedToValue = values.assignedTo || ''
-            console.log('Submitting assignedToValue:', assignedToValue);
             const [assignType, assignId] = assignedToValue.split(':')
 
             // Map values to payload
@@ -347,7 +340,7 @@ const TaskFormPage = () => {
                                 // Skip if size is 0
                                 if (item.size && item.size > 0) {
                                     try {
-                                        const file = new File([item], item.name, { 
+                                        const file = new File([item], item.name, {
                                             type: item.type || 'application/octet-stream',
                                             lastModified: item.lastModified || Date.now()
                                         })

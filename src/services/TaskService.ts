@@ -257,3 +257,21 @@ export const apiGetMyCompletedTasks = async (params?: any): Promise<TaskListResp
 export const apiGetTeamCompletedTasks = async (params?: any): Promise<TaskListResponse> => {
     return apiGetTasks({ ...params, viewMode: TaskViewMode.TEAM_COMPLETED })
 }
+
+export const apiDownloadTasks = async (params?: any): Promise<void> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.tasks}/download`,
+        method: 'get',
+        params,
+        responseType: 'blob',
+    })
+
+    const url = window.URL.createObjectURL(new Blob([response as any]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', 'tasks.xlsx')
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.URL.revokeObjectURL(url)
+}

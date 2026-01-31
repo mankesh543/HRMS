@@ -42,7 +42,6 @@ const ClientGroupFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[INSTANT_LOAD] Client Group - Hydrating from state:', rowData)
             setDefaultValues({
                 groupNo: rowData.groupNo || '',
                 groupName: rowData.groupName || '',
@@ -69,8 +68,6 @@ const ClientGroupFormPage = () => {
 
                 // 💡 Nestor wrapper unwrap
                 const data = response.data || response
-
-                console.log('[FORM_DEBUG] Fetched data for organization module:', data)
 
                 setDefaultValues({
                     groupNo: data.groupNo || '',
@@ -102,8 +99,6 @@ const ClientGroupFormPage = () => {
         if (formMode !== 'create') return
         const copyFrom = (location.state as any)?.copyFrom
         if (!copyFrom) return
-
-        console.log('[COPY_MODE] Organization Client Group - Pre-filling:', copyFrom)
 
         setDefaultValues({
             groupName: copyFrom.name || copyFrom.groupName || '',

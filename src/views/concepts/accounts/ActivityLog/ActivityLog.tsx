@@ -26,13 +26,10 @@ const ActivityLog = () => {
                 { activityIndex: number; taskNo?: string }
             >({ activityIndex: index, ...(taskNoFilter ? { taskNo: taskNoFilter } : {}) })
 
-            console.log('Activity Log Response:', resp)
-
             if (resp && resp.data && Array.isArray(resp.data)) {
                 setActivities((prevActivities) => index === 1 ? resp.data : [...prevActivities, ...resp.data])
                 setLoadable(resp.loadable ?? false)
             } else {
-                console.warn('Invalid response structure:', resp)
                 setActivities([])
                 setLoadable(false)
             }

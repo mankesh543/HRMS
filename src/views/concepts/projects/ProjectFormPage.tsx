@@ -147,7 +147,6 @@ const ProjectFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[INSTANT_LOAD] Project - Hydrating from state:', rowData)
             setDefaultValues({
                 name: rowData.projectName || rowData.name,
                 clientGroup: rowData.subLocation?.location?.company?.group?.id || rowData.clientGroup,
