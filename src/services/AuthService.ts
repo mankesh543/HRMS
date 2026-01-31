@@ -119,7 +119,7 @@ const mapBackendUserToFrontend = (backendUser: any): User => {
     return {
         userId: backendUser.id,
         email: backendUser.email,
-        userName: `${backendUser.firstName || ''} ${backendUser.lastName || ''}`.trim(),
+        userName: (`${backendUser.firstName || ''} ${backendUser.lastName || ''}`.trim() || backendUser.teamName || backendUser.email).trim(),
         authority: role ? [role] : [],
         avatar: backendUser.avatar,
         phone: backendUser.phone,

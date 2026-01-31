@@ -15,7 +15,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
         translateKey: 'nav.concepts',
         icon: 'concepts',
         type: NAV_ITEM_TYPE_TITLE,
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
         meta: {
             horizontalMenu: {
                 layout: 'columns',
@@ -31,7 +31,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.conceptsOrganization.organization',
                 icon: 'organizationIcon',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                authority: [],
                 module: 'organization',
                 meta: {
                     description: {
@@ -120,7 +120,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.projects',
                 icon: 'projectsIcon',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                authority: [],
                 module: 'project',
                 meta: {
                     description: {
@@ -139,7 +139,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.tasks',
                 icon: 'tasksIcon',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                authority: [],
                 module: 'task',
                 meta: {
                     description: {
@@ -158,7 +158,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.teams',
                 icon: 'teamIcon',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                authority: [],
                 module: 'users',
                 meta: {
                     description: {
@@ -177,7 +177,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.groups',
                 icon: 'groupIcon',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                authority: [],
                 module: 'group',
                 meta: {
                     description: {
@@ -196,7 +196,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.ipAddresses',
                 icon: 'ipAddressIcon',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                authority: [],
                 module: 'ip_address',
                 meta: {
                     description: {
@@ -216,7 +216,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.conceptsAccount.account',
                 icon: 'accountIcon',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.conceptsAccount.accountDesc',
@@ -247,7 +247,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.conceptsAccount.rolesPermission',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [SUPER_ADMIN, ADMIN],
+                        authority: [ADMIN],
                         meta: {
                             description: {
                                 translateKey:
