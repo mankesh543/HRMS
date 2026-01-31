@@ -53,23 +53,29 @@ const ProjectOverview = ({ data }: ProjectOverview) => {
             <div className="flex items-center justify-between">
                 <h4>Overview</h4>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl mt-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 rounded-2xl mt-4">
+                <StatisticCard
+                    title="Critical"
+                    className="bg-sky-100 dark:bg-sky/75"
+                    value={data.criticalProject}
+                    icon={<TbProgressBolt />}
+                />
                 <StatisticCard
                     title="My Pending"
-                    className="bg-sky-100 dark:bg-sky/75"
-                    value={data.ongoingProject}
-                    icon={<TbProgressBolt />}
+                    className="bg-purple-100 dark:bg-purple/75"
+                    value={data.myPending}
+                    icon={<TbArrowDownToArc />}
                 />
                 <StatisticCard
                     title="Team Pending"
                     className="bg-emerald-100 dark:bg-emerald/75"
-                    value={data.projectCompleted}
+                    value={data.teamPending}
                     icon={<TbCopyCheck />}
                 />
                 <StatisticCard
                     title="Review Pending"
-                    className="bg-purple-100 dark:bg-purple/75"
-                    value={data.upcomingProject}
+                    className="bg-[#ffedd5] dark:bg-[#fbbf24]/75"
+                    value={data.reviewPending}
                     icon={<TbArrowDownToArc />}
                 />
             </div>

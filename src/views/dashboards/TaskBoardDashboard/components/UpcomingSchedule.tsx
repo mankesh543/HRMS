@@ -1,105 +1,50 @@
 import { useState, useMemo } from 'react'
-import Avatar from '@/components/ui/Avatar'
 import Card from '@/components/ui/Card'
 import Calendar from '@/components/ui/Calendar'
+import Button from '@/components/ui/Button'
 import ScrollBar from '@/components/ui/ScrollBar'
-import CreateEventDialog, { eventTypes } from './CreateEventDialog'
-import { eventGenerator, isToday } from '../utils'
+import { isToday } from '../utils'
 import classNames from '@/utils/classNames'
-
 import dayjs from 'dayjs'
-import type { FormSchema as CreateEventPayload } from './CreateEventDialog'
-import type { Event } from '../types'
+import isSameOrBefore from 'dayjs/plugin/isSameOrBefore'
+import isSameOrAfter from 'dayjs/plugin/isSameOrAfter'
+import { useNavigate } from 'react-router-dom'
+import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import type { Task } from '../types'
+import Tag from '@/components/ui/Tag'
 
-type ScheduledEvent = {
-    id: string
-    type: Event
-    label: string
-    time?: Date
+dayjs.extend(isSameOrBefore)
+dayjs.extend(isSameOrAfter)
+
+type UpcomingScheduleProps = {
+    data?: Task[]
 }
 
-type ScheduledEventProps = ScheduledEvent
+const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
+    const [selectedDate, setSelectedDate] = useState<Date>(dayjs().toDate())
+    const navigate = useNavigate()
 
-const ScheduledEvent = (props: ScheduledEventProps) => {
-    const { type, label, time } = props
-
-    const event = eventTypes[type]
-
-    return (
-        <div className="flex items-center justify-between gap-4 py-1">
-            <div className="flex items-center gap-3">
-                <div>
-                    <Avatar
-                        className={classNames('text-gray-900', event?.color)}
-                        icon={event?.icon}
-                        shape="round"
-                    />
-                </div>
-                <div>
-                    <div className="font-bold heading-text">{label}</div>
-                    <div className="font-normal">{event?.label}</div>
-                </div>
-            </div>
-            <div>
-                <span className="font-semibold heading-text">
-                    {time && dayjs(time).format('hh:mm')}{' '}
-                </span>
-                <small>{time && dayjs(time).format('A')}</small>
-            </div>
-        </div>
-    )
-}
-
-const UpcomingSchedule = () => {
-    const [selectedDate, setSelectedDate] = useState<Date | null>(
-        dayjs().toDate(),
-    )
-    const [createdEventCache, setCreatedEventCache] = useState<
-        Record<string, ScheduledEvent[]>
-    >({})
-
-    const eventList = useMemo(() => {
-        const date = selectedDate
-        const previousCreatedEvent =
-            createdEventCache[dayjs(date).toISOString()] || []
-        const eventList = [
-            ...eventGenerator(date as Date),
-            ...previousCreatedEvent,
-        ]
-
-        return eventList.sort((a, b) => {
-            if (!a.time && !b.time) {
-                return 0
+    const tasksForDate = useMemo(() => {
+        return data.filter((task) => {
+            if (!task.dueDate) return false
+            if (isToday(selectedDate)) {
+                return dayjs(task.dueDate).isSameOrBefore(selectedDate, 'day')
             }
-            if (!a.time) {
-                return 1
-            }
-            if (!b.time) {
-                return -1
-            }
-            return a.time.getTime() - b.time.getTime()
+            return dayjs(task.dueDate).isSame(selectedDate, 'day')
         })
-    }, [selectedDate, createdEventCache])
+    }, [data, selectedDate])
 
-    const handleCreateEvent = (value: CreateEventPayload & { id: string }) => {
-        const payload = {
-            id: value.id,
-            label: value.label,
-            type: value.type,
-            time: dayjs(selectedDate)
-                .set('hour', value.time)
-                .set('minute', 0)
-                .toDate(),
-        }
-        setCreatedEventCache((prevRecord) => {
-            if (prevRecord[dayjs(selectedDate).toISOString()]) {
-                prevRecord[dayjs(selectedDate).toISOString()].push(payload)
-            } else {
-                prevRecord[dayjs(selectedDate).toISOString()] = [payload]
-            }
+    const displayTasks = tasksForDate.slice(0, 4)
+    const hasMore = tasksForDate.length > 4
 
-            return structuredClone(prevRecord)
-        })
+    const handleViewAll = () => {
+        navigate(`${CONCEPTS_PREFIX_PATH}/tasks?viewMode=MY_PENDING&taskStatus=Pending`)
+    }
+
+    const priorityColors: Record<string, string> = {
+        High: 'text-red-500 bg-red-100 dark:bg-red-500/20 dark:text-red-100',
+        Medium: 'text-orange-500 bg-orange-100 dark:bg-orange-500/20 dark:text-orange-100',
+        Low: 'text-green-500 bg-green-100 dark:bg-green-500/20 dark:text-green-100',
     }
 
     return (
@@ -109,35 +54,69 @@ const UpcomingSchedule = () => {
                     <Calendar
                         value={selectedDate}
                         onChange={(val) => {
-                            setSelectedDate(val)
+                            if (val) setSelectedDate(val)
                         }}
                     />
                 </div>
                 <div className="w-full">
                     <div className="my-6">
-                        <h5>
-                            Scehdule{' '}
-                            {isToday(selectedDate as Date)
-                                ? 'today'
-                                : dayjs(selectedDate).format('DD MMM')}
+                        <h5 className="mb-4">
+                            {isToday(selectedDate)
+                                ? 'Scheduled Today'
+                                : `Tasks for ${dayjs(selectedDate).format('DD MMM')}`}
                         </h5>
                     </div>
                     <div className="w-full">
-                        <ScrollBar className="overflow-y-auto h-[280px] xl:max-w-[280px]">
+                        <ScrollBar className="overflow-y-auto h-[280px] xl:max-w-[280px] pr-2">
                             <div className="flex flex-col gap-4">
-                                {eventList.map((event) => (
-                                    <ScheduledEvent key={event.id} {...event} />
-                                ))}
+                                {displayTasks.length > 0 ? (
+                                    displayTasks.map((task) => (
+                                        <div key={task.id} className="flex justify-between items-start py-1 border-b border-gray-100 dark:border-gray-700 last:border-0 pb-3">
+                                            <div className="flex flex-col gap-1 max-w-[70%]">
+                                                <div className="font-bold heading-text text-sm truncate" title={task.name}>
+                                                    {task.taskNo ? `${task.taskNo} ` : ''}{task.name}
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className={classNames(
+                                                        "text-xs px-2 py-0.5 rounded font-semibold",
+                                                        priorityColors[task.priority || 'Medium'] || priorityColors.Medium
+                                                    )}>
+                                                        {task.priority || 'Medium'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col items-end">
+                                                <span className="font-semibold text-xs text-gray-900 dark:text-gray-100">
+                                                    {dayjs(task.dueDate).format('hh:mm A')}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="text-center text-gray-400 py-4">
+                                        No pending tasks
+                                    </div>
+                                )}
                             </div>
                         </ScrollBar>
+                        {hasMore && (
+                            <div className="mt-4">
+                                <Button
+                                    size="sm"
+                                    variant="solid"
+                                    block
+                                    onClick={handleViewAll}
+                                >
+                                    View All
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </div>
-            </div>
-            <div className="mt-4">
-                <CreateEventDialog onCreateEvent={handleCreateEvent} />
             </div>
         </Card>
     )
 }
 
 export default UpcomingSchedule
+

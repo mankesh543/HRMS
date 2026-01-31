@@ -6,6 +6,7 @@ import TaskTable from './components/TaskTable'
 import { apiGetTasks, TaskViewMode, Task } from '@/services/TaskService'
 import useAuth from '@/auth/useAuth'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import dayjs from 'dayjs'
 
 const OverviewDashboard = () => {
     const { user } = useAuth()
@@ -90,7 +91,10 @@ const OverviewDashboard = () => {
             {/* Render Overview Component with real data counts */}
             <ProjectOverview
                 data={{
-                    ongoingProject: (tasks.myPending?.total || 0) + (tasks.teamPending?.total || 0),
+                    criticalProject: [
+                        ...(tasks.myPending?.data || []),
+                        ...(tasks.teamPending?.data || [])
+                    ].filter(task => task.deadline && dayjs(task.deadline).isBefore(dayjs())).length,
                     upcomingProject: tasks.myPending?.total || 0,
                     projectCompleted: tasks.teamPending?.total || 0,
                     totalProject: (tasks.reviewMy?.total || 0) + (tasks.reviewTeam?.total || 0)

@@ -23,9 +23,10 @@ export type Activities = Array<{
 }>
 
 export type Project = {
-    ongoingProject: number
-    projectCompleted: number
-    upcomingProject: number
+    myPending: number
+    teamPending: number
+    reviewPending: number
+    criticalProject: number
 }
 
 export type TaskOverviewChart = {
@@ -51,6 +52,7 @@ export type Task = {
         name: string
         img: string
     }
+    taskNo?: string
 }
 
 export type GetProjectDashboardResponse = {

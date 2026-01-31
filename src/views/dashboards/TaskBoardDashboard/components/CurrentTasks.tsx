@@ -56,12 +56,12 @@ const CurrentTasks = ({ data, title, endpoint, isCompletedView }: CurrentTasksPr
             <div className="mt-4 flex-1 flex flex-col">
                 {tasks.length > 0 ? (
                     <>
-                        {tasks.map((task, index) => (
+                        {tasks.slice(0, SHOW_VIEW_ALL_AFTER).map((task, index, arr) => (
                             <div
                                 key={task.id}
                                 className={classNames(
                                     'flex items-center justify-between py-4 border-gray-200 dark:border-gray-600',
-                                    !isLastChild(tasks, index) && 'border-b',
+                                    !isLastChild(arr, index) && 'border-b',
                                 )}
                             >
                                 <div className="flex items-center gap-4">

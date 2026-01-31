@@ -57,7 +57,7 @@ const ProjectOverview = ({ data }: ProjectOverviewProps) => {
                 <StatisticCard
                     title="Critical"
                     className="bg-sky-100 dark:bg-sky/75"
-                    value={data.ongoingProject}
+                    value={data.criticalProject || 0}
                     icon={<TbProgressBolt />}
                 />
                 <StatisticCard
