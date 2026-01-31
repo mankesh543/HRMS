@@ -136,18 +136,19 @@ const TaskTable = ({
                             <span className="hidden xs:inline">View All</span>
                         </Button>
                     )}
-                    <Button
-                        size="xs"
-                        variant="plain"
-                        className="bg-white shadow-sm text-primary hover:bg-gray-50 h-8 w-8 min-w-[32px] flex items-center justify-center p-0"
-                        icon={<TbPlus />}
-                        onClick={() =>
-                            createTaskRoute &&
-                            navigate(createTaskRoute, {
-                                state: { returnUrl: location.pathname },
-                            })
-                        }
-                    />
+                    {createTaskRoute && (
+                        <Button
+                            size="xs"
+                            variant="plain"
+                            className="bg-white shadow-sm text-primary hover:bg-gray-50 h-8 w-8 min-w-[32px] flex items-center justify-center p-0"
+                            icon={<TbPlus />}
+                            onClick={() =>
+                                navigate(createTaskRoute, {
+                                    state: { returnUrl: location.pathname },
+                                })
+                            }
+                        />
+                    )}
                 </div>
             </div>
 

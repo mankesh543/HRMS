@@ -23,14 +23,26 @@ const AuthorityGuard = (props: AuthorityGuardProps) => {
     // 2. Dynamic Module Permission Check
     if (module) {
         if (permissions.isSuperAdmin) {
-            return <>{children}</>
+            return <>{children} </>
         }
 
-        const modulePermissions = permissions[module] || []
+        const perms = permissions || {};
+        const moduleKey = Object.keys(perms).find(k => k.toLowerCase() === module.toLowerCase());
+        const modulePermissions = moduleKey ? perms[moduleKey] : null;
 
-        // If user has any permission for this module, allow entry
-        if (modulePermissions.length > 0) {
-            return <>{children}</>
+        if (!modulePermissions) {
+            return <Navigate to="/access-denied" />
+        }
+
+        // Access Granted if:
+        // 1. It's an array and has items
+        // 2. It's an object and has truthy values
+        const hasPermission = Array.isArray(modulePermissions)
+            ? modulePermissions.length > 0
+            : (modulePermissions && typeof modulePermissions === 'object' && Object.values(modulePermissions).some(val => val === true || val === 'true'));
+
+        if (hasPermission) {
+            return <>{children} </>
         }
 
         // Access denied if module is set but no permissions found
@@ -38,6 +50,11 @@ const AuthorityGuard = (props: AuthorityGuardProps) => {
     }
 
     // 3. Role-based fallback check (usually for system-level pages)
+    // If authority is empty and no module is defined, allow access (public/general routes)
+    if (authority.length === 0 && !module) {
+        return <>{children}</>
+    }
+
     const roleMatched = useAuthority(userAuthority, authority)
 
     if (!roleMatched) {

@@ -14,34 +14,64 @@ const AppCheck = (props: AppCheckProps) => {
     const user = useSessionUser((state) => state.user)
     const permissions = user?.permissions || {}
 
+    console.log(`[AppCheck] Checking access:`, {
+        module,
+        authority,
+        userAuthority,
+        userRole: user?.role,
+        permissions: permissions
+    });
+
     // 1. ADMIN Bypass - Agar user Admin hai, toh sab allow hai
     if (userAuthority.includes(ADMIN)) {
+        console.log(`[AppCheck] ✓ ADMIN bypass - Access granted`);
         return <>{children}</>
     }
 
     // 2. Dynamic Module Permission Check
     if (module) {
-        // Super Admin bypass (agar backend field bhej raha hai)
-        if (permissions.isSuperAdmin) {
+        const perms = permissions || {};
+        // Case-insensitive module lookup (handles 'task' vs 'Task')
+        const moduleKey = Object.keys(perms).find(k => k.toLowerCase() === module.toLowerCase());
+        const modulePermissions = moduleKey ? perms[moduleKey] : null;
+
+        console.log(`[AppCheck] Checking module: ${module} (Matched key: ${moduleKey})`, { modulePermissions })
+
+        // Super Admin bypass
+        if (perms.isSuperAdmin) {
             return <>{children}</>
         }
 
-        const modulePermissions = permissions[module] || []
+        if (!modulePermissions) {
+            console.log(`[AppCheck] ✗ No permissions found for module: ${module}`);
+            return null;
+        }
 
-        // Agar us module mein koi bhi permission (read/write) hai, toh access granted
-        if (modulePermissions.length > 0) {
+        // Access Granted if:
+        // 1. It's an array and has items
+        // 2. It's an object and has truthy values
+        const hasPermission = Array.isArray(modulePermissions)
+            ? modulePermissions.length > 0
+            : (modulePermissions && typeof modulePermissions === 'object' && Object.values(modulePermissions).some(val => val === true || val === 'true'));
+
+        if (hasPermission) {
+            console.log(`[AppCheck] ✓ Success - Access granted for module: ${module}`);
             return <>{children}</>
         }
 
-        // Agar module defined hai par permission nahi mil rahi, toh hide it
+        console.log(`[AppCheck] ✗ Denied - No truthy permissions for module: ${module}`);
         return null
     }
 
     // 3. Fallback to Role Check (for non-module specific items)
     const roleMatched = authority.length > 0 ? useAuthority(userAuthority, authority) : true
 
-    if (!roleMatched) return null
+    if (!roleMatched) {
+        console.log(`[AppCheck] ✗ Role check failed - Access denied`);
+        return null
+    }
 
+    console.log(`[AppCheck] ✓ Role check passed - Access granted`);
     return <>{children}</>
 }
 

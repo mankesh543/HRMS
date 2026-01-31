@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { ADMIN, USER, SUPER_ADMIN, MANAGER, HR } from '@/constants/roles.constant'
+import { ADMIN, USER } from '@/constants/roles.constant'
 import type { Routes } from '@/@types/routes'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 

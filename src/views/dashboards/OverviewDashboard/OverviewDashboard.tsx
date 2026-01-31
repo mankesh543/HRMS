@@ -126,7 +126,6 @@ const OverviewDashboard = () => {
                     count={tasks.reviewMy.total}
                     data={tasks.reviewMy.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
                     viewAllRoute="/concepts/tasks"
                     onRefresh={fetchTasks}
                 />
@@ -135,7 +134,6 @@ const OverviewDashboard = () => {
                     count={tasks.reviewTeam.total}
                     data={tasks.reviewTeam.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
                     viewAllRoute="/concepts/tasks"
                     onRefresh={fetchTasks}
                 />
@@ -144,7 +142,6 @@ const OverviewDashboard = () => {
                     count={tasks.myCompleted.total}
                     data={tasks.myCompleted.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
                     viewAllRoute="/concepts/tasks"
                     onRefresh={fetchTasks}
                     collapsible
@@ -156,7 +153,6 @@ const OverviewDashboard = () => {
                     count={tasks.teamCompleted.total}
                     data={tasks.teamCompleted.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
                     viewAllRoute="/concepts/tasks"
                     onRefresh={fetchTasks}
                     collapsible

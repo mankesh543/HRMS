@@ -59,7 +59,7 @@ const TaskFormPage = () => {
             const assignToOptions: any[] = []
 
             // --- TASK ADVANCE PERMISSIONS (Hardcoded Sync with Permissions System) ---
-            const isAdmin = user?.authority?.includes('ADMIN') || user?.authority?.includes('SUPER_ADMIN')
+            const isAdmin = user?.authority?.includes('ADMIN')
 
             // These levels correspond to the buttons in your "Task Advance" image
             const permissions = {
@@ -112,7 +112,6 @@ const TaskFormPage = () => {
 
                     // Role level mapping for Hierarchy check (Equal or Child)
                     const getRoleLevel = (roles: string[] = []) => {
-                        if (roles.includes('SUPER_ADMIN')) return 5
                         if (roles.includes('ADMIN')) return 4
                         if (roles.includes('HR')) return 3
                         if (roles.includes('MANAGER')) return 2

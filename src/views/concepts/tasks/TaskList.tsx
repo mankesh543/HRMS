@@ -72,7 +72,7 @@ const TaskList = () => {
 
     const canEdit = useMemo(() => {
         if (!user?.authority) return false
-        return user.authority.includes('ADMIN') || user.authority.includes('SUPER_ADMIN')
+        return user.authority.includes('ADMIN')
     }, [user?.authority])
 
     const allColumns = useMemo(

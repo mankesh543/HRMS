@@ -1,4 +1,4 @@
-import { ReactElement, cloneElement, useEffect } from 'react'
+import { ReactElement, cloneElement, useEffect, useState } from 'react'
 import Tooltip from '@/components/ui/Tooltip'
 import { usePermission } from '@/utils/hooks/usePermission'
 
@@ -17,13 +17,26 @@ const PermissionCheck = ({
     hideIfNoPermission = false,
     showNoPermission = false,
 }: PermissionCheckProps) => {
-    const { hasPermission, refreshPermissions } = usePermission()
+    const { hasPermission, refreshPermissions, permissions } = usePermission()
+    const [isRefreshing, setIsRefreshing] = useState(false)
+    
+    // Re-calculate allowed whenever permissions change
     const allowed = hasPermission(module, action)
 
     useEffect(() => {
         // Sync permissions with backend on mount to ensure real-time updates work
-        refreshPermissions()
+        const doRefresh = async () => {
+            setIsRefreshing(true)
+            await refreshPermissions()
+            setIsRefreshing(false)
+        }
+        doRefresh()
     }, [])
+    
+    // If still refreshing on first load and no permissions yet, show loading state
+    if (isRefreshing && Object.keys(permissions).length === 0) {
+        return children // Show children while loading (optimistic)
+    }
 
     if (allowed) {
         return children
