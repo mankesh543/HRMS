@@ -254,7 +254,7 @@ export const projectFormConfig = {
             colSpan: 1,
             showAsterisk: false,
         },
-        { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1, showAsterisk: true },
+        { name: 'deadline', label: 'Deadline', type: 'datetime', colSpan: 1, showAsterisk: true },
         {
             name: 'status',
             label: 'Status',

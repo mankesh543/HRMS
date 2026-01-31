@@ -279,7 +279,7 @@ const DynamicForm = ({
                                                     {...controllerField}
                                                     placeholder={field.placeholder}
                                                     disabled={isViewMode || field.disabled}
-                                                    inputFormat={field.type === 'datetime' ? 'DD-MM-YYYY hh:mm A' : 'DD-MM-YYYY'}
+                                                    inputFormat={field.type === 'datetime' ? 'DD-MM-YYYY HH:mm' : 'DD-MM-YYYY'}
                                                     invalid={Boolean(errors[field.name])}
                                                 />
                                             )

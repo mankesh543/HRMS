@@ -115,9 +115,11 @@ const TaskAcceptanceModal = () => {
                             Created By:
                         </p>
                         <p className="font-semibold leading-none">
-                            {task.creator
-                                ? `${task.creator.firstName} ${task.creator.lastName}`
-                                : '---'}
+                            {(() => {
+                                if (!task.creator) return '---'
+                                const fullName = [task.creator.firstName, task.creator.lastName].filter(Boolean).join(' ')
+                                return fullName || '---'
+                            })()}
                         </p>
                     </div>
                 </div>
@@ -183,7 +185,7 @@ const TaskAcceptanceModal = () => {
                         </div>
 
                         {/* Attachment Section */}
-                        {task.document && (
+                        {task.document && typeof task.document === 'string' && task.document.trim() !== '' && (
                             <div className="pt-2">
                                 <div className="flex items-center gap-2 mb-2">
                                     <HiOutlinePaperClip className="text-lg text-slate-400" />
@@ -193,6 +195,9 @@ const TaskAcceptanceModal = () => {
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     {task.document
+                                        .split(',')
+                                        .map((s: string) => s.trim())
+                                        .filter(Boolean)
                                         .map((doc: string, idx: number) => {
                                             const url = doc.startsWith('http')
                                                 ? doc

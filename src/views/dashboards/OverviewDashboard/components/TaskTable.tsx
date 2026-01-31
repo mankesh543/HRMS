@@ -117,7 +117,7 @@ const TaskTable = ({
                             {isCollapsed ? <TbChevronDown /> : <TbChevronUp />}
                         </div>
                     )}
-                    <h5 className="font-bold text-primary-deep text-sm sm:text-base md:text-lg truncate">
+                    <h5 className="font-bold text-primary text-sm sm:text-base md:text-lg truncate">
                         {title} ({count})
                     </h5>
                 </div>
@@ -129,7 +129,7 @@ const TaskTable = ({
                         <Button
                             size="xs"
                             variant="plain"
-                            className="bg-white shadow-sm text-primary-deep text-[10px] sm:text-xs hover:bg-gray-50 h-8 px-2 sm:px-3"
+                            className="bg-white shadow-sm text-primary text-[10px] sm:text-xs hover:bg-gray-50 h-8 px-2 sm:px-3"
                             icon={<TbEye />}
                             onClick={() => navigate(viewAllRoute)}
                         >
@@ -233,22 +233,14 @@ const TaskTable = ({
                                                                 {task.createdBy ===
                                                                     currentUserId
                                                                     ? '(By me)'
-                                                                    : task.creator
-                                                                        ? `(By ${[
-                                                                            task
-                                                                                .creator
-                                                                                .firstName,
-                                                                            task
-                                                                                .creator
-                                                                                .lastName,
-                                                                        ]
-                                                                            .filter(
-                                                                                Boolean,
-                                                                            )
-                                                                            .join(
-                                                                                ' ',
-                                                                            )})`
-                                                                        : ''}
+                                                                    : (() => {
+                                                                        if (!task.creator) return ''
+                                                                        const firstName = task.creator.firstName?.trim()
+                                                                        const lastName = task.creator.lastName?.trim()
+                                                                        const fullName = [firstName, lastName].filter(Boolean).join(' ')
+                                                                        const displayName = fullName
+                                                                        return displayName ? `(By ${displayName})` : ''
+                                                                    })()}
                                                             </span>
                                                         )}
                                                 </div>

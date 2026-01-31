@@ -226,7 +226,7 @@ export const taskColumns = (
             id: 'document',
             cell: ({ row }) => {
                 const { document } = row.original
-                if (!document) return <div className="flex justify-center">-</div>
+                if (!document || typeof document !== 'string') return <div className="flex justify-center">-</div>
 
                 const files = document.split(',').map(s => s.trim()).filter(Boolean)
                 const baseUrl = appConfig.apiBaseUrl
@@ -291,7 +291,17 @@ export const taskColumns = (
         {
             header: 'Edit Time',
             id: 'editTime',
-            accessorFn: (row) => formatDateList(row.editTime),
+            accessorFn: (row) => {
+                // Return '-' if no edit time entries exist
+                if (!row.editTime || !Array.isArray(row.editTime) || row.editTime.length === 0) {
+                    return '-'
+                }
+                // Return '-' if there is only one edit entry and it's the same as createdTime (init entry)
+                if (row.editTime.length === 1 && row.editTime[0] === row.createdTime) {
+                    return '-'
+                }
+                return formatDateList(row.editTime)
+            },
         },
         {
             header: 'Reminder Time',

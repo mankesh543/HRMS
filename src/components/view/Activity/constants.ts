@@ -1,10 +1,10 @@
-export const UPDATE_TASK = 'UPDATE-TASK'
+export const UPDATE_TASK = 'UPDATE_TASK'
 export const COMMENT = 'COMMENT'
-export const ADD_TAGS_TO_TASK = 'ADD-TAGS-TO-TASK'
-export const ADD_FILES_TO_TASK = 'ADD-FILES-TO-TASK'
-export const COMMENT_MENTION = 'COMMENT-MENTION'
-export const ASSIGN_TASK = 'ASSIGN-TASK'
-export const CREATE_TASK = 'CREATE-TASK'
+export const ADD_TAGS_TO_TASK = 'ADD_TAGS_TO_TASK'
+export const ADD_FILES_TO_TASK = 'ADD_FILES_TO_TASK'
+export const COMMENT_MENTION = 'COMMENT_MENTION'
+export const ASSIGN_TASK = 'ASSIGN_TASK'
+export const CREATE_TASK = 'CREATE_TASK'
 
 export const avatarType = [
     UPDATE_TASK,

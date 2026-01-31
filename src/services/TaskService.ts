@@ -39,6 +39,7 @@ export type Task = {
         firstName?: string
         lastName?: string
         userName?: string
+        email?: string
     }
     createdTime: string
     editTime?: string[]

@@ -34,28 +34,37 @@ type ActivityEventProps = {
 }
 
 const taskStatus: Record<
-    number,
+    string,
     {
         label: string
         bgClass: string
         textClass: string
     }
 > = {
-    0: {
+    Completed: {
         label: 'Completed',
         bgClass: 'bg-emerald-500',
         textClass: 'text-emerald-500',
     },
-    1: {
-        label: 'In progress',
+    ReviewPending: {
+        label: 'In Review',
         bgClass: 'bg-blue-500',
         textClass: 'text-blue-500',
     },
-    2: {
+    Pending: {
         label: 'Pending',
         bgClass: 'bg-amber-500',
         textClass: 'text-amber-500',
     },
+}
+
+// Fallback status for unknown values
+const getStatusInfo = (status: any) => {
+    if (typeof status === 'number') {
+        const map: Record<number, string> = { 0: 'Completed', 1: 'ReviewPending', 2: 'Pending' }
+        return taskStatus[map[status]] || taskStatus.Pending
+    }
+    return taskStatus[status] || taskStatus.Pending
 }
 
 const taskLabelColors: Record<string, string> = {
@@ -109,11 +118,11 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                         <span className="inline-flex items-center gap-1">
                             <Badge
                                 className={
-                                    taskStatus[data.status || 0].bgClass
+                                    getStatusInfo(data.status).bgClass
                                 }
                             />
                             <HighlightedText className="ml-1 rtl:mr-1">
-                                {taskStatus[data.status || 0].label}
+                                {getStatusInfo(data.status).label}
                             </HighlightedText>
                         </span>
                     </div>
@@ -126,10 +135,10 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                     <span className="mx-1"> status to </span>
                     <span className="inline-flex items-center gap-1">
                         <Badge
-                            className={taskStatus[data.status || 0].bgClass}
+                            className={getStatusInfo(data.status).bgClass}
                         />
                         <HighlightedText>
-                            {taskStatus[data.status || 0].label}
+                            {getStatusInfo(data.status).label}
                         </HighlightedText>
                     </span>
                     <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
@@ -338,7 +347,24 @@ const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
                 </div>
             )
         default:
-            return null
+            // Handle notification-based activity logs
+            return (
+                <div className="inline-flex items-center flex-wrap gap-1">
+                    <HighlightedText>{data.userName || 'System'}</HighlightedText>
+                    <span className="mx-1">
+                        {data.comment || 'performed an action'}
+                    </span>
+                    {data.taskNo && (
+                        <>
+                            <span className="mx-1">-</span>
+                            <HighlightedText>{data.taskNo}</HighlightedText>
+                        </>
+                    )}
+                    <span className="ml-1 rtl:mr-1 md:ml-3 md:rtl:mr-3 font-semibold">
+                        <UnixDateTime value={data.dateTime} />
+                    </span>
+                </div>
+            )
     }
 }
 

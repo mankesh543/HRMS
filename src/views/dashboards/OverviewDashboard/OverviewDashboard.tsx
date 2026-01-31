@@ -46,22 +46,32 @@ const OverviewDashboard = () => {
                 console.log(`[Dashboard Debug] ${title} Raw Response:`, res);
 
                 let payload = res
-                if (payload?.data && !Array.isArray(payload.data)) {
-                    payload = payload.data
+                // Handle nested data structures correctly
+                if (payload && typeof payload === 'object' && 'data' in payload && !Array.isArray(payload.data)) {
+                    // Check if it's { data: { data: [], meta: {} } } or { data: [], meta: {} }
+                    if (payload.data && typeof payload.data === 'object' && 'data' in payload.data) {
+                        payload = payload.data
+                    } else {
+                        // Keep current payload as it might contain meta outside data
+                    }
                 }
 
-                const data = Array.isArray(payload) ? payload : (Array.isArray(payload?.data) ? payload.data : [])
-                const total = payload?.meta?.total ?? (Array.isArray(payload) ? payload.length : (data.length || 0))
+                const data = Array.isArray(payload?.data)
+                    ? payload.data
+                    : (Array.isArray(payload) ? payload : [])
+
+                const total = payload?.meta?.total ??
+                    (payload?.total ??
+                        (Array.isArray(payload) ? payload.length : (data.length || 0)))
 
                 console.log(`[Dashboard Debug] ${title} Processed:`, {
                     itemsFound: data.length,
                     totalInMeta: total,
-                    firstItemId: data[0]?.id
                 });
 
                 return {
-                    data: data as Task[],
-                    total: total as number
+                    data: (data || []) as Task[],
+                    total: (Number(total) || 0) as number
                 }
             }
 
@@ -75,8 +85,6 @@ const OverviewDashboard = () => {
             })
 
             console.log('[Dashboard] ===== FINAL STATE SET =====');
-            console.log('[Dashboard] My Completed:', extract(results[1], 'myCompleted'));
-            console.log('[Dashboard] Team Completed:', extract(results[3], 'teamCompleted'));
         } catch (e) {
             console.error('Error fetching dashboard tasks', e)
         }
@@ -85,19 +93,20 @@ const OverviewDashboard = () => {
     const refreshCount = useReusableTableStore((state) => state.refreshCount)
 
     useEffect(() => {
-        fetchTasks()
+        if (user?.userId) {
+            fetchTasks()
+        }
     }, [user?.userId, refreshCount])
 
     return (
         <div className="flex flex-col gap-4">
-            {/* Render Overview Component once at the top */}
             {/* Render Overview Component with real data counts */}
             <ProjectOverview
                 data={{
-                    ongoingProject: tasks.myPending.total + tasks.teamPending.total, // Just a sum for now or you can add a 'critical' filter later
-                    upcomingProject: tasks.myPending.total,
-                    projectCompleted: tasks.teamPending.total,
-                    totalProject: tasks.reviewMy.total + tasks.reviewTeam.total
+                    ongoingProject: (tasks.myPending?.total || 0) + (tasks.teamPending?.total || 0),
+                    upcomingProject: tasks.myPending?.total || 0,
+                    projectCompleted: tasks.teamPending?.total || 0,
+                    totalProject: (tasks.reviewMy?.total || 0) + (tasks.reviewTeam?.total || 0)
                 } as any}
             />
 

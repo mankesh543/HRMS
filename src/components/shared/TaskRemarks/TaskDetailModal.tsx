@@ -53,7 +53,7 @@ const TaskDetailModal = ({ isOpen, onClose, task }: TaskDetailModalProps) => {
                             <div className="p-2 sm:p-2.5 bg-primary/5 dark:bg-primary/20 rounded-xl text-primary shadow-sm border border-primary/10">
                                 <HiOutlineChatAlt2 className="text-lg sm:text-xl" />
                             </div>
-                            <h4 className="text-[10px] sm:text-[11px] font-black text-primary uppercase tracking-widest">Remark</h4>
+                            <h4 className="text-[10px] sm:text-[11px] font-black text-primary tracking-widest">Remark</h4>
                         </div>
 
                         <div className="bg-gray-50 dark:bg-gray-800/50 p-5 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700/50 text-sm sm:text-base text-gray-700 dark:text-gray-200 leading-relaxed font-medium shadow-inner min-h-[100px] sm:min-h-[120px] flex items-center justify-center text-center">

@@ -2,6 +2,7 @@ import PermissionCheck from '@/components/shared/PermissionCheck'
 import Tooltip from '@/components/ui/Tooltip'
 import { TbPencil, TbEye, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
+import { formatDate } from '@/utils/dateHelper'
 
 /* ================= ROW TYPE ================= */
 
@@ -108,7 +109,7 @@ export const projectColumns = (
         {
             header: 'Deadline',
             accessorKey: 'deadline',
-            cell: ({ row }) => row.original.deadline ? new Date(row.original.deadline).toLocaleDateString() : '-'
+            cell: ({ row }) => formatDate(row.original.deadline)
         },
         {
             header: 'Status',
