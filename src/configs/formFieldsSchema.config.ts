@@ -6,7 +6,7 @@ import { countryList } from '@/constants/countries.constant'
    CLIENT GROUP  (Excel Row: Client Group)
    Sequence:
    Group No | Group Name | Group Code | Country | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const clientGroupFormConfig = {
     title: 'Create Client Group',
@@ -60,7 +60,7 @@ export const clientGroupFormConfig = {
    CLIENT COMPANY  (Excel Row: Company)
    Sequence:
    Company No | Company Name | Company Code | Group Name | Address | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const clientCompanyFormConfig = {
     title: 'Create Client Company',
@@ -105,7 +105,7 @@ export const clientCompanyFormConfig = {
    CLIENT LOCATION  (Excel Row: Location)
    Sequence:
    Location No | Location Name | Location Code | Company Name | Address | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const clientLocationFormConfig = {
     title: 'Create Client Location',
@@ -158,7 +158,7 @@ export const clientLocationFormConfig = {
    CLIENT SUB LOCATION  (Excel Row: SubLocation)
    Sequence:
    SubLocation No | SubLocation Name | SubLocation Code | Location Name | Address | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const clientSubLocationFormConfig = {
     title: 'Create Client Sub Location',
@@ -219,7 +219,7 @@ export const clientSubLocationFormConfig = {
    PROJECT  (Excel Row: Project)
    Sequence:
    Project No | Project Name | SubLocation Name | Deadline | Status | Priority | Remark
-====================================================== */
+ ====================================================== */
 
 export const projectFormConfig = {
     title: 'Create Project',
@@ -302,7 +302,7 @@ export const projectFormConfig = {
    Sequence:
    Team No | Team Name | Email | Phone | Task Assign Permission |
    Client Group | Company | Location | SubLocation | Status | Login Method | Remark
-====================================================== */
+ ====================================================== */
 
 export const userFormConfig = {
     title: 'Create Team',
@@ -381,9 +381,9 @@ export const userFormConfig = {
         email: z.string().email('Invalid email address'),
         phone: z.string().min(10, 'Phone must be 10 characters').max(10, 'Phone must be 10 characters'),
         clientGroup: z.string().min(1, 'Client Group is required'),
-        company: z.string().optional(),
-        location: z.string().optional(),
-        sublocation: z.string().optional(),
+        company: z.string().optional().nullable().or(z.literal('')),
+        location: z.string().optional().nullable().or(z.literal('')),
+        sublocation: z.string().optional().nullable().or(z.literal('')),
         loginMethod: z.string().min(1, 'Login Method is required'),
         status: z.string().min(1, 'Status is required'),
         taskAssignPermission: z.string().min(1, 'Role is required'),
@@ -396,7 +396,7 @@ export const userFormConfig = {
    Sequence:
    IP Address No | IP Address | IP Address Name |
    Client Group | Company | Location | SubLocation | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const ipAddressFormConfig = {
     title: 'Add IP Address',
@@ -463,7 +463,7 @@ export const ipAddressFormConfig = {
    Sequence:
    Group No | Group Name | Group Code | Client Group |
    Company | Location | SubLocation | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const groupFormConfig = {
     title: 'Create Group',
@@ -548,7 +548,7 @@ export const groupFormConfig = {
 
 /* ======================================================
    PROFILE (Settings)
-====================================================== */
+ ====================================================== */
 
 export const profileFormConfig = {
     title: 'Personal information',
@@ -588,7 +588,7 @@ export const profileFormConfig = {
    Sequence:
    Task No | Assigned To | Task Title | Deadline |
    Priority | Attachment | Project | Remark
-====================================================== */
+ ====================================================== */
 
 export const taskFormConfig = {
     title: 'Task Details',
@@ -640,7 +640,7 @@ export const taskFormConfig = {
 
 /* ======================================================
    CENTRAL EXPORT MAP (UNCHANGED NAMES)
-====================================================== */
+ ====================================================== */
 
 export const FORM_CONFIG_MAP = {
     clientGroup: clientGroupFormConfig,

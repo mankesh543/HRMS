@@ -19,7 +19,7 @@ export const ForgotPasswordBase = ({
     const navigate = useNavigate()
 
     const handleContinue = () => {
-        navigate(signInUrl)
+        navigate('/reset-password')
     }
 
     return (
@@ -27,9 +27,9 @@ export const ForgotPasswordBase = ({
             <div className="mb-6">
                 {emailSent ? (
                     <>
-                        <h3 className="mb-2">Check your email</h3>
+                        <h3 className="mb-2">OTP Sent</h3>
                         <p className="font-semibold heading-text">
-                            We have sent a password recovery to your email
+                            We have sent a verification code to your email. Please use it to reset your password.
                         </p>
                     </>
                 ) : (
@@ -58,7 +58,7 @@ export const ForgotPasswordBase = ({
                     type="button"
                     onClick={handleContinue}
                 >
-                    Continue
+                    Update Password
                 </Button>
             </ForgotPasswordForm>
             <div className="mt-4 text-center">

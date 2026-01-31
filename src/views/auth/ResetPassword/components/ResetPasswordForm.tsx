@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Button from '@/components/ui/Button'
+import Input from '@/components/ui/Input'
 import { FormItem, Form } from '@/components/ui/Form'
 import PasswordInput from '@/components/shared/PasswordInput'
 import { apiResetPassword } from '@/services/AuthService'
@@ -10,18 +11,22 @@ import type { CommonProps } from '@/@types/common'
 
 interface ResetPasswordFormProps extends CommonProps {
     resetComplete: boolean
-    setResetComplete?: (compplete: boolean) => void
+    setResetComplete?: (complete: boolean) => void
     setMessage?: (message: string) => void
 }
 
 type ResetPasswordFormSchema = {
+    email: string
+    otp: string
     newPassword: string
     confirmPassword: string
 }
 
 const validationSchema = z
     .object({
-        newPassword: z.string().min(1, 'Please enter your password'),
+        email: z.string().email('Invalid email address'),
+        otp: z.string().min(1, 'OTP is required'),
+        newPassword: z.string().min(6, 'Password must be at least 6 characters'),
         confirmPassword: z.string().min(1, 'Confirm Password Required'),
     })
     .refine((data) => data.newPassword === data.confirmPassword, {
@@ -44,26 +49,27 @@ const ResetPasswordForm = (props: ResetPasswordFormProps) => {
     })
 
     const onResetPassword = async (values: ResetPasswordFormSchema) => {
-        const { newPassword } = values
+        const { email, otp, newPassword } = values
+        setSubmitting(true)
 
         try {
             const resp = await apiResetPassword<boolean>({
-                password: newPassword,
+                email,
+                otp,
+                newPassword,
             })
             if (resp) {
-                setSubmitting(false)
                 setResetComplete?.(true)
             }
-        } catch (errors) {
+        } catch (error) {
             setMessage?.(
-                typeof errors === 'string'
-                    ? errors
-                    : 'Failed to reset password',
+                typeof error === 'string'
+                    ? error
+                    : (error as any)?.response?.data?.message || 'Failed to reset password',
             )
+        } finally {
             setSubmitting(false)
         }
-
-        setSubmitting(false)
     }
 
     return (
@@ -71,7 +77,43 @@ const ResetPasswordForm = (props: ResetPasswordFormProps) => {
             {!resetComplete ? (
                 <Form onSubmit={handleSubmit(onResetPassword)}>
                     <FormItem
-                        label="Password"
+                        label="Email"
+                        invalid={Boolean(errors.email)}
+                        errorMessage={errors.email?.message}
+                    >
+                        <Controller
+                            name="email"
+                            control={control}
+                            render={({ field }) => (
+                                <Input
+                                    type="email"
+                                    placeholder="Enter your email"
+                                    autoComplete="off"
+                                    {...field}
+                                />
+                            )}
+                        />
+                    </FormItem>
+                    <FormItem
+                        label="OTP"
+                        invalid={Boolean(errors.otp)}
+                        errorMessage={errors.otp?.message}
+                    >
+                        <Controller
+                            name="otp"
+                            control={control}
+                            render={({ field }) => (
+                                <Input
+                                    type="text"
+                                    placeholder="Verification Code"
+                                    autoComplete="off"
+                                    {...field}
+                                />
+                            )}
+                        />
+                    </FormItem>
+                    <FormItem
+                        label="New Password"
                         invalid={Boolean(errors.newPassword)}
                         errorMessage={errors.newPassword?.message}
                     >
@@ -110,7 +152,7 @@ const ResetPasswordForm = (props: ResetPasswordFormProps) => {
                         variant="solid"
                         type="submit"
                     >
-                        {isSubmitting ? 'Submiting...' : 'Submit'}
+                        {isSubmitting ? 'Resetting...' : 'Reset Password'}
                     </Button>
                 </Form>
             ) : (

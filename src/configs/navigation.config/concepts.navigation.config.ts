@@ -232,7 +232,6 @@ const conceptsNavigationConfig: NavigationTree[] = [
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
-                        module: 'settings',
                         meta: {
                             description: {
                                 translateKey: 'nav.conceptsAccount.settingsDesc',
