@@ -42,17 +42,11 @@ const OverviewDashboard = () => {
                 apiGetTasks({ viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM, limit: 10 }),
             ])
 
-            const extract = (res: any, title: string) => {
-                console.log(`[Dashboard Debug] ${title} Raw Response:`, res);
-
+            const extract = (res: any) => {
                 let payload = res
-                // Handle nested data structures correctly
                 if (payload && typeof payload === 'object' && 'data' in payload && !Array.isArray(payload.data)) {
-                    // Check if it's { data: { data: [], meta: {} } } or { data: [], meta: {} }
                     if (payload.data && typeof payload.data === 'object' && 'data' in payload.data) {
                         payload = payload.data
-                    } else {
-                        // Keep current payload as it might contain meta outside data
                     }
                 }
 
@@ -64,11 +58,6 @@ const OverviewDashboard = () => {
                     (payload?.total ??
                         (Array.isArray(payload) ? payload.length : (data.length || 0)))
 
-                console.log(`[Dashboard Debug] ${title} Processed:`, {
-                    itemsFound: data.length,
-                    totalInMeta: total,
-                });
-
                 return {
                     data: (data || []) as Task[],
                     total: (Number(total) || 0) as number
@@ -76,15 +65,13 @@ const OverviewDashboard = () => {
             }
 
             setTasks({
-                myPending: extract(results[0], 'myPending'),
-                myCompleted: extract(results[1], 'myCompleted'),
-                teamPending: extract(results[2], 'teamPending'),
-                teamCompleted: extract(results[3], 'teamCompleted'),
-                reviewMy: extract(results[4], 'reviewMy'),
-                reviewTeam: extract(results[5], 'reviewTeam'),
+                myPending: extract(results[0]),
+                myCompleted: extract(results[1]),
+                teamPending: extract(results[2]),
+                teamCompleted: extract(results[3]),
+                reviewMy: extract(results[4]),
+                reviewTeam: extract(results[5]),
             })
-
-            console.log('[Dashboard] ===== FINAL STATE SET =====');
         } catch (e) {
             console.error('Error fetching dashboard tasks', e)
         }

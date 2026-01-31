@@ -11,8 +11,6 @@ const ShareTarget = () => {
         const text = searchParams.get('text')
         const url = searchParams.get('url')
 
-        console.log('Shared content received:', { title, text, url })
-
         // Redirect to task create page with shared content
         setTimeout(() => {
             navigate('/concepts/tasks/create?viewMode=TEAM_PENDING', {

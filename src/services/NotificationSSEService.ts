@@ -22,19 +22,11 @@ class NotificationSSEService {
     private lastHeartbeat: number = Date.now()
 
     connect(token: string) {
-        console.log('🌊🌊🌊 SSE CONNECT CALLED with token length:', token?.length)
-        console.log('🌊 Current EventSource state:', this.eventSource?.readyState)
-        console.log('🌊 EventSource.CONNECTING:', EventSource.CONNECTING)
-        console.log('🌊 EventSource.OPEN:', EventSource.OPEN)
-        console.log('🌊 EventSource.CLOSED:', EventSource.CLOSED)
-
         if (this.eventSource?.readyState === EventSource.OPEN) {
-            console.log('✅ SSE already connected')
             return
         }
 
         if (this.isConnecting) {
-            console.log('⏳ SSE connection in progress...')
             return
         }
 
@@ -42,28 +34,18 @@ class NotificationSSEService {
         this.currentToken = token
         const url = `${appConfig.apiBaseUrl}${appConfig.apiPrefix}/notifications/stream`
 
-        console.log('🌊 SSE URL:', url)
-        console.log('🌊 SSE Token (first 20 chars):', token?.substring(0, 20) + '...')
-        console.log('🌊 Full API Base URL:', appConfig.apiBaseUrl)
-        console.log('🌊 API Prefix:', appConfig.apiPrefix)
-
         try {
             // Close existing connection if any
             if (this.eventSource) {
-                console.log('🔌 Closing existing EventSource...')
                 this.eventSource.close()
             }
 
             // EventSource doesn't support custom headers, so we pass token as query param
             const fullUrl = `${url}?token=${token}`
-            console.log('🌊🌊🌊 SSE Creating EventSource with URL:', fullUrl.substring(0, 100) + '...')
 
             this.eventSource = new EventSource(fullUrl, { withCredentials: true })
-            console.log('🌊 EventSource object created, state:', this.eventSource.readyState)
 
             this.eventSource.onopen = () => {
-                console.log('✅✅✅ SSE Connection established successfully! ✅✅✅')
-                console.log('✅ EventSource state:', this.eventSource?.readyState)
                 this.reconnectAttempts = 0
                 this.isConnecting = false
                 this.lastHeartbeat = Date.now()
@@ -71,59 +53,40 @@ class NotificationSSEService {
             }
 
             this.eventSource.onmessage = (event) => {
-                console.log('📨📨📨 SSE RAW MESSAGE RECEIVED 📨📨📨')
-                console.log('📨 Event data type:', typeof event.data)
-                console.log('📨 Event data:', event.data)
-
                 try {
                     const data: NotificationEvent = JSON.parse(event.data)
-                    console.log('📨 PARSED SSE Message type:', data.type)
-                    console.log('📨 PARSED SSE Full data:', JSON.stringify(data, null, 2))
 
                     // Update heartbeat timestamp
                     if (data.type === 'heartbeat') {
                         this.lastHeartbeat = Date.now()
-                        console.log('💓 Heartbeat updated')
                     }
 
                     // Notify all subscribers
-                    console.log('📨 Number of callbacks:', this.callbacks.length)
-                    this.callbacks.forEach((callback, index) => {
+                    this.callbacks.forEach((callback) => {
                         try {
-                            console.log(`📨 Calling callback #${index}...`)
                             callback(data)
-                            console.log(`✅ Callback #${index} completed`)
                         } catch (err) {
-                            console.error(`❌ Error in SSE callback #${index}:`, err)
+                            console.error(`Error in SSE callback:`, err)
                         }
                     })
                 } catch (error) {
-                    console.error('❌ Error parsing SSE message:', error)
-                    console.error('❌ Raw data was:', event.data)
+                    console.error('Error parsing SSE message:', error)
                 }
             }
 
-            this.eventSource.onerror = (error) => {
-                console.error('❌❌❌ SSE Connection ERROR ❌❌❌')
-                console.error('Error object:', error)
-                console.error('EventSource readyState:', this.eventSource?.readyState)
-                console.error('EventSource url:', this.eventSource?.url)
-                console.error('Error type:', error.type)
-                console.error('Error target:', error.target)
+            this.eventSource.onerror = () => {
                 this.isConnecting = false
                 this.stopHeartbeatMonitor()
 
                 // Only disconnect and reconnect if not already closed
                 if (this.eventSource?.readyState !== EventSource.CLOSED) {
-                    console.log('🔄 SSE: Disconnecting after error...')
                     this.disconnect()
                 }
 
-                console.log('🔄 SSE: Scheduling reconnect...')
                 this.scheduleReconnect()
             }
         } catch (error) {
-            console.error('❌ Failed to create EventSource:', error)
+            console.error('Failed to create EventSource:', error)
             this.isConnecting = false
             this.scheduleReconnect()
         }
@@ -136,14 +99,12 @@ class NotificationSSEService {
         }
 
         if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-            console.error('❌ Max reconnection attempts reached. Please refresh the page.')
+            console.error('Max reconnection attempts reached.')
             return
         }
 
         this.reconnectAttempts++
         const delay = Math.min(this.reconnectDelay * this.reconnectAttempts, 30000) // Max 30s
-
-        console.log(`🔄 Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`)
 
         this.reconnectTimer = setTimeout(() => {
             if (this.currentToken) {
@@ -160,7 +121,6 @@ class NotificationSSEService {
             const timeSinceLastHeartbeat = Date.now() - this.lastHeartbeat
 
             if (timeSinceLastHeartbeat > 60000) { // 60 seconds without heartbeat
-                console.warn('⚠️ No heartbeat received, reconnecting...')
                 this.disconnect()
                 if (this.currentToken) {
                     this.connect(this.currentToken)
@@ -196,7 +156,6 @@ class NotificationSSEService {
         if (this.eventSource) {
             this.eventSource.close()
             this.eventSource = null
-            console.log('🔌 SSE Connection closed')
         }
 
         this.isConnecting = false
@@ -208,7 +167,6 @@ class NotificationSSEService {
     }
 
     forceReconnect() {
-        console.log('🔄 Force reconnecting SSE...')
         this.reconnectAttempts = 0
         this.disconnect()
         if (this.currentToken) {
