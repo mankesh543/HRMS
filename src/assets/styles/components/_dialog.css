@@ -1,7 +1,7 @@
 @layer components {
   .dialog {
     outline: none;
-    @apply relative;
+    @apply relative m-auto;
   }
 
   .dialog-content {

@@ -5,9 +5,9 @@ import { NotificationPlacement } from '../@types/placement'
 import type { ReactNode } from 'react'
 
 export const toastDefaultProps = {
-    placement: PLACEMENT.TOP_CENTER,
+    placement: PLACEMENT.MIDDLE_CENTER as NotificationPlacement,
     offsetX: 0,
-    offsetY: 80,
+    offsetY: 0,
     transitionType: 'scale',
     block: false,
 }

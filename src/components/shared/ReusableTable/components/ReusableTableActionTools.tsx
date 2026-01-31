@@ -404,27 +404,18 @@ const ConfirmDownloadDialog = ({ isOpen, onClose, onConfirm }: { isOpen: boolean
             isOpen={isOpen}
             onClose={onClose}
             onRequestClose={onClose}
+            width={440}
+            contentClassName="bg-white dark:bg-gray-800 rounded-lg shadow-xl"
         >
-            <div className="flex flex-col h-full justify-between">
-                <h5 className="mb-4">Confirm Download</h5>
-                <p>
+            <div className="flex flex-col p-6">
+                <h5 className="mb-4 text-lg font-bold text-gray-900 dark:text-gray-100">Confirm Download</h5>
+                <p className="text-gray-600 dark:text-gray-400">
                     Are you sure you want to download this report?
                     The process will continue in the background.
                 </p>
-                <div className="text-right mt-6">
-                    <Button
-                        className="mr-2"
-                        variant="default"
-                        onClick={onClose}
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        variant="solid"
-                        onClick={onConfirm}
-                    >
-                        Download
-                    </Button>
+                <div className="text-right mt-6 flex justify-end gap-2">
+                    <Button onClick={onClose} variant="default">Cancel</Button>
+                    <Button onClick={onConfirm} variant="solid">Download</Button>
                 </div>
             </div>
         </Dialog>
@@ -437,27 +428,18 @@ const ConfirmUploadStartDialog = ({ isOpen, onClose, onConfirm }: { isOpen: bool
             isOpen={isOpen}
             onClose={onClose}
             onRequestClose={onClose}
+            width={440}
+            contentClassName="bg-white dark:bg-gray-800 rounded-lg shadow-xl"
         >
-            <div className="flex flex-col h-full justify-between">
-                <h5 className="mb-4">Confirm Upload</h5>
-                <p>
+            <div className="flex flex-col p-6">
+                <h5 className="mb-4 text-lg font-bold text-gray-900 dark:text-gray-100">Confirm Upload</h5>
+                <p className="text-gray-600 dark:text-gray-400">
                     Are you sure you want to upload a file?
                     This will open the file picker.
                 </p>
-                <div className="text-right mt-6">
-                    <Button
-                        className="mr-2"
-                        variant="default"
-                        onClick={onClose}
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        variant="solid"
-                        onClick={onConfirm}
-                    >
-                        Upload
-                    </Button>
+                <div className="text-right mt-6 flex justify-end gap-2">
+                    <Button onClick={onClose} variant="default">Cancel</Button>
+                    <Button onClick={onConfirm} variant="solid">Upload</Button>
                 </div>
             </div>
         </Dialog>
@@ -470,28 +452,18 @@ const ConfirmBulkDeleteDialog = ({ isOpen, count, onClose, onConfirm }: { isOpen
             isOpen={isOpen}
             onClose={onClose}
             onRequestClose={onClose}
+            width={440}
+            contentClassName="bg-white dark:bg-gray-800 rounded-lg shadow-xl"
         >
-            <div className="flex flex-col h-full justify-between">
-                <h5 className="mb-4">Confirm Deletion</h5>
-                <p>
+            <div className="flex flex-col p-6">
+                <h5 className="mb-4 text-lg font-bold text-gray-900 dark:text-gray-100">Confirm Deletion</h5>
+                <p className="text-gray-600 dark:text-gray-400">
                     Are you sure you want to delete <strong>{count}</strong> selected items?
                     This action cannot be undone.
                 </p>
-                <div className="text-right mt-6">
-                    <Button
-                        className="mr-2"
-                        variant="default"
-                        onClick={onClose}
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        variant="solid"
-                        color="red-600"
-                        onClick={onConfirm}
-                    >
-                        Delete
-                    </Button>
+                <div className="text-right mt-6 flex justify-end gap-2">
+                    <Button onClick={onClose} variant="default">Cancel</Button>
+                    <Button onClick={onConfirm} variant="solid" color="red-600">Delete</Button>
                 </div>
             </div>
         </Dialog>
