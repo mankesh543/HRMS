@@ -178,9 +178,7 @@ const CreateEventDialog = ({
 
     return (
         <>
-            <Button block onClick={() => setDialogOpen(true)}>
-                Add event
-            </Button>
+
             <Dialog
                 isOpen={dialogOpen}
                 onClose={handleDialogClose}

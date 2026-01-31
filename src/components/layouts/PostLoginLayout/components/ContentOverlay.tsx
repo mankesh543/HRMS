@@ -122,7 +122,7 @@ const ContentOverlay = ({ children }: CommonProps) => {
                             </>
                         }
                     />
-                    <div className="h-[400px]">
+                    <div className="h-[330px] sm:h-[250px]">
                         <div className="container mx-auto h-full"></div>
                     </div>
                     {children}
