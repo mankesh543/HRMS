@@ -153,23 +153,27 @@ const IpAddressFormPage = () => {
             const rowData = state?.rowData
 
             if (rowData) {
-                // Instant hydration from table data
-                setDefaultValues({
-                    ip: rowData.ipAddress,
-                    name: rowData.ipAddressName,
-                    clientGroup: rowData.clientGroupId,
-                    company: rowData.companyId,
-                    location: rowData.locationId,
-                    sublocation: rowData.subLocationId,
-                    status: rowData.status,
-                    note: rowData.remark || '',
-                })
+                // Load options first, then set values
+                const loadOptionsAndSetDefaults = async () => {
+                    // Pre-load cascading dropdowns in sequence
+                    if (rowData.clientGroupId) await fetchCompanies(rowData.clientGroupId)
+                    if (rowData.companyId) await fetchLocations(rowData.companyId)
+                    if (rowData.locationId) await fetchSubLocations(rowData.locationId, rowData.companyId)
 
-                // Pre-load cascading dropdowns in background
-                if (rowData.clientGroupId) fetchCompanies(rowData.clientGroupId)
-                if (rowData.companyId) fetchLocations(rowData.companyId)
-                if (rowData.locationId) fetchSubLocations(rowData.locationId)
+                    // Instant hydration from table data
+                    setDefaultValues({
+                        ip: rowData.ipAddress,
+                        name: rowData.ipAddressName,
+                        clientGroup: rowData.clientGroupId,
+                        company: rowData.companyId,
+                        location: rowData.locationId,
+                        sublocation: rowData.subLocationId,
+                        status: rowData.status,
+                        note: rowData.remark || '',
+                    })
+                }
 
+                loadOptionsAndSetDefaults()
                 return // Skip API fetch
             }
 

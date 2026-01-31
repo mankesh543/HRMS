@@ -95,20 +95,25 @@ const ClientLocationFormPage = () => {
             console.log('[INSTANT_LOAD] Client Location - Hydrating from state:', rowData)
             const groupId = rowData.groupId || (rowData.clientGroup?.id)
 
-            // If we have group ID, fetch companies for it
-            if (groupId) {
-                fetchCompanies(groupId)
+            // Load dropdown options first, then set values
+            const loadOptionsAndSetDefaults = async () => {
+                // If we have group ID, fetch companies for it
+                if (groupId) {
+                    await fetchCompanies(groupId)
+                }
+
+                setDefaultValues({
+                    group: groupId,
+                    name: rowData.locationName || rowData.name,
+                    code: rowData.locationCode || rowData.code,
+                    company: rowData.companyId || rowData.company,
+                    address: rowData.address,
+                    status: rowData.status,
+                    note: rowData.remark || rowData.note || '',
+                })
             }
 
-            setDefaultValues({
-                group: groupId,
-                name: rowData.locationName || rowData.name,
-                code: rowData.locationCode || rowData.code,
-                company: rowData.companyId || rowData.company,
-                address: rowData.address,
-                status: rowData.status,
-                note: rowData.remark || rowData.note || '',
-            })
+            loadOptionsAndSetDefaults()
         }
     }, [locationRoute.state, formMode])
 

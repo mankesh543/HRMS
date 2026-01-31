@@ -116,23 +116,29 @@ const ClientSubLocationFormPage = () => {
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
             console.log('[INSTANT_LOAD] Client Sub-Location - Hydrating from state:', rowData)
 
-            // Set basic values immediately
-            setDefaultValues({
-                name: rowData.subLocationName || rowData.name,
-                code: rowData.subLocationCode || rowData.code,
-                clientGroup: rowData.location?.company?.group?.id || rowData.clientGroup,
-                company: rowData.location?.companyId || rowData.company,
-                location: rowData.locationId || rowData.location,
-                address: rowData.address,
-                status: rowData.status,
-                note: rowData.remark || rowData.note || '',
-            })
+            // Load dropdown options first, then set values
+            const loadOptionsAndSetDefaults = async () => {
+                const groupId = rowData.location?.company?.group?.id || rowData.clientGroup
+                const companyId = rowData.location?.companyId || rowData.company
 
-            // Load dropdown options in background
-            const groupId = rowData.location?.company?.group?.id || rowData.clientGroup
-            const companyId = rowData.location?.companyId || rowData.company
-            if (groupId) fetchCompanies(groupId)
-            if (companyId) fetchLocations(companyId)
+                // Load options in sequence
+                if (groupId) await fetchCompanies(groupId)
+                if (companyId) await fetchLocations(companyId)
+
+                // Now set default values after options are loaded
+                setDefaultValues({
+                    name: rowData.subLocationName || rowData.name,
+                    code: rowData.subLocationCode || rowData.code,
+                    clientGroup: groupId,
+                    company: companyId,
+                    location: rowData.locationId || rowData.location,
+                    address: rowData.address,
+                    status: rowData.status,
+                    note: rowData.remark || rowData.note || '',
+                })
+            }
+
+            loadOptionsAndSetDefaults()
         }
     }, [locationRoute.state, formMode])
 

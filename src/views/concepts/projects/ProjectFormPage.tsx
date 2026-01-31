@@ -147,25 +147,32 @@ const ProjectFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            setDefaultValues({
-                name: rowData.projectName || rowData.name,
-                clientGroup: rowData.subLocation?.location?.company?.group?.id || rowData.clientGroup,
-                company: rowData.subLocation?.location?.companyId || rowData.company,
-                location: rowData.subLocation?.locationId || rowData.location,
-                sublocation: rowData.subLocationId || rowData.sublocation,
-                deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
-                priority: rowData.priority,
-                status: rowData.status,
-                note: rowData.remark || rowData.note || '',
-            })
+            // Load options first, then set values
+            const loadOptionsAndSetDefaults = async () => {
+                const groupId = rowData.subLocation?.location?.company?.group?.id || rowData.clientGroup
+                const companyId = rowData.subLocation?.location?.companyId || rowData.company
+                const locationId = rowData.subLocation?.locationId || rowData.location
 
-            // Load options in background
-            const groupId = rowData.subLocation?.location?.company?.group?.id || rowData.clientGroup
-            const companyId = rowData.subLocation?.location?.companyId || rowData.company
-            const locationId = rowData.subLocation?.locationId || rowData.location
-            if (groupId) fetchCompanies(groupId)
-            if (companyId) fetchLocations(companyId)
-            if (locationId) fetchSubLocations(locationId, companyId)
+                // Load options in sequence
+                if (groupId) await fetchCompanies(groupId)
+                if (companyId) await fetchLocations(companyId)
+                if (locationId) await fetchSubLocations(locationId, companyId)
+
+                // Now set default values after options are loaded
+                setDefaultValues({
+                    name: rowData.projectName || rowData.name,
+                    clientGroup: groupId,
+                    company: companyId,
+                    location: locationId,
+                    sublocation: rowData.subLocationId || rowData.sublocation,
+                    deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
+                    priority: rowData.priority,
+                    status: rowData.status,
+                    note: rowData.remark || rowData.note || '',
+                })
+            }
+
+            loadOptionsAndSetDefaults()
         }
     }, [location.state, formMode])
 

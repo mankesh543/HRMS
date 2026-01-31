@@ -307,36 +307,44 @@ const GroupFormPage = () => {
             const companyIds = rowData.companyIds || (rowData.companyId ? [rowData.companyId] : [])
             const locationIds = rowData.locationIds || (rowData.locationId ? [rowData.locationId] : [])
             const subLocationIds = rowData.subLocationIds || (rowData.subLocationId ? [rowData.subLocationId] : [])
-
-            setDefaultValues({
-                name: rowData.groupName,
-                code: rowData.groupCode,
-                clientGroupIds: clientGroupIds,
-                companyIds: companyIds,
-                locationIds: locationIds,
-                subLocationIds: subLocationIds,
-                teamMemberIds: rowData.members?.map((m: any) => m.userId) || [],
-                status: rowData.status,
-                note: rowData.remark || '',
-            })
-
-            // Load options in background
-            fetchClientGroupOptions(clientGroupIds)
-
-            if (clientGroupIds.length > 0) fetchCompanyOptions(clientGroupIds, companyIds).then(options => {
-                setFields(prev => prev.map(f => f.name === 'companyIds' ? { ...f, options } : f))
-            })
-            if (companyIds.length > 0) fetchLocationOptions(companyIds, locationIds).then(options => {
-                setFields(prev => prev.map(f => f.name === 'locationIds' ? { ...f, options } : f))
-            })
-            if (locationIds.length > 0) fetchSublocationOptions(locationIds, companyIds, subLocationIds).then(options => {
-                setFields(prev => prev.map(f => f.name === 'subLocationIds' ? { ...f, options } : f))
-            })
-
             const teamMemberIds = rowData.members?.map((m: any) => m.userId) || []
-            fetchTeamOptions(clientGroupIds, companyIds, locationIds, subLocationIds, teamMemberIds).then(options => {
-                setFields(prev => prev.map(f => f.name === 'teamMemberIds' ? { ...f, options } : f))
-            })
+
+            // Load options first, then set values
+            const loadOptionsAndSetDefaults = async () => {
+                // Load options in sequence
+                await fetchClientGroupOptions(clientGroupIds)
+
+                if (clientGroupIds.length > 0) {
+                    const companyOptions = await fetchCompanyOptions(clientGroupIds, companyIds)
+                    setFields(prev => prev.map(f => f.name === 'companyIds' ? { ...f, options: companyOptions } : f))
+                }
+                if (companyIds.length > 0) {
+                    const locationOptions = await fetchLocationOptions(companyIds, locationIds)
+                    setFields(prev => prev.map(f => f.name === 'locationIds' ? { ...f, options: locationOptions } : f))
+                }
+                if (locationIds.length > 0) {
+                    const sublocationOptions = await fetchSublocationOptions(locationIds, companyIds, subLocationIds)
+                    setFields(prev => prev.map(f => f.name === 'subLocationIds' ? { ...f, options: sublocationOptions } : f))
+                }
+
+                const teamOptions = await fetchTeamOptions(clientGroupIds, companyIds, locationIds, subLocationIds, teamMemberIds)
+                setFields(prev => prev.map(f => f.name === 'teamMemberIds' ? { ...f, options: teamOptions } : f))
+
+                // Now set default values after options are loaded
+                setDefaultValues({
+                    name: rowData.groupName,
+                    code: rowData.groupCode,
+                    clientGroupIds: clientGroupIds,
+                    companyIds: companyIds,
+                    locationIds: locationIds,
+                    subLocationIds: subLocationIds,
+                    teamMemberIds: teamMemberIds,
+                    status: rowData.status,
+                    note: rowData.remark || '',
+                })
+            }
+
+            loadOptionsAndSetDefaults()
         }
     }, [location.state, formMode])
 
