@@ -26,7 +26,7 @@ const TaskList = () => {
     const { user } = useAuth()
     const swrKey = endpointConfig.tasks
 
-    const { setFilterData, setTableData, tableData, triggerRefresh, selectedCustomer, setSelectAllCustomer } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, triggerRefresh, selectedCustomer, setSelectAllCustomer, filterData } = useReusableTableStore()
 
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
@@ -97,9 +97,10 @@ const TaskList = () => {
                 onViewActivityLog: () => navigate('/concepts/account/activity-log'),
                 onSendReminder: handleSendReminder,
                 currentUserId: user?.userId || undefined,
-                canEdit
+                canEdit,
+                viewMode: filterData.viewMode
             }),
-        [navigate, user?.userId, canEdit, location.pathname],
+        [navigate, user?.userId, canEdit, location.pathname, filterData.viewMode],
     )
 
     const [visibleColumns, setVisibleColumns] = useState<string[]>(() =>

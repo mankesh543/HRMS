@@ -5,6 +5,7 @@ import Checkbox from '@/components/ui/Checkbox'
 import { TbPencil, TbEye, TbCheck, TbInfoCircle, TbHistory, TbPaperclip, TbBellFilled, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
+import { TaskViewMode } from '@/services/TaskService'
 
 /* ================= ROW TYPE ================= */
 
@@ -49,6 +50,7 @@ type TaskTableActions = {
     onSendReminder?: (row: TaskRow) => void
     currentUserId?: string
     canEdit?: boolean
+    viewMode?: string
 }
 
 /* ================= COLUMNS ================= */
@@ -66,17 +68,17 @@ export const taskColumns = (
         {
             id: 'action',
             header: 'Action',
-            size: 140,
+            size: 180,
             cell: ({ row }) => {
                 const data = row.original
 
                 return (
-                    <div className="flex items-center gap-2">
-                        {onEdit && canEdit && (
+                    <div className="flex items-center gap-3 pr-4 h-full">
+                        {onEdit && canEdit && data.createdBy === currentUserId && (
                             <PermissionCheck module="task" action="edit">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
                                     onClick={() => onEdit(data)}
                                 >
                                     <TbPencil />
@@ -88,7 +90,7 @@ export const taskColumns = (
                             <PermissionCheck module="task" action="view">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />
@@ -100,7 +102,7 @@ export const taskColumns = (
                             <PermissionCheck module="task" action="add">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
                                     onClick={() => onCopy(data)}
                                 >
                                     <TbCopy />
@@ -112,7 +114,7 @@ export const taskColumns = (
                             <PermissionCheck module="task" action="view">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
                                     onClick={() => actions.onViewActivityLog?.(data)}
                                 >
                                     <TbHistory />
@@ -120,17 +122,21 @@ export const taskColumns = (
                             </PermissionCheck>
                         )}
 
-                        {actions.onSendReminder && data.createdBy === currentUserId && data.taskStatus === 'Pending' && (
-                            <Tooltip title="Send Reminder">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
-                                    onClick={() => actions.onSendReminder?.(data)}
-                                >
-                                    <TbBellFilled />
-                                </button>
-                            </Tooltip>
-                        )}
+                        {actions.onSendReminder &&
+                            data.createdBy === currentUserId &&
+                            data.taskStatus === 'Pending' &&
+                            (actions.viewMode === TaskViewMode.TEAM_PENDING ||
+                                (actions.viewMode === TaskViewMode.ALL && data.assignedTo !== currentUserId && data.targetTeamId !== currentUserId)) && (
+                                <Tooltip title="Send Reminder">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                        onClick={() => actions.onSendReminder?.(data)}
+                                    >
+                                        <TbBellFilled />
+                                    </button>
+                                </Tooltip>
+                            )}
                     </div>
                 )
             },
@@ -228,14 +234,20 @@ export const taskColumns = (
                 return (
                     <div className="flex justify-center gap-1">
                         {files.map((file, index) => {
-                            const fullUrl = `${baseUrl}${file}`
+                            let fullUrl = file.startsWith('http') ? file : `${baseUrl}${file}`
+
+                            // If it's a Cloudinary URL, force download using fl_attachment
+                            if (fullUrl.includes('cloudinary.com') && fullUrl.includes('/upload/')) {
+                                fullUrl = fullUrl.replace('/upload/', '/upload/fl_attachment/')
+                            }
+
                             const fileName = file.split('/').pop() || 'attachment'
 
                             return (
                                 <Tooltip key={index} title={`Download: ${fileName}`}>
                                     <a
                                         href={fullUrl}
-                                        target="_blank"
+                                        // Removed target="_blank" to fulfill "no new page" request
                                         rel="noopener noreferrer"
                                         download={fileName}
                                         className="text-xl hover:text-primary transition-colors cursor-pointer text-slate-500"

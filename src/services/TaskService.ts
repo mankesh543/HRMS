@@ -61,6 +61,7 @@ export type UpdateTaskPayload = Partial<CreateTaskPayload> & {
 }
 
 export enum TaskViewMode {
+    ALL = 'ALL',
     MY_PENDING = 'MY_PENDING',
     MY_COMPLETED = 'MY_COMPLETED',
     TEAM_PENDING = 'TEAM_PENDING',

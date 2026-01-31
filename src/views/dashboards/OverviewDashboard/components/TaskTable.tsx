@@ -370,9 +370,10 @@ const TaskTable = ({
                                         </div>
 
                                         {/* Action Buttons (Right Aligned) */}
-                                        <div className="flex items-center gap-1 sm:gap-2 ml-2 transition-opacity whitespace-nowrap self-start sm:self-center pt-1 sm:pt-0">
+                                        <div className="flex items-center gap-1 sm:gap-2 ml-2 transition-opacity whitespace-nowrap self-center">
                                             {task.createdBy === currentUserId &&
-                                                task.taskStatus === 'Pending' && (
+                                                task.taskStatus === 'Pending' &&
+                                                title.includes('Team Pending') && (
                                                     <Tooltip title="Send Reminder">
                                                         <Button
                                                             size="sm"
@@ -380,7 +381,7 @@ const TaskTable = ({
                                                             icon={
                                                                 <TbBellFilled className="text-red-500 text-md hover:text-red-700 transition-colors" />
                                                             }
-                                                            className="p-1 h-auto w-auto min-h-0 min-w-0"
+                                                            className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center"
                                                             onClick={() =>
                                                                 handleSendReminder(
                                                                     task.id,
@@ -397,7 +398,7 @@ const TaskTable = ({
                                                         icon={
                                                             <TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />
                                                         }
-                                                        className="p-1 h-auto w-auto min-h-0 min-w-0"
+                                                        className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center"
                                                         onClick={() =>
                                                             navigate(
                                                                 `/concepts/tasks/edit/${task.id}`,

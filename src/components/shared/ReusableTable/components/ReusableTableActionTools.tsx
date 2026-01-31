@@ -176,7 +176,7 @@ const ReusableTableActionTools = ({
                         {isTaskTable ? (
                             <>
                                 <Dropdown.Item onClick={() => {
-                                    setFilterData({})
+                                    setFilterData({ viewMode: TaskViewMode.ALL })
                                     setViewTitle('All Tasks')
                                 }}>
                                     Show All Tasks
