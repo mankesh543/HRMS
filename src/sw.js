@@ -46,7 +46,7 @@ registerRoute(
 self.addEventListener('push', (event) => {
     let data = {
         title: 'New Notification',
-        body: 'You have a new message from Mission HRMS',
+        body: 'You have a new message from Mission Task Manager',
         icon: '/pwa-192x192.png',
         badge: '/pwa-192x192.png'
     };

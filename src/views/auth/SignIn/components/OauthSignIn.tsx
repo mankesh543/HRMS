@@ -6,7 +6,7 @@ type OauthSignInProps = {
 }
 
 /**
- * 🚫 OAuth is intentionally disabled for HRMS
+ * 🚫 OAuth is intentionally disabled for Task Manager
  * Authentication is handled via:
  * Email + Password + OTP + IP (NestJS backend)
  */

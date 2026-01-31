@@ -32,7 +32,7 @@ export const logData = [
                 dateTime: 1706452800,
                 taskNo: '#11015',
                 userName: 'Gaurav',
-                files: ['hrms_v1_screenshot.png'],
+                files: ['Task Manager_v1_screenshot.png'],
             },
             {
                 type: 'COMMENT-MENTION',

@@ -80,7 +80,7 @@ export const SignInBase = ({
                 />
             )}
 
-            {/* NO OAuth, NO signup for HRMS */}
+            {/* NO OAuth, NO signup for Task Manager */}
             {authStep === 'LOGIN' && (
                 <div>
                     {/* <div className="mt-6 text-center">

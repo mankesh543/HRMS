@@ -65,7 +65,7 @@ const ReviewMyTaskFormPage = () => {
                 workingBy: 'User B',
                 priority: 'medium',
                 taskStatus: 'open',
-                project: 'HRMS',
+                project: 'Task Manager',
                 additionalNote: 'Initial task note',
                 remark: '',
             })

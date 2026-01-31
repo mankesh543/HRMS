@@ -1,5 +1,5 @@
 
-const DB_NAME = 'hrms-pwa-store';
+const DB_NAME = 'Task Manager-pwa-store';
 const STORE_NAME = 'shared-files';
 
 export const initDB = (): Promise<IDBDatabase> => {
