@@ -74,57 +74,65 @@ export const taskColumns = (
 
                 return (
                     <div className="flex items-center gap-3 pr-4 h-full">
-                        {onEdit && canEdit && data.createdBy === currentUserId && (
+                        {(onEdit && canEdit) && (data.createdBy === currentUserId || canEdit) && (
                             <PermissionCheck module="task" action="edit">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
-                                    onClick={() => onEdit(data)}
-                                >
-                                    <TbPencil />
-                                </button>
+                                <Tooltip title="Edit Task">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                        onClick={() => onEdit(data)}
+                                    >
+                                        <TbPencil />
+                                    </button>
+                                </Tooltip>
                             </PermissionCheck>
                         )}
 
                         {onView && (
                             <PermissionCheck module="task" action="view">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
-                                    onClick={() => onView(data)}
-                                >
-                                    <TbEye />
-                                </button>
+                                <Tooltip title="View Task Details">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                        onClick={() => onView(data)}
+                                    >
+                                        <TbEye />
+                                    </button>
+                                </Tooltip>
                             </PermissionCheck>
                         )}
 
                         {onCopy && (
                             <PermissionCheck module="task" action="add">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
-                                    onClick={() => onCopy(data)}
-                                >
-                                    <TbCopy />
-                                </button>
+                                <Tooltip title="Copy Task">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                        onClick={() => onCopy(data)}
+                                    >
+                                        <TbCopy />
+                                    </button>
+                                </Tooltip>
                             </PermissionCheck>
                         )}
 
                         {actions.onViewActivityLog && (
                             <PermissionCheck module="task" action="view">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
-                                    onClick={() => actions.onViewActivityLog?.(data)}
-                                >
-                                    <TbHistory />
-                                </button>
+                                <Tooltip title="Activity Log">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                        onClick={() => actions.onViewActivityLog?.(data)}
+                                    >
+                                        <TbHistory />
+                                    </button>
+                                </Tooltip>
                             </PermissionCheck>
                         )}
 
                         {actions.onSendReminder &&
-                            data.createdBy === currentUserId &&
                             data.taskStatus === 'Pending' &&
+                            (data.createdBy === currentUserId || canEdit) &&
                             (actions.viewMode === TaskViewMode.TEAM_PENDING ||
                                 (actions.viewMode === TaskViewMode.ALL && data.assignedTo !== currentUserId && data.targetTeamId !== currentUserId)) && (
                                 <Tooltip title="Send Reminder">
