@@ -8,7 +8,7 @@ import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
 import { toast, Notification } from '@/components/ui'
 import { mutate } from 'swr'
-import { apiGetClientGroups, apiUploadClientGroupsExcel, apiBulkDeleteClientGroups } from '@/services/ClientGroupService'
+import { apiGetClientGroups, apiUploadClientGroupsExcel, apiBulkDeleteClientGroups, apiDownloadClientGroups } from '@/services/ClientGroupService'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import ReusableVerticalFilter, { FilterField } from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import PermissionCheck from '@/components/shared/PermissionCheck'
@@ -56,10 +56,7 @@ const ClientGroupList = () => {
 
     const handleUpload = async (file: File) => {
         try {
-            console.log('Starting upload for file:', file.name);
             const response = await apiUploadClientGroupsExcel(file)
-
-            console.log('Upload Response received:', response);
 
             if (response) {
                 const successCount = Number(response.success) || 0;
@@ -147,15 +144,11 @@ const ClientGroupList = () => {
                 triggerRefresh()
             }
         } catch (error: any) {
-            // Let ReusableTableSelected handle specific UI error states if needed,
-            // or we can handle it here. 
-            // Currently ReusableTableSelected shows a generic error toast if promise rejects.
-            console.error('Delete error:', error)
             throw error
         }
     }
 
-    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
 
 
     const handleFilterChange = (filters: Record<string, any>) => {
@@ -181,6 +174,7 @@ const ClientGroupList = () => {
             }
             fetchData={apiGetClientGroups}
             swrKey="client-groups"
+            onDownload={() => apiDownloadClientGroups({ ...tableData, ...filterData })}
             onUpload={handleUpload}
             onDelete={handleDelete}
             onReset={() => {

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 import Papa, { ParseResult } from 'papaparse'
-import { ReactNode, useRef, ChangeEvent, useState, useMemo } from 'react'
+import { ReactNode, useRef, ChangeEvent, useState } from 'react'
 import { IoMdAdd } from 'react-icons/io'
 import Button from '@/components/ui/Button'
 import Select from '@/components/ui/Select'
