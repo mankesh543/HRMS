@@ -98,7 +98,7 @@ export const clientLocationColumns = (
         },
         {
             header: 'Client Group',
-            accessorKey: 'company.group.groupName',
+            accessorKey: 'groupName',
             size: 150,
         },
         {

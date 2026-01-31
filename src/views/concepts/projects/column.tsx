@@ -98,22 +98,22 @@ export const projectColumns = (
         },
         {
             header: 'Client Group',
-            accessorKey: 'subLocation.location.company.group.groupName',
+            accessorKey: 'groupName',
             size: 150,
         },
         {
             header: 'Company',
-            accessorKey: 'subLocation.location.company.companyName',
+            accessorKey: 'companyName',
             size: 150,
         },
         {
             header: 'Location',
-            accessorKey: 'subLocation.location.locationName',
+            accessorKey: 'locationName',
             size: 150,
         },
         {
             header: 'Sublocation',
-            accessorKey: 'subLocation.subLocationName',
+            accessorKey: 'subLocationName',
             size: 150,
         },
         {

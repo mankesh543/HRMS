@@ -1,76 +1,132 @@
 @layer components {
   .notification {
-    @apply bg-white/95 dark:bg-gray-800/95 rounded-[1.25rem] mb-4 relative border border-gray-100 dark:border-gray-700/50 overflow-hidden transition-all duration-300;
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 1.25rem;
+    margin-bottom: 1rem;
+    position: relative;
+    border: 1px solid #f3f4f6;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
     font-family: 'Inter', sans-serif;
 
     &::before {
       content: '';
-      @apply absolute left-0 top-0 bottom-0 w-[6px];
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
     }
 
     &.notification-success {
       &::before {
-        @apply bg-success;
+        background-color: #10b981;
+        display: var(--notification-bar-display, block);
       }
 
       .notification-content span svg {
-        @apply text-success;
+        color: #10b981;
       }
     }
 
     &.notification-info {
       &::before {
-        @apply bg-info;
+        background-color: #3b82f6;
+        display: var(--notification-bar-display, block);
       }
 
       .notification-content span svg {
-        @apply text-info;
+        color: #3b82f6;
       }
     }
 
     &.notification-warning {
       &::before {
-        @apply bg-warning;
+        background-color: #f59e0b;
+        display: var(--notification-bar-display, block);
       }
 
       .notification-content span svg {
-        @apply text-warning;
+        color: #f59e0b;
       }
     }
 
     &.notification-danger {
       &::before {
-        @apply bg-error;
+        background-color: #ef4444;
+        display: var(--notification-bar-display, block);
       }
 
       .notification-content span svg {
-        @apply text-error;
+        color: #ef4444;
       }
+    }
+
+    &.notification-centered {
+      --notification-bar-display: none;
+      border-radius: 2rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
     }
   }
 
   .notification-content {
-    @apply py-4 px-6 flex items-center;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
 
     &.no-child {
-      @apply items-center;
+      align-items: center;
     }
   }
 
   .notification-title {
-    @apply font-extrabold text-[13px] uppercase tracking-[0.05em] text-gray-800 dark:text-white mb-0.5;
+    font-weight: 800;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #1f2937;
+    margin-bottom: 0.125rem;
   }
 
   .notification-description {
-    @apply text-sm text-gray-500 dark:text-gray-400 font-medium leading-normal;
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+    line-height: 1.5;
   }
 
   .notification-close {
-    @apply top-1/2 -translate-y-1/2 ltr:right-4 rtl:left-4 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full p-1 transition-all opacity-40 hover:opacity-100;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: 1rem;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    transition: all 0.2s;
+    opacity: 0.4;
+
+    &:hover {
+      background-color: #f3f4f6;
+      opacity: 1;
+    }
   }
 }
 
 .dark .notification {
+  background-color: rgba(31, 41, 55, 0.95);
+  border-color: rgba(55, 65, 81, 0.5);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+
+  .notification-title {
+    color: #ffffff;
+  }
+
+  .notification-description {
+    color: #9ca3af;
+  }
+
+  .notification-close:hover {
+    background-color: #374151;
+  }
 }

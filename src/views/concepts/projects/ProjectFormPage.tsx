@@ -149,9 +149,10 @@ const ProjectFormPage = () => {
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
             // Load options first, then set values
             const loadOptionsAndSetDefaults = async () => {
-                const groupId = rowData.subLocation?.location?.company?.group?.id || rowData.clientGroup
-                const companyId = rowData.subLocation?.location?.companyId || rowData.company
-                const locationId = rowData.subLocation?.locationId || rowData.location
+                const groupId = rowData.clientGroupId || rowData.clientGroup?.id || rowData.subLocation?.location?.company?.group?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
+                const companyId = rowData.companyId || rowData.company?.id || rowData.subLocation?.location?.company?.id || (typeof rowData.company === 'string' ? rowData.company : undefined)
+                const locationId = rowData.locationId || rowData.location?.id || rowData.subLocation?.location?.id || (typeof rowData.location === 'string' ? rowData.location : undefined)
+                const subLocationId = rowData.subLocationId || rowData.subLocation?.id || (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined) || rowData.sublocation?.id
 
                 // Load options in sequence
                 if (groupId) await fetchCompanies(groupId)
@@ -164,7 +165,7 @@ const ProjectFormPage = () => {
                     clientGroup: groupId,
                     company: companyId,
                     location: locationId,
-                    sublocation: rowData.subLocationId || rowData.sublocation,
+                    sublocation: subLocationId,
                     deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
                     priority: rowData.priority,
                     status: rowData.status,
@@ -230,19 +231,28 @@ const ProjectFormPage = () => {
         if (!copyFrom) return
 
         const loadCopyOptions = async () => {
-            if (copyFrom.subLocation?.location?.company?.group?.id) {
+            const groupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || copyFrom.subLocation?.location?.company?.group?.id || (typeof copyFrom.clientGroup === 'string' ? copyFrom.clientGroup : undefined)
+            const companyId = copyFrom.companyId || copyFrom.company?.id || copyFrom.subLocation?.location?.company?.id || (typeof copyFrom.company === 'string' ? copyFrom.company : undefined)
+            const locationId = copyFrom.locationId || copyFrom.location?.id || copyFrom.subLocation?.location?.id || (typeof copyFrom.location === 'string' ? copyFrom.location : undefined)
+            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'string' ? copyFrom.sublocation : undefined) || copyFrom.sublocation?.id
+
+            if (groupId) {
                 await fetchGroups()
-                await fetchCompanies(copyFrom.subLocation.location.company.group.id)
-                await fetchLocations(copyFrom.subLocation.location.companyId)
-                await fetchSubLocations(copyFrom.subLocation.locationId, copyFrom.subLocation.location.companyId)
+                await fetchCompanies(groupId)
+            }
+            if (companyId) {
+                await fetchLocations(companyId)
+            }
+            if (locationId) {
+                await fetchSubLocations(locationId, companyId)
             }
 
             setDefaultValues({
                 name: copyFrom.projectName,
-                clientGroup: copyFrom.subLocation?.location?.company?.group?.id,
-                company: copyFrom.subLocation?.location?.companyId,
-                location: copyFrom.subLocation?.locationId,
-                sublocation: copyFrom.subLocationId,
+                clientGroup: groupId,
+                company: companyId,
+                location: locationId,
+                sublocation: subLocationId,
                 deadline: copyFrom.deadline ? new Date(copyFrom.deadline) : undefined,
                 priority: copyFrom.priority,
                 status: copyFrom.status,
@@ -270,16 +280,18 @@ const ProjectFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateProject(payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Project created successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
                 await apiUpdateProject(id, payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Project updated successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh

@@ -1,17 +1,41 @@
 @layer components {
   .dialog {
     outline: none;
-    @apply relative m-auto;
+    position: relative;
+    margin: auto;
   }
 
   .dialog-content {
-    @apply p-6 rounded-2xl shadow-xl relative bg-white dark:bg-gray-800 max-h-[90vh] overflow-y-auto w-full;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    position: relative;
+    background-color: white;
+    max-height: 90vh;
+    overflow-y: auto;
+    width: 100%;
   }
 
   .dialog-overlay {
     transition: all 0.15s ease-in-out;
-    @apply inset-0 fixed z-50 bg-black/60 dark:bg-black/80 backdrop-blur-sm;
-    @apply flex items-center justify-center p-4 sm:p-6;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .dialog-overlay {
+      padding: 1.5rem;
+    }
   }
 
   .dialog-overlay-after-open {

@@ -175,10 +175,10 @@ const TeamFormPage = () => {
                     email: rowData.email,
                     phone: rowData.phone,
                     taskAssignPermission: rowData.taskAssignPermission,
-                    clientGroup: rowData.clientGroupId,
-                    company: rowData.companyId,
-                    location: rowData.locationId,
-                    sublocation: rowData.subLocationId,
+                    clientGroup: rowData.clientGroupId || rowData.clientGroup?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined) || rowData.clientGroup?.id,
+                    company: rowData.companyId || rowData.company?.id || (typeof rowData.company === 'string' ? rowData.company : undefined) || rowData.company?.id,
+                    location: rowData.locationId || rowData.location?.id || (typeof rowData.location === 'string' ? rowData.location : undefined) || rowData.location?.id,
+                    sublocation: rowData.subLocationId || rowData.subLocation?.id || (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined) || rowData.sublocation?.id,
                     status: rowData.status,
                     loginMethod: rowData.loginMethod,
                     note: rowData.remark || '',
@@ -240,19 +240,24 @@ const TeamFormPage = () => {
         if (!copyFrom) return
 
         const loadCopyData = async () => {
-            if (copyFrom.clientGroupId) await fetchCompanies(copyFrom.clientGroupId)
-            if (copyFrom.companyId) await fetchLocations(copyFrom.companyId)
-            if (copyFrom.locationId) await fetchSubLocations(copyFrom.locationId)
+            const clientGroupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || (typeof copyFrom.clientGroup === 'string' ? copyFrom.clientGroup : undefined)
+            const companyId = copyFrom.companyId || copyFrom.company?.id || (typeof copyFrom.company === 'string' ? copyFrom.company : undefined)
+            const locationId = copyFrom.locationId || copyFrom.location?.id || (typeof copyFrom.location === 'string' ? copyFrom.location : undefined)
+            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'string' ? copyFrom.sublocation : undefined) || copyFrom.sublocation?.id
+
+            if (clientGroupId) await fetchCompanies(clientGroupId)
+            if (companyId) await fetchLocations(companyId)
+            if (locationId) await fetchSubLocations(locationId, companyId)
 
             setDefaultValues({
                 name: copyFrom.teamName,
                 email: copyFrom.email,
                 phone: copyFrom.phone,
                 taskAssignPermission: copyFrom.taskAssignPermission,
-                clientGroup: copyFrom.clientGroupId,
-                company: copyFrom.companyId,
-                location: copyFrom.locationId,
-                sublocation: copyFrom.subLocationId,
+                clientGroup: clientGroupId,
+                company: companyId,
+                location: locationId,
+                sublocation: subLocationId,
                 status: copyFrom.status,
                 loginMethod: copyFrom.loginMethod,
                 note: copyFrom.remark || '',
@@ -281,16 +286,18 @@ const TeamFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateTeam(payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Team created successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
                 await apiUpdateTeam(id, payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Team updated successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh

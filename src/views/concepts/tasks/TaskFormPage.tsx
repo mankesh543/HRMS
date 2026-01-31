@@ -386,7 +386,12 @@ const TaskFormPage = () => {
 
             if (formMode === 'create') {
                 await apiCreateTask(formData)
-                toast.push(<Notification title="Success" type="success">Task created successfully</Notification>)
+                toast.push(
+                    <Notification title="Success" type="success" variant="centered">
+                        Task created successfully
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
                 // Trigger browser notification
                 NotificationSoundService.play()
                 showBrowserNotification('New Task Assigned', {
@@ -395,8 +400,12 @@ const TaskFormPage = () => {
             } else if (formMode === 'edit' && id) {
                 // For update, we might want to support JSON if no new file is uploaded
                 // but let's keep it consistent for now.
-                await apiUpdateTask(id, formData)
-                toast.push(<Notification title="Success" type="success">Task updated successfully</Notification>)
+                toast.push(
+                    <Notification title="Success" type="success" variant="centered">
+                        Task updated successfully
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
                 // Trigger browser notification
                 if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
                     const audio = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=')

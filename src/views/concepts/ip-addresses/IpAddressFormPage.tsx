@@ -164,10 +164,10 @@ const IpAddressFormPage = () => {
                     setDefaultValues({
                         ip: rowData.ipAddress,
                         name: rowData.ipAddressName,
-                        clientGroup: rowData.clientGroupId,
-                        company: rowData.companyId,
-                        location: rowData.locationId,
-                        sublocation: rowData.subLocationId,
+                        clientGroup: rowData.clientGroupId || rowData.clientGroup?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined) || rowData.clientGroup?.id,
+                        company: rowData.companyId || rowData.company?.id || (typeof rowData.company === 'string' ? rowData.company : undefined) || rowData.company?.id,
+                        location: rowData.locationId || rowData.location?.id || (typeof rowData.location === 'string' ? rowData.location : undefined) || rowData.location?.id,
+                        sublocation: rowData.subLocationId || rowData.subLocation?.id || (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined) || rowData.sublocation?.id,
                         status: rowData.status,
                         note: rowData.remark || '',
                     })
@@ -191,10 +191,10 @@ const IpAddressFormPage = () => {
                 setDefaultValues({
                     ip: data.ipAddress,
                     name: data.ipAddressName,
-                    clientGroup: data.clientGroupId,
-                    company: data.companyId,
-                    location: data.locationId,
-                    sublocation: data.subLocationId,
+                    clientGroup: data.clientGroupId || data.clientGroup?.id || (typeof data.clientGroup === 'string' ? data.clientGroup : undefined),
+                    company: data.companyId || data.company?.id || (typeof data.company === 'string' ? data.company : undefined),
+                    location: data.locationId || data.location?.id || (typeof data.location === 'string' ? data.location : undefined),
+                    sublocation: data.subLocationId || data.subLocation?.id || (typeof data.subLocation === 'string' ? data.subLocation : undefined),
                     status: data.status,
                     note: data.remark || '',
                 })
@@ -222,17 +222,22 @@ const IpAddressFormPage = () => {
         if (!copyFrom) return
 
         const loadCopyData = async () => {
-            if (copyFrom.clientGroupId) await fetchCompanies(copyFrom.clientGroupId)
-            if (copyFrom.companyId) await fetchLocations(copyFrom.companyId)
-            if (copyFrom.locationId) await fetchSubLocations(copyFrom.locationId)
+            const clientGroupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id
+            const companyId = copyFrom.companyId || copyFrom.company?.id
+            const locationId = copyFrom.locationId || copyFrom.location?.id
+            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id
+
+            if (clientGroupId) await fetchCompanies(clientGroupId)
+            if (companyId) await fetchLocations(companyId)
+            if (locationId) await fetchSubLocations(locationId, companyId)
 
             setDefaultValues({
                 ip: copyFrom.ipAddress,
                 name: copyFrom.ipAddressName,
-                clientGroup: copyFrom.clientGroupId,
-                company: copyFrom.companyId,
-                location: copyFrom.locationId,
-                sublocation: copyFrom.subLocationId,
+                clientGroup: clientGroupId,
+                company: companyId,
+                location: locationId,
+                sublocation: subLocationId,
                 status: copyFrom.status,
                 note: copyFrom.remark,
             })
@@ -257,16 +262,18 @@ const IpAddressFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateIpAddress(payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         IP Address created successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
                 await apiUpdateIpAddress(id, payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         IP Address updated successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh

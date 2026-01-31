@@ -93,7 +93,7 @@ const ClientLocationFormPage = () => {
         const rowData = (locationRoute.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
             console.log('[INSTANT_LOAD] Client Location - Hydrating from state:', rowData)
-            const groupId = rowData.groupId || (rowData.clientGroup?.id)
+            const groupId = rowData.clientGroupId || rowData.groupId || rowData.clientGroup?.id
 
             // Load dropdown options first, then set values
             const loadOptionsAndSetDefaults = async () => {
@@ -167,7 +167,9 @@ const ClientLocationFormPage = () => {
         if (!copyFrom) return
 
         const loadCopyOptions = async () => {
-            const groupId = copyFrom.groupId || copyFrom.company?.groupId
+            const groupId = copyFrom.clientGroupId || copyFrom.groupId || copyFrom.company?.groupId
+            const companyId = copyFrom.companyId
+
             if (groupId) {
                 await fetchCompanies(groupId)
             }
@@ -176,7 +178,7 @@ const ClientLocationFormPage = () => {
                 group: groupId,
                 name: copyFrom.locationName,
                 code: copyFrom.locationCode,
-                company: copyFrom.companyId,
+                company: companyId,
                 address: copyFrom.address,
                 status: copyFrom.status,
                 note: copyFrom.remark || '',
@@ -201,16 +203,18 @@ const ClientLocationFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateClientLocation(payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Client Location created successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
                 await apiUpdateClientLocation(id, payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Client Location updated successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh

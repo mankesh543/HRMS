@@ -21,7 +21,6 @@ export const clientGroupFormConfig = {
             defaultValue: 'India',
             type: 'select',
             isCountry: true,
-            options: countryList,
             colSpan: 1,
             showAsterisk: true,
         },

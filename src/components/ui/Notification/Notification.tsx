@@ -16,6 +16,7 @@ export interface NotificationProps extends CommonProps {
     triggerByToast?: boolean
     type?: TypeAttributes.Status
     width?: number | string
+    variant?: 'default' | 'centered'
 }
 
 const Notification = (props: NotificationProps) => {
@@ -32,6 +33,7 @@ const Notification = (props: NotificationProps) => {
         triggerByToast,
         type,
         width = 350,
+        variant = 'default',
         ...rest
     } = props
 
@@ -56,6 +58,7 @@ const Notification = (props: NotificationProps) => {
     const notificationClass = classNames(
         'notification',
         type && `notification-${type}`,
+        variant && `notification-${variant}`,
         className
     )
 
@@ -72,22 +75,22 @@ const Notification = (props: NotificationProps) => {
         >
             <div
                 className={classNames(
-                    'notification-content',
+                    variant === 'centered' ? 'flex flex-col items-center text-center p-6' : 'notification-content',
                     !children && 'no-child',
                 )}
             >
                 {type && !customIcon ? (
-                    <div className="mr-3 mt-0.5">
-                        <StatusIcon type={type} />
+                    <div className={variant === 'centered' ? 'mb-4' : 'mr-3 mt-0.5'}>
+                        <StatusIcon type={type} className={variant === 'centered' ? 'text-6xl' : ''} />
                     </div>
                 ) : null}
-                {customIcon && <div className="mr-3">{customIcon}</div>}
-                <div className="mr-4">
+                {customIcon && <div className={variant === 'centered' ? 'mb-4' : 'mr-3'}>{customIcon}</div>}
+                <div className={variant === 'centered' ? 'w-full' : 'mr-4'}>
                     {title && (
                         <div
                             className={classNames(
                                 'notification-title',
-                                children ? 'mb-2' : '',
+                                variant === 'centered' ? 'text-2xl mb-4 normal-case font-bold text-gray-900' : (children ? 'mb-2' : ''),
                             )}
                         >
                             {title}
@@ -96,11 +99,20 @@ const Notification = (props: NotificationProps) => {
                     <div
                         className={classNames(
                             'notification-description',
-                            !title && children ? 'mt-1' : '',
+                            variant === 'centered' ? 'text-lg text-gray-600 mb-6' : (!title && children ? 'mt-1' : ''),
                         )}
                     >
                         {children}
                     </div>
+
+                    {variant === 'centered' && (
+                        <button
+                            className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-8 rounded-lg shadow-lg active:transform active:scale-95 transition-all text-sm uppercase tracking-wider"
+                            onClick={(e: any) => handleClose(e)}
+                        >
+                            OK
+                        </button>
+                    )}
                 </div>
             </div>
             {closable && (

@@ -295,12 +295,7 @@ export const taskColumns = (
             id: 'editTime',
             size: 150,
             accessorFn: (row) => {
-                // Return '-' if no edit time entries exist
                 if (!row.editTime || !Array.isArray(row.editTime) || row.editTime.length === 0) {
-                    return '-'
-                }
-                // Return '-' if there is only one edit entry and it's the same as createdTime (init entry)
-                if (row.editTime.length === 1 && row.editTime[0] === row.createdTime) {
                     return '-'
                 }
                 return formatDateList(row.editTime)

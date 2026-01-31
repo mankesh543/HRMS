@@ -118,8 +118,9 @@ const ClientSubLocationFormPage = () => {
 
             // Load dropdown options first, then set values
             const loadOptionsAndSetDefaults = async () => {
-                const groupId = rowData.location?.company?.group?.id || rowData.clientGroup
-                const companyId = rowData.location?.companyId || rowData.company
+                const groupId = rowData.clientGroupId || rowData.clientGroup?.id || rowData.location?.company?.group?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
+                const companyId = rowData.companyId || rowData.company?.id || rowData.location?.company?.id || (typeof rowData.company === 'string' ? rowData.company : undefined)
+                const locationId = rowData.locationId || rowData.location?.id || (typeof rowData.location === 'string' ? rowData.location : undefined)
 
                 // Load options in sequence
                 if (groupId) await fetchCompanies(groupId)
@@ -131,7 +132,7 @@ const ClientSubLocationFormPage = () => {
                     code: rowData.subLocationCode || rowData.code,
                     clientGroup: groupId,
                     company: companyId,
-                    location: rowData.locationId || rowData.location,
+                    location: locationId,
                     address: rowData.address,
                     status: rowData.status,
                     note: rowData.remark || rowData.note || '',
@@ -194,18 +195,24 @@ const ClientSubLocationFormPage = () => {
         if (!copyFrom) return
 
         const loadCopyOptions = async () => {
-            if (copyFrom.location?.company?.group?.id) {
+            const groupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || copyFrom.location?.company?.group?.id || (typeof copyFrom.clientGroup === 'string' ? copyFrom.clientGroup : undefined)
+            const companyId = copyFrom.companyId || copyFrom.company?.id || copyFrom.location?.company?.id || (typeof copyFrom.company === 'string' ? copyFrom.company : undefined)
+            const locationId = copyFrom.locationId || copyFrom.location?.id || (typeof copyFrom.location === 'string' ? copyFrom.location : undefined)
+
+            if (groupId) {
                 await fetchGroups()
-                await fetchCompanies(copyFrom.location.company.group.id)
-                await fetchLocations(copyFrom.location.companyId)
+                await fetchCompanies(groupId)
+            }
+            if (companyId) {
+                await fetchLocations(companyId)
             }
 
             setDefaultValues({
                 name: copyFrom.subLocationName,
                 code: copyFrom.subLocationCode,
-                clientGroup: copyFrom.location?.company?.group?.id,
-                company: copyFrom.location?.companyId,
-                location: copyFrom.locationId,
+                clientGroup: groupId,
+                company: companyId,
+                location: locationId,
                 address: copyFrom.address,
                 status: copyFrom.status,
                 note: copyFrom.remark || '',
@@ -231,16 +238,18 @@ const ClientSubLocationFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateSubLocation(payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Client Sub Location created successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
                 await apiUpdateSubLocation(id, payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Client Sub Location updated successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh

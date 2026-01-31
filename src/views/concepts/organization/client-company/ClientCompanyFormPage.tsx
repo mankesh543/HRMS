@@ -75,7 +75,7 @@ const ClientCompanyFormPage = () => {
             setDefaultValues({
                 name: rowData.companyName || rowData.name,
                 code: rowData.companyCode || rowData.code,
-                group: rowData.groupId || rowData.group,
+                group: rowData.groupId || rowData.group?.id || (typeof rowData.group === 'string' ? rowData.group : undefined),
                 address: rowData.address,
                 status: rowData.status,
                 note: rowData.remark || rowData.note || '',
@@ -153,16 +153,18 @@ const ClientCompanyFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateClientCompany(payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Client Company created successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
                 await apiUpdateClientCompany(id, payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Client Company updated successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh
