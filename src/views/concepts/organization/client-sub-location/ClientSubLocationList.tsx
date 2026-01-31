@@ -138,16 +138,16 @@ const ClientSubLocationList = () => {
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
+                        { id: 'groupName', label: 'Group Name', type: 'text' },
+                        { id: 'companyName', label: 'Company', type: 'text' },
+                        { id: 'locationName', label: 'Location', type: 'text' },
+                        { id: 'subLocationName', label: 'Sublocation', type: 'text' },
                     ]}
                     otherFields={[
-                        { id: 'location', label: 'Location Name', isMulti: true },
                         { id: 'subLocationNo', label: 'SubLocation No.' },
-                        { id: 'name', label: 'SubLocation Name' },
-                        { id: 'code', label: 'SubLocation Code' },
-                        // { id: 'clientGroup', label: 'Client Group' },
-                        // { id: 'company', label: 'Company' },
+                        { id: 'subLocationCode', label: 'SubLocation Code' },
                         { id: 'address', label: 'Address' },
-                        { id: 'note', label: 'Remark' },
+                        { id: 'remark', label: 'Remark' },
                     ]}
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}

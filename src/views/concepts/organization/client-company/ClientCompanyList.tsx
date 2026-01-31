@@ -129,14 +129,14 @@ const ClientCompanyList = () => {
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
+                        { id: 'groupName', label: 'Group Name', type: 'text' },
                     ]}
                     otherFields={[
-                        { id: 'groupName', label: 'Group Name', type: 'text' },
                         { id: 'companyNo', label: 'Company No.' },
-                        { id: 'name', label: 'Company Name' },
-                        { id: 'code', label: 'Company Code' },
+                        { id: 'companyName', label: 'Company Name' },
+                        { id: 'companyCode', label: 'Company Code' },
                         { id: 'address', label: 'Address' },
-                        { id: 'note', label: 'Remark' },
+                        { id: 'remark', label: 'Remark' },
                     ]}
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}

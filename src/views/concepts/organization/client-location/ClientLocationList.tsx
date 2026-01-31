@@ -138,14 +138,15 @@ const ClientLocationList = () => {
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
+                        { id: 'groupName', label: 'Group Name', type: 'text' },
+                        { id: 'companyName', label: 'Company Name', type: 'text' },
                     ]}
                     otherFields={[
-                        { id: 'company', label: 'Company Name', isMulti: true },
                         { id: 'locationNo', label: 'Location No.' },
-                        { id: 'name', label: 'Location Name' },
-                        { id: 'code', label: 'Location Code' },
+                        { id: 'locationName', label: 'Location Name' },
+                        { id: 'locationCode', label: 'Location Code' },
                         { id: 'address', label: 'Address' },
-                        { id: 'note', label: 'Remark' },
+                        { id: 'remark', label: 'Remark' },
                     ]}
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}

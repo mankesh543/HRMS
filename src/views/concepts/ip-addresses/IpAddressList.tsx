@@ -127,16 +127,16 @@ const IpAddressesList = () => {
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
+                        { id: 'groupName', label: 'Group', type: 'text' },
+                        { id: 'companyName', label: 'Company', type: 'text' },
+                        { id: 'locationName', label: 'Location', type: 'text' },
+                        { id: 'subLocationName', label: 'Sublocation', type: 'text' },
                     ]}
                     otherFields={[
-                        { id: 'clientGroup', label: 'Client Group', isMulti: true },
                         { id: 'ipNo', label: 'IP No.' },
                         { id: 'ipAddress', label: 'IP Address' },
                         { id: 'ipAddressName', label: 'IP Address Name' },
-                        { id: 'company', label: 'Company' },
-                        { id: 'location', label: 'Location' },
-                        { id: 'sublocation', label: 'Sub Location' },
-                        { id: 'note', label: 'Remark' },
+                        { id: 'remark', label: 'Remark' },
                     ]}
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}

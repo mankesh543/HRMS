@@ -211,16 +211,18 @@ const TaskList = () => {
                         entityKey="task"
                         defaultValues={defaultValues}
                         mainFields={[
-                            { id: 'taskStatus', label: 'Status', isMulti: true },
+                            { id: 'status', label: 'Status', isMulti: true },
+                            { id: 'assignedTo', label: 'Assigned To', type: 'text' },
+                            { id: 'document', label: 'Document', type: 'text' },
+                            { id: 'projectId', label: 'Project', type: 'text' },
+                            { id: 'taskStatus', label: 'Task Status', isMulti: true },
                         ]}
                         otherFields={[
                             { id: 'priority', label: 'Priority', isMulti: true },
                             { id: 'taskNo', label: 'Task No.' },
-                            { id: 'taskTitle', label: 'Title' },
-                            { id: 'projectId', label: 'Project' },
-                            { id: 'assignedTo', label: 'Assignee' },
-                            { id: 'targetGroupId', label: 'Group' },
+                            { id: 'taskTitle', label: 'Task Title' },
                             { id: 'deadline', label: 'Deadline' },
+                            { id: 'remarkChat', label: 'Remark' },
                         ]}
                         onFilterChange={handleFilterChange}
                         onReset={handleReset}
