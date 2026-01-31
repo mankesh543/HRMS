@@ -1,3 +1,4 @@
+import PermissionCheck from '@/components/shared/PermissionCheck'
 import Tooltip from '@/components/ui/Tooltip'
 import { TbPencil, TbEye, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
@@ -7,14 +8,17 @@ import type { ColumnDef } from '@/components/shared/DataTable'
 export type GroupRow = {
     id: string
     groupName: string
-    groupCode: string
     groupNo: string
     status: string
     remark?: string
-    clientGroup?: { groupName: string }
-    company?: { companyName: string }
-    location?: { locationName: string }
-    subLocation?: { subLocationName: string }
+    clientGroupIds: string[]
+    companyIds: string[]
+    locationIds: string[]
+    subLocationIds: string[]
+    clientGroupName?: string
+    companyName?: string
+    locationName?: string
+    subLocationName?: string
 }
 
 /* ================= ACTIONS ================= */
@@ -46,7 +50,7 @@ export const groupColumns = (
                 return (
                     <div className="flex items-center gap-3">
                         {onEdit && (
-                            <Tooltip title="Edit">
+                            <PermissionCheck module="group" action="edit">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -54,10 +58,10 @@ export const groupColumns = (
                                 >
                                     <TbPencil />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
                         {onView && (
-                            <Tooltip title="View">
+                            <PermissionCheck module="group" action="view">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -65,10 +69,10 @@ export const groupColumns = (
                                 >
                                     <TbEye />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
                         {onCopy && (
-                            <Tooltip title="Copy">
+                            <PermissionCheck module="group" action="add">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -76,7 +80,7 @@ export const groupColumns = (
                                 >
                                     <TbCopy />
                                 </button>
-                            </Tooltip>
+                            </PermissionCheck>
                         )}
                     </div>
                 )
@@ -89,10 +93,6 @@ export const groupColumns = (
         {
             header: 'Group Name',
             accessorKey: 'groupName',
-        },
-        {
-            header: 'Group Code',
-            accessorKey: 'groupCode',
         },
 
         {

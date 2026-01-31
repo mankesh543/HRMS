@@ -3,28 +3,29 @@ import dayjs from 'dayjs'
 import useControllableState from '../hooks/useControllableState'
 import useMergedRef from '../hooks/useMergeRef'
 import capitalize from '../utils/capitalize'
-import TimeInput from '../TimeInput/TimeInput'
 import Calendar from './Calendar'
 import BasePicker from './BasePicker'
-import Button from '../Button/Button'
+import ScrollBar from '../ScrollBar'
 import { useConfig } from '../ConfigProvider'
+import { HiX } from 'react-icons/hi'
 import type { CommonProps } from '../@types/common'
 import type { CalendarSharedProps } from './CalendarBase'
 import type { BasePickerSharedProps } from './BasePicker'
 import type { FocusEvent, ChangeEvent, Ref } from 'react'
+import classNames from 'classnames'
 
 export interface DateTimepickerProps
     extends CommonProps,
-        Omit<
-            CalendarSharedProps,
-            | 'onMonthChange'
-            | 'onChange'
-            | 'isDateInRange'
-            | 'isDateFirstInRange'
-            | 'isDateLastInRange'
-            | 'month'
-        >,
-        BasePickerSharedProps {
+    Omit<
+        CalendarSharedProps,
+        | 'onMonthChange'
+        | 'onChange'
+        | 'isDateInRange'
+        | 'isDateFirstInRange'
+        | 'isDateLastInRange'
+        | 'month'
+    >,
+    BasePickerSharedProps {
     closePickerOnChange?: boolean
     defaultOpen?: boolean
     defaultValue?: Date | null
@@ -33,15 +34,66 @@ export interface DateTimepickerProps
     openPickerOnClear?: boolean
     onChange?: (value: Date | null) => void
     ref?: Ref<HTMLInputElement>
-    amPm?: boolean
-    okButtonContent?: boolean
 }
 
-const DEFAULT_INPUT_FORMAT = 'DD-MMM-YYYY hh:mm a'
+const DEFAULT_INPUT_FORMAT = 'DD-MM-YYYY HH:mm'
+
+const HOURS = Array.from({ length: 24 }, (_, i) => i)
+const MINUTES = Array.from({ length: 60 }, (_, i) => i)
+
+const TimeColumn = ({
+    options,
+    value,
+    onChange
+}: {
+    options: number[],
+    value: number,
+    onChange: (val: number) => void
+}) => {
+    const scrollRef = useRef<any>(null)
+
+    useEffect(() => {
+        if (scrollRef.current) {
+            const element = scrollRef.current.getScrollElement()
+            const activeItem = element.querySelector(`[data-value="${value}"]`)
+            if (activeItem) {
+                element.scrollTop = activeItem.offsetTop - (element.clientHeight / 2) + (activeItem.clientHeight / 2)
+            }
+        }
+    }, [value])
+
+    return (
+        <div className="w-[60px] border-l border-gray-100 dark:border-gray-700">
+            <ScrollBar
+                ref={scrollRef}
+                style={{ height: '310px' }}
+                className="pb-2"
+            >
+                <div className="flex flex-col gap-1 p-1">
+                    {options.map((opt) => (
+                        <button
+                            key={opt}
+                            data-value={opt}
+                            type="button"
+                            className={classNames(
+                                'h-10 w-full flex items-center justify-center rounded-md text-sm transition-colors',
+                                value === opt
+                                    ? 'bg-primary text-white font-bold shadow-sm'
+                                    : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300'
+                            )}
+                            onClick={() => onChange(opt)}
+                        >
+                            {opt.toString().padStart(2, '0')}
+                        </button>
+                    ))}
+                </div>
+            </ScrollBar>
+        </div>
+    )
+}
 
 const DateTimepicker = (props: DateTimepickerProps) => {
     const {
-        amPm = true,
         className,
         clearable = true,
         closePickerOnChange = false,
@@ -72,7 +124,6 @@ const DateTimepicker = (props: DateTimepickerProps) => {
         maxDate,
         minDate,
         name = 'dateTime',
-        okButtonContent = 'OK',
         onBlur,
         onChange,
         onFocus,
@@ -89,17 +140,12 @@ const DateTimepicker = (props: DateTimepickerProps) => {
     } = props
 
     const { locale: themeLocale } = useConfig()
-
     const finalLocale = locale || themeLocale
-
     const dateFormat = inputFormat || DEFAULT_INPUT_FORMAT
 
     const [dropdownOpened, setDropdownOpened] = useState(defaultOpen)
-
     const inputRef = useRef<HTMLInputElement>(null)
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [_, setLastValidValue] = useState(defaultValue ?? null)
     const [_value, setValue] = useControllableState({
         prop: value,
         defaultProp: defaultValue,
@@ -131,118 +177,78 @@ const DateTimepicker = (props: DateTimepickerProps) => {
         if (value === null && !focused) {
             setInputState('')
         }
-
         if (value instanceof Date && !focused) {
             setInputState(dayjs(value).locale(finalLocale).format(dateFormat))
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value, focused])
+    }, [value, focused, finalLocale, dateFormat])
 
     const handleValueChange = (date: Date) => {
+        const newDate = new Date(date)
         if (_value) {
-            date.setHours(_value.getHours())
-            date.setMinutes(_value.getMinutes())
+            newDate.setHours(_value.getHours())
+            newDate.setMinutes(_value.getMinutes())
+            newDate.setSeconds(0)
         } else {
-            const now = new Date(Date.now())
-            date.setHours(now.getHours())
-            date.setMinutes(now.getMinutes())
+            const now = new Date()
+            newDate.setHours(now.getHours())
+            newDate.setMinutes(now.getMinutes())
+            newDate.setSeconds(0)
         }
-        setValue(date)
-        if (!value && !closePickerOnChange) {
-            setInputState(dayjs(date).locale(finalLocale).format(dateFormat))
-        }
-        closePickerOnChange &&
-            setInputState(
-                capitalize(dayjs(date).locale(finalLocale).format(dateFormat)),
-            )
-        closePickerOnChange && closeDropdown()
-        window.setTimeout(() => inputRef.current?.focus(), 0)
+        setValue(newDate)
+        setInputState(dayjs(newDate).locale(finalLocale).format(dateFormat))
     }
 
-    const handleClear = () => {
+    const handleTimeChange = (type: 'hours' | 'minutes', val: number) => {
+        const current = _value ? new Date(_value) : new Date()
+        if (type === 'hours') current.setHours(val)
+        if (type === 'minutes') current.setMinutes(val)
+        current.setSeconds(0)
+
+        setValue(current)
+        setInputState(dayjs(current).locale(finalLocale).format(dateFormat))
+    }
+
+    const handleClear = (e: React.MouseEvent) => {
+        e.stopPropagation()
         setValue(null)
-        setLastValidValue(null)
         setInputState('')
-        openPickerOnClear && openDropdown()
-        inputRef.current?.focus()
         onChange?.(null)
     }
 
-    const parseDate = (date: string) =>
-        dayjs(date, dateFormat, finalLocale).toDate()
+    const handleToday = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        const now = new Date()
+        setValue(now)
+        setCalendarMonth(now)
+        setInputState(dayjs(now).locale(finalLocale).format(dateFormat))
+    }
 
     const handleInputBlur = (event: FocusEvent<HTMLInputElement, Element>) => {
-        typeof onBlur === 'function' && onBlur(event)
+        onBlur?.(event)
         setFocused(false)
     }
 
     const handleInputFocus = (event: FocusEvent<HTMLInputElement, Element>) => {
-        typeof onFocus === 'function' && onFocus(event)
+        onFocus?.(event)
         setFocused(true)
     }
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         openDropdown()
-
-        const date = parseDate(event.target.value)
+        const date = dayjs(event.target.value, dateFormat, finalLocale).toDate()
         if (dayjs(date).isValid()) {
             setValue(date)
-            setLastValidValue(date)
-            closePickerOnChange && setInputState(event.target.value)
+            setInputState(event.target.value)
             setCalendarMonth(date)
         } else {
-            closePickerOnChange && setInputState(event.target.value)
+            setInputState(event.target.value)
         }
-    }
-
-    const handleTimeChange = (time: Date | null) => {
-        if (_value instanceof Date && time instanceof Date) {
-            const newDateTime = new Date(
-                _value.getFullYear(),
-                _value.getMonth(),
-                _value.getDate(),
-                time.getHours(),
-                time.getMinutes(),
-                time.getSeconds(),
-                time.getMilliseconds(),
-            )
-            setValue(newDateTime)
-
-            if (!value && !closePickerOnChange) {
-                setInputState(
-                    capitalize(
-                        dayjs(newDateTime)
-                            .locale(finalLocale)
-                            .format(dateFormat),
-                    ),
-                )
-            }
-
-            closePickerOnChange &&
-                setInputState(
-                    capitalize(
-                        dayjs(newDateTime)
-                            .locale(finalLocale)
-                            .format(dateFormat),
-                    ),
-                )
-        }
-        closePickerOnChange && closeDropdown()
-    }
-
-    const handleOk = () => {
-        setInputState(
-            capitalize(dayjs(_value).locale(finalLocale).format(dateFormat)),
-        )
-        closeDropdown()
-        window.setTimeout(() => inputRef.current?.focus(), 0)
-        onChange?.(_value as Date | null)
     }
 
     return (
         <BasePicker
             ref={useMergedRef(ref, inputRef)}
-            dropdownOpened={dropdownOpened as boolean}
+            dropdownOpened={dropdownOpened}
             setDropdownOpened={setDropdownOpened}
             className={className}
             name={name}
@@ -255,56 +261,80 @@ const DateTimepicker = (props: DateTimepickerProps) => {
             onChange={handleChange}
             onBlur={handleInputBlur}
             onFocus={handleInputFocus}
-            onClear={handleClear}
+            onClear={() => {
+                setValue(null)
+                setInputState('')
+                onChange?.(null)
+            }}
             onDropdownClose={onDropdownClose}
             onDropdownOpen={onDropdownOpen}
             {...rest}
         >
-            <Calendar
-                locale={finalLocale}
-                month={inputtable ? calendarMonth : undefined}
-                defaultMonth={
-                    defaultMonth ||
-                    (_value instanceof Date ? _value : new Date())
-                }
-                value={
-                    _value instanceof Date
-                        ? _value
-                        : _value && dayjs(_value).toDate()
-                }
-                labelFormat={labelFormat}
-                dayClassName={dayClassName}
-                dayStyle={dayStyle}
-                disableOutOfMonth={disableOutOfMonth}
-                minDate={minDate}
-                maxDate={maxDate}
-                disableDate={disableDate}
-                firstDayOfWeek={firstDayOfWeek}
-                preventFocus={false}
-                dateViewCount={dateViewCount}
-                enableHeaderLabel={enableHeaderLabel}
-                defaultView={defaultView}
-                hideOutOfMonthDates={hideOutOfMonthDates}
-                hideWeekdays={hideWeekdays}
-                renderDay={renderDay}
-                weekendDays={weekendDays}
-                yearLabelFormat={yearLabelFormat}
-                lockView={lockView}
-                onMonthChange={setCalendarMonth}
-                onChange={handleValueChange}
-            />
-            <div className="flex items-center gap-4 mt-4">
-                <TimeInput
-                    disabled={!_value}
-                    value={_value}
-                    format={amPm ? '12' : '24'}
-                    clearable={false}
-                    size="sm"
-                    onChange={handleTimeChange}
-                />
-                <Button size="sm" disabled={!_value} onClick={handleOk}>
-                    {okButtonContent}
-                </Button>
+            <div className="flex bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden relative">
+                <button
+                    type="button"
+                    className="absolute top-2 right-2 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 z-10 text-gray-400"
+                    onClick={closeDropdown}
+                >
+                    <HiX />
+                </button>
+
+                <div className="flex flex-col">
+                    <Calendar
+                        locale={finalLocale}
+                        month={calendarMonth}
+                        value={_value instanceof Date ? _value : null}
+                        labelFormat={labelFormat}
+                        dayClassName={dayClassName}
+                        dayStyle={dayStyle}
+                        disableOutOfMonth={disableOutOfMonth}
+                        minDate={minDate}
+                        maxDate={maxDate}
+                        disableDate={disableDate}
+                        firstDayOfWeek={firstDayOfWeek}
+                        preventFocus={false}
+                        dateViewCount={dateViewCount}
+                        enableHeaderLabel={enableHeaderLabel}
+                        defaultView={defaultView}
+                        hideOutOfMonthDates={hideOutOfMonthDates}
+                        hideWeekdays={hideWeekdays}
+                        renderDay={renderDay}
+                        weekendDays={weekendDays}
+                        yearLabelFormat={yearLabelFormat}
+                        lockView={lockView}
+                        onMonthChange={setCalendarMonth}
+                        onChange={handleValueChange}
+                    />
+                    <div className="flex items-center justify-between px-4 pb-4 mt-[-8px]">
+                        <button
+                            type="button"
+                            className="text-primary hover:underline text-sm font-medium"
+                            onClick={handleClear}
+                        >
+                            Clear
+                        </button>
+                        <button
+                            type="button"
+                            className="text-primary hover:underline text-sm font-medium"
+                            onClick={handleToday}
+                        >
+                            Today
+                        </button>
+                    </div>
+                </div>
+
+                <div className="flex border-l border-gray-100 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-800/30">
+                    <TimeColumn
+                        options={HOURS}
+                        value={_value?.getHours() || 0}
+                        onChange={(v) => handleTimeChange('hours', v)}
+                    />
+                    <TimeColumn
+                        options={MINUTES}
+                        value={_value?.getMinutes() || 0}
+                        onChange={(v) => handleTimeChange('minutes', v)}
+                    />
+                </div>
             </div>
         </BasePicker>
     )

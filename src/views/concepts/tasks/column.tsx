@@ -1,9 +1,11 @@
+import PermissionCheck from '@/components/shared/PermissionCheck'
 import appConfig from '@/configs/app.config'
 import Tooltip from '@/components/ui/Tooltip'
-import { IoIosAttach } from 'react-icons/io'
-import { TbPencil, TbEye, TbCheck, TbInfoCircle } from 'react-icons/tb'
+import Checkbox from '@/components/ui/Checkbox'
+import { TbPencil, TbEye, TbCheck, TbInfoCircle, TbHistory, TbPaperclip, TbBellFilled, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
+import { TaskViewMode } from '@/services/TaskService'
 
 /* ================= ROW TYPE ================= */
 
@@ -44,8 +46,11 @@ type TaskTableActions = {
     onCopy?: (row: TaskRow) => void
     onComplete?: (row: TaskRow) => void
     onViewDetails?: (row: TaskRow) => void
+    onViewActivityLog?: (row: TaskRow) => void
+    onSendReminder?: (row: TaskRow) => void
     currentUserId?: string
     canEdit?: boolean
+    viewMode?: string
 }
 
 /* ================= COLUMNS ================= */
@@ -53,7 +58,7 @@ type TaskTableActions = {
 export const taskColumns = (
     actions: TaskTableActions
 ): ColumnDef<TaskRow>[] => {
-    const { onEdit, onView, currentUserId, canEdit } = actions
+    const { onEdit, onView, currentUserId, canEdit, onCopy } = actions
 
     return [
         {
@@ -63,46 +68,83 @@ export const taskColumns = (
         {
             id: 'action',
             header: 'Action',
+            size: 180,
             cell: ({ row }) => {
                 const data = row.original
 
                 return (
-                    <div className="flex items-center gap-3">
-                        {onEdit && canEdit && (
-                            <Tooltip title="Edit">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
-                                    onClick={() => onEdit(data)}
-                                >
-                                    <TbPencil />
-                                </button>
-                            </Tooltip>
+                    <div className="flex items-center gap-3 pr-4 h-full">
+                        {(onEdit && canEdit) && (data.createdBy === currentUserId || canEdit) && (
+                            <PermissionCheck module="task" action="edit">
+                                <Tooltip title="Edit Task">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                        onClick={() => onEdit(data)}
+                                    >
+                                        <TbPencil />
+                                    </button>
+                                </Tooltip>
+                            </PermissionCheck>
                         )}
 
                         {onView && (
-                            <Tooltip title="View">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
-                                    onClick={() => onView(data)}
-                                >
-                                    <TbEye />
-                                </button>
-                            </Tooltip>
+                            <PermissionCheck module="task" action="view">
+                                <Tooltip title="View Task Details">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                        onClick={() => onView(data)}
+                                    >
+                                        <TbEye />
+                                    </button>
+                                </Tooltip>
+                            </PermissionCheck>
                         )}
 
-                        {actions.onComplete && data.taskStatus !== 'Completed' && (
-                            <Tooltip title="Mark as Complete/Submit for Review">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer text-green-500 hover:text-green-700 font-bold"
-                                    onClick={() => actions.onComplete?.(data)}
-                                >
-                                    <TbCheck />
-                                </button>
-                            </Tooltip>
+                        {onCopy && (
+                            <PermissionCheck module="task" action="add">
+                                <Tooltip title="Copy Task">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                        onClick={() => onCopy(data)}
+                                    >
+                                        <TbCopy />
+                                    </button>
+                                </Tooltip>
+                            </PermissionCheck>
                         )}
+
+                        {actions.onViewActivityLog && (
+                            <PermissionCheck module="task" action="view">
+                                <Tooltip title="Activity Log">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                        onClick={() => actions.onViewActivityLog?.(data)}
+                                    >
+                                        <TbHistory />
+                                    </button>
+                                </Tooltip>
+                            </PermissionCheck>
+                        )}
+
+                        {actions.onSendReminder &&
+                            data.taskStatus === 'Pending' &&
+                            (data.createdBy === currentUserId || canEdit) &&
+                            (actions.viewMode === TaskViewMode.TEAM_PENDING ||
+                                (actions.viewMode === TaskViewMode.ALL && data.assignedTo !== currentUserId && data.targetTeamId !== currentUserId)) && (
+                                <Tooltip title="Send Reminder">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                        onClick={() => actions.onSendReminder?.(data)}
+                                    >
+                                        <TbBellFilled />
+                                    </button>
+                                </Tooltip>
+                            )}
                     </div>
                 )
             },
@@ -120,7 +162,7 @@ export const taskColumns = (
                 const status = row.original.taskStatus
                 const title = row.original.taskTitle
                 return (
-                    <span className={status === 'Completed' ? 'line-through decoration-[#9a2155] decoration-2 opacity-60' : ''}>
+                    <span className={status === 'Completed' ? 'line-through opacity-50' : ''}>
                         {title}
                     </span>
                 )
@@ -137,17 +179,18 @@ export const taskColumns = (
                         ? parts.join(' ')
                         : (row.assignee.teamName || row.assignee.email || row.assignee.userName || 'Unknown User')
 
-                    // Visual Hint: (Me)
-                    if (row.assignedTo === currentUserId || row.assignee.id === currentUserId) {
+                    // Visual Hint: Removed (Me) logic as requested
+                    /* if (row.assignedTo === currentUserId || row.assignee.id === currentUserId) {
                         name += ' (Me)'
-                    }
+                    } */
                     return name
                 }
 
                 // Fallback for Team (Check Object first, then try ID lookup if data is missing)
                 if (row.targetTeam) {
                     let teamName = `${row.targetTeam.teamName}`
-                    if (row.targetTeamId === currentUserId) teamName += ' (Me)'
+                    // Removed (Me) logic as requested
+                    // if (row.targetTeamId === currentUserId) teamName += ' (Me)'
                     return teamName
                 }
 
@@ -165,7 +208,8 @@ export const taskColumns = (
                     if (row.targetGroupId) return `📁 Group ID: ${row.targetGroupId.substring(0, 8)}...`
                     if (row.assignedTo) {
                         let text = `👤 User ID: ${row.assignedTo.substring(0, 8)}...`
-                        if (row.assignedTo === currentUserId) text += ' (Me)'
+                        // Removed (Me) logic as requested
+                        // if (row.assignedTo === currentUserId) text += ' (Me)'
                         return text
                     }
 
@@ -179,54 +223,44 @@ export const taskColumns = (
             header: 'Priority',
             id: 'priority',
             accessorKey: 'priority',
-            cell: ({ row }) => {
-                const data = row.original
-                return (
-                    <div className="flex items-center gap-2">
-                        <span>{data.priority}</span>
-                        {actions.onViewDetails && (
-                            <Tooltip title="View Task Details & Activity">
-                                <button
-                                    type="button"
-                                    className="text-lg cursor-pointer text-indigo-500 hover:text-indigo-700 transition-colors"
-                                    onClick={() => actions.onViewDetails?.(data)}
-                                >
-                                    <TbInfoCircle />
-                                </button>
-                            </Tooltip>
-                        )}
-                    </div>
-                )
-            }
+            cell: ({ row }) => (
+                <div className="flex items-center gap-2">
+                    <span>{row.original.priority}</span>
+                </div>
+            )
         },
         {
             header: 'Document',
             id: 'document',
             cell: ({ row }) => {
                 const { document } = row.original
-                if (!document) return <div className="flex justify-center">-</div>
+                if (!document || typeof document !== 'string') return <div className="flex justify-center">-</div>
 
-                const files = document.split(',')
+                const files = document.split(',').map(s => s.trim()).filter(Boolean)
                 const baseUrl = appConfig.apiBaseUrl
 
                 return (
                     <div className="flex justify-center gap-1">
                         {files.map((file, index) => {
-                            const trimmedFile = file.trim()
-                            if (!trimmedFile) return null
-                            const fullUrl = `${baseUrl}${trimmedFile}`
-                            const fileName = trimmedFile.split('/').pop() || 'attachment'
+                            let fullUrl = file.startsWith('http') ? file : `${baseUrl}${file}`
+
+                            // If it's a Cloudinary URL, force download using fl_attachment
+                            if (fullUrl.includes('cloudinary.com') && fullUrl.includes('/upload/')) {
+                                fullUrl = fullUrl.replace('/upload/', '/upload/fl_attachment/')
+                            }
+
+                            const fileName = file.split('/').pop() || 'attachment'
 
                             return (
                                 <Tooltip key={index} title={`Download: ${fileName}`}>
                                     <a
                                         href={fullUrl}
-                                        target="_blank"
+                                        // Removed target="_blank" to fulfill "no new page" request
                                         rel="noopener noreferrer"
                                         download={fileName}
-                                        className="text-primary text-xl hover:text-primary-dark transition-colors cursor-pointer"
+                                        className="text-xl hover:text-primary transition-colors cursor-pointer text-slate-500"
                                     >
-                                        <IoIosAttach />
+                                        <TbPaperclip />
                                     </a>
                                 </Tooltip>
                             )
@@ -265,7 +299,17 @@ export const taskColumns = (
         {
             header: 'Edit Time',
             id: 'editTime',
-            accessorFn: (row) => formatDateList(row.editTime),
+            accessorFn: (row) => {
+                // Return '-' if no edit time entries exist
+                if (!row.editTime || !Array.isArray(row.editTime) || row.editTime.length === 0) {
+                    return '-'
+                }
+                // Return '-' if there is only one edit entry and it's the same as createdTime (init entry)
+                if (row.editTime.length === 1 && row.editTime[0] === row.createdTime) {
+                    return '-'
+                }
+                return formatDateList(row.editTime)
+            },
         },
         {
             header: 'Reminder Time',

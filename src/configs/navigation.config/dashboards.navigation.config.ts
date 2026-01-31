@@ -3,7 +3,7 @@ import {
     NAV_ITEM_TYPE_TITLE,
     NAV_ITEM_TYPE_ITEM,
 } from '@/constants/navigation.constant'
-import { ADMIN, USER, SUPER_ADMIN, MANAGER, HR } from '@/constants/roles.constant'
+import { ADMIN, USER } from '@/constants/roles.constant'
 import type { NavigationTree } from '@/@types/navigation'
 
 const dashboardsNavigationConfig: NavigationTree[] = [
@@ -14,7 +14,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
         translateKey: 'nav.dashboard.dashboard',
         icon: 'dashboard',
         type: NAV_ITEM_TYPE_TITLE,
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
         meta: {
             horizontalMenu: {
                 layout: 'default',
@@ -28,7 +28,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.dashboard.overview',
                 icon: 'dashboardOverview',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                authority: [],
                 subMenu: [],
             },
             {
@@ -38,7 +38,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.dashboard.taskBoard',
                 icon: 'dashboardProject',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+                authority: [],
                 subMenu: [],
             },
 

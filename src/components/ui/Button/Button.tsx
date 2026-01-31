@@ -123,9 +123,9 @@ const Button = (props: ButtonProps) => {
 
     const solidColor = () => {
         const btn = {
-            bgColor: active ? `bg-primary-deep` : `bg-primary`,
-            textColor: 'text-neutral',
-            hoverColor: active ? '' : `hover:bg-primary-mild`,
+            bgColor: active ? `bg-primary-deep` : `bg-primary-subtle`,
+            textColor: 'text-primary hover:text-white',
+            hoverColor: active ? '' : `hover:bg-primary-mild/75`,
             activeColor: ``,
         }
         return getBtnColor(btn)

@@ -4,7 +4,7 @@ export type Activity = {
     events: Array<{
         type: string
         dateTime: number
-        ticket?: string
+        taskNo?: string
         status?: number
         userName: string
         userImg?: string

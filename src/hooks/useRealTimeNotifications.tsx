@@ -9,6 +9,7 @@ import { useNotificationStore } from '@/store/notificationStore'
 import { NotificationSoundService } from '@/services/NotificationSoundService'
 import { apiGetNotificationCount } from '@/services/CommonService'
 import { showBrowserNotification } from '@/utils/pwa-utils'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 export const useRealTimeNotifications = () => {
     const setUnreadCount = useNotificationStore((state) => state.setUnreadCount)
@@ -112,6 +113,10 @@ export const useRealTimeNotifications = () => {
                         </Notification>,
                         { placement: 'top-center' }
                     )
+
+                    // TRIGGER GLOBAL REFRESH for all ReusableTables
+                    console.log('🔄 SSE: Triggering global table refresh due to new notification')
+                    useReusableTableStore.getState().triggerRefresh()
                 } else {
                     console.error('🚨 NEW NOTIFICATION EVENT BUT NO NOTIFICATION DATA!')
                 }

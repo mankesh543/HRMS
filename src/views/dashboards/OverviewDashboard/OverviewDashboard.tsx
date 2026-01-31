@@ -5,6 +5,7 @@ import ProjectOverview from './components/ProjectOverview'
 import TaskTable from './components/TaskTable'
 import { apiGetTasks, TaskViewMode, Task } from '@/services/TaskService'
 import useAuth from '@/auth/useAuth'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 const OverviewDashboard = () => {
     const { user } = useAuth()
@@ -41,35 +42,73 @@ const OverviewDashboard = () => {
                 apiGetTasks({ viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM, limit: 10 }),
             ])
 
-            const extract = (res: any) => {
-                const payload = res?.data?.data ? res.data : (res?.data || res)
+            const extract = (res: any, title: string) => {
+                console.log(`[Dashboard Debug] ${title} Raw Response:`, res);
+
+                let payload = res
+                // Handle nested data structures correctly
+                if (payload && typeof payload === 'object' && 'data' in payload && !Array.isArray(payload.data)) {
+                    // Check if it's { data: { data: [], meta: {} } } or { data: [], meta: {} }
+                    if (payload.data && typeof payload.data === 'object' && 'data' in payload.data) {
+                        payload = payload.data
+                    } else {
+                        // Keep current payload as it might contain meta outside data
+                    }
+                }
+
+                const data = Array.isArray(payload?.data)
+                    ? payload.data
+                    : (Array.isArray(payload) ? payload : [])
+
+                const total = payload?.meta?.total ??
+                    (payload?.total ??
+                        (Array.isArray(payload) ? payload.length : (data.length || 0)))
+
+                console.log(`[Dashboard Debug] ${title} Processed:`, {
+                    itemsFound: data.length,
+                    totalInMeta: total,
+                });
+
                 return {
-                    data: (payload?.data || []) as Task[],
-                    total: (payload?.meta?.total || 0) as number
+                    data: (data || []) as Task[],
+                    total: (Number(total) || 0) as number
                 }
             }
 
             setTasks({
-                myPending: extract(results[0]),
-                myCompleted: extract(results[1]),
-                teamPending: extract(results[2]),
-                teamCompleted: extract(results[3]),
-                reviewMy: extract(results[4]),
-                reviewTeam: extract(results[5]),
+                myPending: extract(results[0], 'myPending'),
+                myCompleted: extract(results[1], 'myCompleted'),
+                teamPending: extract(results[2], 'teamPending'),
+                teamCompleted: extract(results[3], 'teamCompleted'),
+                reviewMy: extract(results[4], 'reviewMy'),
+                reviewTeam: extract(results[5], 'reviewTeam'),
             })
+
+            console.log('[Dashboard] ===== FINAL STATE SET =====');
         } catch (e) {
             console.error('Error fetching dashboard tasks', e)
         }
     }
 
+    const refreshCount = useReusableTableStore((state) => state.refreshCount)
+
     useEffect(() => {
-        fetchTasks()
-    }, [user?.userId])
+        if (user?.userId) {
+            fetchTasks()
+        }
+    }, [user?.userId, refreshCount])
 
     return (
         <div className="flex flex-col gap-4">
-            {/* Render Overview Component once at the top */}
-            <ProjectOverview data={dashboardData.projectOverview || projectData.projectOverview} />
+            {/* Render Overview Component with real data counts */}
+            <ProjectOverview
+                data={{
+                    ongoingProject: (tasks.myPending?.total || 0) + (tasks.teamPending?.total || 0),
+                    upcomingProject: tasks.myPending?.total || 0,
+                    projectCompleted: tasks.teamPending?.total || 0,
+                    totalProject: (tasks.reviewMy?.total || 0) + (tasks.reviewTeam?.total || 0)
+                } as any}
+            />
 
             {/* Render Reusable Task Table component 6 times with different titles */}
             <div className="grid grid-cols-1 gap-4">
@@ -79,7 +118,7 @@ const OverviewDashboard = () => {
                     data={tasks.myPending.data}
                     currentUserId={user?.userId || undefined}
                     createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks"
+                    viewAllRoute="/concepts/tasks?viewMode=MY_PENDING&taskStatus=Pending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -88,7 +127,7 @@ const OverviewDashboard = () => {
                     data={tasks.teamPending.data}
                     currentUserId={user?.userId || undefined}
                     createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks"
+                    viewAllRoute="/concepts/tasks?viewMode=TEAM_PENDING&taskStatus=Pending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -96,8 +135,7 @@ const OverviewDashboard = () => {
                     count={tasks.reviewMy.total}
                     data={tasks.reviewMy.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks"
+                    viewAllRoute="/concepts/tasks?viewMode=REVIEW_PENDING_BY_ME&taskStatus=ReviewPending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -105,8 +143,7 @@ const OverviewDashboard = () => {
                     count={tasks.reviewTeam.total}
                     data={tasks.reviewTeam.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks"
+                    viewAllRoute="/concepts/tasks?viewMode=REVIEW_PENDING_BY_TEAM&taskStatus=ReviewPending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -114,8 +151,7 @@ const OverviewDashboard = () => {
                     count={tasks.myCompleted.total}
                     data={tasks.myCompleted.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks"
+                    viewAllRoute="/concepts/tasks?viewMode=MY_COMPLETED&taskStatus=Completed"
                     onRefresh={fetchTasks}
                     collapsible
                     defaultCollapsed
@@ -126,8 +162,7 @@ const OverviewDashboard = () => {
                     count={tasks.teamCompleted.total}
                     data={tasks.teamCompleted.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks"
+                    viewAllRoute="/concepts/tasks?viewMode=TEAM_COMPLETED&taskStatus=Completed"
                     onRefresh={fetchTasks}
                     collapsible
                     defaultCollapsed

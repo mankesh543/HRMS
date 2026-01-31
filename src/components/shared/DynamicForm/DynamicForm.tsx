@@ -12,6 +12,40 @@ import FilePasteUpload from '../FilePasteUpload'
 import { DynamicCreateFormProps } from './types'
 import InputGroup from '@/components/ui/InputGroup'
 import { countryList } from '@/constants/countries.constant'
+import Checkbox from '@/components/ui/Checkbox'
+import { components } from 'react-select'
+import type { OptionProps } from 'react-select'
+
+const CheckboxOption = (props: any) => {
+    const { children, isSelected, innerProps, isDisabled } = props
+    return (
+        <div
+            {...innerProps}
+            className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+        >
+            <Checkbox checked={isSelected} readOnly />
+            <span className="font-semibold">{children}</span>
+        </div>
+    )
+}
+
+const CustomValueContainer = ({ children, ...props }: any) => {
+    const { getValue, selectProps } = props
+    const selected = getValue()
+    const isSelected = selected && selected.length > 0
+    const placeholder = selectProps.placeholder || 'Select...'
+
+    return (
+        <components.ValueContainer {...props}>
+            <div className="flex items-center absolute pointer-events-none" style={{ left: '11px' }}>
+                <span className={isSelected ? 'text-gray-900 dark:text-gray-100 font-semibold' : 'text-gray-400'}>
+                    {isSelected ? `${selected.length} items selected` : placeholder}
+                </span>
+            </div>
+            {children}
+        </components.ValueContainer>
+    )
+}
 
 const DynamicForm = ({
     config,
@@ -55,6 +89,8 @@ const DynamicForm = ({
             : undefined,
     })
 
+    const formValues = watch()
+
     const lastDefaultValuesRef = useRef<any>(null)
 
     useEffect(() => {
@@ -65,7 +101,6 @@ const DynamicForm = ({
         }
     }, [defaultValues, reset, mergedDefaultValues])
 
-    const formValues = watch()
 
     const toTitleCase = (str: string) => {
         return str.toLowerCase().replace(/(?:^|\s|-)\S/g, (match) => match.toUpperCase())
@@ -82,7 +117,7 @@ const DynamicForm = ({
                 }
                 // Convert other text fields to Title Case (excluding sensitive/technical fields)
                 else if (
-                    !['email', 'password', 'id', 'swrKey'].some(ex => key.toLowerCase().includes(ex)) &&
+                    !['email', 'password', 'id', 'swrKey', 'assignedto', 'target'].some(ex => key.toLowerCase().includes(ex)) &&
                     !key.endsWith('Id') && // Avoid Transforming foreign key IDs
                     !key.toLowerCase().includes('status') // Usually Status is predefined
                 ) {
@@ -130,35 +165,50 @@ const DynamicForm = ({
                                     render={({ field: controllerField }) => {
                                         // 🔹 SELECT
                                         if (field.type === 'select') {
+                                            const options = field.isCountry && (!field.options || field.options.length === 0)
+                                                ? countryList.map(c => ({ label: c.label, value: c.label }))
+                                                : field.options || [];
+
+                                            const getSelectValue = () => {
+                                                if (field.isMulti) {
+                                                    const values = Array.isArray(controllerField.value) ? controllerField.value : [];
+                                                    return options.filter(opt => values.includes(opt.value));
+                                                }
+                                                return options.find(opt => opt.value === controllerField.value) || null;
+                                            };
+
                                             return (
                                                 <Select
-                                                    options={field.isCountry && (!field.options || field.options.length === 0)
-                                                        ? countryList.map(c => ({ label: c.label, value: c.label }))
-                                                        : field.options}
-                                                    value={(field.isCountry && (!field.options || field.options.length === 0)
-                                                        ? (() => {
-                                                            const list = countryList.map(c => ({ label: c.label, value: c.label }));
-                                                            return list.find(o => o.value === controllerField.value);
-                                                        })()
-                                                        : field.options?.find(
-                                                            (option) =>
-                                                                option.value ===
-                                                                controllerField.value,
-                                                        ))}
-                                                    onChange={(option: any) => {
-                                                        const newValue = option?.value
-                                                        controllerField.onChange(newValue)
+                                                    isMulti={field.isMulti}
+                                                    options={options}
+                                                    value={getSelectValue()}
+                                                    onChange={(newValue: any) => {
+                                                        let val;
+                                                        if (field.isMulti) {
+                                                            val = newValue ? newValue.map((opt: any) => opt.value) : [];
+                                                        } else {
+                                                            val = newValue?.value;
+                                                        }
+                                                        controllerField.onChange(val)
                                                         if (onFieldChange) {
-                                                            onFieldChange(field.name, newValue, { setValue, getValues })
+                                                            onFieldChange(field.name, val, { setValue, getValues })
                                                         }
                                                     }}
-                                                    placeholder={
-                                                        field.placeholder
-                                                    }
-                                                    isDisabled={
-                                                        isViewMode ||
-                                                        field.disabled
-                                                    }
+                                                    placeholder={field.placeholder}
+                                                    isDisabled={isViewMode || field.disabled}
+                                                    invalid={Boolean(errors[field.name])}
+                                                    {...(field.checkboxSelect ? {
+                                                        components: {
+                                                            Option: CheckboxOption,
+                                                            ValueContainer: CustomValueContainer,
+                                                            MultiValue: () => null,
+                                                            Placeholder: () => null,
+                                                        },
+                                                        hideSelectedOptions: false,
+                                                        closeMenuOnSelect: false,
+                                                        closeMenuOnBlur: true,
+                                                        isSearchable: true,
+                                                    } : {})}
                                                     {...(field.isCountry ? {
                                                         formatOptionLabel: (option: any) => {
                                                             const country = countryList.find(c => c.label === option.label || c.value === option.value);
@@ -229,7 +279,8 @@ const DynamicForm = ({
                                                     {...controllerField}
                                                     placeholder={field.placeholder}
                                                     disabled={isViewMode || field.disabled}
-                                                    inputFormat={field.type === 'datetime' ? 'DD-MM-YYYY hh:mm A' : 'DD-MM-YYYY'}
+                                                    inputFormat={field.type === 'datetime' ? 'DD-MM-YYYY HH:mm' : 'DD-MM-YYYY'}
+                                                    invalid={Boolean(errors[field.name])}
                                                 />
                                             )
                                         }
@@ -269,6 +320,7 @@ const DynamicForm = ({
                                                 disabled={
                                                     isViewMode || field.disabled
                                                 }
+                                                invalid={Boolean(errors[field.name])}
                                                 maxLength={field.maxLength}
                                             />
                                         )

@@ -2,11 +2,11 @@ import { useMemo } from 'react'
 import Dropdown from '@/components/ui/Dropdown'
 import Switcher from '@/components/ui/Switcher'
 import {
-    UPDATE_TICKET,
-    ASSIGN_TICKET,
-    ADD_TAGS_TO_TICKET,
-    ADD_FILES_TO_TICKET,
-    CREATE_TICKET,
+    UPDATE_TASK,
+    ASSIGN_TASK,
+    ADD_TAGS_TO_TASK,
+    ADD_FILES_TO_TASK,
+    CREATE_TASK,
 } from '@/components/view/Activity/constants'
 import { TbFilter, TbCheck } from 'react-icons/tb'
 
@@ -18,11 +18,11 @@ type LogActionProps = {
 }
 
 const filterItems = [
-    { label: 'Ticket status', value: UPDATE_TICKET },
-    { label: 'Assign ticket', value: ASSIGN_TICKET },
-    { label: 'New ticket', value: CREATE_TICKET },
-    { label: 'Add tags', value: ADD_TAGS_TO_TICKET },
-    { label: 'Add files', value: ADD_FILES_TO_TICKET },
+    { label: 'Task status', value: UPDATE_TASK },
+    { label: 'Assign task', value: ASSIGN_TASK },
+    { label: 'New task', value: CREATE_TASK },
+    { label: 'Add tags', value: ADD_TAGS_TO_TASK },
+    { label: 'Add files', value: ADD_FILES_TO_TASK },
 ]
 
 const LogAction = ({

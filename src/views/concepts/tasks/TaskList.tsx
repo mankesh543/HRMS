@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
@@ -8,6 +8,7 @@ import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 import {
     apiGetTasks,
     apiDeleteTask,
+    apiSendReminder,
     Task,
 } from '@/services/TaskService'
 import endpointConfig from '@/configs/endpoint.config'
@@ -25,11 +26,54 @@ const TaskList = () => {
     const { user } = useAuth()
     const swrKey = endpointConfig.tasks
 
-    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, triggerRefresh, selectedCustomer, setSelectAllCustomer, filterData, setViewTitle } = useReusableTableStore()
+
+    useEffect(() => {
+        const params = new URLSearchParams(location.search)
+        const viewMode = params.get('viewMode') as any
+        const taskStatus = params.get('taskStatus')
+
+        if (viewMode || taskStatus) {
+            const newFilters: any = {}
+            if (viewMode) {
+                newFilters.viewMode = viewMode
+
+                // Set appropriate title based on viewMode
+                const titles: Record<string, string> = {
+                    'MY_PENDING': 'My Pending Tasks',
+                    'TEAM_PENDING': 'Team Pending Tasks',
+                    'MY_COMPLETED': 'My Completed Tasks',
+                    'TEAM_COMPLETED': 'Team Completed Tasks',
+                    'REVIEW_PENDING_BY_ME': 'Review Pending by Me',
+                    'REVIEW_PENDING_BY_TEAM': 'Review Pending by Team'
+                }
+                setViewTitle(titles[viewMode] || 'All Tasks')
+            }
+            if (taskStatus) {
+                newFilters.taskStatus = taskStatus.split(',')
+            }
+
+            setFilterData(newFilters)
+            setTableData({ ...tableData, pageIndex: 1 })
+        } else {
+            setViewTitle('All Tasks')
+        }
+    }, [location.search])
 
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
     const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+
+    // Trigger modal when row is selected from the table's "starting" checkbox
+    useEffect(() => {
+        if (selectedCustomer.length > 0) {
+            const task = selectedCustomer[selectedCustomer.length - 1] as any
+            if (task && task.taskStatus !== 'Completed') {
+                setSelectedTask(task)
+                setIsRemarkModalOpen(true)
+            }
+        }
+    }, [selectedCustomer])
 
     const handleComplete = (row: TaskRow) => {
         setSelectedTask(row as any)
@@ -41,9 +85,26 @@ const TaskList = () => {
         setIsDetailModalOpen(true)
     }
 
+    const handleSendReminder = async (row: TaskRow) => {
+        try {
+            await apiSendReminder(row.id)
+            toast.push(
+                <Notification title="Reminder Sent" type="success">
+                    The reminder has been sent to the assignee successfully.
+                </Notification>,
+            )
+        } catch (error: any) {
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error?.response?.data?.message || 'Failed to send reminder'}
+                </Notification>,
+            )
+        }
+    }
+
     const canEdit = useMemo(() => {
         if (!user?.authority) return false
-        return user.authority.includes('ADMIN') || user.authority.includes('SUPER_ADMIN')
+        return user.authority.includes('ADMIN')
     }, [user?.authority])
 
     const allColumns = useMemo(
@@ -65,10 +126,13 @@ const TaskList = () => {
                     }),
                 onComplete: handleComplete,
                 onViewDetails: handleViewDetails,
+                onViewActivityLog: () => navigate('/concepts/account/activity-log'),
+                onSendReminder: handleSendReminder,
                 currentUserId: user?.userId || undefined,
-                canEdit
+                canEdit,
+                viewMode: filterData.viewMode
             }),
-        [navigate, user?.userId, canEdit, location.pathname],
+        [navigate, user?.userId, canEdit, location.pathname, filterData.viewMode],
     )
 
     const [visibleColumns, setVisibleColumns] = useState<string[]>(() =>
@@ -123,7 +187,8 @@ const TaskList = () => {
     return (
         <>
             <ReusableTable
-                title="Tasks"
+                title="All Tasks"
+                permissionModule="task"
                 columns={filteredColumns}
                 filterColumns={allColumns}
                 onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`, {
@@ -170,9 +235,15 @@ const TaskList = () => {
             />
             <RemarkModal
                 isOpen={isRemarkModalOpen}
-                onClose={() => setIsRemarkModalOpen(false)}
+                onClose={() => {
+                    setIsRemarkModalOpen(false)
+                    setSelectAllCustomer([])
+                }}
                 task={selectedTask}
-                onSuccess={triggerRefresh}
+                onSuccess={() => {
+                    triggerRefresh()
+                    setSelectAllCustomer([])
+                }}
             />
             <TaskDetailModal
                 isOpen={isDetailModalOpen}

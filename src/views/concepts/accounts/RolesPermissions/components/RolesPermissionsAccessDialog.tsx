@@ -277,8 +277,8 @@ const RolesPermissionsAccessDialog = ({
                     {!isViewMode && (
                         <Button
                             variant="solid"
-                            size="lg"
-                            className="px-10 rounded-xl shadow-lg shadow-blue-500/20 font-bold bg-primary hover:bg-primary-mild"
+                            size="md"
+                            className="px-10 rounded-xl font-bold"
                             onClick={
                                 roleDialog.type === 'edit'
                                     ? handleUpdate

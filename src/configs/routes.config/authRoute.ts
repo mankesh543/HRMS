@@ -26,7 +26,7 @@ const authRoute: Routes = [
     },
 
     /**
-     * Below routes are OPTIONAL for HRMS
+     * Below routes are OPTIONAL for Task Manager
      * Enable only when backend supports them
      */
     {

@@ -11,10 +11,10 @@ const getDayBasedConfig = () => {
     const day = Math.floor(Date.now() / (1000 * 60 * 60 * 24))
 
     const themePool = [
+        'purple',
         'default', // Blue
         'dark',    // Black
         'green',
-        'purple',
         'orange',
         'pink'
     ]

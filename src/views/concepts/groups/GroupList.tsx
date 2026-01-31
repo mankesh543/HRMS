@@ -98,19 +98,19 @@ const GroupList = () => {
     const handleFilterChange = (filters: Record<string, any>) => {
         const mappedFilters = { ...filters }
         if (mappedFilters.clientGroup) {
-            mappedFilters.clientGroupId = mappedFilters.clientGroup
+            mappedFilters.clientGroupIds = Array.isArray(mappedFilters.clientGroup) ? mappedFilters.clientGroup : [mappedFilters.clientGroup]
             delete mappedFilters.clientGroup
         }
         if (mappedFilters.company) {
-            mappedFilters.companyId = mappedFilters.company
+            mappedFilters.companyIds = Array.isArray(mappedFilters.company) ? mappedFilters.company : [mappedFilters.company]
             delete mappedFilters.company
         }
         if (mappedFilters.location) {
-            mappedFilters.locationId = mappedFilters.location
+            mappedFilters.locationIds = Array.isArray(mappedFilters.location) ? mappedFilters.location : [mappedFilters.location]
             delete mappedFilters.location
         }
         if (mappedFilters.sublocation) {
-            mappedFilters.subLocationId = mappedFilters.sublocation
+            mappedFilters.subLocationIds = Array.isArray(mappedFilters.sublocation) ? mappedFilters.sublocation : [mappedFilters.sublocation]
             delete mappedFilters.sublocation
         }
         setFilterData(mappedFilters)
@@ -125,6 +125,7 @@ const GroupList = () => {
     return (
         <ReusableTable
             title="Groups"
+            permissionModule="group"
             columns={filteredColumns}
             filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/groups/create`)}
@@ -150,7 +151,6 @@ const GroupList = () => {
                         { id: 'clientGroup', label: 'Client Group', isMulti: true },
                         { id: 'groupNo', label: 'Group No.' },
                         { id: 'name', label: 'Group Name' },
-                        { id: 'code', label: 'Group Code' },
                         { id: 'company', label: 'Company' },
                         { id: 'location', label: 'Location' },
                         { id: 'sublocation', label: 'Sub Location' },

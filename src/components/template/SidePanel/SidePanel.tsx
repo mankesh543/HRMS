@@ -4,6 +4,8 @@ import { PiGearDuotone } from 'react-icons/pi'
 import SidePanelContent, { SidePanelContentProps } from './SidePanelContent'
 import withHeaderItem from '@/utils/hoc/withHeaderItem'
 import { useThemeStore } from '@/store/themeStore'
+import useWindowSize from '@/components/ui/hooks/useWindowSize'
+import PermissionCheck from '@/components/shared/PermissionCheck'
 import type { CommonProps } from '@/@types/common'
 
 type SidePanelProps = SidePanelContentProps & CommonProps
@@ -11,6 +13,7 @@ type SidePanelProps = SidePanelContentProps & CommonProps
 const _SidePanel = (props: SidePanelProps) => {
     const { className, ...rest } = props
 
+    const windowSize = useWindowSize()
     const panelExpand = useThemeStore((state) => state.panelExpand)
     const direction = useThemeStore((state) => state.direction)
     const setPanelExpand = useThemeStore((state) => state.setPanelExpand)
@@ -32,18 +35,20 @@ const _SidePanel = (props: SidePanelProps) => {
 
     return (
         <>
-            <div
-                className={classNames('text-2xl', className)}
-                onClick={openPanel}
-                {...rest}
-            >
-                <PiGearDuotone />
-            </div>
+            <PermissionCheck module="settings" action="theme">
+                <div
+                    className={classNames('text-2xl', className)}
+                    onClick={openPanel}
+                    {...rest}
+                >
+                    <PiGearDuotone />
+                </div>
+            </PermissionCheck>
             <Drawer
                 title="Theme Config"
                 isOpen={panelExpand}
                 placement={direction === 'rtl' ? 'left' : 'right'}
-                width={375}
+                width={windowSize.width && windowSize.width < 375 ? windowSize.width : 375}
                 onClose={closePanel}
                 onRequestClose={closePanel}
             >

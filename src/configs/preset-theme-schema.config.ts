@@ -7,7 +7,7 @@ export type Variables =
 
 export type ThemeVariables = Record<'light' | 'dark', Record<Variables, string>>
 
-const defaultTheme: ThemeVariables = {
+const blueTheme: ThemeVariables = {
     light: {
         primary: '#2a85ff',
         primaryDeep: '#0069f6',
@@ -109,14 +109,14 @@ const pinkTheme: ThemeVariables = {
     },
 }
 
-
 const presetThemeSchemaConfig: Record<string, ThemeVariables> = {
-    default: defaultTheme,
-    dark: darkTheme,
-    green: greenTheme,
-    purple: purpleTheme,
+    default: greenTheme,
+
     orange: orangeTheme,
+    purple: purpleTheme,
     pink: pinkTheme,
+    blue: blueTheme,
+    dark: darkTheme,
 }
 
 export default presetThemeSchemaConfig

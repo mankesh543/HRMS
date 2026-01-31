@@ -6,8 +6,8 @@ import Notification from '@/components/ui/Notification'
 const ShareApp = () => {
     const handleShare = async () => {
         const shareData = {
-            title: document.title || 'Mission HRMS',
-            text: 'Check out this page on Mission HRMS',
+            title: document.title || 'Mission Task Manager',
+            text: 'Check out this page on Mission Task Manager',
             url: window.location.href,
         }
 

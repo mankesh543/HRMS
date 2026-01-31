@@ -3,7 +3,7 @@ import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Upload from '@/components/ui/Upload'
 import { useState } from 'react'
-import { apiSubmitForReview, apiFinalizeComplete } from '@/services/TaskService'
+import { apiSubmitForReview, apiFinalizeComplete, apiRejectTask } from '@/services/TaskService'
 import type { Task } from '@/services/TaskService'
 import toast from '@/components/ui/toast'
 import Notification from '@/components/ui/Notification'
@@ -21,14 +21,16 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
     const [files, setFiles] = useState<File[]>([])
     const [isSubmitting, setIsSubmitting] = useState(false)
 
-    const isReviewPending = task?.taskStatus === 'ReviewPending'
+    const isReviewPending = task?.taskStatus === 'ReviewPending' || (task?.taskStatus as any) === 'Review Pending' || (task?.taskStatus as any) === 'REVIEW_PENDING'
 
     const handleSubmit = async () => {
+        console.log('[RemarkModal] Submitting task:', { id: task?.id, status: task?.taskStatus, isReviewPending });
         if (!task) return
 
         setIsSubmitting(true)
         try {
             if (isReviewPending) {
+                console.log('[RemarkModal] Calling apiFinalizeComplete');
                 await apiFinalizeComplete(task.id, remarks, files)
                 toast.push(
                     <Notification title="Success" type="success">
@@ -36,6 +38,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                     </Notification>
                 )
             } else {
+                console.log('[RemarkModal] Calling apiSubmitForReview');
                 await apiSubmitForReview(task.id, remarks, files)
                 toast.push(
                     <Notification title="Success" type="success">
@@ -48,11 +51,49 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
             setFiles([])
             onSuccess?.()
             onClose()
-        } catch (error) {
+        } catch (error: any) {
             console.error('Failed to update task', error)
+            const errorMsg = error?.response?.data?.message || error?.message || 'Unknown Error: Please check console'
+            toast.push(
+                <Notification title="Error" type="danger" duration={5000}>
+                    {errorMsg}
+                </Notification>
+            )
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
+    const handleReject = async () => {
+        if (!task) return
+        if (!remarks) {
+            toast.push(
+                <Notification title="Action Required" type="warning">
+                    Please provide a reason for rejection in remarks.
+                </Notification>
+            )
+            return
+        }
+
+        setIsSubmitting(true)
+        try {
+            await apiRejectTask(task.id, remarks, files)
+
+            toast.push(
+                <Notification title="Task Rejected" type="success">
+                    Task has been rejected and moved back to pending.
+                </Notification>
+            )
+
+            setRemarks('')
+            setFiles([])
+            onSuccess?.()
+            onClose()
+        } catch (error) {
+            console.error('Failed to reject task', error)
             toast.push(
                 <Notification title="Error" type="danger">
-                    Failed to update task. Please try again.
+                    Failed to reject task. Please try again.
                 </Notification>
             )
         } finally {
@@ -73,9 +114,19 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
             onRequestClose={onClose}
             contentClassName="p-0"
             closable={false}
+            className="max-w-[95vw] sm:max-w-[500px]"
         >
-            <div className="p-5 sm:p-6 max-w-[95vw] mx-auto sm:max-w-none">
-                <h4 className="text-center mb-2 font-semibold text-gray-800 text-lg sm:text-xl">
+            <div className="p-5 sm:p-6 max-w-[95vw] mx-auto sm:max-w-none relative">
+                {isReviewPending && (
+                    <button
+                        onClick={onClose}
+                        className="absolute right-4 top-4 p-2 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer rounded-full hover:bg-slate-50"
+                        aria-label="Close"
+                    >
+                        <HiX className="text-xl" />
+                    </button>
+                )}
+                <h4 className="text-center mb-2 font-semibold text-gray-800 text-lg sm:text-xl px-8">
                     {isReviewPending
                         ? 'Approve and Finalize Task completion'
                         : 'Enter Remarks to mark as Done'}
@@ -87,7 +138,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                         </p>
                         {isReviewPending && (task as any).remarkChat && (
                             <div className="bg-slate-50 p-2 rounded-lg text-left mt-2 border border-slate-100">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Worker's Remark:</span>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Remark:</span>
                                 <p className="text-[11px] sm:text-xs text-slate-600 italic leading-relaxed">"{(task as any).remarkChat}"</p>
                             </div>
                         )}
@@ -158,21 +209,44 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-2 font-medium">
-                    <Button
-                        variant="solid"
-                        loading={isSubmitting}
-                        onClick={handleSubmit}
-                        className="w-full sm:min-w-[140px] rounded-xl shadow-lg shadow-primary/25 h-11"
-                    >
-                        {isReviewPending ? 'Finalize Task' : 'Submit Done'}
-                    </Button>
-                    <Button
-                        variant="default"
-                        onClick={onClose}
-                        className="w-full sm:min-w-[140px] rounded-xl bg-slate-100/80 hover:bg-slate-200 border-none text-slate-600 h-11"
-                    >
-                        Cancel
-                    </Button>
+                    {isReviewPending ? (
+                        <>
+                            <Button
+                                variant="solid"
+                                loading={isSubmitting}
+                                onClick={handleSubmit}
+                                className="w-full sm:min-w-[140px] rounded-xl h-11"
+                            >
+                                Accept
+                            </Button>
+                            <Button
+                                variant="default"
+                                loading={isSubmitting}
+                                onClick={handleReject}
+                                className="w-full sm:min-w-[140px] rounded-xl bg-slate-100/80 hover:bg-slate-200 border-none text-slate-600 h-11"
+                            >
+                                Decline
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button
+                                variant="solid"
+                                loading={isSubmitting}
+                                onClick={handleSubmit}
+                                className="w-full sm:min-w-[140px] rounded-xl shadow-primary/25 h-11"
+                            >
+                                Mark Done
+                            </Button>
+                            <Button
+                                variant="default"
+                                onClick={onClose}
+                                className="w-full sm:min-w-[140px] rounded-xl bg-slate-100/80 hover:bg-slate-200 border-none text-slate-600 h-11"
+                            >
+                                Cancel
+                            </Button>
+                        </>
+                    )}
                 </div>
             </div>
         </Dialog>

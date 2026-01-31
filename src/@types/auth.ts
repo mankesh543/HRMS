@@ -50,6 +50,10 @@ export type User = {
     city?: string | null
     postcode?: string | null
     country?: string | null
+    permissions?: Record<string, string[]> | null
+    roleId?: string | null
+    roleName?: string | null
+    role?: string | null
 }
 
 export type Token = {

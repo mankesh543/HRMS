@@ -38,6 +38,30 @@ const getEvents = (date: Date, eventsSet: EventSet) => {
                 label: 'Lunch break',
                 time: dayjs(date).set('hour', 12).set('minute', 0).toDate(),
             },
+            {
+                id: 'c6cb8f7a-b726-4749-a3ae-7125202786b5',
+                type: 'breaks',
+                label: 'Lunch break',
+                time: dayjs(date).set('hour', 12).set('minute', 0).toDate(),
+            },
+            {
+                id: 'c6cb8f7a-b726-4749-a3ae-7125202786b5',
+                type: 'breaks',
+                label: 'Lunch break',
+                time: dayjs(date).set('hour', 12).set('minute', 0).toDate(),
+            },
+            {
+                id: 'c6cb8f7a-b726-4749-a3ae-7125202786b5',
+                type: 'breaks',
+                label: 'Lunch break',
+                time: dayjs(date).set('hour', 12).set('minute', 0).toDate(),
+            },
+            {
+                id: 'c6cb8f7a-b726-4749-a3ae-7125202786b5',
+                type: 'breaks',
+                label: 'Lunch break',
+                time: dayjs(date).set('hour', 12).set('minute', 0).toDate(),
+            },
         ],
         daily: [
             {

@@ -36,6 +36,8 @@ export interface FormFieldConfig {
     showAsterisk?: boolean
     maxLength?: number
     isCountry?: boolean
+    isMulti?: boolean
+    checkboxSelect?: boolean
     accept?: string
 }
 

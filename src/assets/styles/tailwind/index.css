@@ -37,7 +37,7 @@
 		--primary-mild: #4996ff;
 		--primary-subtle: #2a85ff1a;
 		--error: #ff6a55;
-		--error-subtle: #ff6a551a; 
+		--error-subtle: #ff6a551a;
 		--success: #10b981;
 		--success-subtle: #05eb7624;
 		--info: #2a85ff;
@@ -59,6 +59,7 @@
 }
 
 @layer base {
+
 	*,
 	::after,
 	::before,
@@ -67,13 +68,15 @@
 		border-color: var(--color-gray-200, currentColor);
 	}
 
-	button, [role=button] {
+	button,
+	[role=button] {
 		cursor: pointer;
 	}
 
 	body {
 		@apply text-gray-500 dark:text-gray-400 text-sm bg-gray-100 dark:bg-gray-950 leading-normal font-medium;
 		-webkit-font-smoothing: antialiased;
+		overflow-x: hidden;
 	}
 
 	h1,

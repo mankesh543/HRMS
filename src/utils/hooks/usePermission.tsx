@@ -1,18 +1,43 @@
 import { useSessionUser } from '@/store/authStore'
 import { toast, Notification } from '@/components/ui'
+import { apiRefreshPermissions } from '@/services/AuthService'
 
 export const usePermission = () => {
-    const { user } = useSessionUser()
+    const { user, setUser } = useSessionUser()
     const permissions = user?.permissions || {}
 
     const hasPermission = (module: string, action: string) => {
+        if (!user || !user.permissions) return false
+        const perms = user.permissions
+
         // Super Admin check
-        if (permissions.isSuperAdmin || permissions.all?.includes(action)) {
+        if (perms.isSuperAdmin || perms.all?.includes(action)) {
             return true
         }
 
-        const modulePermissions = permissions[module]
-        return modulePermissions?.includes(action)
+        // Case-insensitive module lookup (handles 'task' vs 'Task')
+        const getModulePermissions = (modName: string) => {
+            const key = Object.keys(perms).find(k => k.toLowerCase() === modName.toLowerCase());
+            return key ? perms[key] : null;
+        }
+
+        const modulePermissions = getModulePermissions(module)
+
+        if (!modulePermissions) return false
+
+        // Handle Array format: ['view', 'add']
+        if (Array.isArray(modulePermissions)) {
+            return modulePermissions.map((a: string) => a.toLowerCase()).includes(action.toLowerCase())
+        }
+
+        // Handle Object format: { view: true, add: false }
+        if (typeof modulePermissions === 'object') {
+            // Case-insensitive action lookup in object keys
+            const actionKey = Object.keys(modulePermissions).find(k => k.toLowerCase() === action.toLowerCase());
+            return actionKey ? (modulePermissions[actionKey] === true || modulePermissions[actionKey] === 'true') : false;
+        }
+
+        return false
     }
 
     const checkWithToast = (module: string, action: string) => {
@@ -27,5 +52,16 @@ export const usePermission = () => {
         return permitted
     }
 
-    return { hasPermission, checkWithToast, permissions }
+    const refreshPermissions = async () => {
+        try {
+            const updatedUser = await apiRefreshPermissions()
+            setUser(updatedUser)
+            return updatedUser
+        } catch (error) {
+            console.error('Failed to refresh permissions:', error)
+            return null
+        }
+    }
+
+    return { hasPermission, checkWithToast, permissions, refreshPermissions }
 }

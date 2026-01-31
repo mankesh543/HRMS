@@ -24,10 +24,10 @@ export const accessModules = [
         accessor: standardAccessors,
     },
     {
-        id: 'users',
-        name: 'Users',
-        category: 'Users',
-        description: 'Manage user access',
+        id: 'team',
+        name: 'Team',
+        category: 'Team',
+        description: 'Manage team access',
         accessor: standardAccessors,
     },
     {

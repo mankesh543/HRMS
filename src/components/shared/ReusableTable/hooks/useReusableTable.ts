@@ -17,6 +17,7 @@ export default function useReusableTable(
         setFilterData,
         refreshCount,
         setViewTitle,
+        triggerRefresh,
     } = useReusableTableStore((state) => state)
 
     useEffect(() => {
@@ -26,11 +27,11 @@ export default function useReusableTable(
             // Only reset if navigating to a DIFFERENT entity table
             setFilterData(initialFilterData)
             setTableData(initialTableData)
-            // No need to reset viewTitle here as it's handled by ReusableTable component logic or store manually
+            setViewTitle('')
             setSelectAllCustomer([])
             useReusableTableStore.setState({ lastSwrKey: swrKey })
         }
-    }, [swrKey, setFilterData, setTableData, setSelectAllCustomer])
+    }, [swrKey, setFilterData, setTableData, setSelectAllCustomer, setViewTitle])
 
     const { data, error, isLoading, mutate } = useSWR(
         [swrKey, { ...tableData, ...filterData }, refreshCount],
@@ -64,5 +65,6 @@ export default function useReusableTable(
         setSelectAllCustomer,
         setFilterData,
         setViewTitle,
+        triggerRefresh,
     }
 }

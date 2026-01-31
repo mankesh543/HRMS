@@ -39,6 +39,7 @@ export type Task = {
         firstName?: string
         lastName?: string
         userName?: string
+        email?: string
     }
     createdTime: string
     editTime?: string[]
@@ -61,6 +62,7 @@ export type UpdateTaskPayload = Partial<CreateTaskPayload> & {
 }
 
 export enum TaskViewMode {
+    ALL = 'ALL',
     MY_PENDING = 'MY_PENDING',
     MY_COMPLETED = 'MY_COMPLETED',
     TEAM_PENDING = 'TEAM_PENDING',
@@ -102,38 +104,38 @@ export const apiGetTasks = async (params?: any): Promise<TaskListResponse> => {
         delete mappedParams.sort
     }
 
-    const response = await ApiService.fetchDataWithAxios<TaskListResponse>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.tasks,
         method: 'get',
         params: mappedParams,
     })
-    return response
+    return response as TaskListResponse
 }
 
 export const apiGetTaskById = async (id: string): Promise<Task> => {
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.tasks}/${id}`,
         method: 'get',
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export const apiCreateTask = async (data: CreateTaskPayload | FormData): Promise<Task> => {
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.tasks,
         method: 'post',
         data,
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export const apiUpdateTask = async (id: string, data: UpdateTaskPayload | FormData): Promise<Task> => {
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.tasks}/${id}`,
         method: 'patch',
         data,
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export const apiDeleteTask = async (id: string): Promise<void> => {
@@ -152,7 +154,7 @@ export const apiSubmitForReview = async (id: string, remark: string, files?: Fil
         })
     }
 
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.tasks}/${id}/submit-review`,
         method: 'patch',
         data: formData,
@@ -160,7 +162,7 @@ export const apiSubmitForReview = async (id: string, remark: string, files?: Fil
             'Content-Type': 'multipart/form-data',
         },
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export const apiFinalizeComplete = async (id: string, remark: string, files?: File[]): Promise<Task> => {
@@ -172,7 +174,7 @@ export const apiFinalizeComplete = async (id: string, remark: string, files?: Fi
         })
     }
 
-    const response = await ApiService.fetchDataWithAxios<Task>({
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: `${endpointConfig.tasks}/${id}/finalize-complete`,
         method: 'patch',
         data: formData,
@@ -180,7 +182,7 @@ export const apiFinalizeComplete = async (id: string, remark: string, files?: Fi
             'Content-Type': 'multipart/form-data',
         },
     })
-    return response
+    return (response?.data || response) as Task
 }
 
 export const apiSendReminder = async (id: string): Promise<{ message: string }> => {
@@ -189,4 +191,69 @@ export const apiSendReminder = async (id: string): Promise<{ message: string }> 
         method: 'patch',
     })
     return response
+}
+
+export const apiRejectTask = async (id: string, remark: string, files?: File[]): Promise<Task> => {
+    const formData = new FormData()
+    formData.append('remark', remark)
+    if (files && files.length > 0) {
+        files.forEach((file) => {
+            formData.append('attachments', file)
+        })
+    }
+
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.tasks}/${id}/reject`,
+        method: 'patch',
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    })
+    return (response?.data || response) as Task
+}
+
+export async function apiGetPendingAcceptances<T>() {
+    return ApiService.fetchDataWithAxios<T>({
+        url: '/tasks/acceptances/pending',
+        method: 'get'
+    })
+}
+
+export const apiUpdateTaskAcceptanceStatus = async (id: string, status: string): Promise<any> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `/tasks/acceptances/${id}`,
+        method: 'patch',
+        data: { status }
+    })
+    return response
+}
+
+// =========================================================
+// VIEW MODE SPECIFIC WRAPPERS
+// These functions wrap apiGetTasks with the correct viewMode
+// =========================================================
+
+export const apiGetMyPendingTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.MY_PENDING })
+}
+
+export const apiGetTeamPendingTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.TEAM_PENDING })
+}
+
+export const apiGetReviewPendingByMeTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.REVIEW_PENDING_BY_ME })
+}
+
+export const apiGetReviewPendingByTeamTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM })
+}
+
+export const apiGetMyCompletedTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.MY_COMPLETED })
+}
+
+export const apiGetTeamCompletedTasks = async (params?: any): Promise<TaskListResponse> => {
+    return apiGetTasks({ ...params, viewMode: TaskViewMode.TEAM_COMPLETED })
 }

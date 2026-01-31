@@ -3,7 +3,7 @@ import type { ThemeConfiguratorProps } from '@/components/template/ThemeConfigur
 import AuthorityCheck from '@/components/shared/AuthorityCheck'
 import { useSessionUser } from '@/store/authStore'
 
-import { SUPER_ADMIN, ADMIN, MANAGER, HR, USER } from '@/constants/roles.constant'
+import { ADMIN, USER } from '@/constants/roles.constant'
 
 export type SidePanelContentProps = ThemeConfiguratorProps
 
@@ -13,7 +13,7 @@ const SidePanelContent = (props: SidePanelContentProps) => {
     return (
         <AuthorityCheck
             userAuthority={userAuthority}
-            authority={[SUPER_ADMIN, ADMIN, MANAGER, HR, USER]}
+            authority={[]}
         >
             <ThemeConfigurator {...props} />
         </AuthorityCheck>

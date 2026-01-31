@@ -115,7 +115,7 @@ const ReusableTableTableFilter = ({ columns, swrKey }: ReusableTableTableFilterP
             <Button
                 icon={<TbFilter />}
                 onClick={() => openDialog()}
-                className="w-full sm:w-fit"
+                className="w-full sm:w-fit text-slate-600 dark:text-gray-300 font-semibold"
             >
                 Filter
             </Button>
@@ -123,6 +123,7 @@ const ReusableTableTableFilter = ({ columns, swrKey }: ReusableTableTableFilterP
                 isOpen={dialogIsOpen}
                 onClose={onDialogClose}
                 onRequestClose={onDialogClose}
+                className="max-w-[95vw] sm:max-w-[500px]"
             >
                 <div className="flex flex-col h-full">
                     <h4 className="mb-4">Advanced Filter</h4>

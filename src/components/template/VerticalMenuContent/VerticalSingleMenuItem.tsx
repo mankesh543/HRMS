@@ -1,6 +1,6 @@
 import Tooltip from '@/components/ui/Tooltip'
 import Menu from '@/components/ui/Menu'
-import AuthorityCheck from '@/components/shared/AuthorityCheck'
+import AppCheck from '@/components/shared/AppCheck'
 import VerticalMenuIcon from './VerticalMenuIcon'
 import { Link } from 'react-router'
 import Dropdown from '@/components/ui/Dropdown'
@@ -38,7 +38,7 @@ interface DefaultItemProps {
     showTitle?: boolean
 }
 
-interface VerticalMenuItemProps extends CollapsedItemProps, DefaultItemProps {}
+interface VerticalMenuItemProps extends CollapsedItemProps, DefaultItemProps { }
 
 const CollapsedItem = ({
     nav,
@@ -51,7 +51,11 @@ const CollapsedItem = ({
     currentKey,
 }: CollapsedItemProps) => {
     return (
-        <AuthorityCheck userAuthority={userAuthority} authority={nav.authority}>
+        <AppCheck
+            userAuthority={userAuthority}
+            authority={nav.authority}
+            module={nav.module}
+        >
             {renderAsIcon ? (
                 <Tooltip
                     title={t(nav.translateKey, nav.title)}
@@ -81,7 +85,7 @@ const CollapsedItem = ({
                     )}
                 </Dropdown.Item>
             )}
-        </AuthorityCheck>
+        </AppCheck>
     )
 }
 
@@ -97,7 +101,11 @@ const DefaultItem = (props: DefaultItemProps) => {
     } = props
 
     return (
-        <AuthorityCheck userAuthority={userAuthority} authority={nav.authority}>
+        <AppCheck
+            userAuthority={userAuthority}
+            authority={nav.authority}
+            module={nav.module}
+        >
             <MenuItem key={nav.key} eventKey={nav.key} dotIndent={indent}>
                 <Link
                     to={nav.path}
@@ -115,7 +123,7 @@ const DefaultItem = (props: DefaultItemProps) => {
                     {showTitle && <span>{t(nav.translateKey, nav.title)}</span>}
                 </Link>
             </MenuItem>
-        </AuthorityCheck>
+        </AppCheck>
     )
 }
 

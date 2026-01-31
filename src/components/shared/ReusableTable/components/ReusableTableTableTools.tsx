@@ -44,16 +44,17 @@ const ReusableTableTableTools = ({
             <ReusableTableSearch value={tableData.query} onInputChange={handleInputChange} />
             <div className="flex items-center gap-2">
                 <div className="hidden md:flex gap-2">
-                    {actionTools}
-                    <Tooltip title="Reset Table">
-                        <Button
-                            className="flex items-center justify-center p-2"
-                            customColorClass={() => 'text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary border border-gray-200 dark:border-gray-700'}
-                            onClick={handleReset}
-                        >
+
+                    <Button
+                        className="flex items-center justify-center p-2 text-slate-600 dark:text-gray-300"
+                        onClick={handleReset}
+                    >
+                        <div className="flex gap-2 items-center px-1">
                             <GrPowerReset className="text-xl" />
-                        </Button>
-                    </Tooltip>
+                            <span className="font-semibold">Refresh</span>
+                        </div>
+                    </Button>
+                    {actionTools}
                 </div>
 
                 {sideFilter ? (
@@ -61,6 +62,7 @@ const ReusableTableTableTools = ({
                         <Button
                             icon={<TbFilter />}
                             onClick={() => setFilterIsOpen(true)}
+                            className="text-slate-600 dark:text-gray-300 font-semibold"
                         >
                             Filter
                         </Button>
@@ -78,15 +80,6 @@ const ReusableTableTableTools = ({
                 ) : (
                     <div className="hidden md:flex gap-2">
                         <ReusableTableTableFilter columns={columns} swrKey={swrKey} />
-                        <Tooltip title="Reset Table">
-                            <Button
-                                className="flex items-center justify-center p-2"
-                                customColorClass={() => 'text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary border border-gray-200 dark:border-gray-700'}
-                                onClick={handleReset}
-                            >
-                                <GrPowerReset className="text-xl" />
-                            </Button>
-                        </Tooltip>
                     </div>
                 )}
             </div>

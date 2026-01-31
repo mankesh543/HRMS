@@ -55,27 +55,27 @@ const ProjectOverview = ({ data }: ProjectOverviewProps) => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 rounded-2xl mt-4">
                 <StatisticCard
-                    title="Critical Task"
+                    title="Critical"
                     className="bg-sky-100 dark:bg-sky/75"
                     value={data.ongoingProject}
                     icon={<TbProgressBolt />}
                 />
                 <StatisticCard
-                    title="My Pending Task"
+                    title="My Pending"
                     className="bg-purple-100 dark:bg-purple/75"
                     value={data.upcomingProject}
                     icon={<TbArrowDownToArc />}
                 />
                 <StatisticCard
-                    title="Team Pending Task"
+                    title="Team Pending"
                     className="bg-emerald-100 dark:bg-emerald/75"
                     value={data.projectCompleted}
                     icon={<TbCopyCheck />}
                 />
                 <StatisticCard
-                    title="Review Pending Task"
-                    className="bg-[#fee6f2] dark:bg-purple/75"
-                    value={data.upcomingProject}
+                    title="Review Pending"
+                    className="bg-[#ffedd5] dark:bg-[#fbbf24]/75"
+                    value={data.totalProject}
                     icon={<TbArrowDownToArc />}
                 />
             </div>

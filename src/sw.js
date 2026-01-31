@@ -61,7 +61,7 @@ registerRoute(
 self.addEventListener('push', (event) => {
     let data = {
         title: 'New Notification',
-        body: 'You have a new message from Mission HRMS',
+        body: 'You have a new message from Mission Task Manager',
         icon: '/pwa-192x192.png',
         badge: '/pwa-192x192.png'
     };
@@ -124,10 +124,10 @@ self.addEventListener('fetch', (event) => {
                     if (files && files.length > 0) {
                         await saveSharedFiles(files);
                     }
-                    return Response.redirect('/dashboards/task-board/tasks/team-pending?action=shared', 303);
+                    return Response.redirect('/concepts/tasks/create?action=shared&viewMode=TEAM_PENDING', 303);
                 } catch (e) {
                     console.error('Share target failed', e);
-                    return Response.redirect('/dashboards/task-board/tasks/team-pending', 303);
+                    return Response.redirect('/concepts/tasks/create', 303);
                 }
             })()
         );

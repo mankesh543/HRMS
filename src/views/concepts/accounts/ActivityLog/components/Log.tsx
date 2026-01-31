@@ -1,5 +1,6 @@
 import Timeline from '@/components/ui/Timeline'
 import Button from '@/components/ui/Button'
+import Spinner from '@/components/ui/Spinner'
 import { ActivityAvatar, ActivityEvent } from '@/components/view/Activity'
 import isEmpty from 'lodash/isEmpty'
 import dayjs from 'dayjs'
@@ -10,7 +11,6 @@ type LogProps = {
     isLoading: boolean
     loadable: boolean
     activities: Activity[]
-    filter: string[]
 }
 
 const Log = ({
@@ -18,27 +18,37 @@ const Log = ({
     loadable,
     isLoading,
     onLoadMore,
-    filter = [],
 }: LogProps) => {
+    // Show loading spinner on initial load
+    if (isLoading && activities.length === 0) {
+        return (
+            <div className="flex justify-center items-center py-16">
+                <Spinner size={40} />
+            </div>
+        )
+    }
+
     return (
         <div>
-            {activities.map((log, index) => (
-                <div key={log.id + index} className="mb-8">
-                    {log.events.filter((item) => filter.includes(item.type))
-                        .length > 0 && (
-                        <div className="mb-4 font-semibold uppercase">
-                            {dayjs.unix(log.date).format('dddd, DD MMMM')}
-                        </div>
-                    )}
-                    <Timeline>
-                        {isEmpty(log.events) ? (
-                            <Timeline.Item>No Activities</Timeline.Item>
-                        ) : (
-                            log.events
-                                .filter((item) => filter.includes(item.type))
-                                .map((event, index) => (
+            {activities.length === 0 ? (
+                <div className="text-center text-gray-500 py-8">
+                    No activity logs found
+                </div>
+            ) : (
+                activities.map((log, index) => (
+                    <div key={log.id + index} className="mb-8">
+                        {log.events && log.events.length > 0 && (
+                            <div className="mb-4 font-semibold uppercase">
+                                {dayjs.unix(log.date).format('dddd, DD MMMM')}
+                            </div>
+                        )}
+                        <Timeline>
+                            {isEmpty(log.events) ? (
+                                <Timeline.Item>No Activities</Timeline.Item>
+                            ) : (
+                                log.events.map((event, eventIndex) => (
                                     <Timeline.Item
-                                        key={log.id + event.type + index}
+                                        key={log.id + event.type + eventIndex}
                                         media={<ActivityAvatar data={event} />}
                                     >
                                         <div className="mt-1">
@@ -46,18 +56,19 @@ const Log = ({
                                         </div>
                                     </Timeline.Item>
                                 ))
-                        )}
-                    </Timeline>
-                </div>
-            ))}
+                            )}
+                        </Timeline>
+                    </div>
+                ))
+            )}
             <div className="text-center">
-                {loadable ? (
+                {loadable && activities.length > 0 ? (
                     <Button loading={isLoading} onClick={onLoadMore}>
                         Load More
                     </Button>
-                ) : (
+                ) : activities.length > 0 ? (
                     'No more activity to load'
-                )}
+                ) : null}
             </div>
         </div>
     )

@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { ADMIN, USER, SUPER_ADMIN, MANAGER, HR } from '@/constants/roles.constant'
+import { ADMIN, USER } from '@/constants/roles.constant'
 import type { Routes } from '@/@types/routes'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 
@@ -9,7 +9,7 @@ const conceptsRoute: Routes = [
         key: 'concepts.ai.chat',
         path: `${CONCEPTS_PREFIX_PATH}/ai/chat`,
         component: lazy(() => import('@/views/concepts/ai/Chat')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
         meta: {
             pageContainerType: 'contained',
         },
@@ -18,7 +18,7 @@ const conceptsRoute: Routes = [
         key: 'concepts.ai.image',
         path: `${CONCEPTS_PREFIX_PATH}/ai/image`,
         component: lazy(() => import('@/views/concepts/ai/Image')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
         meta: {
             pageContainerType: 'contained',
             pageBackgroundType: 'plain',
@@ -38,7 +38,8 @@ const conceptsRoute: Routes = [
             () =>
                 import('@/views/concepts/organization/client-group/ClientGroupList'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -52,7 +53,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-group/ClientGroupFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -66,7 +68,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-group/ClientGroupFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -80,7 +83,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-group/ClientGroupFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -95,7 +99,8 @@ const conceptsRoute: Routes = [
             () =>
                 import('@/views/concepts/organization/client-company/ClientCompanyList'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -109,7 +114,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-company/ClientCompanyFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -123,7 +129,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-company/ClientCompanyFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -137,7 +144,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-company/ClientCompanyFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -152,7 +160,8 @@ const conceptsRoute: Routes = [
             () =>
                 import('@/views/concepts/organization/client-location/ClientLocationList'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -166,7 +175,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-location/ClientLocationFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -180,7 +190,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-location/ClientLocationFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -194,7 +205,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-location/ClientLocationFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -209,7 +221,8 @@ const conceptsRoute: Routes = [
             () =>
                 import('@/views/concepts/organization/client-sub-location/ClientSubLocationList'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -223,7 +236,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-sub-location/ClientSubLocationFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -237,7 +251,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-sub-location/ClientSubLocationFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -251,7 +266,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-sub-location/ClientSubLocationFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -265,7 +281,8 @@ const conceptsRoute: Routes = [
         component: lazy(
             () => import('@/views/concepts/organization/client-group/ClientGroupList'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'gutterless',
         },
@@ -279,7 +296,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-group/ClientGroupFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -293,7 +311,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-group/ClientGroupFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -307,7 +326,8 @@ const conceptsRoute: Routes = [
                     '@/views/concepts/organization/client-group/ClientGroupFormPage'
                 ),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'organization',
         meta: {
             pageContainerType: 'contained',
         },
@@ -319,7 +339,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.groups',
         path: `${CONCEPTS_PREFIX_PATH}/groups`,
         component: lazy(() => import('@/views/concepts/groups/GroupList')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'group',
         meta: {
             pageContainerType: 'contained',
         },
@@ -328,7 +349,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.groups.create',
         path: `${CONCEPTS_PREFIX_PATH}/groups/create`,
         component: lazy(() => import('@/views/concepts/groups/GroupFormPage')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'group',
         meta: {
             pageContainerType: 'contained',
         },
@@ -337,7 +359,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.groups.view',
         path: `${CONCEPTS_PREFIX_PATH}/groups/view/:id`,
         component: lazy(() => import('@/views/concepts/groups/GroupFormPage')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'group',
         meta: {
             pageContainerType: 'contained',
         },
@@ -346,7 +369,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.groups.edit',
         path: `${CONCEPTS_PREFIX_PATH}/groups/edit/:id`,
         component: lazy(() => import('@/views/concepts/groups/GroupFormPage')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'group',
         meta: {
             pageContainerType: 'contained',
         },
@@ -358,7 +382,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.projects',
         path: `${CONCEPTS_PREFIX_PATH}/projects`,
         component: lazy(() => import('@/views/concepts/projects/ProjectList')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'project',
         meta: {
             pageContainerType: 'contained',
         },
@@ -369,7 +394,8 @@ const conceptsRoute: Routes = [
         component: lazy(
             () => import('@/views/concepts/projects/ProjectFormPage'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'project',
         meta: {
             pageContainerType: 'contained',
         },
@@ -380,7 +406,8 @@ const conceptsRoute: Routes = [
         component: lazy(
             () => import('@/views/concepts/projects/ProjectFormPage'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'project',
         meta: {
             pageContainerType: 'contained',
         },
@@ -391,7 +418,8 @@ const conceptsRoute: Routes = [
         component: lazy(
             () => import('@/views/concepts/projects/ProjectFormPage'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'project',
         meta: {
             pageContainerType: 'contained',
         },
@@ -402,7 +430,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.tasks',
         path: `${CONCEPTS_PREFIX_PATH}/tasks`,
         component: lazy(() => import('@/views/concepts/tasks/TaskList')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'task',
         meta: {
             pageContainerType: 'contained',
         },
@@ -411,7 +440,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.tasks.taskCreate',
         path: `${CONCEPTS_PREFIX_PATH}/tasks/create`,
         component: lazy(() => import('@/views/concepts/tasks/TaskFormPage')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'task',
         meta: {
             pageContainerType: 'contained',
         },
@@ -420,7 +450,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.tasks.taskEdit',
         path: `${CONCEPTS_PREFIX_PATH}/tasks/edit/:id`,
         component: lazy(() => import('@/views/concepts/tasks/TaskFormPage')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'task',
         meta: {
             pageContainerType: 'contained',
         },
@@ -433,7 +464,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.teams',
         path: `${CONCEPTS_PREFIX_PATH}/teams`,
         component: lazy(() => import('@/views/concepts/teams/TeamsList')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'users',
         meta: {
             pageContainerType: 'contained',
         },
@@ -442,7 +474,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.teams.create',
         path: `${CONCEPTS_PREFIX_PATH}/teams/create`,
         component: lazy(() => import('@/views/concepts/teams/TeamFormPage')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'users',
         meta: {
             pageContainerType: 'contained',
         },
@@ -451,7 +484,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.teams.view',
         path: `${CONCEPTS_PREFIX_PATH}/teams/view/:id`,
         component: lazy(() => import('@/views/concepts/teams/TeamFormPage')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'users',
         meta: {
             pageContainerType: 'contained',
         },
@@ -460,7 +494,8 @@ const conceptsRoute: Routes = [
         key: 'concepts.teams.edit',
         path: `${CONCEPTS_PREFIX_PATH}/teams/edit/:id`,
         component: lazy(() => import('@/views/concepts/teams/TeamFormPage')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'users',
         meta: {
             pageContainerType: 'contained',
         },
@@ -474,7 +509,8 @@ const conceptsRoute: Routes = [
         component: lazy(
             () => import('@/views/concepts/ip-addresses/IpAddressList'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'ip_address',
         meta: {
             pageContainerType: 'contained',
         },
@@ -485,7 +521,8 @@ const conceptsRoute: Routes = [
         component: lazy(
             () => import('@/views/concepts/ip-addresses/IpAddressFormPage'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'ip_address',
         meta: {
             pageContainerType: 'contained',
         },
@@ -496,7 +533,8 @@ const conceptsRoute: Routes = [
         component: lazy(
             () => import('@/views/concepts/ip-addresses/IpAddressFormPage'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'ip_address',
         meta: {
             pageContainerType: 'contained',
         },
@@ -507,7 +545,8 @@ const conceptsRoute: Routes = [
         component: lazy(
             () => import('@/views/concepts/ip-addresses/IpAddressFormPage'),
         ),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
+        module: 'ip_address',
         meta: {
             pageContainerType: 'contained',
         },
@@ -518,7 +557,7 @@ const conceptsRoute: Routes = [
         key: 'concepts.account.activityLog',
         path: `${CONCEPTS_PREFIX_PATH}/account/activity-log`,
         component: lazy(() => import('@/views/concepts/accounts/ActivityLog')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
         meta: {
             pageContainerType: 'contained',
         },
@@ -527,7 +566,7 @@ const conceptsRoute: Routes = [
         key: 'concepts.account.rolesPermission',
         path: `${CONCEPTS_PREFIX_PATH}/account/rolesPermission`,
         component: lazy(() => import('@/views/concepts/accounts/RolesPermissions/RolesPermissions')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [ADMIN],
         meta: {
             pageContainerType: 'gutterless',
         },
@@ -536,7 +575,7 @@ const conceptsRoute: Routes = [
         key: 'concepts.account.settings',
         path: `${CONCEPTS_PREFIX_PATH}/account/settings`,
         component: lazy(() => import('@/views/concepts/accounts/Settings/Settings')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
         meta: {
             pageContainerType: 'contained',
         },
@@ -547,7 +586,7 @@ const conceptsRoute: Routes = [
         key: 'concepts.calendar',
         path: `${CONCEPTS_PREFIX_PATH}/calendar`,
         component: lazy(() => import('@/views/concepts/calendar/Calendar')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
         meta: {
             pageContainerType: 'contained',
             pageBackgroundType: 'plain',
@@ -557,7 +596,7 @@ const conceptsRoute: Routes = [
         key: 'concepts.fileManager',
         path: `${CONCEPTS_PREFIX_PATH}/file-manager`,
         component: lazy(() => import('@/views/concepts/files/FileManager')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
         meta: {
             pageContainerType: 'contained',
             pageBackgroundType: 'plain',
@@ -567,7 +606,7 @@ const conceptsRoute: Routes = [
         key: 'concepts.mail',
         path: `${CONCEPTS_PREFIX_PATH}/mail`,
         component: lazy(() => import('@/views/concepts/mail/Mail')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
         meta: {
             pageContainerType: 'contained',
         },
@@ -576,7 +615,7 @@ const conceptsRoute: Routes = [
         key: 'concepts.chat',
         path: `${CONCEPTS_PREFIX_PATH}/chat`,
         component: lazy(() => import('@/views/concepts/chat/Chat')),
-        authority: [SUPER_ADMIN, ADMIN, MANAGER, HR, USER],
+        authority: [],
         meta: {
             pageContainerType: 'contained',
         },

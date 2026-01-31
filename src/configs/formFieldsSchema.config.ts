@@ -6,7 +6,7 @@ import { countryList } from '@/constants/countries.constant'
    CLIENT GROUP  (Excel Row: Client Group)
    Sequence:
    Group No | Group Name | Group Code | Country | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const clientGroupFormConfig = {
     title: 'Create Client Group',
@@ -50,8 +50,8 @@ export const clientGroupFormConfig = {
     validationSchema: z.object({
         groupName: z.string().min(1, 'Group Name is required'),
         groupCode: z.string().min(1, 'Group Code is required').max(6, 'Group Code must be under 6 characters'),
-        country: z.string().min(1, 'Country is required'), // Full name or ISO code, but we want full name now
-        status: z.string().optional(),
+        country: z.string().min(1, 'Country is required'),
+        status: z.string().min(1, 'Status is required'),
         remark: z.string().optional(),
     }),
 }
@@ -60,7 +60,7 @@ export const clientGroupFormConfig = {
    CLIENT COMPANY  (Excel Row: Company)
    Sequence:
    Company No | Company Name | Company Code | Group Name | Address | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const clientCompanyFormConfig = {
     title: 'Create Client Company',
@@ -105,7 +105,7 @@ export const clientCompanyFormConfig = {
    CLIENT LOCATION  (Excel Row: Location)
    Sequence:
    Location No | Location Name | Location Code | Company Name | Address | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const clientLocationFormConfig = {
     title: 'Create Client Location',
@@ -148,7 +148,7 @@ export const clientLocationFormConfig = {
         company: z.string().optional(),
         name: z.string().min(1, 'Location Name is required'),
         code: z.string().min(1, 'Location Code is required').max(6, 'Location Code must be under 6 characters'),
-        status: z.string().optional(),
+        status: z.string().min(1, 'Status is required'),
         address: z.string().optional().or(z.literal('')),
         note: z.string().optional().or(z.literal('')),
     }),
@@ -158,7 +158,7 @@ export const clientLocationFormConfig = {
    CLIENT SUB LOCATION  (Excel Row: SubLocation)
    Sequence:
    SubLocation No | SubLocation Name | SubLocation Code | Location Name | Address | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const clientSubLocationFormConfig = {
     title: 'Create Client Sub Location',
@@ -209,7 +209,7 @@ export const clientSubLocationFormConfig = {
         location: z.string().optional(),
         name: z.string().min(1, 'SubLocation Name is required'),
         code: z.string().min(1, 'SubLocation Code is required').max(6, 'SubLocation Code must be under 6 characters'),
-        status: z.string().optional(),
+        status: z.string().min(1, 'Status is required'),
         address: z.string().optional().or(z.literal('')),
         note: z.string().optional().or(z.literal('')),
     }),
@@ -219,7 +219,7 @@ export const clientSubLocationFormConfig = {
    PROJECT  (Excel Row: Project)
    Sequence:
    Project No | Project Name | SubLocation Name | Deadline | Status | Priority | Remark
-====================================================== */
+ ====================================================== */
 
 export const projectFormConfig = {
     title: 'Create Project',
@@ -254,7 +254,7 @@ export const projectFormConfig = {
             colSpan: 1,
             showAsterisk: false,
         },
-        { name: 'deadline', label: 'Deadline', type: 'date', colSpan: 1, showAsterisk: true },
+        { name: 'deadline', label: 'Deadline', type: 'datetime', colSpan: 1, showAsterisk: true },
         {
             name: 'status',
             label: 'Status',
@@ -302,7 +302,7 @@ export const projectFormConfig = {
    Sequence:
    Team No | Team Name | Email | Phone | Task Assign Permission |
    Client Group | Company | Location | SubLocation | Status | Login Method | Remark
-====================================================== */
+ ====================================================== */
 
 export const userFormConfig = {
     title: 'Create Team',
@@ -368,24 +368,24 @@ export const userFormConfig = {
             colSpan: 1,
             options: [
                 { label: 'General', value: 'General' },
-                { label: 'Otp', value: 'Otp' },
-                { label: 'Ip address', value: 'Ip_address' },
-                { label: 'Ip & Otp', value: 'Ip_Otp' },
+                { label: 'IP Address', value: 'Ip_address' },
+                { label: 'One Time Password', value: 'Otp' },
+                { label: 'IP Address & One Time Password', value: 'Ip_Otp' },
             ],
             showAsterisk: true,
         },
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
-        name: z.string().min(1),
-        email: z.string().email(),
+        name: z.string().min(1, 'Team Name is required'),
+        email: z.string().email('Invalid email address'),
         phone: z.string().min(10, 'Phone must be 10 characters').max(10, 'Phone must be 10 characters'),
         clientGroup: z.string().min(1, 'Client Group is required'),
-        company: z.string().optional(),
-        location: z.string().optional(),
-        sublocation: z.string().optional(),
-        loginMethod: z.string().min(1),
-        status: z.string(),
+        company: z.string().optional().nullable().or(z.literal('')),
+        location: z.string().optional().nullable().or(z.literal('')),
+        sublocation: z.string().optional().nullable().or(z.literal('')),
+        loginMethod: z.string().min(1, 'Login Method is required'),
+        status: z.string().min(1, 'Status is required'),
         taskAssignPermission: z.string().min(1, 'Role is required'),
         note: z.string().optional(),
     }),
@@ -396,7 +396,7 @@ export const userFormConfig = {
    Sequence:
    IP Address No | IP Address | IP Address Name |
    Client Group | Company | Location | SubLocation | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const ipAddressFormConfig = {
     title: 'Add IP Address',
@@ -447,13 +447,13 @@ export const ipAddressFormConfig = {
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
-        ip: z.string().min(7),
-        name: z.string().min(1),
+        ip: z.string().min(7, 'IP Address is required'),
+        name: z.string().min(1, 'IP Address Name is required'),
         clientGroup: z.string().min(1, 'Client Group is required'),
         company: z.string().optional(),
         location: z.string().optional(),
         sublocation: z.string().optional(),
-        status: z.string(),
+        status: z.string().min(1, 'Status is required'),
         note: z.string().optional(),
     }),
 }
@@ -463,42 +463,62 @@ export const ipAddressFormConfig = {
    Sequence:
    Group No | Group Name | Group Code | Client Group |
    Company | Location | SubLocation | Status | Remark
-====================================================== */
+ ====================================================== */
 
 export const groupFormConfig = {
     title: 'Create Group',
     submitLabel: 'Create Group',
     fields: [
-        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1, showAsterisk: true, },
-        { name: 'code', label: 'Group Code', type: 'text', colSpan: 1, showAsterisk: true, maxLength: 6 },
-
+        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1, showAsterisk: true },
         {
-            name: 'clientGroup',
+            name: 'clientGroupIds',
             label: 'Client Group',
             type: 'select',
             colSpan: 1,
+            placeholder: 'Select Client Group',
+            isMulti: true,
+            checkboxSelect: true,
             showAsterisk: true,
         },
         {
-            name: 'company',
-            label: 'Company',
+            name: 'companyIds',
+            label: 'Client Company',
             type: 'select',
             colSpan: 1,
+            placeholder: 'Select Client Company',
+            isMulti: true,
+            checkboxSelect: true,
             showAsterisk: false,
         },
         {
-            name: 'location',
-            label: 'Location',
+            name: 'locationIds',
+            label: 'Client Location',
             type: 'select',
             colSpan: 1,
+            placeholder: 'Select Client Location',
+            isMulti: true,
+            checkboxSelect: true,
             showAsterisk: false,
         },
         {
-            name: 'sublocation',
-            label: 'Sub Location',
+            name: 'subLocationIds',
+            label: 'Client Sub Location',
             type: 'select',
             colSpan: 1,
+            placeholder: 'Select Client Sub Location',
+            isMulti: true,
+            checkboxSelect: true,
             showAsterisk: false,
+        },
+        {
+            name: 'teamMemberIds',
+            label: 'Team Members',
+            type: 'select',
+            colSpan: 1,
+            placeholder: 'Select Team Members',
+            isMulti: true,
+            checkboxSelect: true,
+            showAsterisk: true,
         },
         {
             name: 'status',
@@ -515,20 +535,20 @@ export const groupFormConfig = {
         { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
-        name: z.string().min(1),
-        code: z.string().min(1).max(6, 'Group Code must be under 6 characters'),
-        clientGroup: z.string().min(1, 'Client Group is required'),
-        company: z.string().optional(),
-        location: z.string().optional(),
-        sublocation: z.string().optional(),
-        status: z.string(),
+        name: z.string().min(1, { message: 'Group Name is required' }),
+        clientGroupIds: z.array(z.string()).min(1, { message: 'Client Group is required' }),
+        companyIds: z.array(z.string()).optional(),
+        locationIds: z.array(z.string()).optional(),
+        subLocationIds: z.array(z.string()).optional(),
+        teamMemberIds: z.array(z.string()).min(1, { message: 'Team Members are required' }),
+        status: z.string().min(1, { message: 'Status is required' }),
         note: z.string().optional().or(z.literal('')),
     }),
 }
 
 /* ======================================================
    PROFILE (Settings)
-====================================================== */
+ ====================================================== */
 
 export const profileFormConfig = {
     title: 'Personal information',
@@ -568,7 +588,7 @@ export const profileFormConfig = {
    Sequence:
    Task No | Assigned To | Task Title | Deadline |
    Priority | Attachment | Project | Remark
-====================================================== */
+ ====================================================== */
 
 export const taskFormConfig = {
     title: 'Task Details',
@@ -608,10 +628,10 @@ export const taskFormConfig = {
     ] as FormFieldConfig[],
     validationSchema: z.object({
         taskTitle: z.string().min(1, 'Task Title is required').max(80, 'Task Title must be under 80 characters'),
-        assignedTo: z.string().optional(),
+        assignedTo: z.string().min(1, 'Assign To is required'),
         targetGroupId: z.string().optional(),
-        projectId: z.string().optional(),
-        priority: z.string().optional(),
+        projectId: z.string().min(1, 'Project is required'),
+        priority: z.string().min(1, 'Priority is required'),
         deadline: z.any().refine(val => !!val && val !== '', 'Deadline is required'),
         remark: z.string().optional(),
         document: z.any().optional(),
@@ -620,7 +640,7 @@ export const taskFormConfig = {
 
 /* ======================================================
    CENTRAL EXPORT MAP (UNCHANGED NAMES)
-====================================================== */
+ ====================================================== */
 
 export const FORM_CONFIG_MAP = {
     clientGroup: clientGroupFormConfig,

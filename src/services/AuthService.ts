@@ -98,8 +98,9 @@ export type ForgotPasswordPayload = {
 }
 
 export type ResetPasswordPayload = {
-    token: string
-    password: string
+    email: string
+    otp: string
+    newPassword: string
 }
 
 export type ChangePasswordPayload = {
@@ -122,6 +123,35 @@ export type UpdateProfilePayload = {
     city?: string
     postcode?: string
     country?: string
+}
+
+/* =========================================================
+   HELPER FUNCTIONS
+========================================================= */
+
+/**
+ * Map backend user data to frontend User type
+ */
+const mapBackendUserToFrontend = (backendUser: any): User => {
+    const role = backendUser.role === 'EMPLOYEE' ? 'USER' : backendUser.role
+    return {
+        userId: backendUser.id,
+        email: backendUser.email,
+        userName: (`${backendUser.firstName || ''} ${backendUser.lastName || ''}`.trim() || backendUser.teamName || backendUser.email).trim(),
+        authority: role ? [role] : [],
+        avatar: backendUser.avatar,
+        phone: backendUser.phone,
+        address: backendUser.address,
+        city: backendUser.city,
+        postcode: backendUser.postcode,
+        country: backendUser.country,
+        firstName: backendUser.firstName,
+        lastName: backendUser.lastName,
+        permissions: backendUser.permissions || {},
+        roleId: backendUser.roleId,
+        roleName: backendUser.roleName,
+        role: backendUser.role,
+    }
 }
 
 /* =========================================================
@@ -196,23 +226,9 @@ export const apiLogin = async (
 
     // If OTP was skipped, backend returned user data directly
     if (payload.otpSkipped && payload.user) {
-        const role = payload.user.role === 'EMPLOYEE' ? 'USER' : payload.user.role
         return {
             ...payload,
-            user: {
-                userId: payload.user.id,
-                email: payload.user.email,
-                userName: `${payload.user.firstName || ''} ${payload.user.lastName || ''}`.trim(),
-                authority: role ? [role] : [],
-                avatar: payload.user.avatar,
-                phone: payload.user.phone,
-                address: payload.user.address,
-                city: payload.user.city,
-                postcode: payload.user.postcode,
-                country: payload.user.country,
-                firstName: payload.user.firstName,
-                lastName: payload.user.lastName,
-            },
+            user: mapBackendUserToFrontend(payload.user),
         }
     }
 
@@ -253,16 +269,9 @@ export const apiVerifyLoginOtp = async (
     }
 
     // Map backend response to frontend User type
-    const role = payload.user.role === 'EMPLOYEE' ? 'USER' : payload.user.role
     return {
         ...payload,
-        user: {
-            userId: payload.user.id,
-            email: payload.user.email,
-            userName: `${payload.user.firstName || ''} ${payload.user.lastName || ''}`.trim(),
-            authority: role ? [role] : [],
-            avatar: payload.user.avatar,
-        },
+        user: mapBackendUserToFrontend(payload.user),
     }
 }
 
@@ -297,22 +306,8 @@ export const apiMe = async (): Promise<{ user: User, sessionId: string }> => {
     const sessionId = payload.sessionId
 
     // Map backend user to frontend User type
-    const role = userData.role === 'EMPLOYEE' ? 'USER' : userData.role
     return {
-        user: {
-            userId: userData.id,
-            email: userData.email,
-            userName: `${userData.firstName || ''} ${userData.lastName || ''}`.trim(),
-            authority: role ? [role] : [],
-            avatar: userData.avatar,
-            phone: userData.phone,
-            address: userData.address,
-            city: userData.city,
-            postcode: userData.postcode,
-            country: userData.country,
-            firstName: userData.firstName,
-            lastName: userData.lastName,
-        },
+        user: mapBackendUserToFrontend(userData),
         sessionId
     }
 }
@@ -390,12 +385,32 @@ export const apiChangePassword = async <T = any>(
 /**
  * Update Profile
  */
-export const apiUpdateProfile = async <T = any>(
+export const apiUpdateProfile = async (
     data: UpdateProfilePayload,
-): Promise<T> => {
-    return ApiService.fetchDataWithAxios<T>({
+): Promise<any> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.me, // '/auth/profile'
         method: 'patch',
         data,
     })
+
+    const payload = response.data || response
+    if (payload.user) {
+        payload.user = mapBackendUserToFrontend(payload.user)
+    }
+    return payload
+}
+
+/**
+ * Refresh user permissions (fetch latest from backend)
+ * Call this when admin changes role permissions
+ */
+export const apiRefreshPermissions = async (): Promise<User> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: '/auth/refresh-permissions',
+        method: 'get',
+    })
+
+    const userData = response.data || response
+    return mapBackendUserToFrontend(userData)
 }
