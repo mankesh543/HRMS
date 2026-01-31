@@ -29,8 +29,36 @@ const TaskList = () => {
     const { setFilterData, setTableData, tableData, triggerRefresh, selectedCustomer, setSelectAllCustomer, filterData, setViewTitle } = useReusableTableStore()
 
     useEffect(() => {
-        setViewTitle('All Tasks')
-    }, [])
+        const params = new URLSearchParams(location.search)
+        const viewMode = params.get('viewMode') as any
+        const taskStatus = params.get('taskStatus')
+
+        if (viewMode || taskStatus) {
+            const newFilters: any = {}
+            if (viewMode) {
+                newFilters.viewMode = viewMode
+
+                // Set appropriate title based on viewMode
+                const titles: Record<string, string> = {
+                    'MY_PENDING': 'My Pending Tasks',
+                    'TEAM_PENDING': 'Team Pending Tasks',
+                    'MY_COMPLETED': 'My Completed Tasks',
+                    'TEAM_COMPLETED': 'Team Completed Tasks',
+                    'REVIEW_PENDING_BY_ME': 'Review Pending by Me',
+                    'REVIEW_PENDING_BY_TEAM': 'Review Pending by Team'
+                }
+                setViewTitle(titles[viewMode] || 'All Tasks')
+            }
+            if (taskStatus) {
+                newFilters.taskStatus = taskStatus.split(',')
+            }
+
+            setFilterData(newFilters)
+            setTableData({ ...tableData, pageIndex: 1 })
+        } else {
+            setViewTitle('All Tasks')
+        }
+    }, [location.search])
 
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)

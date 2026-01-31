@@ -108,8 +108,8 @@ const OverviewDashboard = () => {
                     count={tasks.myPending.total}
                     data={tasks.myPending.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/dashboards/task-board/tasks/my-pending/create"
-                    viewAllRoute="/dashboards/task-board/tasks/my-pending"
+                    createTaskRoute="/concepts/tasks/create"
+                    viewAllRoute="/concepts/tasks?viewMode=MY_PENDING&taskStatus=Pending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -117,8 +117,8 @@ const OverviewDashboard = () => {
                     count={tasks.teamPending.total}
                     data={tasks.teamPending.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/dashboards/task-board/tasks/team-pending/create"
-                    viewAllRoute="/dashboards/task-board/tasks/team-pending"
+                    createTaskRoute="/concepts/tasks/create"
+                    viewAllRoute="/concepts/tasks?viewMode=TEAM_PENDING&taskStatus=Pending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -126,7 +126,7 @@ const OverviewDashboard = () => {
                     count={tasks.reviewMy.total}
                     data={tasks.reviewMy.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/dashboards/task-board/tasks/review-my"
+                    viewAllRoute="/concepts/tasks?viewMode=REVIEW_PENDING_BY_ME&taskStatus=ReviewPending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -134,7 +134,7 @@ const OverviewDashboard = () => {
                     count={tasks.reviewTeam.total}
                     data={tasks.reviewTeam.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/dashboards/task-board/tasks/review-team"
+                    viewAllRoute="/concepts/tasks?viewMode=REVIEW_PENDING_BY_TEAM&taskStatus=ReviewPending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -142,7 +142,7 @@ const OverviewDashboard = () => {
                     count={tasks.myCompleted.total}
                     data={tasks.myCompleted.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/dashboards/task-board/tasks/my-completed"
+                    viewAllRoute="/concepts/tasks?viewMode=MY_COMPLETED&taskStatus=Completed"
                     onRefresh={fetchTasks}
                     collapsible
                     defaultCollapsed
@@ -153,7 +153,7 @@ const OverviewDashboard = () => {
                     count={tasks.teamCompleted.total}
                     data={tasks.teamCompleted.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/dashboards/task-board/tasks/team-completed"
+                    viewAllRoute="/concepts/tasks?viewMode=TEAM_COMPLETED&taskStatus=Completed"
                     onRefresh={fetchTasks}
                     collapsible
                     defaultCollapsed

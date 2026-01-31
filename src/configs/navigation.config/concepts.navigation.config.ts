@@ -135,7 +135,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             {
                 key: 'concepts.tasks',
                 path: `${CONCEPTS_PREFIX_PATH}/tasks`,
-                title: 'Tasks',
+                title: 'All Tasks',
                 translateKey: 'nav.tasks',
                 icon: 'tasksIcon',
                 type: NAV_ITEM_TYPE_ITEM,

@@ -37,7 +37,7 @@ type reusableTableAction = {
 const initialState: reusableTableState = {
     tableData: initialTableData,
     filterData: initialFilterData,
-    viewTitle: '',
+    viewTitle: 'All Tasks',
     lastSwrKey: '',
     selectedCustomer: [],
     refreshCount: 0,
