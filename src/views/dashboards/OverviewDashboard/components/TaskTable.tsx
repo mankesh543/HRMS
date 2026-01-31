@@ -238,7 +238,7 @@ const TaskTable = ({
                                                                         const firstName = task.creator.firstName?.trim()
                                                                         const lastName = task.creator.lastName?.trim()
                                                                         const fullName = [firstName, lastName].filter(Boolean).join(' ')
-                                                                        const displayName = fullName
+                                                                        const displayName = fullName || task.creator.userName
                                                                         return displayName ? `(By ${displayName})` : ''
                                                                     })()}
                                                             </span>
@@ -310,7 +310,7 @@ const TaskTable = ({
                                                                     '/concepts/account/activity-log',
                                                                     {
                                                                         state: {
-                                                                            taskNo: task.taskNo,
+                                                                            taskNo: task.taskNo?.replace(/^#/, ''),
                                                                         },
                                                                     },
                                                                 )

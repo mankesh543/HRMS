@@ -48,14 +48,16 @@ const ActivityLog = () => {
     useEffect(() => {
         setActivities([])
         setActivityIndex(1)
-        getLogs(1, filterTaskNo)
+        const cleanTaskNo = filterTaskNo ? filterTaskNo.replace(/^#/, '') : null
+        getLogs(1, cleanTaskNo)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filterTaskNo])
 
     const handleLoadMore = () => {
         const nextIndex = activityIndex + 1
         setActivityIndex(nextIndex)
-        getLogs(nextIndex, filterTaskNo)
+        const cleanTaskNo = filterTaskNo ? filterTaskNo.replace(/^#/, '') : null
+        getLogs(nextIndex, cleanTaskNo)
     }
 
     const handleClearFilter = () => {
