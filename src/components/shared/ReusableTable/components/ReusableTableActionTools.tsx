@@ -75,14 +75,35 @@ const ReusableTableActionTools = ({
             )
     }
 
+    const [confirmDownload, setConfirmDownload] = useState(false)
+    const [downloadParams, setDownloadParams] = useState<any[] | undefined>(undefined)
     const [isDownloading, setIsDownloading] = useState(false)
     const fileInputRef = useRef<HTMLInputElement | null>(null)
 
     const handleDownload = async (dataToUse?: any[]) => {
+        setDownloadParams(dataToUse)
+        setConfirmDownload(true)
+    }
+
+    const executeDownload = async () => {
+        setConfirmDownload(false)
+        const dataToUse = downloadParams
         const listToExport = dataToUse || []
 
         if (!dataToUse && onDownload) {
-            onDownload()
+            // Show start notification
+            toast.push(
+                <Notification title="Download Started" type="info">
+                    The report is being generated in the background. You can continue your work.
+                </Notification>
+            )
+
+            try {
+                await onDownload()
+            } catch (error) {
+                console.error('Download error:', error)
+                toast.push(<Notification title="Download failed" type="danger" />)
+            }
             return
         }
 
@@ -90,6 +111,13 @@ const ReusableTableActionTools = ({
         if (!dataToUse) {
             if (!fetchData) return
             setIsDownloading(true)
+
+            toast.push(
+                <Notification title="Report Generation" type="info">
+                    Gathering data... this may take a moment.
+                </Notification>
+            )
+
             try {
                 const response = await fetchData({
                     ...tableData,
@@ -145,6 +173,9 @@ const ReusableTableActionTools = ({
         }
     }
 
+    const [confirmUpload, setConfirmUpload] = useState(false)
+    const [selectedFile, setSelectedFile] = useState<File | null>(null)
+
     const handleUploadClick = () => {
         fileInputRef.current?.click()
     }
@@ -152,19 +183,42 @@ const ReusableTableActionTools = ({
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (!file) return
-        if (onUpload) {
-            Promise.resolve(onUpload(file)).then(() => mutate())
-        }
+        setSelectedFile(file)
+        setConfirmUpload(true)
         e.target.value = ''
+    }
+
+    const executeUpload = async () => {
+        setConfirmUpload(false)
+        if (!selectedFile || !onUpload) return
+
+        toast.push(
+            <Notification title="Upload Started" type="info">
+                Uploading {selectedFile.name}...
+            </Notification>
+        )
+
+        try {
+            await Promise.resolve(onUpload(selectedFile))
+            mutate()
+            // Success notification is usually handled by the onUpload callback (e.g. in the List component)
+            // But we can add a generic one if needed, though typically the list component does it.
+        } catch (error) {
+            console.error('Upload error:', error)
+            toast.push(<Notification title="Upload failed" type="danger" />)
+        } finally {
+            setSelectedFile(null)
+        }
     }
 
     const isTaskTable = title?.toLowerCase().includes('task')
 
     return (
         <div className="flex gap-3">
-            {/* ===== DESKTOP (md and up) ===== */}
+            {/* ... Existing Desktop View Code ... */}
             <div className="hidden md:flex items-center gap-3">
                 <PermissionCheck module={permissionModule || ''} action="bulk">
+                    {/* ... Dropdown ... */}
                     <Dropdown
                         trigger="click"
                         renderTitle={
@@ -285,7 +339,86 @@ const ReusableTableActionTools = ({
             </div>
 
             <input ref={fileInputRef} type="file" accept=".csv, .xlsx, .xls" hidden onChange={handleFileChange} />
+
+            <ConfirmDownloadDialog
+                isOpen={confirmDownload}
+                onClose={() => setConfirmDownload(false)}
+                onConfirm={executeDownload}
+            />
+
+            <ConfirmUploadDialog
+                isOpen={confirmUpload}
+                fileName={selectedFile?.name}
+                onClose={() => setConfirmUpload(false)}
+                onConfirm={executeUpload}
+            />
         </div>
+    )
+}
+
+const ConfirmDownloadDialog = ({ isOpen, onClose, onConfirm }: { isOpen: boolean, onClose: () => void, onConfirm: () => void }) => {
+    return (
+        <Dialog
+            isOpen={isOpen}
+            onClose={onClose}
+            onRequestClose={onClose}
+        >
+            <div className="flex flex-col h-full justify-between">
+                <h5 className="mb-4">Confirm Download</h5>
+                <p>
+                    Are you sure you want to download this report?
+                    The process will continue in the background.
+                </p>
+                <div className="text-right mt-6">
+                    <Button
+                        className="mr-2"
+                        variant="default"
+                        onClick={onClose}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="solid"
+                        onClick={onConfirm}
+                    >
+                        Download
+                    </Button>
+                </div>
+            </div>
+        </Dialog>
+    )
+}
+
+const ConfirmUploadDialog = ({ isOpen, fileName, onClose, onConfirm }: { isOpen: boolean, fileName?: string, onClose: () => void, onConfirm: () => void }) => {
+    return (
+        <Dialog
+            isOpen={isOpen}
+            onClose={onClose}
+            onRequestClose={onClose}
+        >
+            <div className="flex flex-col h-full justify-between">
+                <h5 className="mb-4">Confirm Upload</h5>
+                <p>
+                    Are you sure you want to upload <strong>{fileName}</strong>?
+                    The process will continue in the background.
+                </p>
+                <div className="text-right mt-6">
+                    <Button
+                        className="mr-2"
+                        variant="default"
+                        onClick={onClose}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="solid"
+                        onClick={onConfirm}
+                    >
+                        Upload
+                    </Button>
+                </div>
+            </div>
+        </Dialog>
     )
 }
 

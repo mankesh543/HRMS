@@ -10,7 +10,7 @@ import type { Entity } from './types'
 import { useReusableTableStore } from './store/ReusableTableStore'
 import MobileToolbar from './components/MobileToolbar'
 import useReusableTable from './hooks/useReusableTable'
-import { toast, Notification } from '@/components/ui'
+import { toast, Notification, Button } from '@/components/ui'
 import { utils, writeFile } from 'xlsx'
 import cloneDeep from 'lodash/cloneDeep'
 import ReusableTableSearch from './components/ReusableTableSearch'
@@ -66,18 +66,41 @@ const ReusableTable = <T,>({
         setTableData(newTableData)
     }
 
+    const [confirmDownload, setConfirmDownload] = useState(false)
+
     const handleDownload = async () => {
+        setConfirmDownload(true)
+    }
+
+    const executeDownload = async () => {
+        setConfirmDownload(false)
         if (onDownload) {
-            onDownload()
+            toast.push(
+                <Notification title="Download Started" type="info">
+                    The report is being generated in the background. You can continue your work.
+                </Notification>
+            )
+            try {
+                await onDownload()
+            } catch (error) {
+                console.error('Download error:', error)
+                toast.push(<Notification title="Download failed" type="danger" />)
+            }
             return
         }
         if (!fetchData) return
         setIsDownloading(true)
+        toast.push(
+            <Notification title="Report Generation" type="info">
+                Gathering data... this may take a moment.
+            </Notification>
+        )
         try {
             const response = await fetchData({ ...tableData, ...filterData, pageIndex: 1, pageSize: 10000000 })
             const list = Array.isArray(response) ? response : response?.data?.data || response?.list || response?.data || []
             if (!list || list.length === 0) {
                 toast.push(<Notification title="No data to download" type="warning" />)
+                setIsDownloading(false)
                 return
             }
             const dataToExport = list.map((row: any, index: number) => {
@@ -99,21 +122,47 @@ const ReusableTable = <T,>({
             const workbook = utils.book_new()
             utils.book_append_sheet(workbook, worksheet, 'Data')
             writeFile(workbook, `${title?.toLowerCase().replace(/\s+/g, '-')}-list.xlsx`)
+            toast.push(<Notification title="Download successful" type="success" />)
         } catch (error) {
+            console.error('Export error:', error)
             toast.push(<Notification title="Download failed" type="danger" />)
         } finally {
             setIsDownloading(false)
         }
     }
 
+    const [confirmUpload, setConfirmUpload] = useState(false)
+    const [selectedFile, setSelectedFile] = useState<File | null>(null)
+
     const handleUploadClick = () => fileInputRef.current?.click()
 
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
-        if (file && onUpload) {
-            Promise.resolve(onUpload(file)).then(() => mutate())
-        }
+        if (!file) return
+        setSelectedFile(file)
+        setConfirmUpload(true)
         e.target.value = ''
+    }
+
+    const executeUpload = async () => {
+        setConfirmUpload(false)
+        if (!selectedFile || !onUpload) return
+
+        toast.push(
+            <Notification title="Upload Started" type="info">
+                Uploading {selectedFile.name}...
+            </Notification>
+        )
+
+        try {
+            await Promise.resolve(onUpload(selectedFile))
+            mutate()
+        } catch (error) {
+            console.error('Upload error:', error)
+            toast.push(<Notification title="Upload failed" type="danger" />)
+        } finally {
+            setSelectedFile(null)
+        }
     }
 
     const handlePageSizeChange = (val: number) => {
@@ -205,6 +254,64 @@ const ReusableTable = <T,>({
                 </AdaptiveCard>
             </Container>
             <ReusableTableSelected onDelete={onDelete} swrKey={swrKey} fetchData={fetchData} />
+
+            <Dialog
+                isOpen={confirmDownload}
+                onClose={() => setConfirmDownload(false)}
+                onRequestClose={() => setConfirmDownload(false)}
+            >
+                <div className="flex flex-col h-full justify-between">
+                    <h5 className="mb-4">Confirm Download</h5>
+                    <p>
+                        Are you sure you want to download this report?
+                        The process will continue in the background.
+                    </p>
+                    <div className="text-right mt-6">
+                        <Button
+                            className="mr-2"
+                            variant="default"
+                            onClick={() => setConfirmDownload(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="solid"
+                            onClick={executeDownload}
+                        >
+                            Download
+                        </Button>
+                    </div>
+                </div>
+            </Dialog>
+
+            <Dialog
+                isOpen={confirmUpload}
+                onClose={() => setConfirmUpload(false)}
+                onRequestClose={() => setConfirmUpload(false)}
+            >
+                <div className="flex flex-col h-full justify-between">
+                    <h5 className="mb-4">Confirm Upload</h5>
+                    <p>
+                        Are you sure you want to upload <strong>{selectedFile?.name}</strong>?
+                        The process will continue in the background.
+                    </p>
+                    <div className="text-right mt-6">
+                        <Button
+                            className="mr-2"
+                            variant="default"
+                            onClick={() => setConfirmUpload(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="solid"
+                            onClick={executeUpload}
+                        >
+                            Upload
+                        </Button>
+                    </div>
+                </div>
+            </Dialog>
         </>
     )
 }

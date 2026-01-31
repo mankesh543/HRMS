@@ -9,6 +9,7 @@ import {
     apiGetClientCompanies,
     apiBulkDeleteClientCompanies,
     apiUploadClientCompaniesExcel,
+    apiDownloadClientCompanies,
 } from '@/services/ClientCompanyService'
 import endpointConfig from '@/configs/endpoint.config'
 import { toast } from '@/components/ui'
@@ -18,7 +19,7 @@ import { useReusableTableStore } from '@/components/shared/ReusableTable/store/R
 
 const ClientCompanyList = () => {
     const navigate = useNavigate()
-    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
     const swrKey = endpointConfig.clientCompanies
 
     const allColumns = useMemo(
@@ -114,6 +115,7 @@ const ClientCompanyList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadClientCompanies({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

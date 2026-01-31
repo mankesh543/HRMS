@@ -9,6 +9,7 @@ import {
     apiGetIpAddresses,
     apiBulkDeleteIpAddresses,
     apiUploadIpAddressesExcel,
+    apiDownloadIpAddresses,
 } from '@/services/IpAddressService'
 import endpointConfig from '@/configs/endpoint.config'
 import { toast } from '@/components/ui'
@@ -18,7 +19,7 @@ import { useReusableTableStore } from '@/components/shared/ReusableTable/store/R
 
 const IpAddressesList = () => {
     const navigate = useNavigate()
-    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
     const swrKey = endpointConfig.ipAddresses
 
     const allColumns = useMemo(
@@ -112,6 +113,7 @@ const IpAddressesList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadIpAddresses({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

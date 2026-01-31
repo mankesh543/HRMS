@@ -25,6 +25,7 @@ const endpointConfig = {
     clientGroupsBulkUpdate: '/client-groups/bulk/update',
     clientGroupsBulkDelete: '/client-groups/bulk/delete-records',
     clientGroupsUploadExcel: '/client-groups/upload/excel',
+    clientGroupsExportExcel: '/client-groups/export/excel',
 
     // Client Company endpoints
     clientCompanies: '/client-companies',
@@ -33,6 +34,7 @@ const endpointConfig = {
     clientCompaniesBulkUpdate: '/client-companies/bulk/update',
     clientCompaniesBulkDelete: '/client-companies/bulk/delete-records',
     clientCompaniesUploadExcel: '/client-companies/upload/excel',
+    clientCompaniesExportExcel: '/client-companies/export/excel',
 
     // Client Location endpoints
     clientLocations: '/client-locations',
@@ -41,6 +43,7 @@ const endpointConfig = {
     clientLocationsBulkUpdate: '/client-locations/bulk/update',
     clientLocationsBulkDelete: '/client-locations/bulk/delete-records',
     clientLocationsUploadExcel: '/client-locations/upload/excel',
+    clientLocationsExportExcel: '/client-locations/export/excel',
 
     // Sub Location endpoints
     subLocations: '/sub-locations',
@@ -49,6 +52,7 @@ const endpointConfig = {
     subLocationsBulkUpdate: '/sub-locations/bulk/update',
     subLocationsBulkDelete: '/sub-locations/bulk/delete-records',
     subLocationsUploadExcel: '/sub-locations/upload/excel',
+    subLocationsExportExcel: '/sub-locations/export/excel',
 
     // Project endpoints
     projects: '/projects',
@@ -57,6 +61,7 @@ const endpointConfig = {
     projectsBulkUpdate: '/projects/bulk/update',
     projectsBulkDelete: '/projects/bulk/delete-records',
     projectsUploadExcel: '/projects/upload/excel',
+    projectsExportExcel: '/projects/export/excel',
 
     // Team endpoints
     teams: '/teams',
@@ -65,6 +70,7 @@ const endpointConfig = {
     teamsBulkUpdate: '/teams/bulk/update',
     teamsBulkDelete: '/teams/bulk/delete-records',
     teamsUploadExcel: '/teams/upload/excel',
+    teamsExportExcel: '/teams/export/excel',
 
     // Group endpoints
     groups: '/groups',
@@ -74,6 +80,7 @@ const endpointConfig = {
     groupsBulkUpdate: '/groups/bulk/update',
     groupsBulkDelete: '/groups/bulk/delete-records',
     groupsUploadExcel: '/groups/upload/excel',
+    groupsExportExcel: '/groups/export/excel',
 
     // IP Address endpoints
     ipAddresses: '/ip-addresses',
@@ -82,10 +89,12 @@ const endpointConfig = {
     ipAddressesBulkUpdate: '/ip-addresses/bulk/update',
     ipAddressesBulkDelete: '/ip-addresses/bulk/delete-records',
     ipAddressesUploadExcel: '/ip-addresses/upload/excel',
+    ipAddressesExportExcel: '/ip-addresses/export/excel',
 
     // Task endpoints
     projectsTasks: '/projects/tasks',
     tasks: '/tasks',
+    tasksExportExcel: '/tasks/export/excel',
 
     // Notification endpoints
     notifications: '/notifications',

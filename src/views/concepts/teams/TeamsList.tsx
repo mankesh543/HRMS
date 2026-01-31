@@ -9,6 +9,7 @@ import {
     apiGetTeams,
     apiBulkDeleteTeams,
     apiUploadTeamsExcel,
+    apiDownloadTeams,
 } from '@/services/TeamService'
 import endpointConfig from '@/configs/endpoint.config'
 import { toast } from '@/components/ui'
@@ -18,7 +19,7 @@ import { useReusableTableStore } from '@/components/shared/ReusableTable/store/R
 
 const TeamsList = () => {
     const navigate = useNavigate()
-    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
     const swrKey = endpointConfig.teams
 
     const allColumns = useMemo(
@@ -116,6 +117,7 @@ const TeamsList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadTeams({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

@@ -9,6 +9,7 @@ import {
     apiGetGroups,
     apiBulkDeleteGroups,
     apiUploadGroupsExcel,
+    apiDownloadGroups,
 } from '@/services/GroupService'
 import endpointConfig from '@/configs/endpoint.config'
 import useSWR from 'swr'
@@ -23,7 +24,7 @@ const GroupList = () => {
     const { mutate } = useSWRConfig()
     const swrKey = endpointConfig.groups
 
-    const { setFilterData, setTableData, tableData } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -133,6 +134,7 @@ const GroupList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadGroups({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

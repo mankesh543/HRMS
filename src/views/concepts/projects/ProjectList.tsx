@@ -9,6 +9,7 @@ import {
     apiGetProjects,
     apiBulkDeleteProjects,
     apiUploadProjectsExcel,
+    apiDownloadProjects,
 } from '@/services/ProjectService'
 import endpointConfig from '@/configs/endpoint.config'
 import { toast } from '@/components/ui'
@@ -20,7 +21,7 @@ const ProjectList = () => {
     const navigate = useNavigate()
     const swrKey = endpointConfig.projects
 
-    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -117,6 +118,7 @@ const ProjectList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadProjects({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

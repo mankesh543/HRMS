@@ -9,6 +9,7 @@ import {
     apiGetClientLocations,
     apiBulkDeleteClientLocations,
     apiUploadClientLocationsExcel,
+    apiDownloadClientLocations,
 } from '@/services/ClientLocationService'
 import endpointConfig from '@/configs/endpoint.config'
 import useSWR from 'swr'
@@ -23,7 +24,7 @@ const ClientLocationList = () => {
     const { mutate } = useSWRConfig()
     const swrKey = endpointConfig.clientLocations
 
-    const { setFilterData, setTableData, tableData } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -123,6 +124,7 @@ const ClientLocationList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadClientLocations({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

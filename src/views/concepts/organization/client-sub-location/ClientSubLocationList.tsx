@@ -9,6 +9,7 @@ import {
     apiGetSubLocations,
     apiBulkDeleteSubLocations,
     apiUploadSubLocationsExcel,
+    apiDownloadSubLocations,
 } from '@/services/SubLocationService'
 import endpointConfig from '@/configs/endpoint.config'
 import useSWR from 'swr'
@@ -23,7 +24,7 @@ const ClientSubLocationList = () => {
     const { mutate } = useSWRConfig()
     const swrKey = endpointConfig.subLocations
 
-    const { setFilterData, setTableData, tableData } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -123,6 +124,7 @@ const ClientSubLocationList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadSubLocations({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns
