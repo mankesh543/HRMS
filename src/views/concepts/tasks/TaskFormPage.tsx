@@ -20,6 +20,7 @@ import { revalidateTable } from '@/utils/revalidate'
 import endpointConfig from '@/configs/endpoint.config'
 import { showBrowserNotification } from '@/utils/pwa-utils'
 import { NotificationSoundService } from '@/services/NotificationSoundService'
+import { usePermission } from '@/utils/hooks/usePermission'
 
 const TaskFormPage = () => {
     const { id } = useParams<{ id?: string }>()
@@ -58,15 +59,22 @@ const TaskFormPage = () => {
             // Build Assign To options
             const assignToOptions: any[] = []
 
-            // --- TASK ADVANCE PERMISSIONS (Hardcoded Sync with Permissions System) ---
+            // --- TASK ADVANCE PERMISSIONS (Connected to RBAC System) ---
             const isAdmin = user?.authority?.includes('ADMIN')
-
-            // These levels correspond to the buttons in your "Task Advance" image
+            const userPermissions = user?.permissions || {}
+            const taskAdvancePerms = userPermissions.task_advance || []
+            
+            // Check if user is Super Admin or has specific task_advance permissions
+            const isSuperAdmin = userPermissions.isSuperAdmin === true
+            
+            // These levels correspond to the buttons in your "Task Advance" section in RBAC
             const permissions = {
-                self: true,      // Defaults to true (Assign to Self)
-                another: true,   // True if "Another" is enabled in RBAC
-                inGroup: true    // True if "In Group" is enabled in RBAC
+                self: isSuperAdmin || taskAdvancePerms.includes('self'),
+                another: isSuperAdmin || taskAdvancePerms.includes('others'),
+                inGroup: isSuperAdmin || taskAdvancePerms.includes('groups')
             }
+            
+            console.log('[TaskFormPage] Task Advance Permissions:', { taskAdvancePerms, isSuperAdmin, permissions })
 
 
             // 1. Add Self (Permissions logic: check if 'Self' is allowed)

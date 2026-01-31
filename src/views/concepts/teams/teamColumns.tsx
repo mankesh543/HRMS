@@ -51,7 +51,7 @@ export const teamColumns = (
                 return (
                     <div className="flex items-center gap-3">
                         {onEdit && (
-                            <PermissionCheck module="users" action="edit">
+                            <PermissionCheck module="team" action="edit">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -63,7 +63,7 @@ export const teamColumns = (
                         )}
 
                         {onView && (
-                            <PermissionCheck module="users" action="view">
+                            <PermissionCheck module="team" action="view">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
@@ -75,7 +75,7 @@ export const teamColumns = (
                         )}
 
                         {onCopy && (
-                            <PermissionCheck module="users" action="add">
+                            <PermissionCheck module="team" action="add">
                                 <button
                                     type="button"
                                     className="text-xl cursor-pointer hover:text-primary"
