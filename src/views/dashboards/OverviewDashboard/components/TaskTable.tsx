@@ -14,6 +14,7 @@ import {
     TbInfoCircle,
     TbPaperclip,
     TbHistory,
+    TbUsers,
 } from 'react-icons/tb'
 import dayjs from 'dayjs'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -101,6 +102,7 @@ const TaskTable = ({
         }
     }
 
+    console.log('[TaskTable] Rendering with data:', data)
     const handleSendReminder = async (id: string) => {
         try {
             await apiSendReminder(id)
@@ -227,16 +229,16 @@ const TaskTable = ({
                                                 <div className="flex items-center min-w-0">
                                                     <span
                                                         className={`text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus ===
-                                                                'Completed'
-                                                                ? 'line-through decoration-2 opacity-60'
-                                                                : task.deadline &&
-                                                                    dayjs(
-                                                                        task.deadline,
-                                                                    ).isBefore(
-                                                                        dayjs(),
-                                                                    )
-                                                                    ? 'text-[#fb2c36]'
-                                                                    : ''
+                                                            'Completed'
+                                                            ? 'line-through decoration-2 opacity-60'
+                                                            : task.deadline &&
+                                                                dayjs(
+                                                                    task.deadline,
+                                                                ).isBefore(
+                                                                    dayjs(),
+                                                                )
+                                                                ? 'text-[#fb2c36]'
+                                                                : ''
                                                             } ${task.taskStatus ===
                                                                 'Completed' ||
                                                                 (task.deadline &&
@@ -252,45 +254,12 @@ const TaskTable = ({
                                                         {task.taskNo}{' '}
                                                         {task.taskTitle}
                                                     </span>
-                                                    {title !==
-                                                        'Team Pending Tasks' && (
-                                                            <span className="text-gray-400 dark:text-gray-500 text-[10px] sm:text-xs font-normal ml-2 italic flex-shrink-0">
-                                                                {task.createdBy ===
-                                                                    currentUserId
-                                                                    ? '(By me)'
-                                                                    : (() => {
-                                                                        if (
-                                                                            !task.creator
-                                                                        )
-                                                                            return ''
-                                                                        const firstName =
-                                                                            task.creator.firstName?.trim()
-                                                                        const lastName =
-                                                                            task.creator.lastName?.trim()
-                                                                        const fullName =
-                                                                            [
-                                                                                firstName,
-                                                                                lastName,
-                                                                            ]
-                                                                                .filter(
-                                                                                    Boolean,
-                                                                                )
-                                                                                .join(
-                                                                                    ' ',
-                                                                                )
-                                                                        const displayName =
-                                                                            fullName ||
-                                                                            task
-                                                                                .creator
-                                                                                .userName
-                                                                        return displayName
-                                                                            ? `(By ${displayName})`
-                                                                            : ''
-                                                                    })()}
-                                                            </span>
-                                                        )}
+                                                    {/* (By me) text removed */
+                                                    }
                                                 </div>
                                             </div>
+
+
 
                                             {/* Row 2: Documents/Priority & Deadline */}
                                             <div className="flex flex-col sm:grid sm:grid-cols-3 sm:items-center text-[10px] sm:text-xs text-slate-500 font-medium gap-1 sm:gap-4 mt-0.5">
@@ -403,11 +372,11 @@ const TaskTable = ({
                                                     <div>
                                                         <Tag
                                                             className={`mr-2 rtl:ml-2 mb-2 ${task.priority
-                                                                    ? labelClass[
-                                                                    task
-                                                                        .priority
-                                                                    ]
-                                                                    : ''
+                                                                ? labelClass[
+                                                                task
+                                                                    .priority
+                                                                ]
+                                                                : ''
                                                                 }`}
                                                         >
                                                             {task.priority}
@@ -426,13 +395,43 @@ const TaskTable = ({
                                                 </div>
 
                                                 {/* Right: Empty Spacer for Centering alignment */}
-                                                <div className="hidden sm:block" />
+                                                {/* Right: To/By Info */}
+                                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-start sm:justify-end gap-1 sm:gap-3 text-[10px] sm:text-xs text-slate-500 w-full sm:w-auto mt-2 sm:mt-0">
+                                                    <div className="flex items-center gap-1">
+                                                        <span className="font-semibold text-slate-700 dark:text-slate-300">To:</span>
+                                                        <span className="text-slate-600 dark:text-slate-400 font-normal flex items-center gap-1">
+                                                            {task.targetGroup ? (
+                                                                <>
+                                                                    <TbUsers className="text-lg text-indigo-500" />
+                                                                    {task.targetGroup.groupName}
+                                                                </>
+                                                            ) : (
+                                                                task.targetTeam?.teamName ||
+                                                                task.assignee?.userName ||
+                                                                task.assignee?.firstName ||
+                                                                (task.assignee as any)?.teamName ||
+                                                                'Unknown'
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                    <div className="hidden sm:block w-px h-3 bg-slate-300 dark:bg-slate-700"></div>
+                                                    <div className="flex items-center gap-1">
+                                                        <span className="font-semibold text-slate-700 dark:text-slate-300">By:</span>
+                                                        <span className="text-slate-600 dark:text-slate-400 font-normal">
+                                                            {task.creator?.userName ||
+                                                                task.creator?.firstName ||
+                                                                (task.creator as any)?.teamName ||
+                                                                'Unknown'}
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
 
                                         {/* Action Buttons (Right Aligned) */}
-                                        <div className="flex items-center gap-1 sm:gap-2 ml-2 transition-opacity whitespace-nowrap self-center">
-                                            {task.createdBy === currentUserId &&
+                                        < div className="flex items-center gap-1 sm:gap-2 ml-2 transition-opacity whitespace-nowrap self-center" >
+                                            {
+                                                task.createdBy === currentUserId &&
                                                 task.taskStatus === 'Pending' &&
                                                 title.includes(
                                                     'Team Pending',
@@ -452,8 +451,10 @@ const TaskTable = ({
                                                             }
                                                         />
                                                     </Tooltip>
-                                                )}
-                                            {task.createdBy ===
+                                                )
+                                            }
+                                            {
+                                                task.createdBy ===
                                                 currentUserId && (
                                                     <Button
                                                         size="sm"
@@ -476,27 +477,31 @@ const TaskTable = ({
                                                             )
                                                         }
                                                     />
-                                                )}
+                                                )
+                                            }
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         </div>
                     </motion.div>
-                )}
-            </AnimatePresence>
+                )
+                }
+            </AnimatePresence >
 
             {/* Footer / Pagination - Only show when expanded */}
-            {!isCollapsed && (
-                <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900 border-none">
-                    <Pagination
-                        currentPage={pagingData.pageIndex}
-                        total={pagingData.total}
-                        pageSize={pagingData.pageSize}
-                        onChange={() => { }}
-                    />
-                </div>
-            )}
+            {
+                !isCollapsed && (
+                    <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900 border-none">
+                        <Pagination
+                            currentPage={pagingData.pageIndex}
+                            total={pagingData.total}
+                            pageSize={pagingData.pageSize}
+                            onChange={() => { }}
+                        />
+                    </div>
+                )
+            }
 
             <RemarkModal
                 isOpen={isRemarkModalOpen}
@@ -516,7 +521,7 @@ const TaskTable = ({
                 }}
                 task={selectedTask as any}
             />
-        </Card>
+        </Card >
     )
 }
 
