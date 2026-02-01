@@ -53,7 +53,7 @@ const RolesPermissionsAccessDialog = ({
     // Helper function to transform flat "others.calendar" format to nested format
     const transformToNestedFormat = (flatRights: Record<string, any>): Record<string, any> => {
         const result: Record<string, any> = {};
-        
+
         for (const [key, value] of Object.entries(flatRights)) {
             // Skip if value is already a nested object (not an array)
             if (!Array.isArray(value) && typeof value === 'object') {
@@ -61,7 +61,7 @@ const RolesPermissionsAccessDialog = ({
                 result[key] = value;
                 continue;
             }
-            
+
             if (key.includes('.')) {
                 const [parentKey, childKey] = key.split('.');
                 if (!result[parentKey]) {
@@ -72,7 +72,7 @@ const RolesPermissionsAccessDialog = ({
                 result[key] = value;
             }
         }
-        
+
         return result;
     }
 
@@ -111,7 +111,7 @@ const RolesPermissionsAccessDialog = ({
     const handleSubmit = async () => {
         // Transform accessRight to nested format before saving
         const transformedAccessRight = transformToNestedFormat(accessRight)
-        
+
         const payload = {
             name: roleNameRef.current?.value || `Untitle-${newId}`,
             description: descriptionRef.current?.value || '',
@@ -133,7 +133,7 @@ const RolesPermissionsAccessDialog = ({
     // Converts { others: { calendar: ["view"] } } to { "others.calendar": ["view"] }
     const flattenNestedRights = (rights: Record<string, any>): Record<string, string[]> => {
         const result: Record<string, string[]> = {};
-        
+
         for (const [key, value] of Object.entries(rights)) {
             if (Array.isArray(value)) {
                 result[key] = value;
@@ -146,7 +146,7 @@ const RolesPermissionsAccessDialog = ({
                 }
             }
         }
-        
+
         return result;
     }
 
@@ -267,26 +267,32 @@ const RolesPermissionsAccessDialog = ({
                                                         const moduleRights = rights[module.id]
                                                         return Array.isArray(moduleRights) ? moduleRights : []
                                                     })()
-                                                    
+
                                                     const allValues = module.accessor.map(a => a.value)
                                                     const isAllSelected = allValues.every(v => currentValues.includes(v)) && currentValues.length > 0
-                                                    
+
                                                     return (
                                                         <Button
                                                             variant={isAllSelected ? "solid" : "default"}
                                                             type="button"
                                                             size="sm"
-                                                            className={`min-w-[70px] text-[13px] font-bold px-3 py-1.5 rounded-xl transition-all ${
-                                                                isAllSelected 
-                                                                    ? 'bg-primary text-white border-primary' 
-                                                                    : ' hover:border-primary hover:bg-primary/5 text-primary'
-                                                            }`}
+                                                            className={classNames(
+                                                                'min-w-[90px] text-[14px] font-bold px-3 py-1.5 rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5',
+                                                                !isAllSelected && 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800',
+                                                                isAllSelected && 'shadow-sm shadow-primary/20',
+                                                            )}
+                                                            customColorClass={() =>
+                                                                classNames(
+                                                                    isAllSelected && 'bg-primary text-white border-primary ring-0',
+                                                                    !isAllSelected && 'hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300',
+                                                                )
+                                                            }
                                                             onClick={() => {
                                                                 // Toggle: If all selected, clear; otherwise select all
                                                                 handleChange(isAllSelected ? [] : allValues, module.id)
                                                             }}
                                                         >
-                                                            {isAllSelected && <TbCheck className="inline text-[14px] mr-1" />}
+                                                            {isAllSelected && <TbCheck className="text-[14px]" />}
                                                             All
                                                         </Button>
                                                     )
