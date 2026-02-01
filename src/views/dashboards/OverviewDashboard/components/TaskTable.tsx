@@ -193,7 +193,7 @@ const TaskTable = ({
                                                         'Review Pending',
                                                     ) &&
                                                     task.createdBy !==
-                                                        currentUserId
+                                                    currentUserId
                                                 ) && (
                                                     <Checkbox
                                                         checked={selectedTaskIds.includes(
@@ -215,9 +215,8 @@ const TaskTable = ({
                                             <div className="flex items-center gap-2 mb-1">
                                                 <div className="flex items-center min-w-0">
                                                     <span
-                                                        className={`text-sm sm:text-[14px] sm:text-base truncate ${
-                                                            task.taskStatus ===
-                                                            'Completed'
+                                                        className={`text-sm sm:text-[14px] sm:text-base truncate ${task.taskStatus ===
+                                                                'Completed'
                                                                 ? 'line-through decoration-2 opacity-60'
                                                                 : task.deadline &&
                                                                     dayjs(
@@ -225,61 +224,60 @@ const TaskTable = ({
                                                                     ).isBefore(
                                                                         dayjs(),
                                                                     )
-                                                                  ? 'text-[#fb2c36]'
-                                                                  : ''
-                                                        } ${
-                                                            task.taskStatus ===
+                                                                    ? 'text-[#fb2c36]'
+                                                                    : ''
+                                                            } ${task.taskStatus ===
                                                                 'Completed' ||
-                                                            (task.deadline &&
-                                                                dayjs(
-                                                                    task.deadline,
-                                                                ).isBefore(
-                                                                    dayjs(),
-                                                                ))
+                                                                (task.deadline &&
+                                                                    dayjs(
+                                                                        task.deadline,
+                                                                    ).isBefore(
+                                                                        dayjs(),
+                                                                    ))
                                                                 ? ''
                                                                 : 'text-gray-900 dark:text-gray-100'
-                                                        }`}
+                                                            }`}
                                                     >
                                                         {task.taskNo}{' '}
                                                         {task.taskTitle}
                                                     </span>
                                                     {title !==
                                                         'Team Pending Tasks' && (
-                                                        <span className="text-gray-400 dark:text-gray-500 text-[10px] sm:text-xs font-normal ml-2 italic flex-shrink-0">
-                                                            {task.createdBy ===
-                                                            currentUserId
-                                                                ? '(By me)'
-                                                                : (() => {
-                                                                      if (
-                                                                          !task.creator
-                                                                      )
-                                                                          return ''
-                                                                      const firstName =
-                                                                          task.creator.firstName?.trim()
-                                                                      const lastName =
-                                                                          task.creator.lastName?.trim()
-                                                                      const fullName =
-                                                                          [
-                                                                              firstName,
-                                                                              lastName,
-                                                                          ]
-                                                                              .filter(
-                                                                                  Boolean,
-                                                                              )
-                                                                              .join(
-                                                                                  ' ',
-                                                                              )
-                                                                      const displayName =
-                                                                          fullName ||
-                                                                          task
-                                                                              .creator
-                                                                              .userName
-                                                                      return displayName
-                                                                          ? `(By ${displayName})`
-                                                                          : ''
-                                                                  })()}
-                                                        </span>
-                                                    )}
+                                                            <span className="text-gray-400 dark:text-gray-500 text-[10px] sm:text-xs font-normal ml-2 italic flex-shrink-0">
+                                                                {task.createdBy ===
+                                                                    currentUserId
+                                                                    ? '(By me)'
+                                                                    : (() => {
+                                                                        if (
+                                                                            !task.creator
+                                                                        )
+                                                                            return ''
+                                                                        const firstName =
+                                                                            task.creator.firstName?.trim()
+                                                                        const lastName =
+                                                                            task.creator.lastName?.trim()
+                                                                        const fullName =
+                                                                            [
+                                                                                firstName,
+                                                                                lastName,
+                                                                            ]
+                                                                                .filter(
+                                                                                    Boolean,
+                                                                                )
+                                                                                .join(
+                                                                                    ' ',
+                                                                                )
+                                                                        const displayName =
+                                                                            fullName ||
+                                                                            task
+                                                                                .creator
+                                                                                .userName
+                                                                        return displayName
+                                                                            ? `(By ${displayName})`
+                                                                            : ''
+                                                                    })()}
+                                                            </span>
+                                                        )}
                                                 </div>
                                             </div>
 
@@ -356,7 +354,7 @@ const TaskTable = ({
                                                             onClick={(e) => {
                                                                 e.stopPropagation()
                                                                 navigate(
-                                                                    '/concepts/account/activity-log',
+                                                                    '/workspace/account/activity-log',
                                                                     {
                                                                         state: {
                                                                             taskNo: task.taskNo?.replace(
@@ -393,14 +391,13 @@ const TaskTable = ({
 
                                                     <div>
                                                         <Tag
-                                                            className={`mr-2 rtl:ml-2 mb-2 ${
-                                                                task.priority
+                                                            className={`mr-2 rtl:ml-2 mb-2 ${task.priority
                                                                     ? labelClass[
-                                                                          task
-                                                                              .priority
-                                                                      ]
+                                                                    task
+                                                                        .priority
+                                                                    ]
                                                                     : ''
-                                                            }`}
+                                                                }`}
                                                         >
                                                             {task.priority}
                                                         </Tag>
@@ -447,28 +444,28 @@ const TaskTable = ({
                                                 )}
                                             {task.createdBy ===
                                                 currentUserId && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="plain"
-                                                    icon={
-                                                        <TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />
-                                                    }
-                                                    className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center"
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `/concepts/tasks/edit/${task.id}`,
-                                                            {
-                                                                state: {
-                                                                    rowData:
-                                                                        task,
-                                                                    returnUrl:
-                                                                        location.pathname,
+                                                    <Button
+                                                        size="sm"
+                                                        variant="plain"
+                                                        icon={
+                                                            <TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />
+                                                        }
+                                                        className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center"
+                                                        onClick={() =>
+                                                            navigate(
+                                                                `/workspace/tasks/edit/${task.id}`,
+                                                                {
+                                                                    state: {
+                                                                        rowData:
+                                                                            task,
+                                                                        returnUrl:
+                                                                            location.pathname,
+                                                                    },
                                                                 },
-                                                            },
-                                                        )
-                                                    }
-                                                />
-                                            )}
+                                                            )
+                                                        }
+                                                    />
+                                                )}
                                         </div>
                                     </div>
                                 ))}
@@ -485,7 +482,7 @@ const TaskTable = ({
                         currentPage={pagingData.pageIndex}
                         total={pagingData.total}
                         pageSize={pagingData.pageSize}
-                        onChange={() => {}}
+                        onChange={() => { }}
                     />
                 </div>
             )}

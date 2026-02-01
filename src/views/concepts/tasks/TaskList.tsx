@@ -129,7 +129,7 @@ const TaskList = () => {
                     }),
                 onComplete: handleComplete,
                 onViewDetails: handleViewDetails,
-                onViewActivityLog: () => navigate('/concepts/account/activity-log'),
+                onViewActivityLog: () => navigate('/workspace/account/activity-log'),
                 onSendReminder: handleSendReminder,
                 currentUserId: user?.userId || undefined,
                 canEdit,

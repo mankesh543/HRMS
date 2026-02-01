@@ -11,7 +11,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
     {
         key: 'concepts',
         path: '',
-        title: 'Concepts',
+        title: 'Workspace',
         translateKey: 'nav.concepts',
         icon: 'concepts',
         type: NAV_ITEM_TYPE_TITLE,
@@ -225,7 +225,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'concepts.account.settings',
-                        path: `/concepts/account/settings`,
+                        path: `/workspace/account/settings`,
                         title: 'Settings',
                         translateKey: 'nav.conceptsAccount.settings',
                         icon: '',
@@ -241,7 +241,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'concepts.account.rolesPermission',
-                        path: `/concepts/account/rolesPermission`,
+                        path: `/workspace/account/rolesPermission`,
                         title: 'Roles & Permission',
                         translateKey: 'nav.conceptsAccount.rolesPermission',
                         icon: '',
@@ -260,7 +260,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
             {
                 key: 'concepts.calendar',
-                path: `/concepts/calendar`,
+                path: `/workspace/calendar`,
                 title: 'Calendar',
                 translateKey: 'nav.calendar',
                 icon: 'calendarIcon',
@@ -276,7 +276,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
             {
                 key: 'concepts.fileManager',
-                path: `/concepts/file-manager`,
+                path: `/workspace/file-manager`,
                 title: 'File Manager',
                 translateKey: 'nav.fileManager',
                 icon: 'filesManagerIcon',
@@ -292,7 +292,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
             {
                 key: 'concepts.mail',
-                path: `/concepts/mail`,
+                path: `/workspace/mail`,
                 title: 'Mail',
                 translateKey: 'nav.mail',
                 icon: 'mailIcon',
@@ -308,7 +308,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
             {
                 key: 'concepts.chat',
-                path: `/concepts/chat`,
+                path: `/workspace/chat`,
                 title: 'Chat',
                 translateKey: 'nav.chat',
                 icon: 'chatIcon',
@@ -340,7 +340,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'concepts.ai.chat',
-                        path: `/concepts/ai/chat`,
+                        path: `/workspace/ai/chat`,
                         title: 'Chat',
                         translateKey: 'nav.conceptsAi.chat',
                         icon: '',
@@ -356,7 +356,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'concepts.ai.image',
-                        path: `/concepts/ai/image`,
+                        path: `/workspace/ai/image`,
                         title: 'Image',
                         translateKey: 'nav.conceptsAi.image',
                         icon: '',

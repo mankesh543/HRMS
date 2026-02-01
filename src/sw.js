@@ -120,10 +120,10 @@ self.addEventListener('fetch', (event) => {
                         await saveSharedFiles(files);
                     }
 
-                    return Response.redirect('/concepts/tasks/create?action=shared&viewMode=TEAM_PENDING', 303);
+                    return Response.redirect('/workspace/tasks/create?action=shared&viewMode=TEAM_PENDING', 303);
                 } catch (e) {
                     console.error('Share target failed', e);
-                    return Response.redirect('/concepts/tasks/create', 303);
+                    return Response.redirect('/workspace/tasks/create', 303);
                 }
             })()
         );
