@@ -121,8 +121,13 @@ export const teamColumns = (
             header: 'Role',
             accessorKey: 'roleName',
             size: 120,
-            cell: ({ row }) => row.original.roleName || row.original.role || '-',
+            cell: ({ row }) => {
+                const role = row.original.roleName || row.original.role
+                if (!role) return '-'
+                return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase()
+            },
         },
+
         {
             header: 'Client Group',
             accessorKey: 'groupName',

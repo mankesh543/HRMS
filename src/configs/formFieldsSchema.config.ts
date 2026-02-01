@@ -472,7 +472,7 @@ export const groupFormConfig = {
     title: 'Create Group',
     submitLabel: 'Create Group',
     fields: [
-        { name: 'name', label: 'Group Name', type: 'text', colSpan: 1, showAsterisk: true },
+        { name: 'groupName', label: 'Group Name', type: 'text', colSpan: 1, showAsterisk: true },
         {
             name: 'clientGroupIds',
             label: 'Client Group',
@@ -535,17 +535,17 @@ export const groupFormConfig = {
             ],
             showAsterisk: true,
         },
-        { name: 'note', label: 'Remark', type: 'textarea', colSpan: 2 },
+        { name: 'remark', label: 'Remark', type: 'textarea', colSpan: 2 },
     ] as FormFieldConfig[],
     validationSchema: z.object({
-        name: z.string().min(1, { message: 'Group Name is required' }),
+        groupName: z.string().min(1, { message: 'Group Name is required' }),
         clientGroupIds: z.array(z.string()).min(1, { message: 'Client Group is required' }),
         companyIds: z.array(z.string()).optional(),
         locationIds: z.array(z.string()).optional(),
         subLocationIds: z.array(z.string()).optional(),
         teamMemberIds: z.array(z.string()).min(1, { message: 'Team Members are required' }),
         status: z.string().min(1, { message: 'Status is required' }),
-        note: z.string().optional().or(z.literal('')),
+        remark: z.string().optional().or(z.literal('')),
     }),
 }
 

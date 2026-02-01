@@ -335,15 +335,15 @@ const GroupFormPage = () => {
 
                 // Now set default values after options are loaded
                 setDefaultValues({
-                    name: rowData.groupName || rowData.name,
-                    code: rowData.groupCode || rowData.code,
+                    groupName: rowData.groupName,
+                    groupCode: rowData.groupCode,
                     clientGroupIds: clientGroupIds,
                     companyIds: companyIds,
                     locationIds: locationIds,
                     subLocationIds: subLocationIds,
                     teamMemberIds: teamMemberIds,
                     status: rowData.status,
-                    note: rowData.remark || rowData.note || '',
+                    remark: rowData.remark || '',
                 })
             }
 
@@ -379,15 +379,15 @@ const GroupFormPage = () => {
 
                 // Pre-fill with copied data but modify name to indicate it's a copy
                 setDefaultValues({
-                    name: `${copyFrom.groupName || copyFrom.name || ''} (Copy)`,
-                    code: '', // Don't copy the code, let it auto-generate
+                    groupName: `${copyFrom.groupName || ''} (Copy)`,
+                    groupCode: '', // Don't copy the code, let it auto-generate
                     clientGroupIds: clientGroupIds,
                     companyIds: companyIds,
                     locationIds: locationIds,
                     subLocationIds: subLocationIds,
                     teamMemberIds: teamMemberIds,
                     status: copyFrom.status || 'Active',
-                    note: copyFrom.remark || copyFrom.note || '',
+                    remark: copyFrom.remark || '',
                 })
             }
 
@@ -431,15 +431,15 @@ const GroupFormPage = () => {
                 setFields(prev => prev.map(f => f.name === 'teamMemberIds' ? { ...f, options: teamOptions } : f))
 
                 setDefaultValues({
-                    name: data.groupName || data.name,
-                    code: data.groupCode || data.code,
+                    groupName: data.groupName,
+                    groupCode: data.groupCode,
                     clientGroupIds: clientGroupIds,
                     companyIds: companyIds,
                     locationIds: locationIds,
                     subLocationIds: subLocationIds,
                     teamMemberIds: teamMemberIds,
                     status: data.status,
-                    note: data.remark || data.note || '',
+                    remark: data.remark || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch group', error)
@@ -461,15 +461,15 @@ const GroupFormPage = () => {
         setLoading(true)
         try {
             const payload: any = {
-                groupName: values.name,
-                groupCode: values.code,
+                groupName: values.groupName,
+                groupCode: values.groupCode,
                 clientGroupIds: values.clientGroupIds,
                 companyIds: values.companyIds,
                 locationIds: values.locationIds,
                 subLocationIds: values.subLocationIds,
                 teamMemberIds: values.teamMemberIds,
                 status: values.status,
-                remark: values.note,
+                remark: values.remark,
             }
 
             if (formMode === 'create') {

@@ -17,10 +17,26 @@ import { Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
+import useSWR from 'swr'
+import { apiGetRolesPermissionsRoles } from '@/services/AccontsService'
+
 const TeamsList = () => {
     const navigate = useNavigate()
     const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
     const swrKey = endpointConfig.teams
+
+    const { data: rolesData } = useSWR(
+        ['/api/rbac/roles'],
+        () => apiGetRolesPermissionsRoles<any[]>(),
+    )
+
+    const roleOptions = useMemo(() => {
+        if (!rolesData) return []
+        return rolesData.map((role: any) => ({
+            label: role.name,
+            value: role.name,
+        }))
+    }, [rolesData])
 
     const allColumns = useMemo(
         () =>
@@ -133,18 +149,35 @@ const TeamsList = () => {
                         { id: 'status', label: 'Status', isMulti: true },
                     ]}
                     otherFields={[
-                        { id: 'clientGroup', label: 'Client Group', isMulti: true },
-                        { id: 'name', label: 'Team Name' },
+                        { id: 'groupName', label: 'Client Group', isMulti: true },
+                        { id: 'teamName', label: 'Team Name' },
                         { id: 'teamNo', label: 'Team Number' },
                         { id: 'email', label: 'Email' },
                         { id: 'phone', label: 'Phone' },
-                        { id: 'company', label: 'Company' },
-                        { id: 'location', label: 'Location' },
-                        { id: 'sublocation', label: 'SubLocation' },
-                        { id: 'roleName', label: 'Role' },
-                        { id: 'loginMethod', label: 'Login Method' },
+                        { id: 'companyName', label: 'Company' },
+                        { id: 'locationName', label: 'Location' },
+                        { id: 'subLocationName', label: 'SubLocation' },
+                        {
+                            id: 'roleName',
+                            label: 'Role',
+                            type: 'select',
+                            options: roleOptions
+                        },
+                        {
+                            id: 'loginMethod',
+                            label: 'Login Method',
+                            type: 'select',
+                            options: [
+                                { label: 'General', value: 'General' },
+                                { label: 'One Time Password', value: 'Otp' },
+                                { label: 'IP Address', value: 'Ip_address' },
+                                { label: 'IP Address & One Time Password', value: 'Ip_Otp' },
+                            ]
+                        },
                         { id: 'note', label: 'Remark' },
                     ]}
+
+
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}
                     onClose={onClose}

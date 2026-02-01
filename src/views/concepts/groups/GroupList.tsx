@@ -98,22 +98,8 @@ const GroupList = () => {
 
     const handleFilterChange = (filters: Record<string, any>) => {
         const mappedFilters = { ...filters }
-        if (mappedFilters.clientGroup) {
-            mappedFilters.clientGroupIds = Array.isArray(mappedFilters.clientGroup) ? mappedFilters.clientGroup : [mappedFilters.clientGroup]
-            delete mappedFilters.clientGroup
-        }
-        if (mappedFilters.company) {
-            mappedFilters.companyIds = Array.isArray(mappedFilters.company) ? mappedFilters.company : [mappedFilters.company]
-            delete mappedFilters.company
-        }
-        if (mappedFilters.location) {
-            mappedFilters.locationIds = Array.isArray(mappedFilters.location) ? mappedFilters.location : [mappedFilters.location]
-            delete mappedFilters.location
-        }
-        if (mappedFilters.sublocation) {
-            mappedFilters.subLocationIds = Array.isArray(mappedFilters.sublocation) ? mappedFilters.sublocation : [mappedFilters.sublocation]
-            delete mappedFilters.sublocation
-        }
+        // Backend now handles companyName, locationName, subLocationName, teamMember directly as strings
+        // And status is handled correctly.
         setFilterData(mappedFilters)
         setTableData({ ...tableData, pageIndex: 1 })
     }
@@ -148,13 +134,14 @@ const GroupList = () => {
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
-                        { id: 'name', label: 'Group Name', type: 'text' },
+                        { id: 'groupName', label: 'Group Name', type: 'text' },
                         { id: 'companyName', label: 'Company', type: 'text' },
                         { id: 'locationName', label: 'Location', type: 'text' },
                         { id: 'subLocationName', label: 'Sublocation', type: 'text' },
                     ]}
                     otherFields={[
                         { id: 'groupNo', label: 'Group No.' },
+                        { id: 'teamMember', label: 'Team Member' },
                         { id: 'remark', label: 'Remark' },
                     ]}
                     onFilterChange={handleFilterChange}
