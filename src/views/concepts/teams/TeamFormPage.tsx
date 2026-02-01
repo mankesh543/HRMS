@@ -53,9 +53,9 @@ const TeamFormPage = () => {
             const roles = Array.isArray(resp) ? resp : (resp?.data || [])
             const options = roles.map((r: any) => ({
                 label: r.name,
-                value: r.name,
+                value: r.id,
             }))
-            setFields((prev) => prev.map((f) => (f.name === 'taskAssignPermission' ? { ...f, options } : f)))
+            setFields((prev) => prev.map((f) => (f.name === 'roleId' ? { ...f, options } : f)))
         } catch (e) {
             console.error('Roles Fetch Error', e)
         }
@@ -201,7 +201,7 @@ const TeamFormPage = () => {
                     name: rowData.teamName || rowData.name || '',
                     email: rowData.email || '',
                     phone: rowData.phone || '',
-                    taskAssignPermission: rowData.taskAssignPermission || [],
+                    roleId: rowData.roleId || '',
                     clientGroup: groupId || '',
                     company: companyId || '',
                     location: locationId || '',
@@ -241,7 +241,7 @@ const TeamFormPage = () => {
                     name: data.teamName || data.name || '',
                     email: data.email || '',
                     phone: data.phone || '',
-                    taskAssignPermission: data.taskAssignPermission || [],
+                    roleId: data.roleId || '',
                     clientGroup: groupId || '',
                     company: companyId || '',
                     location: locationId || '',
@@ -287,7 +287,7 @@ const TeamFormPage = () => {
                 name: copyFrom.teamName || copyFrom.name || '',
                 email: copyFrom.email || '',
                 phone: copyFrom.phone || '',
-                taskAssignPermission: copyFrom.taskAssignPermission || [],
+                roleId: copyFrom.roleId || '',
                 clientGroup: clientGroupId || '',
                 company: companyId || '',
                 location: locationId || '',
@@ -307,7 +307,7 @@ const TeamFormPage = () => {
                 teamName: values.name,
                 email: values.email,
                 phone: values.phone,
-                taskAssignPermission: values.taskAssignPermission,
+                roleId: values.roleId,
                 clientGroupId: values.clientGroup,
                 companyId: values.company || undefined,
                 locationId: values.location || undefined,

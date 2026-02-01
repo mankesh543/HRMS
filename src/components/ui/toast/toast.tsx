@@ -10,6 +10,7 @@ export const toastDefaultProps = {
     offsetY: 0,
     transitionType: 'scale',
     block: false,
+    singleMode: true,
 }
 
 export interface Toast {

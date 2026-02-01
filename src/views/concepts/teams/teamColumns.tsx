@@ -11,7 +11,9 @@ export type TeamRow = {
     teamName: string
     email?: string
     phone?: string
-    taskAssignPermission?: boolean
+    role?: string
+    roleName?: string
+    roleId?: string
     groupName?: string
     companyName?: string
     locationName?: string
@@ -110,10 +112,10 @@ export const teamColumns = (
             size: 120,
         },
         {
-            header: 'Task Assign',
-            accessorKey: 'taskAssignPermission',
-            size: 100,
-            cell: ({ row }) => (row.original.taskAssignPermission ? 'Yes' : 'No'),
+            header: 'Role',
+            accessorKey: 'roleName',
+            size: 120,
+            cell: ({ row }) => row.original.roleName || row.original.role || '-',
         },
         {
             header: 'Client Group',

@@ -313,7 +313,7 @@ export const userFormConfig = {
         { name: 'password', label: 'Password', type: 'password', colSpan: 1, showAsterisk: true, placeholder: 'Enter password for this user' },
         { name: 'phone', label: 'Phone', type: 'phone', colSpan: 1, showAsterisk: true, maxLength: 10 },
         {
-            name: 'taskAssignPermission',
+            name: 'roleId',
             label: 'Role & Permission',
             type: 'select',
             colSpan: 1,
@@ -389,7 +389,7 @@ export const userFormConfig = {
         sublocation: z.string().optional().nullable().or(z.literal('')),
         loginMethod: z.string().min(1, 'Login Method is required'),
         status: z.string().min(1, 'Status is required'),
-        taskAssignPermission: z.string().min(1, 'Role is required'),
+        roleId: z.string().min(1, 'Role is required'),
         note: z.string().optional(),
     }),
 }

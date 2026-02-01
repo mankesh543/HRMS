@@ -82,7 +82,7 @@ export const useRealTimeNotifications = () => {
                         <Notification
                             title={actualEvent.notification.title}
                             type="success"
-                            duration={5000}
+                            duration={0}
                             variant="centered"
                             closable={true}
                         >

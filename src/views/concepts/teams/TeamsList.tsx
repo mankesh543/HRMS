@@ -141,7 +141,7 @@ const TeamsList = () => {
                         { id: 'company', label: 'Company' },
                         { id: 'location', label: 'Location' },
                         { id: 'sublocation', label: 'SubLocation' },
-                        { id: 'taskAssignPermission', label: 'Task Permission' },
+                        { id: 'roleName', label: 'Role' },
                         { id: 'loginMethod', label: 'Login Method' },
                         { id: 'note', label: 'Remark' },
                     ]}

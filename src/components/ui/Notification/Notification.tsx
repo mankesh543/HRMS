@@ -25,7 +25,6 @@ const Notification = (props: NotificationProps) => {
         children,
         closable = false,
         customIcon,
-        duration = 3000,
         onClose,
         style,
         ref,
@@ -33,7 +32,8 @@ const Notification = (props: NotificationProps) => {
         triggerByToast,
         type,
         width = 350,
-        variant = 'default',
+        variant = 'centered',
+        duration = variant === 'centered' ? 0 : 3000,
         ...rest
     } = props
 
@@ -84,7 +84,7 @@ const Notification = (props: NotificationProps) => {
                         <StatusIcon
                             type={type}
                             className={classNames(
-                                variant === 'centered' && 'text-4xl',
+                                variant === 'centered' && 'text-7xl',
                                 variant === 'centered' && type === 'success' && 'text-success drop-shadow-[0_0_10px_var(--success-subtle)]',
                                 variant === 'centered' && type === 'info' && 'text-info drop-shadow-[0_0_10px_var(--info-subtle)]',
                                 variant === 'centered' && type === 'warning' && 'text-warning drop-shadow-[0_0_10px_var(--warning-subtle)]',

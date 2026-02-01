@@ -109,9 +109,10 @@ const TaskFormPage = () => {
                     const isManager = user?.authority?.includes('MANAGER')
                     const isEmployee = user?.authority?.includes('EMPLOYEE')
 
-                    // Find current user's team record to check for Outbound Permission
+                    // Find current user's team record to check role
                     const currentUserTeam = allTeams.find((team: any) => team.email === user?.email)
-                    const hasOutboundPermission = currentUserTeam?.taskAssignPermission || isAdmin
+                    // User can assign tasks if they have a role assigned or are admin
+                    const hasOutboundPermission = currentUserTeam?.roleId || isAdmin
 
                     // Role level mapping for Hierarchy check (Equal or Child)
                     const getRoleLevel = (roles: string[] = []) => {
@@ -133,9 +134,9 @@ const TaskFormPage = () => {
                         // Rule 2: If you have permission for outbound task (Admins always have it)
                         if (!hasOutboundPermission) return false
 
-                        // Rule 3: If target team allow Permission for inbound task (taskAssignPermission must be true)
-                        // (Admins might bypass this, but the image suggests it's a team-level setting)
-                        if (!team.taskAssignPermission && !isAdmin) return false
+                        // Rule 3: Target team must have a role assigned to receive tasks
+                        // (Admins can assign to anyone)
+                        if (!team.roleId && !isAdmin) return false
 
                         // Rule 4: Hierarchy check based on available metadata
                         // For now, if it's an Admin, they see all. For others, we assume team members are usually Employees/equal level
