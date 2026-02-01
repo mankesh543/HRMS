@@ -45,9 +45,9 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
     }
 
     return (
-        <Card> 
+        <Card>
             <div className="flex flex-col md:flex-row xl:flex-col md:gap-10 xl:gap-0">
-                <div className="flex items-center mx-auto w-[280px]">
+                <div className="flex justify-center items-center mx-auto w-full max-w-[280px]">
                     <Calendar
                         value={selectedDate}
                         onChange={(val) => {
@@ -84,14 +84,13 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <Tag
-                                                        className={`mr-2 rtl:ml-2 mb-2 ${
-                                                            task.priority
+                                                        className={`mr-2 rtl:ml-2 mb-2 ${task.priority
                                                                 ? labelClass[
-                                                                      task
-                                                                          .priority
-                                                                  ]
+                                                                task
+                                                                    .priority
+                                                                ]
                                                                 : ''
-                                                        }`}
+                                                            }`}
                                                     >
                                                         {task.priority}
                                                     </Tag>
