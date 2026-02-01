@@ -11,7 +11,8 @@ import isSameOrAfter from 'dayjs/plugin/isSameOrAfter'
 import { useNavigate } from 'react-router-dom'
 import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
 import type { Task } from '../types'
-import Tag from '@/components/ui/Tag'
+import { labelClass } from './CurrentTasks'
+import { Tag } from '@/components/ui'
 
 dayjs.extend(isSameOrBefore)
 dayjs.extend(isSameOrAfter)
@@ -38,17 +39,13 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
     const hasMore = tasksForDate.length > 4
 
     const handleViewAll = () => {
-        navigate(`${CONCEPTS_PREFIX_PATH}/tasks?viewMode=MY_PENDING&taskStatus=Pending`)
-    }
-
-    const priorityColors: Record<string, string> = {
-        High: 'text-red-500 bg-red-100 dark:bg-red-500/20 dark:text-red-100',
-        Medium: 'text-orange-500 bg-orange-100 dark:bg-orange-500/20 dark:text-orange-100',
-        Low: 'text-green-500 bg-green-100 dark:bg-green-500/20 dark:text-green-100',
+        navigate(
+            `${CONCEPTS_PREFIX_PATH}/tasks?viewMode=MY_PENDING&taskStatus=Pending`,
+        )
     }
 
     return (
-        <Card>
+        <Card> 
             <div className="flex flex-col md:flex-row xl:flex-col md:gap-10 xl:gap-0">
                 <div className="flex items-center mx-auto w-[280px]">
                     <Calendar
@@ -71,23 +68,40 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
                             <div className="flex flex-col gap-4">
                                 {displayTasks.length > 0 ? (
                                     displayTasks.map((task) => (
-                                        <div key={task.id} className="flex justify-between items-start py-1 border-b border-gray-100 dark:border-gray-700 last:border-0 pb-3">
+                                        <div
+                                            key={task.id}
+                                            className="flex justify-between items-start py-1 border-b border-gray-100 dark:border-gray-700 last:border-0 pb-3"
+                                        >
                                             <div className="flex flex-col gap-1 max-w-[70%]">
-                                                <div className="font-bold heading-text text-sm truncate" title={task.name}>
-                                                    {task.taskNo ? `${task.taskNo} ` : ''}{task.name}
+                                                <div
+                                                    className="font-bold heading-text text-sm truncate"
+                                                    title={task.name}
+                                                >
+                                                    {task.taskNo
+                                                        ? `${task.taskNo} `
+                                                        : ''}
+                                                    {task.name}
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <span className={classNames(
-                                                        "text-xs px-2 py-0.5 rounded font-semibold",
-                                                        priorityColors[task.priority || 'Medium'] || priorityColors.Medium
-                                                    )}>
-                                                        {task.priority || 'Medium'}
-                                                    </span>
+                                                    <Tag
+                                                        className={`mr-2 rtl:ml-2 mb-2 ${
+                                                            task.priority
+                                                                ? labelClass[
+                                                                      task
+                                                                          .priority
+                                                                  ]
+                                                                : ''
+                                                        }`}
+                                                    >
+                                                        {task.priority}
+                                                    </Tag>
                                                 </div>
                                             </div>
                                             <div className="flex flex-col items-end">
                                                 <span className="font-semibold text-xs text-gray-900 dark:text-gray-100">
-                                                    {dayjs(task.dueDate).format('hh:mm A')}
+                                                    {dayjs(task.dueDate).format(
+                                                        'hh:mm A',
+                                                    )}
                                                 </span>
                                             </div>
                                         </div>
@@ -119,4 +133,3 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
 }
 
 export default UpcomingSchedule
-
