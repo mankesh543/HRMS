@@ -9,7 +9,8 @@ import { formatDate } from '@/utils/dateHelper'
 export type ProjectRow = {
     id: string
     projectNo: string
-    name: string
+    projectName?: string
+    name?: string
     clientGroupId?: string
     companyId?: string
     locationId?: string
@@ -18,9 +19,22 @@ export type ProjectRow = {
     status: string
     priority: string
     note?: string
+    remark?: string
+    subLocation?: {
+        subLocationName: string
+        location?: {
+            locationName: string
+            company?: {
+                companyName: string
+                group?: {
+                    groupName: string
+                }
+            }
+        }
+    }
 }
 
-/* ================= ACTION HANDLERS ================= */
+/* ================= ACTIONS ================= */
 
 type ProjectTableActions = {
     onEdit?: (row: ProjectRow) => void
@@ -28,7 +42,7 @@ type ProjectTableActions = {
     onCopy?: (row: ProjectRow) => void
 }
 
-/* ================= COLUMN FACTORY ================= */
+/* ================= COLUMNS ================= */
 
 export const projectColumns = (
     actions: ProjectTableActions
@@ -53,7 +67,7 @@ export const projectColumns = (
                             <PermissionCheck module="project" action="edit">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onEdit(data)}
                                 >
                                     <TbPencil />
@@ -64,7 +78,7 @@ export const projectColumns = (
                             <PermissionCheck module="project" action="view">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />
@@ -75,7 +89,7 @@ export const projectColumns = (
                             <PermissionCheck module="project" action="add">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onCopy(data)}
                                 >
                                     <TbCopy />
@@ -92,29 +106,34 @@ export const projectColumns = (
             size: 120,
         },
         {
-            header: 'Project',
-            accessorKey: 'projectName',
+            header: 'Project Name',
+            id: 'projectName',
             size: 180,
+            accessorFn: (row: any) => row.projectName || row.name || '-',
         },
         {
             header: 'Client Group',
-            accessorKey: 'groupName',
+            id: 'groupName',
             size: 150,
+            accessorFn: (row: any) => row.subLocation?.location?.company?.group?.groupName || row.clientGroup?.groupName || row.groupName || 'No Group',
         },
         {
             header: 'Company',
-            accessorKey: 'companyName',
+            id: 'companyName',
             size: 150,
+            accessorFn: (row: any) => row.subLocation?.location?.company?.companyName || row.company?.companyName || 'No Company',
         },
         {
             header: 'Location',
-            accessorKey: 'locationName',
+            id: 'locationName',
             size: 150,
+            accessorFn: (row: any) => row.subLocation?.location?.locationName || row.location?.locationName || 'No Location',
         },
         {
             header: 'Sublocation',
-            accessorKey: 'subLocationName',
+            id: 'subLocationName',
             size: 150,
+            accessorFn: (row: any) => row.subLocation?.subLocationName || 'No Sublocation',
         },
         {
             header: 'Deadline',
@@ -134,8 +153,9 @@ export const projectColumns = (
         },
         {
             header: 'Remark',
-            accessorKey: 'remark',
+            id: 'remark',
             size: 200,
+            accessorFn: (row: any) => row.remark || row.note || '-',
         },
     ]
 }

@@ -93,7 +93,10 @@ const ClientLocationFormPage = () => {
         const rowData = (locationRoute.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
             console.log('[INSTANT_LOAD] Client Location - Hydrating from state:', rowData)
-            const groupId = rowData.clientGroupId || rowData.groupId || rowData.clientGroup?.id
+
+            // Extract groupId from nested company object or direct field
+            const groupId = rowData.company?.groupId || rowData.clientGroupId || rowData.groupId || rowData.clientGroup?.id
+            const companyId = rowData.companyId || (typeof rowData.company === 'string' ? rowData.company : rowData.company?.id)
 
             // Load dropdown options first, then set values
             const loadOptionsAndSetDefaults = async () => {
@@ -106,7 +109,7 @@ const ClientLocationFormPage = () => {
                     group: groupId,
                     name: rowData.locationName || rowData.name,
                     code: rowData.locationCode || rowData.code,
-                    company: rowData.companyId || rowData.company,
+                    company: companyId,
                     address: rowData.address,
                     status: rowData.status,
                     note: rowData.remark || rowData.note || '',
@@ -128,21 +131,25 @@ const ClientLocationFormPage = () => {
             setLoading(true)
             try {
                 const response: any = await apiGetClientLocationById(id)
-                const data = response.data || response
+                // Robust unwrap: handle response.data.data or response.data
+                const data = response.data?.data || response.data || response
 
-                const groupId = data.company?.groupId || data.groupId
+                // Extract groupId and companyId from nested structure if needed
+                const groupId = data.company?.groupId || data.clientGroupId || data.groupId
+                const companyId = data.companyId || (typeof data.company === 'object' ? data.company?.id : data.company)
+
                 if (groupId) {
                     await fetchCompanies(groupId)
                 }
 
                 setDefaultValues({
                     group: groupId,
-                    name: data.locationName,
-                    code: data.locationCode,
-                    company: data.companyId,
+                    name: data.locationName || data.name,
+                    code: data.locationCode || data.code,
+                    company: companyId,
                     address: data.address,
                     status: data.status,
-                    note: data.remark || '',
+                    note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch client location', error)

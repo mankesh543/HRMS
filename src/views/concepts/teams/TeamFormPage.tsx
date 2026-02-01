@@ -165,29 +165,33 @@ const TeamFormPage = () => {
 
         const fetchData = async () => {
             // Check if we have row data from navigation state (instant load)
-            const state = location.state as any
-            const rowData = state?.rowData
+            const rowData = (location.state as any)?.rowData
 
             if (rowData) {
                 // Instant hydration from table data
+                const groupId = rowData.clientGroupId || rowData.clientGroup?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
+                const companyId = rowData.companyId || rowData.company?.id || (typeof rowData.company === 'string' ? rowData.company : undefined)
+                const locationId = rowData.locationId || rowData.location?.id || (typeof rowData.location === 'string' ? rowData.location : undefined)
+                const subLocationId = rowData.subLocationId || rowData.subLocation?.id || (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined)
+
+                // Pre-load cascading dropdowns in sequence
+                if (groupId) await fetchCompanies(groupId)
+                if (companyId) await fetchLocations(companyId)
+                if (locationId) await fetchSubLocations(locationId)
+
                 setDefaultValues({
-                    name: rowData.teamName,
+                    name: rowData.teamName || rowData.name,
                     email: rowData.email,
                     phone: rowData.phone,
                     taskAssignPermission: rowData.taskAssignPermission,
-                    clientGroup: rowData.clientGroupId || rowData.clientGroup?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined) || rowData.clientGroup?.id,
-                    company: rowData.companyId || rowData.company?.id || (typeof rowData.company === 'string' ? rowData.company : undefined) || rowData.company?.id,
-                    location: rowData.locationId || rowData.location?.id || (typeof rowData.location === 'string' ? rowData.location : undefined) || rowData.location?.id,
-                    sublocation: rowData.subLocationId || rowData.subLocation?.id || (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined) || rowData.sublocation?.id,
+                    clientGroup: groupId,
+                    company: companyId,
+                    location: locationId,
+                    sublocation: subLocationId,
                     status: rowData.status,
                     loginMethod: rowData.loginMethod,
-                    note: rowData.remark || '',
+                    note: rowData.remark || rowData.note || '',
                 })
-
-                // Pre-load cascading dropdowns in background
-                if (rowData.clientGroupId) fetchCompanies(rowData.clientGroupId)
-                if (rowData.companyId) fetchLocations(rowData.companyId)
-                if (rowData.locationId) fetchSubLocations(rowData.locationId)
 
                 return // Skip API fetch
             }
@@ -196,25 +200,30 @@ const TeamFormPage = () => {
             setLoading(true)
             try {
                 const response: any = await apiGetTeamById(id)
-                const data = response.data || response
+                const data = response.data?.data || response.data || response
 
                 // Cascading Fetch
-                if (data.clientGroupId) await fetchCompanies(data.clientGroupId)
-                if (data.companyId) await fetchLocations(data.companyId)
-                if (data.locationId) await fetchSubLocations(data.locationId)
+                const groupId = data.clientGroupId || data.clientGroup?.id
+                const companyId = data.companyId || data.company?.id
+                const locationId = data.locationId || data.location?.id
+                const subLocationId = data.subLocationId || data.subLocation?.id
+
+                if (groupId) await fetchCompanies(groupId)
+                if (companyId) await fetchLocations(companyId)
+                if (locationId) await fetchSubLocations(locationId)
 
                 setDefaultValues({
-                    name: data.teamName,
+                    name: data.teamName || data.name,
                     email: data.email,
                     phone: data.phone,
                     taskAssignPermission: data.taskAssignPermission,
-                    clientGroup: data.clientGroupId,
-                    company: data.companyId,
-                    location: data.locationId,
-                    sublocation: data.subLocationId,
+                    clientGroup: groupId,
+                    company: companyId,
+                    location: locationId,
+                    sublocation: subLocationId,
                     status: data.status,
                     loginMethod: data.loginMethod,
-                    note: data.remark || '',
+                    note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch team', error)
@@ -235,22 +244,21 @@ const TeamFormPage = () => {
     // Handle Copy Mode
     useEffect(() => {
         if (formMode !== 'create') return
-        const state = location.state as any
-        const copyFrom = state?.copyFrom
+        const copyFrom = (location.state as any)?.copyFrom
         if (!copyFrom) return
 
         const loadCopyData = async () => {
             const clientGroupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || (typeof copyFrom.clientGroup === 'string' ? copyFrom.clientGroup : undefined)
             const companyId = copyFrom.companyId || copyFrom.company?.id || (typeof copyFrom.company === 'string' ? copyFrom.company : undefined)
             const locationId = copyFrom.locationId || copyFrom.location?.id || (typeof copyFrom.location === 'string' ? copyFrom.location : undefined)
-            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'string' ? copyFrom.sublocation : undefined) || copyFrom.sublocation?.id
+            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'string' ? copyFrom.sublocation : undefined)
 
             if (clientGroupId) await fetchCompanies(clientGroupId)
             if (companyId) await fetchLocations(companyId)
             if (locationId) await fetchSubLocations(locationId, companyId)
 
             setDefaultValues({
-                name: copyFrom.teamName,
+                name: copyFrom.teamName || copyFrom.name,
                 email: copyFrom.email,
                 phone: copyFrom.phone,
                 taskAssignPermission: copyFrom.taskAssignPermission,
@@ -258,9 +266,9 @@ const TeamFormPage = () => {
                 company: companyId,
                 location: locationId,
                 sublocation: subLocationId,
-                status: copyFrom.status,
+                status: copyFrom.status || 'Active',
                 loginMethod: copyFrom.loginMethod,
-                note: copyFrom.remark || '',
+                note: copyFrom.remark || copyFrom.note || '',
             })
         }
         loadCopyData()

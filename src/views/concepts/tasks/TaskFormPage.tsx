@@ -213,27 +213,47 @@ const TaskFormPage = () => {
         const sharedContent = (location.state as any)?.sharedContent
         const isSharedAction = location.search.includes('action=shared')
 
-        if (rowData && (formMode === 'edit' || formMode === 'view' || location.state)) {
-            // Convert back to prefixed format for editing
+        const setFormValues = (data: any) => {
             let assignedToValue = ''
-            if (rowData.targetGroupId) {
-                assignedToValue = `GROUP:${rowData.targetGroupId}`
-            } else if (rowData.targetTeamId) {
-                assignedToValue = `TEAM:${rowData.targetTeamId}`
-            } else if (rowData.assignedTo) {
-                assignedToValue = `USER:${rowData.assignedTo}`
+            if (data.targetGroupId) {
+                assignedToValue = `GROUP:${data.targetGroupId}`
+            } else if (data.targetTeamId) {
+                assignedToValue = `TEAM:${data.targetTeamId}`
+            } else if (data.assignedTo && typeof data.assignedTo === 'string') {
+                assignedToValue = `USER:${data.assignedTo}`
+            } else if (data.assignedTo && typeof data.assignedTo === 'object') {
+                assignedToValue = `USER:${data.assignedTo.id}`
             }
 
             setDefaultValues((prev) => ({
                 ...prev,
-                taskTitle: rowData.taskTitle,
+                taskTitle: data.taskTitle,
                 assignedTo: assignedToValue,
-                projectId: rowData.projectId,
-                deadline: rowData.deadline ? new Date(rowData.deadline) : prev.deadline,
-                priority: rowData.priority,
-                remark: rowData.additionalNote || '',
-                document: rowData.document ? rowData.document.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
+                projectId: data.projectId,
+                deadline: data.deadline ? new Date(data.deadline) : prev.deadline,
+                priority: data.priority,
+                remark: data.additionalNote || '',
+                document: data.document ? (typeof data.document === 'string' ? data.document.split(',').map((s: string) => s.trim()).filter(Boolean) : data.document) : [],
             }))
+        }
+
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            setFormValues(rowData)
+        } else if (id && (formMode === 'edit' || formMode === 'view')) {
+            const fetchTask = async () => {
+                setLoading(true)
+                try {
+                    const data = await apiGetTaskById(id)
+                    if (data) {
+                        setFormValues(data)
+                    }
+                } catch (e) {
+                    console.error('Error fetching task', e)
+                } finally {
+                    setLoading(false)
+                }
+            }
+            fetchTask()
         } else if (sharedContent || isSharedAction) {
             const handleSharedData = async () => {
                 let sharedFiles: File[] = []
@@ -398,8 +418,7 @@ const TaskFormPage = () => {
                     body: `Task "${values.taskTitle}" has been created.`
                 })
             } else if (formMode === 'edit' && id) {
-                // For update, we might want to support JSON if no new file is uploaded
-                // but let's keep it consistent for now.
+                await apiUpdateTask(id, formData)
                 toast.push(
                     <Notification title="Success" type="success" variant="centered">
                         Task updated successfully
@@ -407,11 +426,10 @@ const TaskFormPage = () => {
                     { placement: 'middle-center' }
                 )
                 // Trigger browser notification
-                if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
-                    const audio = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=')
-                    audio.play().catch(() => { })
-                    new window.Notification('Task Updated', { body: `Task "${values.taskTitle}" has been updated.` })
-                }
+                NotificationSoundService.play()
+                showBrowserNotification('Task Updated', {
+                    body: `Task "${values.taskTitle}" has been updated.`
+                })
             }
 
             // Force Cache Invalidation using global mutate to ensure list is fresh

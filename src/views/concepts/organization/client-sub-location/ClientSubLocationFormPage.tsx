@@ -154,23 +154,32 @@ const ClientSubLocationFormPage = () => {
             setLoading(true)
             try {
                 const response: any = await apiGetSubLocationById(id)
-                const data = response.data || response
-                // Pre-load options
-                if (data.location?.company?.group?.id) {
+                // Robust unwrap
+                const data = response.data?.data || response.data || response
+
+                // Extract group/company/location IDs from nested structure
+                const groupId = data.location?.company?.groupId || data.clientGroupId || data.location?.company?.group?.id
+                const companyId = data.location?.companyId || data.companyId || data.location?.company?.id
+                const locationId = data.locationId || data.location?.id
+
+                // Pre-load cascading options
+                if (groupId) {
                     await fetchGroups()
-                    await fetchCompanies(data.location.company.group.id)
-                    await fetchLocations(data.location.companyId)
+                    await fetchCompanies(groupId)
+                }
+                if (companyId) {
+                    await fetchLocations(companyId)
                 }
 
                 setDefaultValues({
-                    name: data.subLocationName,
-                    code: data.subLocationCode,
-                    clientGroup: data.location?.company?.group?.id,
-                    company: data.location?.companyId,
-                    location: data.locationId,
+                    name: data.subLocationName || data.name,
+                    code: data.subLocationCode || data.code,
+                    clientGroup: groupId,
+                    company: companyId,
+                    location: locationId,
                     address: data.address,
                     status: data.status,
-                    note: data.remark || '',
+                    note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch sub location', error)

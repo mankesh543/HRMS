@@ -86,22 +86,20 @@ const ClientCompanyFormPage = () => {
     // Fetch Data for Edit/View
     useEffect(() => {
         if (formMode === 'create' || !id) return
-
-        // Skip fetch if we already have data from state
         if ((location.state as any)?.rowData) return
 
         const fetchData = async () => {
             setLoading(true)
             try {
                 const response: any = await apiGetClientCompanyById(id)
-                const data = response.data || response
+                const data = response.data?.data || response.data || response
                 setDefaultValues({
-                    name: data.companyName,
-                    code: data.companyCode,
-                    group: data.groupId,
+                    name: data.companyName || data.name,
+                    code: data.companyCode || data.code,
+                    group: data.groupId || data.group?.id,
                     address: data.address,
                     status: data.status,
-                    note: data.remark || '',
+                    note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch company', error)
@@ -128,12 +126,12 @@ const ClientCompanyFormPage = () => {
         if (!copyFrom) return
 
         setDefaultValues({
-            name: copyFrom.companyName,
-            code: copyFrom.companyCode,
-            group: copyFrom.groupId,
+            name: copyFrom.companyName || copyFrom.name,
+            code: copyFrom.companyCode || copyFrom.code,
+            group: copyFrom.groupId || copyFrom.group?.id,
             address: copyFrom.address,
-            status: copyFrom.status,
-            note: copyFrom.remark || '',
+            status: copyFrom.status || 'Active',
+            note: copyFrom.remark || copyFrom.note || '',
         })
     }, [formMode, location.state])
 

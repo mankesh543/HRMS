@@ -22,7 +22,6 @@ type ClientCompanyTableActions = {
 }
 
 /* ================= COLUMNS ================= */
-/* 🔒 NAME SAME: clientCompanyColumns */
 
 export const clientCompanyColumns = (
     actions: ClientCompanyTableActions
@@ -46,7 +45,7 @@ export const clientCompanyColumns = (
                             <PermissionCheck module="organization" action="edit">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onEdit(data)}
                                 >
                                     <TbPencil />
@@ -58,7 +57,7 @@ export const clientCompanyColumns = (
                             <PermissionCheck module="organization" action="view">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />
@@ -70,7 +69,7 @@ export const clientCompanyColumns = (
                             <PermissionCheck module="organization" action="add">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onCopy(data)}
                                 >
                                     <TbCopy />
@@ -98,8 +97,9 @@ export const clientCompanyColumns = (
         },
         {
             header: 'Client Group',
-            accessorKey: 'groupName',
+            id: 'groupName',
             size: 150,
+            accessorFn: (row: any) => row.group?.groupName || row.clientGroup?.groupName || 'No Group',
         },
         {
             header: 'Address',
@@ -113,8 +113,9 @@ export const clientCompanyColumns = (
         },
         {
             header: 'Remark',
-            accessorKey: 'remark',
+            id: 'remark',
             size: 200,
+            accessorFn: (row: any) => row.remark || row.note || '-',
         },
     ]
 }

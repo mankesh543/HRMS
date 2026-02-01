@@ -147,6 +147,7 @@ const ProjectFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[INSTANT_LOAD] Project - Hydrating from state:', rowData)
             // Load options first, then set values
             const loadOptionsAndSetDefaults = async () => {
                 const groupId = rowData.clientGroupId || rowData.clientGroup?.id || rowData.subLocation?.location?.company?.group?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
@@ -180,33 +181,35 @@ const ProjectFormPage = () => {
     // Fetch Data for Edit/View & Pre-load Options
     useEffect(() => {
         if (formMode === 'create' || !id) return
-
-        // Skip fetch if we already have data
         if ((location.state as any)?.rowData) return
 
         const fetchData = async () => {
             setLoading(true)
             try {
                 const response: any = await apiGetProjectById(id)
-                const data = response.data || response
-                // Pre-load options
-                if (data.subLocation?.location?.company?.group?.id) {
-                    await fetchGroups()
-                    await fetchCompanies(data.subLocation.location.company.group.id)
-                    await fetchLocations(data.subLocation.location.companyId)
-                    await fetchSubLocations(data.subLocation.locationId, data.subLocation.location.companyId)
-                }
+                const data = response.data?.data || response.data || response
+
+                // Extract hierarchical IDs
+                const groupId = data.clientGroupId || data.clientGroup?.id || data.subLocation?.location?.company?.group?.id
+                const companyId = data.companyId || data.company?.id || data.subLocation?.location?.companyId || data.subLocation?.location?.company?.id
+                const locationId = data.locationId || data.location?.id || data.subLocation?.locationId || data.subLocation?.location?.id
+                const subLocationId = data.subLocationId || data.subLocation?.id
+
+                // Pre-load options in background/sequence
+                if (groupId) await fetchCompanies(groupId)
+                if (companyId) await fetchLocations(companyId)
+                if (locationId) await fetchSubLocations(locationId, companyId)
 
                 setDefaultValues({
-                    name: data.projectName,
-                    clientGroup: data.subLocation?.location?.company?.group?.id,
-                    company: data.subLocation?.location?.companyId,
-                    location: data.subLocation?.locationId,
-                    sublocation: data.subLocationId,
+                    name: data.projectName || data.name,
+                    clientGroup: groupId,
+                    company: companyId,
+                    location: locationId,
+                    sublocation: subLocationId,
                     deadline: data.deadline ? new Date(data.deadline) : undefined,
                     priority: data.priority,
                     status: data.status,
-                    note: data.remark || '',
+                    note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch project', error)
@@ -236,27 +239,20 @@ const ProjectFormPage = () => {
             const locationId = copyFrom.locationId || copyFrom.location?.id || copyFrom.subLocation?.location?.id || (typeof copyFrom.location === 'string' ? copyFrom.location : undefined)
             const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'string' ? copyFrom.sublocation : undefined) || copyFrom.sublocation?.id
 
-            if (groupId) {
-                await fetchGroups()
-                await fetchCompanies(groupId)
-            }
-            if (companyId) {
-                await fetchLocations(companyId)
-            }
-            if (locationId) {
-                await fetchSubLocations(locationId, companyId)
-            }
+            if (groupId) await fetchCompanies(groupId)
+            if (companyId) await fetchLocations(companyId)
+            if (locationId) await fetchSubLocations(locationId, companyId)
 
             setDefaultValues({
-                name: copyFrom.projectName,
+                name: copyFrom.projectName || copyFrom.name,
                 clientGroup: groupId,
                 company: companyId,
                 location: locationId,
                 sublocation: subLocationId,
                 deadline: copyFrom.deadline ? new Date(copyFrom.deadline) : undefined,
                 priority: copyFrom.priority,
-                status: copyFrom.status,
-                note: copyFrom.remark || '',
+                status: copyFrom.status || 'Active',
+                note: copyFrom.remark || copyFrom.note || '',
             })
         }
         loadCopyOptions()

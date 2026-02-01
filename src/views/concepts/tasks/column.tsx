@@ -1,8 +1,7 @@
 import PermissionCheck from '@/components/shared/PermissionCheck'
 import appConfig from '@/configs/app.config'
 import Tooltip from '@/components/ui/Tooltip'
-import Checkbox from '@/components/ui/Checkbox'
-import { TbPencil, TbEye, TbCheck, TbInfoCircle, TbHistory, TbPaperclip, TbBellFilled, TbCopy } from 'react-icons/tb'
+import { TbPencil, TbEye, TbHistory, TbPaperclip, TbBellFilled, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
 import { TaskViewMode } from '@/services/TaskService'
@@ -24,7 +23,7 @@ export type TaskRow = {
     taskStatus?: string
     reviewedTime?: string
     reminderTime?: string
-    deletedTime?: string // Conserving type just in case, but column removed
+    deletedTime?: string
     readingTime?: string
     document?: string
     remarkChat?: string
@@ -175,36 +174,14 @@ export const taskColumns = (
             id: 'assignedTo',
             size: 180,
             accessorFn: (row) => {
-                // Priority: Assignee (User) -> Target Team -> Target Group
                 if (row.assignee) {
                     const parts = [row.assignee.firstName, row.assignee.lastName].filter(Boolean)
-                    let name = parts.length > 0
+                    return parts.length > 0
                         ? parts.join(' ')
                         : (row.assignee.teamName || row.assignee.email || row.assignee.userName || 'Unknown User')
-                    return name
                 }
-
-                // Fallback for Team (Check Object first, then try ID lookup if data is missing)
-                if (row.targetTeam) {
-                    let teamName = `${row.targetTeam.teamName}`
-                    return teamName
-                }
-
-                // Fallback for Group
-                if (row.targetGroup) {
-                    return `👥 ${row.targetGroup.groupName}`
-                }
-
-                // Explicit Debugging: If ID exists but no object, it means backend didn't join it or data is corrupt
-                if (row.assignedTo || row.targetTeamId || row.targetGroupId) {
-                    if (row.targetTeamId) return `👥 Team ID: ${row.targetTeamId.substring(0, 8)}...`
-                    if (row.targetGroupId) return `📁 Group ID: ${row.targetGroupId.substring(0, 8)}...`
-                    if (row.assignedTo) {
-                        return `👤 User ID: ${row.assignedTo.substring(0, 8)}...`
-                    }
-                    return 'Loading...'
-                }
-
+                if (row.targetTeam) return row.targetTeam.teamName
+                if (row.targetGroup) return `👥 ${row.targetGroup.groupName}`
                 return '-'
             },
         },
@@ -213,11 +190,6 @@ export const taskColumns = (
             id: 'priority',
             accessorKey: 'priority',
             size: 100,
-            cell: ({ row }) => (
-                <div className="flex items-center gap-2">
-                    <span>{row.original.priority}</span>
-                </div>
-            )
         },
         {
             header: 'Document',
@@ -226,22 +198,13 @@ export const taskColumns = (
             cell: ({ row }) => {
                 const { document } = row.original
                 if (!document || typeof document !== 'string') return <div className="flex justify-center">-</div>
-
                 const files = document.split(',').map(s => s.trim()).filter(Boolean)
                 const baseUrl = appConfig.apiBaseUrl
-
                 return (
                     <div className="flex justify-center gap-1">
                         {files.map((file, index) => {
                             let fullUrl = file.startsWith('http') ? file : `${baseUrl}${file}`
-
-                            // If it's a Cloudinary URL, force download using fl_attachment
-                            if (fullUrl.includes('cloudinary.com') && fullUrl.includes('/upload/')) {
-                                fullUrl = fullUrl.replace('/upload/', '/upload/fl_attachment/')
-                            }
-
                             const fileName = file.split('/').pop() || 'attachment'
-
                             return (
                                 <Tooltip key={index} title={`Download: ${fileName}`}>
                                     <a
@@ -278,8 +241,7 @@ export const taskColumns = (
             accessorFn: (row) => {
                 if (row.creator) {
                     const parts = [row.creator.firstName, row.creator.lastName].filter(Boolean)
-                    if (parts.length > 0) return parts.join(' ')
-                    return row.creator.email || row.creator.userName || 'Unknown User'
+                    return parts.length > 0 ? parts.join(' ') : (row.creator.email || row.creator.userName || 'Unknown User')
                 }
                 return '-'
             },
@@ -295,9 +257,7 @@ export const taskColumns = (
             id: 'editTime',
             size: 150,
             accessorFn: (row) => {
-                if (!row.editTime || !Array.isArray(row.editTime) || row.editTime.length === 0) {
-                    return '-'
-                }
+                if (!row.editTime || !Array.isArray(row.editTime) || row.editTime.length === 0) return '-'
                 return formatDateList(row.editTime)
             },
         },
@@ -321,9 +281,9 @@ export const taskColumns = (
         },
         {
             header: 'Remark',
-            id: 'remarkChat',
-            accessorKey: 'remarkChat',
+            id: 'remark',
             size: 200,
+            accessorFn: (row) => row.remarkChat || row.additionalNote || '-',
         },
     ]
 }

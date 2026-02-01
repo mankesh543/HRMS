@@ -307,7 +307,7 @@ const GroupFormPage = () => {
             const companyIds = rowData.companyIds || (rowData.companyId ? [rowData.companyId] : [])
             const locationIds = rowData.locationIds || (rowData.locationId ? [rowData.locationId] : [])
             const subLocationIds = rowData.subLocationIds || (rowData.subLocationId ? [rowData.subLocationId] : [])
-            const teamMemberIds = rowData.members?.map((m: any) => m.userId) || []
+            const teamMemberIds = rowData.members?.map((m: any) => m.userId) || rowData.teamMemberIds || []
 
             // Load options first, then set values
             const loadOptionsAndSetDefaults = async () => {
@@ -332,15 +332,15 @@ const GroupFormPage = () => {
 
                 // Now set default values after options are loaded
                 setDefaultValues({
-                    name: rowData.groupName,
-                    code: rowData.groupCode,
+                    name: rowData.groupName || rowData.name,
+                    code: rowData.groupCode || rowData.code,
                     clientGroupIds: clientGroupIds,
                     companyIds: companyIds,
                     locationIds: locationIds,
                     subLocationIds: subLocationIds,
                     teamMemberIds: teamMemberIds,
                     status: rowData.status,
-                    note: rowData.remark || '',
+                    note: rowData.remark || rowData.note || '',
                 })
             }
 
@@ -356,15 +356,16 @@ const GroupFormPage = () => {
             setLoading(true)
             try {
                 const response: any = await apiGetGroupById(id)
-                const data = response.data || response
+                const data = response.data?.data || response.data || response
 
                 const clientGroupIds = data.clientGroupIds || (data.clientGroupId ? [data.clientGroupId] : [])
                 const companyIds = data.companyIds || (data.companyId ? [data.companyId] : [])
                 const locationIds = data.locationIds || (data.locationId ? [data.locationId] : [])
                 const subLocationIds = data.subLocationIds || (data.subLocationId ? [data.subLocationId] : [])
+                const teamMemberIds = data.members?.map((m: any) => m.userId) || data.teamMemberIds || []
 
                 // Cascading Fetch
-                fetchClientGroupOptions(clientGroupIds)
+                await fetchClientGroupOptions(clientGroupIds)
 
                 if (clientGroupIds.length > 0) {
                     const options = await fetchCompanyOptions(clientGroupIds, companyIds)
@@ -379,20 +380,19 @@ const GroupFormPage = () => {
                     setFields(prev => prev.map(f => f.name === 'subLocationIds' ? { ...f, options } : f))
                 }
 
-                const teamMemberIds = data.members?.map((m: any) => m.userId) || []
                 const teamOptions = await fetchTeamOptions(clientGroupIds, companyIds, locationIds, subLocationIds, teamMemberIds)
                 setFields(prev => prev.map(f => f.name === 'teamMemberIds' ? { ...f, options: teamOptions } : f))
 
                 setDefaultValues({
-                    name: data.groupName,
-                    code: data.groupCode,
+                    name: data.groupName || data.name,
+                    code: data.groupCode || data.code,
                     clientGroupIds: clientGroupIds,
                     companyIds: companyIds,
                     locationIds: locationIds,
                     subLocationIds: subLocationIds,
-                    teamMemberIds: data.members?.map((m: any) => m.userId) || [],
+                    teamMemberIds: teamMemberIds,
                     status: data.status,
-                    note: data.remark || '',
+                    note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch group', error)
