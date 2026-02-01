@@ -207,7 +207,7 @@ const TeamFormPage = () => {
                     location: locationId || '',
                     sublocation: subLocationId || '',
                     status: rowData.status || 'Active',
-                    loginMethod: rowData.loginMethod || 'EMAIL',
+                    loginMethod: rowData.loginMethod || 'General',
                     note: rowData.remark || rowData.note || '',
                 })
             }
@@ -247,7 +247,7 @@ const TeamFormPage = () => {
                     location: locationId || '',
                     sublocation: subLocationId || '',
                     status: data.status || 'Active',
-                    loginMethod: data.loginMethod || 'EMAIL',
+                    loginMethod: data.loginMethod || 'General',
                     note: data.remark || data.note || '',
                 })
             } catch (error) {
@@ -293,7 +293,7 @@ const TeamFormPage = () => {
                 location: locationId || '',
                 sublocation: subLocationId || '',
                 status: copyFrom.status || 'Active',
-                loginMethod: copyFrom.loginMethod || 'EMAIL',
+                loginMethod: copyFrom.loginMethod || 'General',
                 note: copyFrom.remark || copyFrom.note || '',
             })
         }

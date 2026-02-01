@@ -15,6 +15,7 @@ export type ClientGroupRow = {
     remark?: string
     createdAt?: string
     updatedAt?: string
+    teams?: { email: string }[]
 }
 
 /* ================= ACTIONS ================= */
@@ -99,6 +100,23 @@ export const clientGroupColumns = (
             id: 'groupName',
             accessorKey: 'groupName',
             size: 180,
+        },
+        {
+            header: 'Team',
+            id: 'teamMembers',
+            accessorKey: 'teams',
+            size: 200,
+            cell: ({ row }) => {
+                const teams = row.original.teams
+                if (!teams || teams.length === 0) return '-'
+                return (
+                    <div className="flex flex-col gap-1">
+                        {teams.map((team, index) => (
+                            <span key={index} className="truncate">{team.email}</span>
+                        ))}
+                    </div>
+                )
+            },
         },
         {
             header: 'Group Code',

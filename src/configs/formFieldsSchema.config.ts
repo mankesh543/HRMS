@@ -366,6 +366,7 @@ export const userFormConfig = {
             label: 'Login Method',
             type: 'select',
             colSpan: 1,
+            defaultValue: 'General',
             options: [
                 { label: 'General', value: 'General' },
                 { label: 'IP Address', value: 'Ip_address' },
