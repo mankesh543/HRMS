@@ -114,23 +114,6 @@ export const apiGetClientCompanies = async (
         mappedParams.groupId = mappedParams.group
         delete mappedParams.group
     }
-    if (mappedParams.groupName) {
-        // If searching by group name string
-        mappedParams.clientGroupName = mappedParams.groupName
-        delete mappedParams.groupName
-    }
-    if (mappedParams.name) {
-        mappedParams.companyName = mappedParams.name
-        delete mappedParams.name
-    }
-    if (mappedParams.code) {
-        mappedParams.companyCode = mappedParams.code
-        delete mappedParams.code
-    }
-    if (mappedParams.note) {
-        mappedParams.remark = mappedParams.note
-        delete mappedParams.note
-    }
 
     // Convert arrays to comma-separated strings
     Object.keys(mappedParams).forEach((key) => {
