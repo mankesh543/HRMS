@@ -303,7 +303,7 @@ const TeamFormPage = () => {
     const handleSubmit = async (values: any) => {
         setLoading(true)
         try {
-            const payload = {
+            const payload: any = {
                 teamName: values.name,
                 email: values.email,
                 phone: values.phone,
@@ -315,6 +315,11 @@ const TeamFormPage = () => {
                 status: values.status,
                 loginMethod: values.loginMethod,
                 remark: values.note,
+            }
+
+            // Include password only for create mode
+            if (formMode === 'create' && values.password) {
+                payload.password = values.password
             }
 
             if (formMode === 'create') {

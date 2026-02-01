@@ -310,7 +310,8 @@ export const userFormConfig = {
     fields: [
         { name: 'name', label: 'Team Name', type: 'text', colSpan: 1, showAsterisk: true },
         { name: 'email', label: 'Email', type: 'email', colSpan: 1, showAsterisk: true },
-        { name: 'phone', label: 'Phone', type: 'phone', colSpan: 2, showAsterisk: true, maxLength: 10 },
+        { name: 'password', label: 'Password', type: 'password', colSpan: 1, showAsterisk: true, placeholder: 'Enter password for this user' },
+        { name: 'phone', label: 'Phone', type: 'phone', colSpan: 1, showAsterisk: true, maxLength: 10 },
         {
             name: 'taskAssignPermission',
             label: 'Role & Permission',
@@ -380,6 +381,7 @@ export const userFormConfig = {
     validationSchema: z.object({
         name: z.string().min(1, 'Team Name is required'),
         email: z.string().email('Invalid email address'),
+        password: z.string().min(6, 'Password must be at least 6 characters'),
         phone: z.string().min(10, 'Phone must be 10 characters').max(10, 'Phone must be 10 characters'),
         clientGroup: z.string().min(1, 'Client Group is required'),
         company: z.string().optional().nullable().or(z.literal('')),

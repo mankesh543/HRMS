@@ -158,7 +158,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'teamIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
-                module: 'users',
+                module: 'team',
                 meta: {
                     description: {
                         translateKey: 'nav.teamsDesc',
@@ -266,6 +266,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'calendarIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
+                module: 'others',
+                moduleAction: 'calendar',
                 meta: {
                     description: {
                         translateKey: 'nav.calendarDesc',
@@ -282,6 +284,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'filesManagerIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
+                module: 'others',
+                moduleAction: 'fileManager',
                 meta: {
                     description: {
                         translateKey: 'nav.fileManagerDesc',
@@ -298,6 +302,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'mailIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
+                module: 'others',
+                moduleAction: 'mail',
                 meta: {
                     description: {
                         translateKey: 'nav.mailDesc',
@@ -314,6 +320,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'chatIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
+                module: 'others',
+                moduleAction: 'chat',
                 meta: {
                     description: {
                         translateKey: 'nav.chatDesc',
@@ -331,6 +339,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'aiIcon',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [],
+                module: 'others',
+                moduleAction: 'ai',
                 meta: {
                     description: {
                         translateKey: 'nav.conceptsAi.aiDesc',

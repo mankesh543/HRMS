@@ -15,7 +15,7 @@ export type Role = {
     name: string
     description: string
     users: Pick<User, 'id' | 'name' | 'email' | 'role' | 'img'>[]
-    accessRight: Record<string, string[]>
+    accessRight: Record<string, string[] | Record<string, string[]>>
 }
 
 export type Roles = Role[]

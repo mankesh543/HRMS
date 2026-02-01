@@ -50,16 +50,46 @@ const RolesPermissionsAccessDialog = ({
         })
     }
 
+    // Helper function to transform flat "others.calendar" format to nested format
+    const transformToNestedFormat = (flatRights: Record<string, any>): Record<string, any> => {
+        const result: Record<string, any> = {};
+        
+        for (const [key, value] of Object.entries(flatRights)) {
+            // Skip if value is already a nested object (not an array)
+            if (!Array.isArray(value) && typeof value === 'object') {
+                // Already nested format, just copy
+                result[key] = value;
+                continue;
+            }
+            
+            if (key.includes('.')) {
+                const [parentKey, childKey] = key.split('.');
+                if (!result[parentKey]) {
+                    result[parentKey] = {};
+                }
+                result[parentKey][childKey] = value;
+            } else {
+                result[key] = value;
+            }
+        }
+        
+        return result;
+    }
+
     const handleUpdate = async () => {
         if (!selectedRole) return
 
         const roleToUpdate = roleList.find(r => r.id === selectedRole)
         if (!roleToUpdate) return
 
+        // First flatten, then transform back to nested format before saving
+        const flattenedRights = flattenNestedRights(roleToUpdate.accessRight || {});
+        const transformedAccessRight = transformToNestedFormat(flattenedRights);
+
         await apiPatchRolesPermissionsRole(selectedRole, {
             name: roleToUpdate.name,
             description: roleToUpdate.description,
-            accessRight: roleToUpdate.accessRight
+            accessRight: transformedAccessRight
         })
 
         mutate()
@@ -79,10 +109,13 @@ const RolesPermissionsAccessDialog = ({
     }
 
     const handleSubmit = async () => {
+        // Transform accessRight to nested format before saving
+        const transformedAccessRight = transformToNestedFormat(accessRight)
+        
         const payload = {
             name: roleNameRef.current?.value || `Untitle-${newId}`,
             description: descriptionRef.current?.value || '',
-            accessRight,
+            accessRight: transformedAccessRight,
         }
 
         await apiPostRolesPermissionsRole(payload)
@@ -95,6 +128,27 @@ const RolesPermissionsAccessDialog = ({
     }, [selectedRole, roleList])
 
     const isViewMode = roleDialog.type === 'view'
+
+    // Helper function to flatten nested permissions format for display
+    // Converts { others: { calendar: ["view"] } } to { "others.calendar": ["view"] }
+    const flattenNestedRights = (rights: Record<string, any>): Record<string, string[]> => {
+        const result: Record<string, string[]> = {};
+        
+        for (const [key, value] of Object.entries(rights)) {
+            if (Array.isArray(value)) {
+                result[key] = value;
+            } else if (typeof value === 'object' && value !== null) {
+                // This is a nested object like { calendar: ["view"], ai: ["view"] }
+                for (const [childKey, childValue] of Object.entries(value)) {
+                    if (Array.isArray(childValue)) {
+                        result[`${key}.${childKey}`] = childValue;
+                    }
+                }
+            }
+        }
+        
+        return result;
+    }
 
     const handleChange = (val: string[], key: string) => {
         if (isViewMode) return
@@ -109,7 +163,12 @@ const RolesPermissionsAccessDialog = ({
         if (roleDialog.type === 'edit') {
             const newRoleList = structuredClone(roleList).map((role) => {
                 if (role.id === selectedRole) {
-                    role.accessRight[key] = val
+                    // First flatten the accessRight to ensure consistent format
+                    const flattenedRights = flattenNestedRights(role.accessRight || {});
+                    // Then update with the new value
+                    flattenedRights[key] = val;
+                    // Store back the flattened version (will be nested on save)
+                    role.accessRight = flattenedRights as any;
                 }
 
                 return role
@@ -135,14 +194,16 @@ const RolesPermissionsAccessDialog = ({
 
     const parseAccessRights = (rights: any): Record<string, string[]> => {
         if (!rights) return {}
+        let parsed = rights;
         if (typeof rights === 'string') {
             try {
-                return JSON.parse(rights)
+                parsed = JSON.parse(rights)
             } catch {
                 return {}
             }
         }
-        return rights
+        // Flatten nested structure for display
+        return flattenNestedRights(parsed)
     }
 
     return (

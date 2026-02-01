@@ -41,6 +41,7 @@ const DefaultItem = ({
             userAuthority={userAuthority}
             authority={nav.authority}
             module={nav.module}
+            moduleAction={nav.moduleAction}
         >
             <MenuCollapse
                 key={nav.key}
@@ -90,6 +91,7 @@ const CollapsedItem = ({
             userAuthority={userAuthority}
             authority={nav.authority}
             module={nav.module}
+            moduleAction={nav.moduleAction}
         >
             <Dropdown
                 trigger="hover"

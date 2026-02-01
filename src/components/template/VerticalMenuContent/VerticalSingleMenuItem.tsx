@@ -55,6 +55,7 @@ const CollapsedItem = ({
             userAuthority={userAuthority}
             authority={nav.authority}
             module={nav.module}
+            moduleAction={nav.moduleAction}
         >
             {renderAsIcon ? (
                 <Tooltip
@@ -105,6 +106,7 @@ const DefaultItem = (props: DefaultItemProps) => {
             userAuthority={userAuthority}
             authority={nav.authority}
             module={nav.module}
+            moduleAction={nav.moduleAction}
         >
             <MenuItem key={nav.key} eventKey={nav.key} dotIndent={indent}>
                 <Link

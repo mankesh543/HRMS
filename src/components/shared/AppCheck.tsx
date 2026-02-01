@@ -7,10 +7,11 @@ interface AppCheckProps extends CommonProps {
     userAuthority: string[]
     authority?: string[]
     module?: string
+    moduleAction?: string
 }
 
 const AppCheck = (props: AppCheckProps) => {
-    const { userAuthority = [], authority = [], module, children } = props
+    const { userAuthority = [], authority = [], module, moduleAction, children } = props
     const user = useSessionUser((state) => state.user)
     const permissions = user?.permissions || {}
 
@@ -22,21 +23,31 @@ const AppCheck = (props: AppCheckProps) => {
     // 2. Dynamic Module Permission Check
     if (module) {
         const perms = permissions || {};
-        // Case-insensitive module lookup (handles 'task' vs 'Task')
-        const moduleKey = Object.keys(perms).find(k => k.toLowerCase() === module.toLowerCase());
-        const modulePermissions = moduleKey ? perms[moduleKey] : null;
-
+        
         // Super Admin bypass
         if (perms.isSuperAdmin) {
             return <>{children}</>
         }
 
+        // Case-insensitive module lookup (handles 'task' vs 'Task')
+        const moduleKey = Object.keys(perms).find(k => k.toLowerCase() === module.toLowerCase());
+        const modulePermissions = moduleKey ? perms[moduleKey] : null;
+
         if (!modulePermissions) {
             return null;
         }
 
+        // If moduleAction is provided, check if that specific action is in the permissions array
+        // This handles the "others" module with actions like "calendar", "ai", "mail", etc.
+        if (moduleAction && Array.isArray(modulePermissions)) {
+            if (modulePermissions.includes(moduleAction)) {
+                return <>{children}</>
+            }
+            return null;
+        }
+
         // Access Granted if:
-        // 1. It's an array and has items
+        // 1. It's an array and has items (standard permissions like ["view", "add", "edit"])
         // 2. It's an object and has truthy values
         const hasPermission = Array.isArray(modulePermissions)
             ? modulePermissions.length > 0
