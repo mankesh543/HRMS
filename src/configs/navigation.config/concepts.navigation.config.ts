@@ -18,8 +18,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
         authority: [],
         meta: {
             horizontalMenu: {
-                layout: 'columns',
-                columns: 4,
+                layout: 'default',
             },
         },
         subMenu: [
