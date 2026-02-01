@@ -62,7 +62,7 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
                     <div className="my-6">
                         <h5 className="mb-4">
                             {isToday(selectedDate)
-                                ? 'Scheduled Today'
+                                ? 'Tasks for Today'
                                 : `Tasks for ${dayjs(selectedDate).format('DD MMM')}`}
                         </h5>
                     </div>

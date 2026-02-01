@@ -44,7 +44,7 @@ const StatusDialog = ({ isOpen, onClose, title, message, type = 'success' }: Sta
             </div>
             <h3 className="mb-2 text-xl font-bold text-gray-900 dark:text-gray-100">{title || defaultTitle}</h3>
             <p className="mb-6 text-gray-600 dark:text-gray-400">{message}</p>
-            <Button variant="solid" onClick={onClose} className="min-w-[100px] bg-indigo-600 hover:bg-indigo-700">
+            <Button variant="solid" onClick={onClose} className="min-w-[100px]">
                 OK
             </Button>
         </Dialog>
