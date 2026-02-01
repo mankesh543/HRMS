@@ -12,6 +12,7 @@ import {
 } from '@/configs/formFieldsSchema.config'
 import { FaPlus } from 'react-icons/fa'
 import { components } from 'react-select'
+import { countryList } from '@/constants/countries.constant'
 
 export interface FilterField {
     id: string
@@ -229,10 +230,14 @@ const ReusableVerticalFilter = ({
             field.id.toLowerCase().includes('country')
 
         const type = isStatusOrCountry
-            ? (field.type || (formFieldConfig?.type === 'select' ? 'select' : 'text'))
+            ? (field.type || 'select')
             : 'text'
 
-        const options = field.options || formFieldConfig?.options || []
+        let options = field.options || formFieldConfig?.options || []
+        if (options.length === 0 && (field.id.toLowerCase().includes('country') || formFieldConfig?.isCountry)) {
+            options = countryList.map(c => ({ label: c.label, value: c.label }))
+        }
+
         const isMulti = field.isMulti || false
 
         if (type === 'select') {
