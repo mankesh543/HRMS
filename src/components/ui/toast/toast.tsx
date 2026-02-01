@@ -24,6 +24,7 @@ export interface Toast {
 
 const defaultWrapperId = 'default'
 const wrappers = new Map()
+const creationQueue = new Map()
 
 function castPlacment(placement: NotificationPlacement) {
     if (/\top\b/.test(placement)) {
@@ -36,14 +37,25 @@ function castPlacment(placement: NotificationPlacement) {
 }
 
 async function createWrapper(wrapperId: string, props: ToastProps) {
-    const [wrapper] = (await ToastWrapper.getInstance(
+    const id = wrapperId || defaultWrapperId
+
+    if (creationQueue.has(id)) {
+        return creationQueue.get(id)
+    }
+
+    const promise = ToastWrapper.getInstance(
         props as ToastWrapperProps,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    )) as any
+    ).then((response: any) => {
+        const [wrapper] = response
 
-    wrappers.set(wrapperId || defaultWrapperId, wrapper)
+        wrappers.set(id, wrapper)
+        creationQueue.delete(id)
+        return wrapper
+    })
 
-    return wrapper
+    creationQueue.set(id, promise)
+
+    return promise
 }
 
 function getWrapper(wrapperId?: string) {
@@ -55,10 +67,14 @@ function getWrapper(wrapperId?: string) {
 
 const toast: Toast = (message: ReactNode) => toast.push(message)
 
-toast.push = (message, options = toastDefaultProps as ToastProps) => {
-    let id = options.placement
-    if (options.block) {
-        id = castPlacment(options.placement as NotificationPlacement)
+toast.push = (message, options) => {
+    const mergedOptions = {
+        ...toastDefaultProps,
+        ...options,
+    } as ToastProps
+    let id = mergedOptions.placement
+    if (mergedOptions.block) {
+        id = castPlacment(mergedOptions.placement as NotificationPlacement)
     }
 
     const wrapper = getWrapper(id)
@@ -67,10 +83,12 @@ toast.push = (message, options = toastDefaultProps as ToastProps) => {
         return wrapper.current.push(message)
     }
 
-    return createWrapper(id ?? '', options).then((ref) => {
+    return createWrapper(id ?? '', mergedOptions).then((ref: any) => {
         return ref.current?.push(message)
     })
 }
+
+
 
 toast.remove = (key) => {
     wrappers.forEach((elm) => {
