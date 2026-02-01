@@ -140,12 +140,14 @@ const ClientLocationList = () => {
                         { id: 'status', label: 'Status', isMulti: true },
                         { id: 'groupName', label: 'Group Name', type: 'text' },
                         { id: 'companyName', label: 'Company Name', type: 'text' },
+                        { id: 'locationName', label: 'Location Name', type: 'text' },
+                        { id: 'subLocationName', label: 'Sublocation Name', type: 'text' },
                     ]}
                     otherFields={[
-                        { id: 'locationNo', label: 'Location No.' },
-                        { id: 'locationName', label: 'Location Name' },
-                        { id: 'locationCode', label: 'Location Code' },
-                        { id: 'address', label: 'Address' },
+                        { id: 'priority', label: 'Priority' },
+                        { id: 'projectNo', label: 'Project No.' },
+                        { id: 'projectName', label: 'Project Name' },
+                        { id: 'deadline', label: 'Deadline', type: 'datetime' },
                         { id: 'remark', label: 'Remark' },
                     ]}
                     onFilterChange={handleFilterChange}

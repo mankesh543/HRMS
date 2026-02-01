@@ -26,6 +26,7 @@ import {
     offset,
     flip,
     shift,
+    FloatingPortal,
 } from '@floating-ui/react'
 
 dayjs.extend(localizedFormat)
@@ -190,15 +191,17 @@ const BasePicker = (props: BasePickerProps) => {
                 })}
             />
             {dropdownOpened && (
-                <div
-                    ref={refs.setFloating}
-                    className="picker"
-                    style={floatingStyles}
-                    aria-labelledby={headingId}
-                    {...getFloatingProps()}
-                >
-                    <div className="picker-panel">{children}</div>
-                </div>
+                <FloatingPortal>
+                    <div
+                        ref={refs.setFloating}
+                        className="picker"
+                        style={{ ...floatingStyles, zIndex: 9999 }}
+                        aria-labelledby={headingId}
+                        {...getFloatingProps()}
+                    >
+                        <div className="picker-panel">{children}</div>
+                    </div>
+                </FloatingPortal>
             )}
         </>
     )

@@ -141,7 +141,7 @@ const ProjectList = () => {
                         { id: 'priority', label: 'Priority', isMulti: true },
                         { id: 'projectNo', label: 'Project No.' },
                         { id: 'projectName', label: 'Project Name' },
-                        { id: 'deadline', label: 'Deadline' },
+                        { id: 'deadline', label: 'Deadline', type: 'datetime' },
                         { id: 'remark', label: 'Remark' },
                     ]}
                     onFilterChange={handleFilterChange}

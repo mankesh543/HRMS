@@ -3,6 +3,7 @@ import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import { FormItem } from '@/components/ui/Form'
+import DateTimepicker from '@/components/ui/DatePicker/DateTimepicker'
 import { HiOutlinePlus, HiOutlineX } from 'react-icons/hi'
 import { TbFilter } from 'react-icons/tb'
 import Checkbox from '@/components/ui/Checkbox'
@@ -17,7 +18,7 @@ import { countryList } from '@/constants/countries.constant'
 export interface FilterField {
     id: string
     label: string
-    type?: 'text' | 'select' | 'date'
+    type?: 'text' | 'select' | 'date' | 'datetime'
     options?: { label: string; value: any }[]
     placeholder?: string
     isMulti?: boolean
@@ -229,9 +230,15 @@ const ReusableVerticalFilter = ({
             field.id.toLowerCase().includes('status') ||
             field.id.toLowerCase().includes('country')
 
+        const isDate =
+            field.type === 'date' ||
+            field.type === 'datetime' ||
+            field.id.toLowerCase().includes('deadline') ||
+            field.id.toLowerCase().includes('time')
+
         const type = isStatusOrCountry
             ? (field.type || 'select')
-            : 'text'
+            : (isDate ? (field.type || 'datetime') : 'text')
 
         let options = field.options || formFieldConfig?.options || []
         if (options.length === 0 && (field.id.toLowerCase().includes('country') || formFieldConfig?.isCountry)) {
@@ -313,6 +320,20 @@ const ReusableVerticalFilter = ({
                     closeMenuOnSelect={!isMulti}
                     hideSelectedOptions={false}
                     blurInputOnSelect={!isMulti}
+                />
+            )
+        }
+
+        if (type === 'datetime' || type === 'date') {
+            return (
+                <DateTimepicker
+                    size="sm"
+                    placeholder={`Select ${field.label}...`}
+                    value={value ? new Date(value) : null}
+                    onChange={(date) => {
+                        handleValueChange(field.id, date ? date.toISOString() : null)
+                    }}
+                    className="w-full"
                 />
             )
         }
