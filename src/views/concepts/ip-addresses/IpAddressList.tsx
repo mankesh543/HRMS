@@ -126,7 +126,15 @@ const IpAddressesList = () => {
                     entityKey="ipAddress"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'status', label: 'Status', isMulti: true },
+                        {
+                            id: 'status',
+                            label: 'Status',
+                            isMulti: true,
+                            options: [
+                                { label: 'Active', value: 'Active' },
+                                { label: 'Inactive', value: 'Inactive' },
+                            ],
+                        },
                         { id: 'groupName', label: 'Group', type: 'text' },
                         { id: 'companyName', label: 'Company', type: 'text' },
                         { id: 'locationName', label: 'Location', type: 'text' },
@@ -138,6 +146,7 @@ const IpAddressesList = () => {
                         { id: 'ipAddressName', label: 'IP Address Name' },
                         { id: 'remark', label: 'Remark' },
                     ]}
+
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}
                     onClose={onClose}
