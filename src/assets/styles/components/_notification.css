@@ -65,8 +65,56 @@
 
     &.notification-centered {
       --notification-bar-display: none;
-      border-radius: 2rem;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+      background: #ffffff;
+      border-radius: 1.75rem;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.15);
+      padding: 3.5rem 2rem 2.5rem;
+      backdrop-filter: blur(20px);
+      width: 400px !important;
+      text-align: center;
+
+      .notification-title {
+        color: #1a222c !important;
+        font-size: 1.75rem !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.01em !important;
+        margin-top: 0.5rem !important;
+        margin-bottom: 0.25rem !important;
+      }
+
+      .notification-description {
+        color: #64748b !important;
+        font-size: 1.05rem !important;
+        font-weight: 400 !important;
+        line-height: 1.5 !important;
+        margin-bottom: 2rem !important;
+      }
+
+      .notification-close {
+        top: 10px !important;
+        right: 12px !important;
+        transform: none !important;
+        background-color: rgba(0, 0, 0, 0.05) !important;
+        border-radius: 50% !important;
+        width: 30px !important;
+        height: 30px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: rgba(0, 0, 0, 0.4) !important;
+        transition: all 0.2s;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+
+        &:hover {
+          color: #000000 !important;
+          background-color: rgba(0, 0, 0, 0.1) !important;
+        }
+
+        &::after {
+          font-size: 1rem;
+        }
+      }
     }
   }
 
@@ -118,12 +166,39 @@
   border-color: rgba(55, 65, 81, 0.5);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
 
-  .notification-title {
-    color: #ffffff;
+  &:not(.notification-centered) {
+    .notification-title {
+      color: #ffffff;
+    }
+
+    .notification-description {
+      color: #9ca3af;
+    }
   }
 
-  .notification-description {
-    color: #9ca3af;
+  &.notification-centered {
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.8);
+
+    .notification-title {
+      color: #ffffff !important;
+    }
+
+    .notification-description {
+      color: #94a3b8 !important;
+    }
+
+    .notification-close {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: rgba(255, 255, 255, 0.6) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+
+      &:hover {
+        color: #ffffff !important;
+        background-color: rgba(255, 255, 255, 0.2) !important;
+      }
+    }
   }
 
   .notification-close:hover {

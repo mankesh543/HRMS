@@ -90,15 +90,17 @@ const TaskList = () => {
         try {
             await apiSendReminder(row.id)
             toast.push(
-                <Notification title="Reminder Sent" type="success">
+                <Notification title="Reminder Sent" type="success" variant="centered">
                     The reminder has been sent to the assignee successfully.
                 </Notification>,
+                { placement: 'middle-center' }
             )
         } catch (error: any) {
             toast.push(
-                <Notification title="Error" type="danger">
+                <Notification title="Error" type="danger" variant="centered">
                     {error?.response?.data?.message || 'Failed to send reminder'}
                 </Notification>,
+                { placement: 'middle-center' }
             )
         }
     }

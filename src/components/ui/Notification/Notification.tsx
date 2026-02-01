@@ -81,16 +81,25 @@ const Notification = (props: NotificationProps) => {
             >
                 {type && !customIcon ? (
                     <div className={variant === 'centered' ? 'mb-4' : 'mr-3 mt-0.5'}>
-                        <StatusIcon type={type} className={variant === 'centered' ? 'text-6xl' : ''} />
+                        <StatusIcon
+                            type={type}
+                            className={classNames(
+                                variant === 'centered' && 'text-4xl',
+                                variant === 'centered' && type === 'success' && 'text-success drop-shadow-[0_0_10px_var(--success-subtle)]',
+                                variant === 'centered' && type === 'info' && 'text-info drop-shadow-[0_0_10px_var(--info-subtle)]',
+                                variant === 'centered' && type === 'warning' && 'text-warning drop-shadow-[0_0_10px_var(--warning-subtle)]',
+                                variant === 'centered' && type === 'danger' && 'text-error drop-shadow-[0_0_10px_var(--error-subtle)]',
+                            )}
+                        />
                     </div>
                 ) : null}
                 {customIcon && <div className={variant === 'centered' ? 'mb-4' : 'mr-3'}>{customIcon}</div>}
-                <div className={variant === 'centered' ? 'w-full' : 'mr-4'}>
+                <div className={variant === 'centered' ? 'w-full flex flex-col items-center' : 'mr-4'}>
                     {title && (
                         <div
                             className={classNames(
                                 'notification-title',
-                                variant === 'centered' ? 'text-2xl mb-4 normal-case font-bold text-gray-900' : (children ? 'mb-2' : ''),
+                                variant === 'centered' ? 'mb-2' : (children ? 'mb-2' : ''),
                             )}
                         >
                             {title}
@@ -99,19 +108,21 @@ const Notification = (props: NotificationProps) => {
                     <div
                         className={classNames(
                             'notification-description',
-                            variant === 'centered' ? 'text-lg text-gray-600 mb-6' : (!title && children ? 'mt-1' : ''),
+                            variant === 'centered' ? 'mb-8 px-4' : (!title && children ? 'mt-1' : ''),
                         )}
                     >
                         {children}
                     </div>
 
                     {variant === 'centered' && (
-                        <button
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-8 rounded-lg shadow-lg active:transform active:scale-95 transition-all text-sm uppercase tracking-wider"
-                            onClick={(e: any) => handleClose(e)}
-                        >
-                            OK
-                        </button>
+                        <div className="flex justify-center w-full">
+                            <button
+                                className="bg-primary hover:bg-primary-deep text-white font-bold py-4 px-20 rounded-2xl transition-all active:scale-95 text-lg uppercase tracking-widest shadow-[0_8px_20px_-4px_var(--primary-subtle)]"
+                                onClick={(e: any) => handleClose(e)}
+                            >
+                                OK
+                            </button>
+                        </div>
                     )}
                 </div>
             </div>

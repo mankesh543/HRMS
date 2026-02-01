@@ -82,11 +82,13 @@ export const useRealTimeNotifications = () => {
                         <Notification
                             title={actualEvent.notification.title}
                             type="success"
-                            duration={4000}
+                            duration={5000}
+                            variant="centered"
+                            closable={true}
                         >
                             {actualEvent.notification.description}
                         </Notification>,
-                        { placement: 'top-center' }
+                        { placement: 'middle-center' }
                     )
 
                     // TRIGGER GLOBAL REFRESH for all ReusableTables

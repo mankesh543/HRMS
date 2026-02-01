@@ -425,7 +425,12 @@ const TaskFormPage = () => {
         } catch (error: any) {
             const errorMsg = error?.response?.data?.message || error.message || 'Failed to submit'
             console.error('[TaskFormPage] Submission Error:', error);
-            toast.push(<Notification title="Error" type="danger">{errorMsg}</Notification>)
+            toast.push(
+                <Notification title="Error" type="danger" variant="centered">
+                    {errorMsg}
+                </Notification>,
+                { placement: 'middle-center' }
+            )
         } finally {
             setLoading(false)
         }

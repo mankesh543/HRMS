@@ -117,9 +117,10 @@ const ClientGroupFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateClientGroup(values as CreateClientGroupPayload)
                 toast.push(
-                    <Notification title={'Success'} type="success">
+                    <Notification title={'Success'} type="success" variant="centered">
                         Client Group created successfully
                     </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
 
@@ -133,9 +134,10 @@ const ClientGroupFormPage = () => {
                 }
                 await apiUpdateClientGroup(id, payload)
                 toast.push(
-                    <Notification title={'Success'} type="success">
+                    <Notification title={'Success'} type="success" variant="centered">
                         Client Group updated successfully
                     </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh
@@ -145,9 +147,10 @@ const ClientGroupFormPage = () => {
             navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
         } catch (error: any) {
             toast.push(
-                <Notification title={'Error'} type="danger">
+                <Notification title={'Error'} type="danger" variant="centered">
                     {error?.response?.data?.message || error.message || 'Operation failed'}
                 </Notification>,
+                { placement: 'middle-center' }
             )
         } finally {
             setLoading(false)
