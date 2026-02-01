@@ -213,17 +213,43 @@ const TaskList = () => {
                         entityKey="task"
                         defaultValues={defaultValues}
                         mainFields={[
-                            { id: 'status', label: 'Status', isMulti: true },
-                            { id: 'assignedTo', label: 'Assigned To', type: 'text' },
-                            { id: 'document', label: 'Document', type: 'text' },
-                            { id: 'projectId', label: 'Project', type: 'text' },
-                            { id: 'taskStatus', label: 'Task Status', isMulti: true },
-                        ]}
-                        otherFields={[
-                            { id: 'priority', label: 'Priority', isMulti: true },
                             { id: 'taskNo', label: 'Task No.' },
                             { id: 'taskTitle', label: 'Task Title' },
-                            { id: 'deadline', label: 'Deadline' },
+                            { id: 'assignedTo', label: 'Assigned To', type: 'text' },
+                            { id: 'projectId', label: 'Project', type: 'text' },
+                            {
+                                id: 'taskStatus',
+                                label: 'Task Status',
+                                type: 'select',
+                                isMulti: true,
+                                options: [
+                                    { label: 'Pending', value: 'Pending' },
+                                    { label: 'Review Pending', value: 'ReviewPending' },
+                                    { label: 'Completed', value: 'Completed' },
+                                ],
+                            },
+                        ]}
+                        otherFields={[
+                            {
+                                id: 'priority',
+                                label: 'Priority',
+                                type: 'select',
+                                isMulti: true,
+                                options: [
+                                    { label: 'Low', value: 'Low' },
+                                    { label: 'Medium', value: 'Medium' },
+                                    { label: 'High', value: 'High' },
+                                    { label: 'Critical', value: 'Critical' },
+                                ],
+                            },
+                            { id: 'document', label: 'Document', type: 'text' },
+                            { id: 'createdBy', label: 'Created By', type: 'text' },
+                            { id: 'createdTime', label: 'Created Time', type: 'date' },
+                            { id: 'deadline', label: 'Deadline', type: 'date' },
+                            { id: 'editTime', label: 'Edit Time', type: 'date' },
+                            { id: 'reminderTime', label: 'Reminder Time', type: 'date' },
+                            { id: 'reviewedTime', label: 'In Review Time', type: 'date' },
+                            { id: 'completeTime', label: 'Completed Time', type: 'date' },
                             { id: 'remarkChat', label: 'Remark' },
                         ]}
                         onFilterChange={handleFilterChange}

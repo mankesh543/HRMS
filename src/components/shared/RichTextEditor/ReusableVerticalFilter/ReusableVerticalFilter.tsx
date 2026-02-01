@@ -236,9 +236,9 @@ const ReusableVerticalFilter = ({
             field.id.toLowerCase().includes('deadline') ||
             field.id.toLowerCase().includes('time')
 
-        const type = isStatusOrCountry
-            ? (field.type || 'select')
-            : (isDate ? (field.type || 'datetime') : 'text')
+        const type = field.type || (isStatusOrCountry
+            ? 'select'
+            : (isDate ? 'datetime' : 'text'))
 
         let options = field.options || formFieldConfig?.options || []
         if (options.length === 0 && (field.id.toLowerCase().includes('country') || formFieldConfig?.isCountry)) {
