@@ -28,6 +28,7 @@ const ClientLocationFormPage = () => {
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({})
     const [fields, setFields] = useState(FORM_CONFIG_MAP.clientLocation.fields)
 
+    // Accurate mode detection
     const formMode: FormMode = locationRoute.pathname.includes('/edit/')
         ? 'edit'
         : locationRoute.pathname.includes('/view/')
@@ -36,11 +37,17 @@ const ClientLocationFormPage = () => {
 
     const clientLocationConfig = FORM_CONFIG_MAP.clientLocation
 
+    const pageTitle = formMode === 'view'
+        ? 'View Location Details'
+        : formMode === 'edit'
+            ? 'Edit Client Location'
+            : 'Create Client Location'
+
     // Fetches and updates group options
     const fetchGroups = async () => {
         try {
             const response: any = await apiGetActiveClientGroups()
-            const data = response.data || response
+            const data = response.data?.data || response.data || response
             const groups = Array.isArray(data) ? data : []
 
             const options = groups.map((g: any) => ({
@@ -61,7 +68,7 @@ const ClientLocationFormPage = () => {
                 return
             }
 
-            const response: any = await apiGetClientCompanies({ status: 'Active', groupId })
+            const response: any = await apiGetClientCompanies({ status: 'Active', groupId, limit: 1000 })
             const data = response.data?.data || response.data || response
             const companies = Array.isArray(data) ? data : []
 
@@ -92,26 +99,32 @@ const ClientLocationFormPage = () => {
     useEffect(() => {
         const rowData = (locationRoute.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[INSTANT_LOAD] Client Location - Hydrating from state:', rowData)
-
-            // Extract groupId from nested company object or direct field
-            const groupId = rowData.company?.groupId || rowData.clientGroupId || rowData.groupId || rowData.clientGroup?.id
-            const companyId = rowData.companyId || (typeof rowData.company === 'string' ? rowData.company : rowData.company?.id)
+            console.log('[HYDRATION] Client Location - Data found in state:', rowData)
 
             // Load dropdown options first, then set values
             const loadOptionsAndSetDefaults = async () => {
+                // Extract groupId and companyId with fallback paths
+                const groupId = rowData.company?.groupId ||
+                    rowData.clientGroupId ||
+                    rowData.groupId ||
+                    rowData.clientGroup?.id ||
+                    rowData.group?.id
+
+                const companyId = rowData.companyId ||
+                    (typeof rowData.company === 'object' ? rowData.company?.id : rowData.company)
+
                 // If we have group ID, fetch companies for it
                 if (groupId) {
                     await fetchCompanies(groupId)
                 }
 
                 setDefaultValues({
-                    group: groupId,
-                    name: rowData.locationName || rowData.name,
-                    code: rowData.locationCode || rowData.code,
-                    company: companyId,
-                    address: rowData.address,
-                    status: rowData.status,
+                    group: groupId || '',
+                    company: companyId || '',
+                    name: rowData.locationName || rowData.name || '',
+                    code: rowData.locationCode || rowData.code || '',
+                    address: rowData.address || '',
+                    status: rowData.status || 'Active',
                     note: rowData.remark || rowData.note || '',
                 })
             }
@@ -131,11 +144,11 @@ const ClientLocationFormPage = () => {
             setLoading(true)
             try {
                 const response: any = await apiGetClientLocationById(id)
-                // Robust unwrap: handle response.data.data or response.data
                 const data = response.data?.data || response.data || response
+                console.log('[FETCH] Client Location - Loaded from API:', data)
 
-                // Extract groupId and companyId from nested structure if needed
-                const groupId = data.company?.groupId || data.clientGroupId || data.groupId
+                // Extract groupId and companyId from nested structure
+                const groupId = data.company?.groupId || data.clientGroupId || data.groupId || data.clientGroup?.id
                 const companyId = data.companyId || (typeof data.company === 'object' ? data.company?.id : data.company)
 
                 if (groupId) {
@@ -143,19 +156,19 @@ const ClientLocationFormPage = () => {
                 }
 
                 setDefaultValues({
-                    group: groupId,
-                    name: data.locationName || data.name,
-                    code: data.locationCode || data.code,
-                    company: companyId,
-                    address: data.address,
-                    status: data.status,
+                    group: groupId || '',
+                    company: companyId || '',
+                    name: data.locationName || data.name || '',
+                    code: data.locationCode || data.code || '',
+                    address: data.address || '',
+                    status: data.status || 'Active',
                     note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch client location', error)
                 toast.push(
                     <Notification title="Error" type="danger">
-                        Failed to load Location
+                        Failed to load Location details
                     </Notification>
                 )
                 navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-location`)
@@ -174,21 +187,21 @@ const ClientLocationFormPage = () => {
         if (!copyFrom) return
 
         const loadCopyOptions = async () => {
-            const groupId = copyFrom.clientGroupId || copyFrom.groupId || copyFrom.company?.groupId
-            const companyId = copyFrom.companyId
+            const groupId = copyFrom.clientGroupId || copyFrom.groupId || copyFrom.company?.groupId || copyFrom.clientGroup?.id
+            const companyId = copyFrom.companyId || (typeof copyFrom.company === 'object' ? copyFrom.company?.id : copyFrom.company)
 
             if (groupId) {
                 await fetchCompanies(groupId)
             }
 
             setDefaultValues({
-                group: groupId,
-                name: copyFrom.locationName,
-                code: copyFrom.locationCode,
-                company: companyId,
-                address: copyFrom.address,
-                status: copyFrom.status,
-                note: copyFrom.remark || '',
+                group: groupId || '',
+                company: companyId || '',
+                name: copyFrom.locationName || copyFrom.name || '',
+                code: copyFrom.locationCode || copyFrom.code || '',
+                address: copyFrom.address || '',
+                status: copyFrom.status || 'Active',
+                note: copyFrom.remark || copyFrom.note || '',
             })
         }
         loadCopyOptions()
@@ -243,7 +256,7 @@ const ClientLocationFormPage = () => {
     }
 
     return (
-        <StandardFormLayout title={clientLocationConfig.title} mode={formMode}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={fields}
                 validationSchema={

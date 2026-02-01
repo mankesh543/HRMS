@@ -154,8 +154,11 @@ const ClientGroupFormPage = () => {
     }
 
     /* ================= TITLE ================= */
-    // ❗ title static
-    const pageTitle = 'Client Group'
+    const pageTitle = formMode === 'view'
+        ? 'View Client Group'
+        : formMode === 'edit'
+            ? 'Edit Client Group'
+            : 'Create Client Group'
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>

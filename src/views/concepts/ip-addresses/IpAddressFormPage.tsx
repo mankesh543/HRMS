@@ -39,6 +39,12 @@ const IpAddressFormPage = () => {
 
     const ipAddressConfig = FORM_CONFIG_MAP.ipAddress
 
+    const pageTitle = formMode === 'view'
+        ? 'View IP Address Details'
+        : formMode === 'edit'
+            ? 'Edit IP Address'
+            : 'Create IP Address'
+
     // --- Field Fetchers ---
     const fetchGroups = async () => {
         try {
@@ -143,53 +149,68 @@ const IpAddressFormPage = () => {
         }
     }
 
-    // Fetch Data for Edit/View
+    // Instant Hydration from Navigation State
+    useEffect(() => {
+        const rowData = (location.state as any)?.rowData
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[HYDRATION] IP Address - Data found in state:', rowData)
+
+            const loadOptionsAndSetDefaults = async () => {
+                const clientGroupId = rowData.clientGroupId ||
+                    rowData.clientGroup?.id ||
+                    rowData.group?.id ||
+                    rowData.company?.group?.id ||
+                    rowData.location?.company?.group?.id ||
+                    (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
+
+                const companyId = rowData.companyId ||
+                    rowData.company?.id ||
+                    rowData.location?.company?.id ||
+                    (typeof rowData.company === 'string' ? rowData.company : undefined)
+
+                const locationId = rowData.locationId ||
+                    rowData.location?.id ||
+                    (typeof rowData.location === 'string' ? rowData.location : undefined)
+
+                const subLocationId = rowData.subLocationId ||
+                    rowData.subLocation?.id ||
+                    (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined)
+
+                // Pre-load cascading dropdowns in sequence
+                if (clientGroupId) await fetchCompanies(clientGroupId)
+                if (companyId) await fetchLocations(companyId)
+                if (locationId) await fetchSubLocations(locationId, companyId)
+
+                setDefaultValues({
+                    ip: rowData.ipAddress || rowData.ip || '',
+                    name: rowData.ipAddressName || rowData.name || '',
+                    clientGroup: clientGroupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    sublocation: subLocationId || '',
+                    status: rowData.status || 'Active',
+                    note: rowData.remark || rowData.note || '',
+                })
+            }
+            loadOptionsAndSetDefaults()
+        }
+    }, [location.state, formMode])
+
+    // Fetch Data for Edit/View (API Fallback)
     useEffect(() => {
         if (formMode === 'create' || !id) return
+        if ((location.state as any)?.rowData) return
 
         const fetchData = async () => {
-            // Check if we have row data from navigation state (instant load)
-            const rowData = (location.state as any)?.rowData
-
-            if (rowData) {
-                // Instant hydration from table data
-                const clientGroupId = rowData.clientGroupId || rowData.clientGroup?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
-                const companyId = rowData.companyId || rowData.company?.id || (typeof rowData.company === 'string' ? rowData.company : undefined)
-                const locationId = rowData.locationId || rowData.location?.id || (typeof rowData.location === 'string' ? rowData.location : undefined)
-                const subLocationId = rowData.subLocationId || rowData.subLocation?.id || (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined)
-
-                // Load options first, then set values
-                const loadOptionsAndSetDefaults = async () => {
-                    // Pre-load cascading dropdowns in sequence
-                    if (clientGroupId) await fetchCompanies(clientGroupId)
-                    if (companyId) await fetchLocations(companyId)
-                    if (locationId) await fetchSubLocations(locationId, companyId)
-
-                    setDefaultValues({
-                        ip: rowData.ipAddress || rowData.ip,
-                        name: rowData.ipAddressName || rowData.name,
-                        clientGroup: clientGroupId,
-                        company: companyId,
-                        location: locationId,
-                        sublocation: subLocationId,
-                        status: rowData.status,
-                        note: rowData.remark || rowData.note || '',
-                    })
-                }
-
-                loadOptionsAndSetDefaults()
-                return // Skip API fetch
-            }
-
-            // Fallback: Fetch from API if no state data
             setLoading(true)
             try {
                 const response: any = await apiGetIpAddressById(id)
                 const data = response.data?.data || response.data || response
+                console.log('[FETCH] IP Address - Loaded from API:', data)
 
                 // Hierarchical IDs
-                const clientGroupId = data.clientGroupId || data.clientGroup?.id
-                const companyId = data.companyId || data.company?.id
+                const clientGroupId = data.clientGroupId || data.clientGroup?.id || data.company?.group?.id
+                const companyId = data.companyId || data.company?.id || data.location?.company?.id
                 const locationId = data.locationId || data.location?.id
                 const subLocationId = data.subLocationId || data.subLocation?.id
 
@@ -199,13 +220,13 @@ const IpAddressFormPage = () => {
                 if (locationId) await fetchSubLocations(locationId, companyId)
 
                 setDefaultValues({
-                    ip: data.ipAddress || data.ip,
-                    name: data.ipAddressName || data.name,
-                    clientGroup: clientGroupId,
-                    company: companyId,
-                    location: locationId,
-                    sublocation: subLocationId,
-                    status: data.status,
+                    ip: data.ipAddress || data.ip || '',
+                    name: data.ipAddressName || data.name || '',
+                    clientGroup: clientGroupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    sublocation: subLocationId || '',
+                    status: data.status || 'Active',
                     note: data.remark || data.note || '',
                 })
             } catch (error) {
@@ -223,6 +244,7 @@ const IpAddressFormPage = () => {
 
         fetchData()
     }, [formMode, id, navigate, location.state])
+
 
     // Handle Copy Mode
     useEffect(() => {

@@ -210,6 +210,7 @@ const TaskFormPage = () => {
 
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
+        const copyFrom = (location.state as any)?.copyFrom
         const sharedContent = (location.state as any)?.sharedContent
         const isSharedAction = location.search.includes('action=shared')
 
@@ -239,6 +240,8 @@ const TaskFormPage = () => {
 
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
             setFormValues(rowData)
+        } else if (copyFrom && formMode === 'create') {
+            setFormValues(copyFrom)
         } else if (id && (formMode === 'edit' || formMode === 'view')) {
             const fetchTask = async () => {
                 setLoading(true)
@@ -454,9 +457,15 @@ const TaskFormPage = () => {
         }
     }
 
+    const pageTitle = formMode === 'view'
+        ? 'View Task Details'
+        : formMode === 'edit'
+            ? 'Edit Task'
+            : 'Create Task'
+
     return (
         <StandardFormLayout
-            title={taskConfig.title}
+            title={pageTitle}
             mode={formMode}
             onBack={handleBack}
         >

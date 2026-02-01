@@ -40,6 +40,12 @@ const TeamFormPage = () => {
 
     const teamConfig = FORM_CONFIG_MAP.user
 
+    const pageTitle = formMode === 'view'
+        ? 'View Team Details'
+        : formMode === 'edit'
+            ? 'Edit Team'
+            : 'Create Team'
+
     // --- Field Fetchers ---
     const fetchRoles = async () => {
         try {
@@ -159,20 +165,32 @@ const TeamFormPage = () => {
         }
     }
 
-    // Fetch Data for Edit/View & Pre-load Options
+    // Instant Hydration from Navigation State
     useEffect(() => {
-        if (formMode === 'create' || !id) return
+        const rowData = (location.state as any)?.rowData
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[HYDRATION] Team - Data found in state:', rowData)
 
-        const fetchData = async () => {
-            // Check if we have row data from navigation state (instant load)
-            const rowData = (location.state as any)?.rowData
+            const loadOptionsAndSetDefaults = async () => {
+                const groupId = rowData.clientGroupId ||
+                    rowData.clientGroup?.id ||
+                    rowData.group?.id ||
+                    rowData.company?.group?.id ||
+                    rowData.location?.company?.group?.id ||
+                    (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
 
-            if (rowData) {
-                // Instant hydration from table data
-                const groupId = rowData.clientGroupId || rowData.clientGroup?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
-                const companyId = rowData.companyId || rowData.company?.id || (typeof rowData.company === 'string' ? rowData.company : undefined)
-                const locationId = rowData.locationId || rowData.location?.id || (typeof rowData.location === 'string' ? rowData.location : undefined)
-                const subLocationId = rowData.subLocationId || rowData.subLocation?.id || (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined)
+                const companyId = rowData.companyId ||
+                    rowData.company?.id ||
+                    rowData.location?.company?.id ||
+                    (typeof rowData.company === 'string' ? rowData.company : undefined)
+
+                const locationId = rowData.locationId ||
+                    rowData.location?.id ||
+                    (typeof rowData.location === 'string' ? rowData.location : undefined)
+
+                const subLocationId = rowData.subLocationId ||
+                    rowData.subLocation?.id ||
+                    (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined)
 
                 // Pre-load cascading dropdowns in sequence
                 if (groupId) await fetchCompanies(groupId)
@@ -180,27 +198,34 @@ const TeamFormPage = () => {
                 if (locationId) await fetchSubLocations(locationId)
 
                 setDefaultValues({
-                    name: rowData.teamName || rowData.name,
-                    email: rowData.email,
-                    phone: rowData.phone,
-                    taskAssignPermission: rowData.taskAssignPermission,
-                    clientGroup: groupId,
-                    company: companyId,
-                    location: locationId,
-                    sublocation: subLocationId,
-                    status: rowData.status,
-                    loginMethod: rowData.loginMethod,
+                    name: rowData.teamName || rowData.name || '',
+                    email: rowData.email || '',
+                    phone: rowData.phone || '',
+                    taskAssignPermission: rowData.taskAssignPermission || [],
+                    clientGroup: groupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    sublocation: subLocationId || '',
+                    status: rowData.status || 'Active',
+                    loginMethod: rowData.loginMethod || 'EMAIL',
                     note: rowData.remark || rowData.note || '',
                 })
-
-                return // Skip API fetch
             }
+            loadOptionsAndSetDefaults()
+        }
+    }, [location.state, formMode])
 
-            // Fallback: Fetch from API if no state data
+    // Fetch Data for Edit/View & Pre-load Options (API Fallback)
+    useEffect(() => {
+        if (formMode === 'create' || !id) return
+        if ((location.state as any)?.rowData) return
+
+        const fetchData = async () => {
             setLoading(true)
             try {
                 const response: any = await apiGetTeamById(id)
                 const data = response.data?.data || response.data || response
+                console.log('[FETCH] Team - Loaded from API:', data)
 
                 // Cascading Fetch
                 const groupId = data.clientGroupId || data.clientGroup?.id
@@ -213,16 +238,16 @@ const TeamFormPage = () => {
                 if (locationId) await fetchSubLocations(locationId)
 
                 setDefaultValues({
-                    name: data.teamName || data.name,
-                    email: data.email,
-                    phone: data.phone,
-                    taskAssignPermission: data.taskAssignPermission,
-                    clientGroup: groupId,
-                    company: companyId,
-                    location: locationId,
-                    sublocation: subLocationId,
-                    status: data.status,
-                    loginMethod: data.loginMethod,
+                    name: data.teamName || data.name || '',
+                    email: data.email || '',
+                    phone: data.phone || '',
+                    taskAssignPermission: data.taskAssignPermission || [],
+                    clientGroup: groupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    sublocation: subLocationId || '',
+                    status: data.status || 'Active',
+                    loginMethod: data.loginMethod || 'EMAIL',
                     note: data.remark || data.note || '',
                 })
             } catch (error) {
@@ -241,6 +266,7 @@ const TeamFormPage = () => {
         fetchData()
     }, [formMode, id, navigate, location.state])
 
+
     // Handle Copy Mode
     useEffect(() => {
         if (formMode !== 'create') return
@@ -258,16 +284,16 @@ const TeamFormPage = () => {
             if (locationId) await fetchSubLocations(locationId, companyId)
 
             setDefaultValues({
-                name: copyFrom.teamName || copyFrom.name,
-                email: copyFrom.email,
-                phone: copyFrom.phone,
-                taskAssignPermission: copyFrom.taskAssignPermission,
-                clientGroup: clientGroupId,
-                company: companyId,
-                location: locationId,
-                sublocation: subLocationId,
+                name: copyFrom.teamName || copyFrom.name || '',
+                email: copyFrom.email || '',
+                phone: copyFrom.phone || '',
+                taskAssignPermission: copyFrom.taskAssignPermission || [],
+                clientGroup: clientGroupId || '',
+                company: companyId || '',
+                location: locationId || '',
+                sublocation: subLocationId || '',
                 status: copyFrom.status || 'Active',
-                loginMethod: copyFrom.loginMethod,
+                loginMethod: copyFrom.loginMethod || 'EMAIL',
                 note: copyFrom.remark || copyFrom.note || '',
             })
         }
@@ -327,7 +353,7 @@ const TeamFormPage = () => {
     }
 
     return (
-        <StandardFormLayout title={teamConfig.title} mode={formMode}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={fields}
                 validationSchema={

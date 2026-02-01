@@ -37,6 +37,12 @@ const ClientSubLocationFormPage = () => {
 
     const clientSubLocationConfig = FORM_CONFIG_MAP.clientSubLocation
 
+    const pageTitle = formMode === 'view'
+        ? 'View Sub-Location Details'
+        : formMode === 'edit'
+            ? 'Edit Client Sub-Location'
+            : 'Create Client Sub-Location'
+
     // --- Field Fetchers ---
     const fetchGroups = async () => {
         try {
@@ -114,13 +120,24 @@ const ClientSubLocationFormPage = () => {
     useEffect(() => {
         const rowData = (locationRoute.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[INSTANT_LOAD] Client Sub-Location - Hydrating from state:', rowData)
+            console.log('[HYDRATION] Client Sub-Location - Data found in state:', rowData)
 
             // Load dropdown options first, then set values
             const loadOptionsAndSetDefaults = async () => {
-                const groupId = rowData.clientGroupId || rowData.clientGroup?.id || rowData.location?.company?.group?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
-                const companyId = rowData.companyId || rowData.company?.id || rowData.location?.company?.id || (typeof rowData.company === 'string' ? rowData.company : undefined)
-                const locationId = rowData.locationId || rowData.location?.id || (typeof rowData.location === 'string' ? rowData.location : undefined)
+                const groupId = rowData.clientGroupId ||
+                    rowData.clientGroup?.id ||
+                    rowData.location?.company?.group?.id ||
+                    rowData.group?.id ||
+                    rowData.company?.group?.id
+
+                const companyId = rowData.companyId ||
+                    rowData.company?.id ||
+                    rowData.location?.company?.id ||
+                    (typeof rowData.company === 'object' ? rowData.company?.id : rowData.company)
+
+                const locationId = rowData.locationId ||
+                    rowData.location?.id ||
+                    (typeof rowData.location === 'object' ? rowData.location?.id : rowData.location)
 
                 // Load options in sequence
                 if (groupId) await fetchCompanies(groupId)
@@ -128,13 +145,13 @@ const ClientSubLocationFormPage = () => {
 
                 // Now set default values after options are loaded
                 setDefaultValues({
-                    name: rowData.subLocationName || rowData.name,
-                    code: rowData.subLocationCode || rowData.code,
-                    clientGroup: groupId,
-                    company: companyId,
-                    location: locationId,
-                    address: rowData.address,
-                    status: rowData.status,
+                    name: rowData.subLocationName || rowData.name || '',
+                    code: rowData.subLocationCode || rowData.code || '',
+                    clientGroup: groupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    address: rowData.address || '',
+                    status: rowData.status || 'Active',
                     note: rowData.remark || rowData.note || '',
                 })
             }
@@ -154,12 +171,12 @@ const ClientSubLocationFormPage = () => {
             setLoading(true)
             try {
                 const response: any = await apiGetSubLocationById(id)
-                // Robust unwrap
                 const data = response.data?.data || response.data || response
+                console.log('[FETCH] Client Sub-Location - Loaded from API:', data)
 
                 // Extract group/company/location IDs from nested structure
-                const groupId = data.location?.company?.groupId || data.clientGroupId || data.location?.company?.group?.id
-                const companyId = data.location?.companyId || data.companyId || data.location?.company?.id
+                const groupId = data.location?.company?.groupId || data.clientGroupId || data.location?.company?.group?.id || data.group?.id
+                const companyId = data.location?.companyId || data.companyId || data.location?.company?.id || data.company?.id
                 const locationId = data.locationId || data.location?.id
 
                 // Pre-load cascading options
@@ -172,20 +189,20 @@ const ClientSubLocationFormPage = () => {
                 }
 
                 setDefaultValues({
-                    name: data.subLocationName || data.name,
-                    code: data.subLocationCode || data.code,
-                    clientGroup: groupId,
-                    company: companyId,
-                    location: locationId,
-                    address: data.address,
-                    status: data.status,
+                    name: data.subLocationName || data.name || '',
+                    code: data.subLocationCode || data.code || '',
+                    clientGroup: groupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    address: data.address || '',
+                    status: data.status || 'Active',
                     note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch sub location', error)
                 toast.push(
                     <Notification title="Error" type="danger">
-                        Failed to load Sub Location
+                        Failed to load Sub Location details
                     </Notification>
                 )
                 navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`)
@@ -204,9 +221,9 @@ const ClientSubLocationFormPage = () => {
         if (!copyFrom) return
 
         const loadCopyOptions = async () => {
-            const groupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || copyFrom.location?.company?.group?.id || (typeof copyFrom.clientGroup === 'string' ? copyFrom.clientGroup : undefined)
-            const companyId = copyFrom.companyId || copyFrom.company?.id || copyFrom.location?.company?.id || (typeof copyFrom.company === 'string' ? copyFrom.company : undefined)
-            const locationId = copyFrom.locationId || copyFrom.location?.id || (typeof copyFrom.location === 'string' ? copyFrom.location : undefined)
+            const groupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || copyFrom.location?.company?.group?.id || copyFrom.group?.id
+            const companyId = copyFrom.companyId || copyFrom.company?.id || copyFrom.location?.company?.id || (typeof copyFrom.company === 'object' ? copyFrom.company?.id : copyFrom.company)
+            const locationId = copyFrom.locationId || copyFrom.location?.id || (typeof copyFrom.location === 'object' ? copyFrom.location?.id : copyFrom.location)
 
             if (groupId) {
                 await fetchGroups()
@@ -217,14 +234,14 @@ const ClientSubLocationFormPage = () => {
             }
 
             setDefaultValues({
-                name: copyFrom.subLocationName,
-                code: copyFrom.subLocationCode,
-                clientGroup: groupId,
-                company: companyId,
-                location: locationId,
-                address: copyFrom.address,
-                status: copyFrom.status,
-                note: copyFrom.remark || '',
+                name: copyFrom.subLocationName || copyFrom.name || '',
+                code: copyFrom.subLocationCode || copyFrom.code || '',
+                clientGroup: groupId || '',
+                company: companyId || '',
+                location: locationId || '',
+                address: copyFrom.address || '',
+                status: copyFrom.status || 'Active',
+                note: copyFrom.remark || copyFrom.note || '',
             })
         }
         loadCopyOptions()
@@ -280,7 +297,7 @@ const ClientSubLocationFormPage = () => {
     }
 
     return (
-        <StandardFormLayout title={clientSubLocationConfig.title} mode={formMode}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={fields}
                 validationSchema={

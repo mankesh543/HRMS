@@ -38,6 +38,12 @@ const ProjectFormPage = () => {
 
     const projectConfig = FORM_CONFIG_MAP.project
 
+    const pageTitle = formMode === 'view'
+        ? 'View Project Details'
+        : formMode === 'edit'
+            ? 'Edit Project'
+            : 'Create Project'
+
     // --- Field Fetchers ---
     const fetchGroups = async () => {
         try {
@@ -147,13 +153,28 @@ const ProjectFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[INSTANT_LOAD] Project - Hydrating from state:', rowData)
+            console.log('[HYDRATION] Project - Data found in state:', rowData)
             // Load options first, then set values
             const loadOptionsAndSetDefaults = async () => {
-                const groupId = rowData.clientGroupId || rowData.clientGroup?.id || rowData.subLocation?.location?.company?.group?.id || (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
-                const companyId = rowData.companyId || rowData.company?.id || rowData.subLocation?.location?.company?.id || (typeof rowData.company === 'string' ? rowData.company : undefined)
-                const locationId = rowData.locationId || rowData.location?.id || rowData.subLocation?.location?.id || (typeof rowData.location === 'string' ? rowData.location : undefined)
-                const subLocationId = rowData.subLocationId || rowData.subLocation?.id || (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined) || rowData.sublocation?.id
+                const groupId = rowData.clientGroupId ||
+                    rowData.clientGroup?.id ||
+                    rowData.subLocation?.location?.company?.group?.id ||
+                    rowData.group?.id ||
+                    rowData.company?.group?.id
+
+                const companyId = rowData.companyId ||
+                    rowData.company?.id ||
+                    rowData.subLocation?.location?.company?.id ||
+                    (typeof rowData.company === 'object' ? rowData.company?.id : rowData.company)
+
+                const locationId = rowData.locationId ||
+                    rowData.location?.id ||
+                    rowData.subLocation?.location?.id ||
+                    (typeof rowData.location === 'object' ? rowData.location?.id : rowData.location)
+
+                const subLocationId = rowData.subLocationId ||
+                    rowData.subLocation?.id ||
+                    (typeof rowData.sublocation === 'object' ? rowData.sublocation?.id : rowData.sublocation)
 
                 // Load options in sequence
                 if (groupId) await fetchCompanies(groupId)
@@ -162,14 +183,14 @@ const ProjectFormPage = () => {
 
                 // Now set default values after options are loaded
                 setDefaultValues({
-                    name: rowData.projectName || rowData.name,
-                    clientGroup: groupId,
-                    company: companyId,
-                    location: locationId,
-                    sublocation: subLocationId,
+                    name: rowData.projectName || rowData.name || '',
+                    clientGroup: groupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    sublocation: subLocationId || '',
                     deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
-                    priority: rowData.priority,
-                    status: rowData.status,
+                    priority: rowData.priority || 'Medium',
+                    status: rowData.status || 'Active',
                     note: rowData.remark || rowData.note || '',
                 })
             }
@@ -188,34 +209,38 @@ const ProjectFormPage = () => {
             try {
                 const response: any = await apiGetProjectById(id)
                 const data = response.data?.data || response.data || response
+                console.log('[FETCH] Project - Loaded from API:', data)
 
                 // Extract hierarchical IDs
-                const groupId = data.clientGroupId || data.clientGroup?.id || data.subLocation?.location?.company?.group?.id
+                const groupId = data.clientGroupId || data.clientGroup?.id || data.subLocation?.location?.company?.group?.id || data.company?.group?.id
                 const companyId = data.companyId || data.company?.id || data.subLocation?.location?.companyId || data.subLocation?.location?.company?.id
                 const locationId = data.locationId || data.location?.id || data.subLocation?.locationId || data.subLocation?.location?.id
                 const subLocationId = data.subLocationId || data.subLocation?.id
 
-                // Pre-load options in background/sequence
-                if (groupId) await fetchCompanies(groupId)
+                // Pre-load options in sequence
+                if (groupId) {
+                    await fetchGroups()
+                    await fetchCompanies(groupId)
+                }
                 if (companyId) await fetchLocations(companyId)
                 if (locationId) await fetchSubLocations(locationId, companyId)
 
                 setDefaultValues({
-                    name: data.projectName || data.name,
-                    clientGroup: groupId,
-                    company: companyId,
-                    location: locationId,
-                    sublocation: subLocationId,
+                    name: data.projectName || data.name || '',
+                    clientGroup: groupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    sublocation: subLocationId || '',
                     deadline: data.deadline ? new Date(data.deadline) : undefined,
-                    priority: data.priority,
-                    status: data.status,
+                    priority: data.priority || 'Medium',
+                    status: data.status || 'Active',
                     note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch project', error)
                 toast.push(
                     <Notification title="Error" type="danger">
-                        Failed to load Project
+                        Failed to load Project details
                     </Notification>
                 )
                 navigate(`${CONCEPTS_PREFIX_PATH}/projects`)
@@ -234,23 +259,26 @@ const ProjectFormPage = () => {
         if (!copyFrom) return
 
         const loadCopyOptions = async () => {
-            const groupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || copyFrom.subLocation?.location?.company?.group?.id || (typeof copyFrom.clientGroup === 'string' ? copyFrom.clientGroup : undefined)
-            const companyId = copyFrom.companyId || copyFrom.company?.id || copyFrom.subLocation?.location?.company?.id || (typeof copyFrom.company === 'string' ? copyFrom.company : undefined)
-            const locationId = copyFrom.locationId || copyFrom.location?.id || copyFrom.subLocation?.location?.id || (typeof copyFrom.location === 'string' ? copyFrom.location : undefined)
-            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'string' ? copyFrom.sublocation : undefined) || copyFrom.sublocation?.id
+            const groupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || copyFrom.subLocation?.location?.company?.group?.id || copyFrom.group?.id
+            const companyId = copyFrom.companyId || copyFrom.company?.id || copyFrom.subLocation?.location?.company?.id || (typeof copyFrom.company === 'object' ? copyFrom.company?.id : copyFrom.company)
+            const locationId = copyFrom.locationId || copyFrom.location?.id || copyFrom.subLocation?.location?.id || (typeof copyFrom.location === 'object' ? copyFrom.location?.id : copyFrom.location)
+            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'object' ? copyFrom.sublocation?.id : copyFrom.sublocation)
 
-            if (groupId) await fetchCompanies(groupId)
+            if (groupId) {
+                await fetchGroups()
+                await fetchCompanies(groupId)
+            }
             if (companyId) await fetchLocations(companyId)
             if (locationId) await fetchSubLocations(locationId, companyId)
 
             setDefaultValues({
-                name: copyFrom.projectName || copyFrom.name,
-                clientGroup: groupId,
-                company: companyId,
-                location: locationId,
-                sublocation: subLocationId,
+                name: copyFrom.projectName || copyFrom.name || '',
+                clientGroup: groupId || '',
+                company: companyId || '',
+                location: locationId || '',
+                sublocation: subLocationId || '',
                 deadline: copyFrom.deadline ? new Date(copyFrom.deadline) : undefined,
-                priority: copyFrom.priority,
+                priority: copyFrom.priority || 'Medium',
                 status: copyFrom.status || 'Active',
                 note: copyFrom.remark || copyFrom.note || '',
             })
@@ -309,7 +337,7 @@ const ProjectFormPage = () => {
     }
 
     return (
-        <StandardFormLayout title={projectConfig.title} mode={formMode}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={fields}
                 validationSchema={
