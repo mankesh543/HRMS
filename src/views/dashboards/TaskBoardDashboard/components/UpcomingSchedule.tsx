@@ -19,9 +19,10 @@ dayjs.extend(isSameOrAfter)
 
 type UpcomingScheduleProps = {
     data?: Task[]
+    className?: string
 }
 
-const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
+const UpcomingSchedule = ({ data = [], className }: UpcomingScheduleProps) => {
     const [selectedDate, setSelectedDate] = useState<Date>(dayjs().toDate())
     const navigate = useNavigate()
 
@@ -45,8 +46,8 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
     }
 
     return (
-        <Card>
-            <div className="flex flex-col md:flex-row xl:flex-col md:gap-10 xl:gap-0">
+        <Card className={className}>
+            <div className="flex flex-col h-full">
                 <div className="flex justify-center items-center mx-auto w-full max-w-[280px]">
                     <Calendar
                         value={selectedDate}
@@ -55,7 +56,7 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
                         }}
                     />
                 </div>
-                <div className="w-full">
+                <div className="flex flex-col flex-1 min-h-0">
                     <div className="my-6">
                         <h5 className="mb-4">
                             {isToday(selectedDate)
@@ -64,7 +65,7 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
                         </h5>
                     </div>
                     <div className="w-full">
-                        <ScrollBar className="overflow-y-auto h-[280px] xl:max-w-[280px] pr-2">
+                        <ScrollBar className="overflow-y-auto h-[200px] xl:max-w-[280px] pr-2">
                             <div className="flex flex-col gap-4">
                                 {displayTasks.length > 0 ? (
                                     displayTasks.map((task) => (
@@ -85,11 +86,11 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
                                                 <div className="flex items-center gap-2">
                                                     <Tag
                                                         className={`mr-2 rtl:ml-2 mb-2 ${task.priority
-                                                                ? labelClass[
-                                                                task
-                                                                    .priority
-                                                                ]
-                                                                : ''
+                                                            ? labelClass[
+                                                            task
+                                                                .priority
+                                                            ]
+                                                            : ''
                                                             }`}
                                                     >
                                                         {task.priority}
@@ -113,7 +114,7 @@ const UpcomingSchedule = ({ data = [] }: UpcomingScheduleProps) => {
                             </div>
                         </ScrollBar>
                         {hasMore && (
-                            <div className="mt-4">
+                            <div className="mt-4 pt-2 border-t border-gray-100 dark:border-gray-700">
                                 <Button
                                     size="sm"
                                     variant="solid"

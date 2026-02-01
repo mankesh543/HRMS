@@ -131,8 +131,11 @@ const TaskBoardDashboard = () => {
                         <ProjectOverview data={dashboardData.projectOverview} />
                         <Schedule data={dashboardData.schedule} />
                     </div>
-                    <div>
-                        <UpcomingSchedule data={tasks.myPending.data} />
+                    <div className="flex flex-col xl:w-[350px]">
+                        <UpcomingSchedule
+                            data={tasks.myPending.data}
+                            className="h-full"
+                        />
                     </div>
                 </div>
 
