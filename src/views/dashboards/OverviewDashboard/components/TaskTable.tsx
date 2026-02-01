@@ -1,3 +1,4 @@
+import PermissionCheck from '@/components/shared/PermissionCheck'
 import { useState } from 'react'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
@@ -154,17 +155,21 @@ const TaskTable = ({
                         </Button>
                     )}
                     {createTaskRoute && (
-                        <Button
-                            size="xs"
-                            variant="plain"
-                            className="bg-white shadow-sm text-primary hover:bg-gray-50 h-8 w-8 min-w-[32px] flex items-center justify-center p-0"
-                            icon={<TbPlus />}
-                            onClick={() =>
-                                navigate(createTaskRoute, {
-                                    state: { returnUrl: location.pathname },
-                                })
-                            }
-                        />
+                        <PermissionCheck module="task" action="add">
+                            <Tooltip title="Add Task">
+                                <Button
+                                    size="xs"
+                                    variant="plain"
+                                    className="bg-white shadow-sm text-primary hover:bg-gray-50 h-8 w-8 min-w-[32px] flex items-center justify-center p-0"
+                                    icon={<TbPlus />}
+                                    onClick={() =>
+                                        navigate(createTaskRoute, {
+                                            state: { returnUrl: location.pathname },
+                                        })
+                                    }
+                                />
+                            </Tooltip>
+                        </PermissionCheck>
                     )}
                 </div>
             </div>

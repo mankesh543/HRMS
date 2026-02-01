@@ -278,8 +278,8 @@ const RolesPermissionsAccessDialog = ({
                                                             size="sm"
                                                             className={`min-w-[70px] text-[13px] font-bold px-3 py-1.5 rounded-xl transition-all ${
                                                                 isAllSelected 
-                                                                    ? 'bg-primary text-white border-primary shadow-sm shadow-primary/20' 
-                                                                    : 'border-2 border-primary/30 hover:border-primary hover:bg-primary/5 text-primary'
+                                                                    ? 'bg-primary text-white border-primary' 
+                                                                    : ' hover:border-primary hover:bg-primary/5 text-primary'
                                                             }`}
                                                             onClick={() => {
                                                                 // Toggle: If all selected, clear; otherwise select all
