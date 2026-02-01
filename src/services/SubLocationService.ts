@@ -54,6 +54,14 @@ export type SubLocationListParams = {
     locationId?: string
     sortBy?: string
     sortOrder?: 'asc' | 'desc'
+    groupName?: string
+    companyName?: string
+    locationName?: string
+    subLocationName?: string
+    subLocationNo?: string
+    subLocationCode?: string
+    address?: string
+    remark?: string
 }
 
 export type SubLocationListResponse = {

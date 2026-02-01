@@ -41,6 +41,12 @@ export type ClientCompanyListParams = {
     groupId?: string
     sortBy?: string
     sortOrder?: 'asc' | 'desc'
+    groupName?: string
+    companyName?: string
+    companyNo?: string
+    companyCode?: string
+    address?: string
+    remark?: string
 }
 
 export type ClientCompanyListResponse = {
