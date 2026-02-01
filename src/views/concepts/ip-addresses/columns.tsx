@@ -48,35 +48,41 @@ export const ipAddressesColumns = (
                     <div className="flex items-center gap-3">
                         {onEdit && (
                             <PermissionCheck module="ip_address" action="edit">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
-                                    onClick={() => onEdit(data)}
-                                >
-                                    <TbPencil />
-                                </button>
+                                <Tooltip title="Edit">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary"
+                                        onClick={() => onEdit(data)}
+                                    >
+                                        <TbPencil />
+                                    </button>
+                                </Tooltip>
                             </PermissionCheck>
                         )}
                         {onView && (
                             <PermissionCheck module="ip_address" action="view">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
-                                    onClick={() => onView(data)}
-                                >
-                                    <TbEye />
-                                </button>
+                                <Tooltip title="View">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary"
+                                        onClick={() => onView(data)}
+                                    >
+                                        <TbEye />
+                                    </button>
+                                </Tooltip>
                             </PermissionCheck>
                         )}
                         {onCopy && (
-                            <PermissionCheck module="ip_address" action="add">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
-                                    onClick={() => onCopy(data)}
-                                >
-                                    <TbCopy />
-                                </button>
+                            <PermissionCheck module="ip_address" action="copy">
+                                <Tooltip title="Copy">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary"
+                                        onClick={() => onCopy(data)}
+                                    >
+                                        <TbCopy />
+                                    </button>
+                                </Tooltip>
                             </PermissionCheck>
                         )}
                     </div>

@@ -2,6 +2,7 @@ const standardAccessors = [
     { label: 'Add', value: 'add' },
     { label: 'View', value: 'view' },
     { label: 'Edit', value: 'edit' },
+    { label: 'Copy', value: 'copy' },
     { label: 'Delete', value: 'delete' },
     { label: 'Bulk Action', value: 'bulk' },
     { label: 'Upload', value: 'upload' },

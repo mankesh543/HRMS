@@ -56,22 +56,22 @@ const PermissionCheck = ({
     }
 
     // If not allowed, we return the children but in a disabled state with a tooltip
+    const handleBlockClick = (e: React.MouseEvent) => {
+        e.preventDefault()
+        e.stopPropagation()
+    }
+
     return (
         <Tooltip title="Permission Denied">
-            <span className="cursor-not-allowed inline-block">
-                {cloneElement(children as ReactElement<any>, {
-                    disabled: true,
-                    style: {
-                        pointerEvents: 'none',
-                        opacity: 0.6,
-                        ...((children.props as any)?.style || {})
-                    },
-                    onClick: (e: any) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                    }
-                })}
-            </span>
+            <div 
+                className="cursor-not-allowed inline-flex opacity-40"
+                onClick={handleBlockClick}
+                onMouseDown={handleBlockClick}
+            >
+                <div className="pointer-events-none">
+                    {children}
+                </div>
+            </div>
         </Tooltip>
     )
 }

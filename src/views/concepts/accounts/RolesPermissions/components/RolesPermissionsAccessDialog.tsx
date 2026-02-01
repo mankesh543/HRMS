@@ -257,7 +257,40 @@ const RolesPermissionsAccessDialog = ({
                                                     {module.description || ''}
                                                 </p>
                                             </div>
-                                            <div className="flex-1">
+                                            <div className="flex-1 flex gap-3 items-center">
+                                                {/* All button for multi-option modules */}
+                                                {module.accessor.length > 2 && !isViewMode && (() => {
+                                                    const currentValues = (() => {
+                                                        const rights = roleDialog.type === 'new'
+                                                            ? accessRight
+                                                            : parseAccessRights(modules?.accessRight)
+                                                        const moduleRights = rights[module.id]
+                                                        return Array.isArray(moduleRights) ? moduleRights : []
+                                                    })()
+                                                    
+                                                    const allValues = module.accessor.map(a => a.value)
+                                                    const isAllSelected = allValues.every(v => currentValues.includes(v)) && currentValues.length > 0
+                                                    
+                                                    return (
+                                                        <Button
+                                                            variant={isAllSelected ? "solid" : "default"}
+                                                            type="button"
+                                                            size="sm"
+                                                            className={`min-w-[70px] text-[13px] font-bold px-3 py-1.5 rounded-xl transition-all ${
+                                                                isAllSelected 
+                                                                    ? 'bg-primary text-white border-primary shadow-sm shadow-primary/20' 
+                                                                    : 'border-2 border-primary/30 hover:border-primary hover:bg-primary/5 text-primary'
+                                                            }`}
+                                                            onClick={() => {
+                                                                // Toggle: If all selected, clear; otherwise select all
+                                                                handleChange(isAllSelected ? [] : allValues, module.id)
+                                                            }}
+                                                        >
+                                                            {isAllSelected && <TbCheck className="inline text-[14px] mr-1" />}
+                                                            All
+                                                        </Button>
+                                                    )
+                                                })()}
                                                 <Segment
                                                     className="bg-transparent dark:bg-transparent border-0 flex flex-nowrap items-center gap-2 min-w-max px-1"
                                                     selectionType="multiple"
@@ -283,6 +316,7 @@ const RolesPermissionsAccessDialog = ({
                                                                     variant={active ? 'solid' : 'default'}
                                                                     active={active}
                                                                     type="button"
+                                                                    title={disabled ? 'View Only Mode' : access.label}
                                                                     className={classNames(
                                                                         'min-w-[90px] text-[14px] font-bold px-3 py-1.5 rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5',
                                                                         !active && 'border-gray-200 dark:border-gray-700  bg-white dark:bg-gray-800',

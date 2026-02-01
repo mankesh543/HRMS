@@ -51,37 +51,43 @@ export const clientGroupColumns = (
                     <div className="flex items-center gap-3">
                         {onEdit && (
                             <PermissionCheck module="organization" action="edit">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer"
-                                    onClick={() => onEdit(data)}
-                                >
-                                    <TbPencil />
-                                </button>
+                                <Tooltip title="Edit">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer"
+                                        onClick={() => onEdit(data)}
+                                    >
+                                        <TbPencil />
+                                    </button>
+                                </Tooltip>
                             </PermissionCheck>
                         )}
 
                         {onView && (
                             <PermissionCheck module="organization" action="view">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer"
-                                    onClick={() => onView(data)}
-                                >
-                                    <TbEye />
-                                </button>
+                                <Tooltip title="View">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer"
+                                        onClick={() => onView(data)}
+                                    >
+                                        <TbEye />
+                                    </button>
+                                </Tooltip>
                             </PermissionCheck>
                         )}
 
                         {onCopy && (
-                            <PermissionCheck module="organization" action="add">
-                                <button
-                                    type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
-                                    onClick={() => onCopy(data)}
-                                >
-                                    <TbCopy />
-                                </button>
+                            <PermissionCheck module="organization" action="copy">
+                                <Tooltip title="Copy">
+                                    <button
+                                        type="button"
+                                        className="text-xl cursor-pointer hover:text-primary"
+                                        onClick={() => onCopy(data)}
+                                    >
+                                        <TbCopy />
+                                    </button>
+                                </Tooltip>
                             </PermissionCheck>
                         )}
                     </div>
