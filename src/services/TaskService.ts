@@ -214,6 +214,14 @@ export const apiRejectTask = async (id: string, remark: string, files?: File[]):
     return (response?.data || response) as Task
 }
 
+export const apiRevertToPending = async (id: string): Promise<Task> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: `${endpointConfig.tasks}/${id}/revert-to-pending`,
+        method: 'patch',
+    })
+    return (response?.data || response) as Task
+}
+
 export async function apiGetPendingAcceptances<T>() {
     return ApiService.fetchDataWithAxios<T>({
         url: '/tasks/acceptances/pending',

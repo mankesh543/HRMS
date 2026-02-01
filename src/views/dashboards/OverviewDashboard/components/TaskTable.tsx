@@ -20,7 +20,7 @@ import dayjs from 'dayjs'
 import { useNavigate, useLocation } from 'react-router-dom'
 import Pagination from '@/components/ui/Pagination'
 import appConfig from '@/configs/app.config'
-import { apiSendReminder, type Task } from '@/services/TaskService'
+import { apiSendReminder, apiRevertToPending, type Task } from '@/services/TaskService'
 import RemarkModal from '@/components/shared/TaskRemarks/RemarkModal'
 import TaskDetailModal from '@/components/shared/TaskRemarks/TaskDetailModal'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -28,6 +28,7 @@ import toast from '@/components/ui/toast'
 import Notification from '@/components/ui/Notification'
 import Tooltip from '@/components/ui/Tooltip'
 import { Tag } from '@/components/ui'
+import Dialog from '@/components/ui/Dialog'
 
 type TaskTableProps = {
     title: string
@@ -75,6 +76,12 @@ const TaskTable = ({
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
     const [selectedTask, setSelectedTask] = useState<Task | null>(null)
     const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed)
+    const [isRevertDialogOpen, setIsRevertDialogOpen] = useState(false)
+    const [taskToRevert, setTaskToRevert] = useState<Task | null>(null)
+    const [isReverting, setIsReverting] = useState(false)
+
+    // Check if this is a completed tasks section
+    const isCompletedSection = title.toLowerCase().includes('completed')
 
     const handleSelectOne = (checked: boolean, task: Task) => {
         if (checked) {
@@ -94,6 +101,40 @@ const TaskTable = ({
 
     const handleModalSuccess = () => {
         onRefresh?.()
+    }
+
+    const handleRevertClick = (task: Task) => {
+        if (!task?.id) {
+            console.error('[TaskTable] Task missing ID, cannot revert:', task)
+            return
+        }
+        setTaskToRevert(task)
+        setIsRevertDialogOpen(true)
+    }
+
+    const handleConfirmRevert = async () => {
+        if (!taskToRevert?.id) return
+
+        setIsReverting(true)
+        try {
+            await apiRevertToPending(taskToRevert.id)
+            toast.push(
+                <Notification title="Task Reverted" type="success">
+                    Task has been moved back to pending successfully.
+                </Notification>,
+            )
+            setIsRevertDialogOpen(false)
+            setTaskToRevert(null)
+            onRefresh?.()
+        } catch (error: any) {
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error?.response?.data?.message || 'Failed to revert task'}
+                </Notification>,
+            )
+        } finally {
+            setIsReverting(false)
+        }
     }
 
     const toggleCollapse = () => {
@@ -200,7 +241,17 @@ const TaskTable = ({
                                     >
                                         {/* Checkbox */}
                                         <div className="mr-3 sm:mr-4 pt-1 sm:pt-0">
-                                            {task.taskStatus !== 'Completed' &&
+                                            {/* For completed tasks - show checked checkbox that can be unchecked to revert */}
+                                            {isCompletedSection && task.createdBy === currentUserId && (
+                                                <Tooltip title="Uncheck to move back to pending">
+                                                    <Checkbox
+                                                        checked={true}
+                                                        onChange={() => handleRevertClick(task)}
+                                                    />
+                                                </Tooltip>
+                                            )}
+                                            {/* For non-completed tasks - show normal checkbox for marking complete */}
+                                            {!isCompletedSection && task.taskStatus !== 'Completed' &&
                                                 !(
                                                     title.includes(
                                                         'Review Pending',
@@ -521,6 +572,52 @@ const TaskTable = ({
                 }}
                 task={selectedTask as any}
             />
+
+            {/* Confirmation Dialog for Reverting Completed Task to Pending */}
+            <Dialog
+                isOpen={isRevertDialogOpen}
+                onClose={() => {
+                    setIsRevertDialogOpen(false)
+                    setTaskToRevert(null)
+                }}
+                onRequestClose={() => {
+                    setIsRevertDialogOpen(false)
+                    setTaskToRevert(null)
+                }}
+            >
+                <div className="p-2">
+                    <h5 className="text-lg font-semibold mb-4">Confirm Revert</h5>
+                    <p className="text-gray-600 dark:text-gray-400 mb-6">
+                        Do you really want to move this task back to{' '}
+                        <span className="font-semibold text-primary">
+                            {title.toLowerCase().includes('my') ? 'My Pending' : 'Team Pending'}
+                        </span>
+                        ?
+                    </p>
+                    <div className="text-sm text-gray-500 mb-6 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                        <strong>{taskToRevert?.taskNo}</strong> - {taskToRevert?.taskTitle}
+                    </div>
+                    <div className="flex justify-end gap-3">
+                        <Button
+                            variant="plain"
+                            onClick={() => {
+                                setIsRevertDialogOpen(false)
+                                setTaskToRevert(null)
+                            }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="solid"
+                            color="red"
+                            loading={isReverting}
+                            onClick={handleConfirmRevert}
+                        >
+                            Yes, Move to Pending
+                        </Button>
+                    </div>
+                </div>
+            </Dialog>
         </Card >
     )
 }
