@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
-import { apiGetTasks } from '@/services/TaskService'
+
 import ApiService from '@/services/ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 import { toast, Notification } from '@/components/ui'
@@ -12,6 +12,7 @@ import { useAuth } from '@/auth'
 import {
     apiGetPendingAcceptances,
     apiUpdateTaskAcceptanceStatus,
+    apiGetTaskById,
 } from '@/services/TaskService'
 import {
     HiOutlineUserCircle,
@@ -55,6 +56,31 @@ const TaskAcceptanceModal = () => {
             return () => clearInterval(interval)
         }
     }, [user])
+
+    useEffect(() => {
+        if (currentTask?.pendingTask?.id && !currentTask.pendingTask.creator) {
+            const fetchFullTask = async () => {
+                try {
+                    const fullTask = await apiGetTaskById(currentTask.pendingTask.id)
+                    setCurrentTask((prev: any) => {
+                        if (prev?.pendingTask?.id === fullTask.id) {
+                            return {
+                                ...prev,
+                                pendingTask: {
+                                    ...prev.pendingTask,
+                                    creator: fullTask.creator,
+                                },
+                            }
+                        }
+                        return prev
+                    })
+                } catch (error) {
+                    console.error('Failed to fetch task creator details', error)
+                }
+            }
+            fetchFullTask()
+        }
+    }, [currentTask?.pendingTask?.id])
 
     const handleAction = async (status: 'ACCEPTED' | 'REJECTED') => {
         if (!currentTask) return

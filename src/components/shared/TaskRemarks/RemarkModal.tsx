@@ -2,7 +2,7 @@ import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Upload from '@/components/ui/Upload'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { apiSubmitForReview, apiFinalizeComplete, apiRejectTask } from '@/services/TaskService'
 import type { Task } from '@/services/TaskService'
 import toast from '@/components/ui/toast'
@@ -20,18 +20,89 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
     const [remarks, setRemarks] = useState('')
     const [files, setFiles] = useState<File[]>([])
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [currentTask, setCurrentTask] = useState<Task | null>(null)
 
-    const isReviewPending = task?.taskStatus === 'ReviewPending' || (task?.taskStatus as any) === 'Review Pending' || (task?.taskStatus as any) === 'REVIEW_PENDING'
+    // Helper to normalize task object (handles nested {data: {...}} structure)
+    const normalizeTask = (t: any): Task | null => {
+        if (!t) return null
+        // If task is wrapped in {data: {...}}, unwrap it
+        const unwrapped = t?.data && typeof t.data === 'object' && t.data.id ? t.data : t
+        return unwrapped as Task
+    }
+
+    // Sync prop task to local state when it changes
+    useEffect(() => {
+        const normalized = normalizeTask(task)
+        console.log('[RemarkModal] Normalized task:', { original: task, normalized })
+        setCurrentTask(normalized)
+    }, [task])
+
+    // Poll for updates when modal is open to show real-time messages/remarks
+    useEffect(() => {
+        const taskId = normalizeTask(task)?.id
+        if (!isOpen || !taskId) return
+
+        let isMounted = true
+        const fetchLatestTask = async () => {
+            // Avoid fetching if submitting to prevent race conditions
+            if (isSubmitting) return
+
+            try {
+                // We need to dynamically import apiGetTaskById here or import it at top
+                // Assuming it's exported from TaskService
+                const { apiGetTaskById } = await import('@/services/TaskService')
+                const latestTask = await apiGetTaskById(taskId)
+                if (isMounted && latestTask) {
+                    const normalizedLatest = normalizeTask(latestTask)
+                    setCurrentTask(prev => {
+                        // Only update if there are changes to relevant fields to avoid jitter
+                        if (
+                            prev?.remarkChat !== normalizedLatest?.remarkChat ||
+                            prev?.taskStatus !== normalizedLatest?.taskStatus
+                        ) {
+                            return normalizedLatest
+                        }
+                        return prev
+                    })
+                }
+            } catch (error) {
+                console.error('Background task sync failed', error)
+            }
+        }
+
+        // Initial fetch
+        fetchLatestTask()
+
+        // Poll every 3 seconds
+        const intervalId = setInterval(fetchLatestTask, 3000)
+
+        return () => {
+            isMounted = false
+            clearInterval(intervalId)
+        }
+    }, [isOpen, normalizeTask(task)?.id, isSubmitting])
+
+    const isReviewPending = currentTask?.taskStatus === 'ReviewPending' || (currentTask?.taskStatus as any) === 'Review Pending' || (currentTask?.taskStatus as any) === 'REVIEW_PENDING'
 
     const handleSubmit = async () => {
-        console.log('[RemarkModal] Submitting task:', { id: task?.id, status: task?.taskStatus, isReviewPending });
-        if (!task) return
+        console.log('[RemarkModal] Submitting task:', { id: currentTask?.id, status: currentTask?.taskStatus, isReviewPending });
+        
+        // CRITICAL: Guard against missing task ID
+        if (!currentTask?.id) {
+            console.error('[RemarkModal] Cannot submit - task ID is missing!', currentTask);
+            toast.push(
+                <Notification title="Error" type="danger">
+                    Task data is incomplete. Please refresh and try again.
+                </Notification>
+            )
+            return
+        }
 
         setIsSubmitting(true)
         try {
             if (isReviewPending) {
                 console.log('[RemarkModal] Calling apiFinalizeComplete');
-                await apiFinalizeComplete(task.id, remarks, files)
+                await apiFinalizeComplete(currentTask.id, remarks, files)
                 toast.push(
                     <Notification title="Success" type="success">
                         Task finalized and moved to completed
@@ -39,7 +110,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                 )
             } else {
                 console.log('[RemarkModal] Calling apiSubmitForReview');
-                await apiSubmitForReview(task.id, remarks, files)
+                await apiSubmitForReview(currentTask.id, remarks, files)
                 toast.push(
                     <Notification title="Success" type="success">
                         Task submitted for review
@@ -65,7 +136,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
     }
 
     const handleReject = async () => {
-        if (!task) return
+        if (!currentTask) return
         if (!remarks) {
             toast.push(
                 <Notification title="Action Required" type="warning">
@@ -77,7 +148,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
 
         setIsSubmitting(true)
         try {
-            await apiRejectTask(task.id, remarks, files)
+            await apiRejectTask(currentTask.id, remarks, files)
 
             toast.push(
                 <Notification title="Task Rejected" type="success">
@@ -131,15 +202,15 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                         ? 'Approve and Finalize Task completion'
                         : 'Enter Remarks to mark as Done'}
                 </h4>
-                {task && (
+                {currentTask && (
                     <div className="text-center mb-4 sm:mb-6 px-2">
                         <p className="text-gray-800 dark:text-gray-200 font-semibold text-[13px] sm:text-sm mb-1 break-words line-clamp-2">
-                            {task.taskNo}: {task.taskTitle}
+                            {currentTask.taskNo}: {currentTask.taskTitle}
                         </p>
-                        {isReviewPending && (task as any).remarkChat && (
+                        {isReviewPending && (currentTask as any).remarkChat && (
                             <div className="bg-slate-50 p-2 rounded-lg text-left mt-2 border border-slate-100">
                                 <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Remark:</span>
-                                <p className="text-[11px] sm:text-xs text-slate-600 italic leading-relaxed">"{(task as any).remarkChat}"</p>
+                                <p className="text-[11px] sm:text-xs text-slate-600 italic leading-relaxed">"{(currentTask as any).remarkChat}"</p>
                             </div>
                         )}
                     </div>

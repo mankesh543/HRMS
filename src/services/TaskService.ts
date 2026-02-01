@@ -43,6 +43,7 @@ export type Task = {
     }
     createdTime: string
     editTime?: string[]
+    remarkChat?: string
 }
 
 export type CreateTaskPayload = {

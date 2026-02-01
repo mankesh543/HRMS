@@ -1,13 +1,14 @@
 import { useEffect, useState, useCallback } from 'react'
 import { notificationSSE, NotificationEvent } from '@/services/NotificationSSEService'
 import appConfig from '@/configs/app.config'
+import endpointConfig from '@/configs/endpoint.config'
 import { toast, Notification } from '@/components/ui'
 import useAuth from '@/auth/useAuth'
 import { getAuthToken } from '@/store/authStore'
 import { registerPushNotification } from '@/services/PushNotificationService'
 import { useNotificationStore } from '@/store/notificationStore'
 import { NotificationSoundService } from '@/services/NotificationSoundService'
-import { apiGetNotificationCount } from '@/services/CommonService'
+import { apiGetNotificationCount, apiGetNotificationList, apiMarkNotificationAsRead } from '@/services/CommonService'
 import { showBrowserNotification } from '@/utils/pwa-utils'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
@@ -77,6 +78,13 @@ export const useRealTimeNotifications = () => {
                         tag: actualEvent.notification.id,
                     })
 
+                    // Mark this notification as "shown as popup" in localStorage to prevent duplicate on refresh
+                    const shownPopupIds: string[] = JSON.parse(localStorage.getItem('shownNotificationPopups') || '[]')
+                    if (!shownPopupIds.includes(actualEvent.notification.id)) {
+                        shownPopupIds.push(actualEvent.notification.id)
+                        localStorage.setItem('shownNotificationPopups', JSON.stringify(shownPopupIds.slice(-50)))
+                    }
+
                     // Show toast notification
                     toast.push(
                         <Notification
@@ -85,6 +93,20 @@ export const useRealTimeNotifications = () => {
                             duration={0}
                             variant="centered"
                             closable={true}
+                            onClose={async () => {
+                                try {
+                                    // Mark notification as read via API
+                                    await apiMarkNotificationAsRead(actualEvent.notification.id)
+                                    console.log('[Notification] Marked as read:', actualEvent.notification.id)
+                                    
+                                    // Sync unread count from server
+                                    const resp: any = await apiGetNotificationCount()
+                                    const actualCount = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
+                                    setUnreadCount(actualCount)
+                                } catch (err) {
+                                    console.error('Failed to mark read', err)
+                                }
+                            }}
                         >
                             {actualEvent.notification.description}
                         </Notification>,
@@ -105,20 +127,28 @@ export const useRealTimeNotifications = () => {
         }
     }, [setUnreadCount, incrementUnreadCount, setLatestNotification])
 
-    // Initial unread count load to paint the bell badge immediately
+    // Initial unread count on load - NO POPUPS on page load/refresh
+    // Popups should only appear for REAL-TIME new notifications via SSE
     useEffect(() => {
-        const bootstrapUnreadCount = async () => {
+        const bootstrapNotifications = async () => {
             try {
+                // 1. Fetch Count - just update the badge
                 const resp: any = await apiGetNotificationCount()
                 const count = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
                 setUnreadCount(count)
+                
+                // NOTE: We intentionally DO NOT show popups on page load/refresh
+                // This prevents annoying repeated popups every time user refreshes
+                // User can see unread count in bell icon and check notifications in panel
+                // Real-time popups will still appear for NEW notifications via SSE
+                
             } catch (error) {
-                console.error('Failed to fetch initial unread count:', error)
+                console.error('Failed to bootstrap notifications:', error)
             }
         }
 
         if (authenticated) {
-            bootstrapUnreadCount()
+            bootstrapNotifications()
         }
     }, [authenticated, setUnreadCount])
 
@@ -180,10 +210,10 @@ export const useRealTimeNotifications = () => {
                     const data = await response.json()
                     const count = (typeof data?.count === 'number') ? data.count : (typeof data === 'number' ? data : 0)
 
-                    if (count !== unreadCount) {
+                    if (count !== useNotificationStore.getState().unreadCount) {
                         setUnreadCount(count)
 
-                        if (count > unreadCount) {
+                        if (count > useNotificationStore.getState().unreadCount) {
                             NotificationSoundService.play()
                         }
                     }
@@ -198,7 +228,7 @@ export const useRealTimeNotifications = () => {
             document.removeEventListener('visibilitychange', handleVisibilityChange)
             clearInterval(pollingInterval)
         }
-    }, [authenticated, handleNotificationEvent, token, unreadCount, setUnreadCount])
+    }, [authenticated, handleNotificationEvent, token])
 
     const resetUnreadCount = useCallback(() => {
         setUnreadCount(0)

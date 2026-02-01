@@ -72,6 +72,11 @@ toast.push = (message, options) => {
         ...toastDefaultProps,
         ...options,
     } as ToastProps
+
+    if (mergedOptions.singleMode) {
+        toast.removeAll()
+    }
+
     let id = mergedOptions.placement
     if (mergedOptions.block) {
         id = castPlacment(mergedOptions.placement as NotificationPlacement)

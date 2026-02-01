@@ -1,5 +1,5 @@
 import {
-    HiCheckCircle,
+    HiCheck,
     HiInformationCircle,
     HiExclamation,
     HiXCircle,
@@ -23,7 +23,7 @@ const ICONS: Record<
 > = {
     success: {
         color: 'text-success',
-        icon: <HiCheckCircle />,
+        icon: <HiCheck />,
     },
     info: {
         color: 'text-info',

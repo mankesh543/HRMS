@@ -54,28 +54,28 @@ const useMessages = (msgKey: string, singleMode = false) => {
     )
 
     const removeAll = useCallback(() => {
-        setMessages(messages.map((msg) => ({ ...msg, visible: false })))
+        setMessages((prev) => prev.map((msg) => ({ ...msg, visible: false })))
         setTimeout(() => {
-            setMessages([])
+            setMessages((prev) => prev.filter((msg) => msg.visible))
         }, 50)
-    }, [messages])
+    }, [])
 
     const remove = useCallback(
         (key: string) => {
-            setMessages(
-                messages.map((elm) => {
+            setMessages((prev) =>
+                prev.map((elm) => {
                     if (elm.key === getKey(key)) {
-                        elm.visible = false
+                        return { ...elm, visible: false }
                     }
                     return elm
                 }),
             )
 
             setTimeout(() => {
-                setMessages(messages.filter((msg) => msg.visible))
+                setMessages((prev) => prev.filter((msg) => msg.visible))
             }, 50)
         },
-        [messages, getKey],
+        [getKey],
     )
 
     return { messages, push, removeAll, remove }

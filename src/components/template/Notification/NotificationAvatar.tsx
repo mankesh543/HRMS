@@ -5,6 +5,7 @@ import {
     HiOutlineCalendar,
     HiOutlineClipboardCheck,
     HiOutlineBan,
+    HiOutlineCheck,
 } from 'react-icons/hi'
 
 const imagePath = '/img/avatars/'
@@ -36,8 +37,8 @@ const NotificationAvatar = (props: {
             return (
                 <Avatar
                     shape="circle"
-                    className="bg-sky-200 text-gray-900"
-                    icon={<HiOutlineCalendar />}
+                    className="bg-emerald-200 text-gray-900"
+                    icon={<HiOutlineCheck />}
                 />
             )
         case 2:

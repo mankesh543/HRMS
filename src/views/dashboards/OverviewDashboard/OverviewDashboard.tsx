@@ -6,6 +6,7 @@ import TaskTable from './components/TaskTable'
 import { apiGetTasks, TaskViewMode, Task } from '@/services/TaskService'
 import useAuth from '@/auth/useAuth'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import { useNotificationStore } from '@/store/notificationStore'
 import dayjs from 'dayjs'
 
 const OverviewDashboard = () => {
@@ -43,35 +44,58 @@ const OverviewDashboard = () => {
                 apiGetTasks({ viewMode: TaskViewMode.REVIEW_PENDING_BY_TEAM, limit: 10 }),
             ])
 
-            const extract = (res: any) => {
+            const extract = (res: any, label?: string) => {
+                console.log(`[OverviewDashboard] Raw API response for ${label}:`, res)
                 let payload = res
+                
+                // Handle nested data structures from API response
+                // Backend may return: { data: [...], meta: {...} } or { data: { data: [...], meta: {...} } }
                 if (payload && typeof payload === 'object' && 'data' in payload && !Array.isArray(payload.data)) {
                     if (payload.data && typeof payload.data === 'object' && 'data' in payload.data) {
                         payload = payload.data
                     }
                 }
 
-                const data = Array.isArray(payload?.data)
+                let data = Array.isArray(payload?.data)
                     ? payload.data
                     : (Array.isArray(payload) ? payload : [])
+                
+                // Normalize each task - unwrap if nested in {data: {...}}
+                data = data.map((task: any) => {
+                    if (task?.data && typeof task.data === 'object' && task.data.id) {
+                        return task.data
+                    }
+                    return task
+                })
+                
+                // Validate that tasks have required 'id' field
+                const validatedData = data.filter((task: any) => {
+                    if (!task?.id) {
+                        console.warn(`[OverviewDashboard] Task missing 'id' field:`, task)
+                        return false
+                    }
+                    return true
+                })
+                
+                console.log(`[OverviewDashboard] Extracted ${label} data with ids:`, validatedData.map((t: any) => t.id))
 
                 const total = payload?.meta?.total ??
                     (payload?.total ??
-                        (Array.isArray(payload) ? payload.length : (data.length || 0)))
+                        (Array.isArray(payload) ? payload.length : (validatedData.length || 0)))
 
                 return {
-                    data: (data || []) as Task[],
+                    data: (validatedData || []) as Task[],
                     total: (Number(total) || 0) as number
                 }
             }
 
             setTasks({
-                myPending: extract(results[0]),
-                myCompleted: extract(results[1]),
-                teamPending: extract(results[2]),
-                teamCompleted: extract(results[3]),
-                reviewMy: extract(results[4]),
-                reviewTeam: extract(results[5]),
+                myPending: extract(results[0], 'MY_PENDING'),
+                myCompleted: extract(results[1], 'MY_COMPLETED'),
+                teamPending: extract(results[2], 'TEAM_PENDING'),
+                teamCompleted: extract(results[3], 'TEAM_COMPLETED'),
+                reviewMy: extract(results[4], 'REVIEW_PENDING_BY_ME'),
+                reviewTeam: extract(results[5], 'REVIEW_PENDING_BY_TEAM'),
             })
         } catch (e) {
             console.error('Error fetching dashboard tasks', e)
@@ -79,12 +103,23 @@ const OverviewDashboard = () => {
     }
 
     const refreshCount = useReusableTableStore((state) => state.refreshCount)
+    
+    // Also subscribe to latest notification for live task updates
+    const latestNotification = useNotificationStore((state) => state.latestNotification)
 
     useEffect(() => {
         if (user?.userId) {
             fetchTasks()
         }
     }, [user?.userId, refreshCount])
+    
+    // Auto-refresh when new notification arrives (live sync)
+    useEffect(() => {
+        if (latestNotification && user?.userId) {
+            console.log('[OverviewDashboard] New notification received, refreshing tasks...')
+            fetchTasks()
+        }
+    }, [latestNotification])
 
     return (
         <div className="flex flex-col gap-4">

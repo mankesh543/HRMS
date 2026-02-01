@@ -76,6 +76,12 @@ const TaskTable = ({
 
     const handleSelectOne = (checked: boolean, task: Task) => {
         if (checked) {
+            // CRITICAL: Validate task has ID before opening modal
+            if (!task?.id) {
+                console.error('[TaskTable] Task missing ID, cannot open remark modal:', task)
+                return
+            }
+            console.log('[TaskTable] Opening remark modal for task:', { id: task.id, title: task.taskTitle })
             setSelectedTask(task)
             setIsRemarkModalOpen(true)
             setSelectedTaskIds((prev) => [...prev, task.id])
