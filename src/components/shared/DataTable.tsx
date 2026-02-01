@@ -323,7 +323,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                 const val = row.getValue(columnId)
                 let text = (typeof val === 'string' || typeof val === 'number') ? String(val) : ''
                 if (text.length > 15 && !isNaN(Date.parse(text))) {
-                    text = 'DD/MM/YYYY'
+                    text = 'DD/MM/YYYY HH:MM:SS'
                 }
                 return Math.max(max, text.length)
             }, 0)
@@ -335,9 +335,11 @@ function DataTable<T>(props: DataTableProps<T>) {
             const sorterSpace = col.getCanSort() ? 28 : 0
             const contentWidth = Math.max(headerWidth, bodyWidth) + paddingBuffer + sorterSpace
 
-            widths[columnId] = col.columnDef.size && col.columnDef.size !== 150
-                ? col.columnDef.size
-                : Math.max(columnId === '#' || columnId === 'id' || columnId === 'row_index' ? 50 : 100, contentWidth)
+            // If explicit size is set, use it as minimum. Otherwise calculate from content
+            const explicitSize = col.columnDef.size && col.columnDef.size !== 150 ? col.columnDef.size : null
+            const calculatedWidth = Math.max(columnId === '#' || columnId === 'id' || columnId === 'row_index' ? 50 : 100, contentWidth)
+
+            widths[columnId] = explicitSize ? Math.max(explicitSize, calculatedWidth) : calculatedWidth
         })
         return widths
     }, [table.getState().columnVisibility, table.getState().columnOrder, data])

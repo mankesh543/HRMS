@@ -298,10 +298,15 @@ export const apiUploadClientGroupsExcel = async (
 }
 
 export const apiDownloadClientGroups = async (params?: any): Promise<void> => {
+    const mappedParams: any = { ...params }
+    if (mappedParams.pageIndex) mappedParams.page = mappedParams.pageIndex
+    if (mappedParams.pageSize) mappedParams.limit = mappedParams.pageSize
+    if (mappedParams.query) mappedParams.search = mappedParams.query
+
     const response = await ApiService.fetchDataWithAxios<any>({
-        url: `${endpointConfig.clientGroups}/download`,
+        url: endpointConfig.clientGroupsExportExcel,
         method: 'get',
-        params,
+        params: mappedParams,
         responseType: 'blob',
     })
 

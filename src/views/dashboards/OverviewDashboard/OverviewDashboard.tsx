@@ -6,6 +6,7 @@ import TaskTable from './components/TaskTable'
 import { apiGetTasks, TaskViewMode, Task } from '@/services/TaskService'
 import useAuth from '@/auth/useAuth'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import dayjs from 'dayjs'
 
 const OverviewDashboard = () => {
     const { user } = useAuth()
@@ -90,7 +91,10 @@ const OverviewDashboard = () => {
             {/* Render Overview Component with real data counts */}
             <ProjectOverview
                 data={{
-                    ongoingProject: (tasks.myPending?.total || 0) + (tasks.teamPending?.total || 0),
+                    criticalProject: [
+                        ...(tasks.myPending?.data || []),
+                        ...(tasks.teamPending?.data || [])
+                    ].filter(task => task.deadline && dayjs(task.deadline).isBefore(dayjs())).length,
                     upcomingProject: tasks.myPending?.total || 0,
                     projectCompleted: tasks.teamPending?.total || 0,
                     totalProject: (tasks.reviewMy?.total || 0) + (tasks.reviewTeam?.total || 0)
@@ -104,8 +108,8 @@ const OverviewDashboard = () => {
                     count={tasks.myPending.total}
                     data={tasks.myPending.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks?viewMode=MY_PENDING&taskStatus=Pending"
+                    createTaskRoute="/workspace/tasks/create"
+                    viewAllRoute="/workspace/tasks?viewMode=MY_PENDING&taskStatus=Pending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -113,8 +117,8 @@ const OverviewDashboard = () => {
                     count={tasks.teamPending.total}
                     data={tasks.teamPending.data}
                     currentUserId={user?.userId || undefined}
-                    createTaskRoute="/concepts/tasks/create"
-                    viewAllRoute="/concepts/tasks?viewMode=TEAM_PENDING&taskStatus=Pending"
+                    createTaskRoute="/workspace/tasks/create"
+                    viewAllRoute="/workspace/tasks?viewMode=TEAM_PENDING&taskStatus=Pending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -122,7 +126,7 @@ const OverviewDashboard = () => {
                     count={tasks.reviewMy.total}
                     data={tasks.reviewMy.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/concepts/tasks?viewMode=REVIEW_PENDING_BY_ME&taskStatus=ReviewPending"
+                    viewAllRoute="/workspace/tasks?viewMode=REVIEW_PENDING_BY_ME&taskStatus=ReviewPending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -130,7 +134,7 @@ const OverviewDashboard = () => {
                     count={tasks.reviewTeam.total}
                     data={tasks.reviewTeam.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/concepts/tasks?viewMode=REVIEW_PENDING_BY_TEAM&taskStatus=ReviewPending"
+                    viewAllRoute="/workspace/tasks?viewMode=REVIEW_PENDING_BY_TEAM&taskStatus=ReviewPending"
                     onRefresh={fetchTasks}
                 />
                 <TaskTable
@@ -138,7 +142,7 @@ const OverviewDashboard = () => {
                     count={tasks.myCompleted.total}
                     data={tasks.myCompleted.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/concepts/tasks?viewMode=MY_COMPLETED&taskStatus=Completed"
+                    viewAllRoute="/workspace/tasks?viewMode=MY_COMPLETED&taskStatus=Completed"
                     onRefresh={fetchTasks}
                     collapsible
                     defaultCollapsed
@@ -149,7 +153,7 @@ const OverviewDashboard = () => {
                     count={tasks.teamCompleted.total}
                     data={tasks.teamCompleted.data}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/concepts/tasks?viewMode=TEAM_COMPLETED&taskStatus=Completed"
+                    viewAllRoute="/workspace/tasks?viewMode=TEAM_COMPLETED&taskStatus=Completed"
                     onRefresh={fetchTasks}
                     collapsible
                     defaultCollapsed

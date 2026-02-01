@@ -299,44 +299,99 @@ const GroupFormPage = () => {
         )
     }
 
-    // Instant Hydration from state
+    // Instant Hydration from state (for edit/view) or copyFrom (for copy)
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
+        const copyFrom = (location.state as any)?.copyFrom
+
+        // Handle edit/view mode
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
             const clientGroupIds = rowData.clientGroupIds || (rowData.clientGroupId ? [rowData.clientGroupId] : [])
             const companyIds = rowData.companyIds || (rowData.companyId ? [rowData.companyId] : [])
             const locationIds = rowData.locationIds || (rowData.locationId ? [rowData.locationId] : [])
             const subLocationIds = rowData.subLocationIds || (rowData.subLocationId ? [rowData.subLocationId] : [])
+            const teamMemberIds = rowData.members?.map((m: any) => m.userId) || rowData.teamMemberIds || []
 
-            setDefaultValues({
-                name: rowData.groupName,
-                code: rowData.groupCode,
-                clientGroupIds: clientGroupIds,
-                companyIds: companyIds,
-                locationIds: locationIds,
-                subLocationIds: subLocationIds,
-                teamMemberIds: rowData.members?.map((m: any) => m.userId) || [],
-                status: rowData.status,
-                note: rowData.remark || '',
-            })
+            // Load options first, then set values
+            const loadOptionsAndSetDefaults = async () => {
+                // Load options in sequence
+                await fetchClientGroupOptions(clientGroupIds)
 
-            // Load options in background
-            fetchClientGroupOptions(clientGroupIds)
+                if (clientGroupIds.length > 0) {
+                    const companyOptions = await fetchCompanyOptions(clientGroupIds, companyIds)
+                    setFields(prev => prev.map(f => f.name === 'companyIds' ? { ...f, options: companyOptions } : f))
+                }
+                if (companyIds.length > 0) {
+                    const locationOptions = await fetchLocationOptions(companyIds, locationIds)
+                    setFields(prev => prev.map(f => f.name === 'locationIds' ? { ...f, options: locationOptions } : f))
+                }
+                if (locationIds.length > 0) {
+                    const sublocationOptions = await fetchSublocationOptions(locationIds, companyIds, subLocationIds)
+                    setFields(prev => prev.map(f => f.name === 'subLocationIds' ? { ...f, options: sublocationOptions } : f))
+                }
 
-            if (clientGroupIds.length > 0) fetchCompanyOptions(clientGroupIds, companyIds).then(options => {
-                setFields(prev => prev.map(f => f.name === 'companyIds' ? { ...f, options } : f))
-            })
-            if (companyIds.length > 0) fetchLocationOptions(companyIds, locationIds).then(options => {
-                setFields(prev => prev.map(f => f.name === 'locationIds' ? { ...f, options } : f))
-            })
-            if (locationIds.length > 0) fetchSublocationOptions(locationIds, companyIds, subLocationIds).then(options => {
-                setFields(prev => prev.map(f => f.name === 'subLocationIds' ? { ...f, options } : f))
-            })
+                const teamOptions = await fetchTeamOptions(clientGroupIds, companyIds, locationIds, subLocationIds, teamMemberIds)
+                setFields(prev => prev.map(f => f.name === 'teamMemberIds' ? { ...f, options: teamOptions } : f))
 
-            const teamMemberIds = rowData.members?.map((m: any) => m.userId) || []
-            fetchTeamOptions(clientGroupIds, companyIds, locationIds, subLocationIds, teamMemberIds).then(options => {
-                setFields(prev => prev.map(f => f.name === 'teamMemberIds' ? { ...f, options } : f))
-            })
+                // Now set default values after options are loaded
+                setDefaultValues({
+                    name: rowData.groupName || rowData.name,
+                    code: rowData.groupCode || rowData.code,
+                    clientGroupIds: clientGroupIds,
+                    companyIds: companyIds,
+                    locationIds: locationIds,
+                    subLocationIds: subLocationIds,
+                    teamMemberIds: teamMemberIds,
+                    status: rowData.status,
+                    note: rowData.remark || rowData.note || '',
+                })
+            }
+
+            loadOptionsAndSetDefaults()
+        }
+
+        // Handle copy mode - pre-fill form with copied data (but in create mode)
+        if (copyFrom && formMode === 'create') {
+            const clientGroupIds = copyFrom.clientGroupIds || (copyFrom.clientGroupId ? [copyFrom.clientGroupId] : [])
+            const companyIds = copyFrom.companyIds || (copyFrom.companyId ? [copyFrom.companyId] : [])
+            const locationIds = copyFrom.locationIds || (copyFrom.locationId ? [copyFrom.locationId] : [])
+            const subLocationIds = copyFrom.subLocationIds || (copyFrom.subLocationId ? [copyFrom.subLocationId] : [])
+            const teamMemberIds = copyFrom.members?.map((m: any) => m.userId) || copyFrom.teamMemberIds || []
+
+            const loadOptionsAndSetDefaults = async () => {
+                await fetchClientGroupOptions(clientGroupIds)
+
+                if (clientGroupIds.length > 0) {
+                    const companyOptions = await fetchCompanyOptions(clientGroupIds, companyIds)
+                    setFields(prev => prev.map(f => f.name === 'companyIds' ? { ...f, options: companyOptions } : f))
+                }
+                if (companyIds.length > 0) {
+                    const locationOptions = await fetchLocationOptions(companyIds, locationIds)
+                    setFields(prev => prev.map(f => f.name === 'locationIds' ? { ...f, options: locationOptions } : f))
+                }
+                if (locationIds.length > 0) {
+                    const sublocationOptions = await fetchSublocationOptions(locationIds, companyIds, subLocationIds)
+                    setFields(prev => prev.map(f => f.name === 'subLocationIds' ? { ...f, options: sublocationOptions } : f))
+                }
+
+                const teamOptions = await fetchTeamOptions(clientGroupIds, companyIds, locationIds, subLocationIds, teamMemberIds)
+                setFields(prev => prev.map(f => f.name === 'teamMemberIds' ? { ...f, options: teamOptions } : f))
+
+                // Pre-fill with copied data but modify name to indicate it's a copy
+                setDefaultValues({
+                    name: `${copyFrom.groupName || copyFrom.name || ''} (Copy)`,
+                    code: '', // Don't copy the code, let it auto-generate
+                    clientGroupIds: clientGroupIds,
+                    companyIds: companyIds,
+                    locationIds: locationIds,
+                    subLocationIds: subLocationIds,
+                    teamMemberIds: teamMemberIds,
+                    status: copyFrom.status || 'Active',
+                    note: copyFrom.remark || copyFrom.note || '',
+                })
+            }
+
+            loadOptionsAndSetDefaults()
         }
     }, [location.state, formMode])
 
@@ -348,15 +403,16 @@ const GroupFormPage = () => {
             setLoading(true)
             try {
                 const response: any = await apiGetGroupById(id)
-                const data = response.data || response
+                const data = response.data?.data || response.data || response
 
                 const clientGroupIds = data.clientGroupIds || (data.clientGroupId ? [data.clientGroupId] : [])
                 const companyIds = data.companyIds || (data.companyId ? [data.companyId] : [])
                 const locationIds = data.locationIds || (data.locationId ? [data.locationId] : [])
                 const subLocationIds = data.subLocationIds || (data.subLocationId ? [data.subLocationId] : [])
+                const teamMemberIds = data.members?.map((m: any) => m.userId) || data.teamMemberIds || []
 
                 // Cascading Fetch
-                fetchClientGroupOptions(clientGroupIds)
+                await fetchClientGroupOptions(clientGroupIds)
 
                 if (clientGroupIds.length > 0) {
                     const options = await fetchCompanyOptions(clientGroupIds, companyIds)
@@ -371,20 +427,19 @@ const GroupFormPage = () => {
                     setFields(prev => prev.map(f => f.name === 'subLocationIds' ? { ...f, options } : f))
                 }
 
-                const teamMemberIds = data.members?.map((m: any) => m.userId) || []
                 const teamOptions = await fetchTeamOptions(clientGroupIds, companyIds, locationIds, subLocationIds, teamMemberIds)
                 setFields(prev => prev.map(f => f.name === 'teamMemberIds' ? { ...f, options: teamOptions } : f))
 
                 setDefaultValues({
-                    name: data.groupName,
-                    code: data.groupCode,
+                    name: data.groupName || data.name,
+                    code: data.groupCode || data.code,
                     clientGroupIds: clientGroupIds,
                     companyIds: companyIds,
                     locationIds: locationIds,
                     subLocationIds: subLocationIds,
-                    teamMemberIds: data.members?.map((m: any) => m.userId) || [],
+                    teamMemberIds: teamMemberIds,
                     status: data.status,
-                    note: data.remark || '',
+                    note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch group', error)

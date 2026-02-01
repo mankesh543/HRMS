@@ -110,6 +110,7 @@ export const PLACEMENT = {
     BOTTOM_START: 'bottom-start',
     BOTTOM_CENTER: 'bottom-center',
     BOTTOM_END: 'bottom-end',
+    MIDDLE_CENTER: 'middle-center',
     MIDDLE_START_TOP: 'middle-start-top',
     MIDDLE_START_BOTTOM: 'middle-start-bottom',
     MIDDLE_END_TOP: 'middle-end-top',

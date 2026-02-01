@@ -90,15 +90,17 @@ const TaskList = () => {
         try {
             await apiSendReminder(row.id)
             toast.push(
-                <Notification title="Reminder Sent" type="success">
+                <Notification title="Reminder Sent" type="success" variant="centered">
                     The reminder has been sent to the assignee successfully.
                 </Notification>,
+                { placement: 'middle-center' }
             )
         } catch (error: any) {
             toast.push(
-                <Notification title="Error" type="danger">
+                <Notification title="Error" type="danger" variant="centered">
                     {error?.response?.data?.message || 'Failed to send reminder'}
                 </Notification>,
+                { placement: 'middle-center' }
             )
         }
     }
@@ -127,7 +129,7 @@ const TaskList = () => {
                     }),
                 onComplete: handleComplete,
                 onViewDetails: handleViewDetails,
-                onViewActivityLog: () => navigate('/concepts/account/activity-log'),
+                onViewActivityLog: () => navigate('/workspace/account/activity-log'),
                 onSendReminder: handleSendReminder,
                 currentUserId: user?.userId || undefined,
                 canEdit,
@@ -211,16 +213,18 @@ const TaskList = () => {
                         entityKey="task"
                         defaultValues={defaultValues}
                         mainFields={[
-                            { id: 'taskStatus', label: 'Status', isMulti: true },
+                            { id: 'status', label: 'Status', isMulti: true },
+                            { id: 'assignedTo', label: 'Assigned To', type: 'text' },
+                            { id: 'document', label: 'Document', type: 'text' },
+                            { id: 'projectId', label: 'Project', type: 'text' },
+                            { id: 'taskStatus', label: 'Task Status', isMulti: true },
                         ]}
                         otherFields={[
                             { id: 'priority', label: 'Priority', isMulti: true },
                             { id: 'taskNo', label: 'Task No.' },
-                            { id: 'taskTitle', label: 'Title' },
-                            { id: 'projectId', label: 'Project' },
-                            { id: 'assignedTo', label: 'Assignee' },
-                            { id: 'targetGroupId', label: 'Group' },
+                            { id: 'taskTitle', label: 'Task Title' },
                             { id: 'deadline', label: 'Deadline' },
+                            { id: 'remarkChat', label: 'Remark' },
                         ]}
                         onFilterChange={handleFilterChange}
                         onReset={handleReset}

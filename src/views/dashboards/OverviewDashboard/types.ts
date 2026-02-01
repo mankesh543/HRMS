@@ -73,6 +73,7 @@ export type Project = {
     projectCompleted: number
     upcomingProject: number
     totalProject: number
+    criticalProject?: number
 }
 
 export type Task = {

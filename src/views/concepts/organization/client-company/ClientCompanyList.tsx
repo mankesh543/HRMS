@@ -9,16 +9,19 @@ import {
     apiGetClientCompanies,
     apiBulkDeleteClientCompanies,
     apiUploadClientCompaniesExcel,
+    apiDownloadClientCompanies,
 } from '@/services/ClientCompanyService'
 import endpointConfig from '@/configs/endpoint.config'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import StatusDialog from '@/components/shared/StatusDialog'
 
 const ClientCompanyList = () => {
     const navigate = useNavigate()
-    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+    const [statusDialog, setStatusDialog] = useState({ isOpen: false, type: 'success' as 'success' | 'error', title: '', message: '' })
+    const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
     const swrKey = endpointConfig.clientCompanies
 
     const allColumns = useMemo(
@@ -60,11 +63,12 @@ const ClientCompanyList = () => {
         try {
             const ids = items.map((item) => item.id)
             await apiBulkDeleteClientCompanies({ ids })
-            toast.push(
-                <Notification title="Success" type="success">
-                    {items.length} records deleted successfully
-                </Notification>
-            )
+            setStatusDialog({
+                isOpen: true,
+                type: 'success',
+                title: 'Success',
+                message: `${items.length} records deleted successfully`,
+            })
             triggerRefresh()
         } catch (error: any) {
             toast.push(
@@ -78,11 +82,12 @@ const ClientCompanyList = () => {
     const handleUpload = async (file: File) => {
         try {
             const response = await apiUploadClientCompaniesExcel(file)
-            toast.push(
-                <Notification title="Success" type="success">
-                    {response.success} records uploaded successfully
-                </Notification>
-            )
+            setStatusDialog({
+                isOpen: true,
+                type: 'success',
+                title: 'Success',
+                message: `${response.success} records uploaded successfully`,
+            })
             triggerRefresh()
         } catch (error: any) {
             toast.push(
@@ -104,51 +109,78 @@ const ClientCompanyList = () => {
     }
 
     return (
-        <ReusableTable
-            title="Client Company"
-            permissionModule="organization"
-            columns={filteredColumns}
-            filterColumns={allColumns}
-            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/create`)}
-            fetchData={apiGetClientCompanies}
-            swrKey={swrKey}
-            onDelete={handleDelete}
-            onUpload={handleUpload}
-            onReset={() => {
-                setVisibleColumns(
-                    allColumns
-                        .map((col) => col.id || (col as any).accessorKey)
-                        .filter(Boolean),
-                )
-            }}
-            sideFilter={(onClose: any, defaultValues: any) => (
-                <ReusableVerticalFilter
-                    entityKey="clientCompany"
-                    defaultValues={defaultValues}
-                    mainFields={[
-                        { id: 'status', label: 'Status', isMulti: true },
-                    ]}
-                    otherFields={[
-                        { id: 'groupName', label: 'Group Name', type: 'text' },
-                        { id: 'companyNo', label: 'Company No.' },
-                        { id: 'name', label: 'Company Name' },
-                        { id: 'code', label: 'Company Code' },
-                        { id: 'address', label: 'Address' },
-                        { id: 'note', label: 'Remark' },
-                    ]}
-                    onFilterChange={handleFilterChange}
-                    onReset={handleReset}
-                    onClose={onClose}
-                />
-            )}
-            actionTools={
-                <ColumnSelector
-                    columns={allColumns}
-                    visibleColumns={visibleColumns}
-                    onColumnChange={setVisibleColumns}
-                />
-            }
-        />
+        <>
+            <ReusableTable
+                title="Client Company"
+                permissionModule="organization"
+                columns={filteredColumns}
+                filterColumns={allColumns}
+                onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/create`)}
+                fetchData={apiGetClientCompanies}
+                swrKey={swrKey}
+                onDelete={handleDelete}
+                onUpload={handleUpload}
+                onDownload={async () => {
+                    try {
+                        await apiDownloadClientCompanies({ ...tableData, ...filterData })
+                        setStatusDialog({
+                            isOpen: true,
+                            type: 'success',
+                            title: 'Success',
+                            message: 'File downloaded successfully.',
+                        })
+                    } catch (error) {
+                        setStatusDialog({
+                            isOpen: true,
+                            type: 'error',
+                            title: 'Error',
+                            message: 'Failed to download file.',
+                        })
+                    }
+                }}
+                onReset={() => {
+                    setVisibleColumns(
+                        allColumns
+                            .map((col) => col.id || (col as any).accessorKey)
+                            .filter(Boolean),
+                    )
+                }}
+                sideFilter={(onClose: any, defaultValues: any) => (
+                    <ReusableVerticalFilter
+                        entityKey="clientCompany"
+                        defaultValues={defaultValues}
+                        mainFields={[
+                            { id: 'status', label: 'Status', isMulti: true },
+                            { id: 'groupName', label: 'Group Name', type: 'text' },
+                        ]}
+                        otherFields={[
+                            { id: 'companyNo', label: 'Company No.' },
+                            { id: 'companyName', label: 'Company Name' },
+                            { id: 'companyCode', label: 'Company Code' },
+                            { id: 'address', label: 'Address' },
+                            { id: 'remark', label: 'Remark' },
+                        ]}
+                        onFilterChange={handleFilterChange}
+                        onReset={handleReset}
+                        onClose={onClose}
+                    />
+                )}
+                actionTools={
+                    <ColumnSelector
+                        columns={allColumns}
+                        visibleColumns={visibleColumns}
+                        onColumnChange={setVisibleColumns}
+                    />
+                }
+            />
+            <StatusDialog
+                isOpen={statusDialog.isOpen}
+                onClose={() => setStatusDialog({ ...statusDialog, isOpen: false })}
+                type={statusDialog.type}
+                title={statusDialog.title}
+                message={statusDialog.message}
+            />
+        </>
     )
 }
 

@@ -44,11 +44,11 @@ const ClientGroupFormPage = () => {
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
             setDefaultValues({
                 groupNo: rowData.groupNo || '',
-                groupName: rowData.groupName || '',
-                groupCode: rowData.groupCode || '',
+                groupName: rowData.groupName || rowData.name || '',
+                groupCode: rowData.groupCode || rowData.code || '',
                 country: rowData.country || '',
                 status: rowData.status || 'Active',
-                remark: rowData.remark || '',
+                remark: rowData.remark || rowData.note || '',
             })
         }
     }, [location.state, formMode])
@@ -57,25 +57,21 @@ const ClientGroupFormPage = () => {
 
     useEffect(() => {
         if (formMode === 'create' || !id) return
-
-        // Skip fetch if we already have data from state
         if ((location.state as any)?.rowData) return
 
         const fetchClientGroup = async () => {
             setLoading(true)
             try {
                 const response: any = await apiGetClientGroupById(id)
-
-                // 💡 Nestor wrapper unwrap
-                const data = response.data || response
+                const data = response.data?.data || response.data || response
 
                 setDefaultValues({
                     groupNo: data.groupNo || '',
-                    groupName: data.groupName || '',
-                    groupCode: data.groupCode || '',
+                    groupName: data.groupName || data.name || '',
+                    groupCode: data.groupCode || data.code || '',
                     country: data.country || '',
                     status: data.status || 'Active',
-                    remark: data.remark || '',
+                    remark: data.remark || data.note || '',
                 })
             } catch (error: any) {
                 console.error('[FORM_ERROR] Failed to fetch:', error)
@@ -101,11 +97,11 @@ const ClientGroupFormPage = () => {
         if (!copyFrom) return
 
         setDefaultValues({
-            groupName: copyFrom.name || copyFrom.groupName || '',
-            groupCode: copyFrom.code || copyFrom.groupCode || '',
+            groupName: copyFrom.groupName || copyFrom.name || '',
+            groupCode: copyFrom.groupCode || copyFrom.code || '',
             country: copyFrom.country || '',
-            status: 'Active',
-            remark: copyFrom.note || copyFrom.remark || '',
+            status: copyFrom.status || 'Active',
+            remark: copyFrom.remark || copyFrom.note || '',
         })
     }, [formMode, location.state])
 
@@ -117,9 +113,10 @@ const ClientGroupFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateClientGroup(values as CreateClientGroupPayload)
                 toast.push(
-                    <Notification title={'Success'} type="success">
+                    <Notification title={'Success'} type="success" variant="centered">
                         Client Group created successfully
                     </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
 
@@ -133,9 +130,10 @@ const ClientGroupFormPage = () => {
                 }
                 await apiUpdateClientGroup(id, payload)
                 toast.push(
-                    <Notification title={'Success'} type="success">
+                    <Notification title={'Success'} type="success" variant="centered">
                         Client Group updated successfully
                     </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh
@@ -145,9 +143,10 @@ const ClientGroupFormPage = () => {
             navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
         } catch (error: any) {
             toast.push(
-                <Notification title={'Error'} type="danger">
+                <Notification title={'Error'} type="danger" variant="centered">
                     {error?.response?.data?.message || error.message || 'Operation failed'}
                 </Notification>,
+                { placement: 'middle-center' }
             )
         } finally {
             setLoading(false)
@@ -155,8 +154,11 @@ const ClientGroupFormPage = () => {
     }
 
     /* ================= TITLE ================= */
-    // ❗ title static
-    const pageTitle = 'Client Group'
+    const pageTitle = formMode === 'view'
+        ? 'View Client Group'
+        : formMode === 'edit'
+            ? 'Edit Client Group'
+            : 'Create Client Group'
 
     return (
         <StandardFormLayout title={pageTitle} mode={formMode}>

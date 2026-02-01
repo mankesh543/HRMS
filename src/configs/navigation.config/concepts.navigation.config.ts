@@ -11,15 +11,14 @@ const conceptsNavigationConfig: NavigationTree[] = [
     {
         key: 'concepts',
         path: '',
-        title: 'Concepts',
+        title: 'Workspace',
         translateKey: 'nav.concepts',
         icon: 'concepts',
         type: NAV_ITEM_TYPE_TITLE,
         authority: [],
         meta: {
             horizontalMenu: {
-                layout: 'columns',
-                columns: 4,
+                layout: 'default',
             },
         },
         subMenu: [
@@ -159,7 +158,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'teamIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
-                module: 'users',
+                module: 'team',
                 meta: {
                     description: {
                         translateKey: 'nav.teamsDesc',
@@ -226,7 +225,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'concepts.account.settings',
-                        path: `/concepts/account/settings`,
+                        path: `/workspace/account/settings`,
                         title: 'Settings',
                         translateKey: 'nav.conceptsAccount.settings',
                         icon: '',
@@ -242,7 +241,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'concepts.account.rolesPermission',
-                        path: `/concepts/account/rolesPermission`,
+                        path: `/workspace/account/rolesPermission`,
                         title: 'Roles & Permission',
                         translateKey: 'nav.conceptsAccount.rolesPermission',
                         icon: '',
@@ -261,12 +260,14 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
             {
                 key: 'concepts.calendar',
-                path: `/concepts/calendar`,
+                path: `/workspace/calendar`,
                 title: 'Calendar',
                 translateKey: 'nav.calendar',
                 icon: 'calendarIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
+                module: 'others',
+                moduleAction: 'calendar',
                 meta: {
                     description: {
                         translateKey: 'nav.calendarDesc',
@@ -277,12 +278,14 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
             {
                 key: 'concepts.fileManager',
-                path: `/concepts/file-manager`,
+                path: `/workspace/file-manager`,
                 title: 'File Manager',
                 translateKey: 'nav.fileManager',
                 icon: 'filesManagerIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
+                module: 'others',
+                moduleAction: 'fileManager',
                 meta: {
                     description: {
                         translateKey: 'nav.fileManagerDesc',
@@ -293,12 +296,14 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
             {
                 key: 'concepts.mail',
-                path: `/concepts/mail`,
+                path: `/workspace/mail`,
                 title: 'Mail',
                 translateKey: 'nav.mail',
                 icon: 'mailIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
+                module: 'others',
+                moduleAction: 'mail',
                 meta: {
                     description: {
                         translateKey: 'nav.mailDesc',
@@ -309,12 +314,14 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
             {
                 key: 'concepts.chat',
-                path: `/concepts/chat`,
+                path: `/workspace/chat`,
                 title: 'Chat',
                 translateKey: 'nav.chat',
                 icon: 'chatIcon',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [],
+                module: 'others',
+                moduleAction: 'chat',
                 meta: {
                     description: {
                         translateKey: 'nav.chatDesc',
@@ -332,6 +339,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 icon: 'aiIcon',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [],
+                module: 'others',
+                moduleAction: 'ai',
                 meta: {
                     description: {
                         translateKey: 'nav.conceptsAi.aiDesc',
@@ -341,7 +350,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'concepts.ai.chat',
-                        path: `/concepts/ai/chat`,
+                        path: `/workspace/ai/chat`,
                         title: 'Chat',
                         translateKey: 'nav.conceptsAi.chat',
                         icon: '',
@@ -357,7 +366,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'concepts.ai.image',
-                        path: `/concepts/ai/image`,
+                        path: `/workspace/ai/image`,
                         title: 'Image',
                         translateKey: 'nav.conceptsAi.image',
                         icon: '',

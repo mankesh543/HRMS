@@ -46,9 +46,10 @@ const Dialog = (props: DialogProps) => {
         />
     )
 
-    const contentStyle = {
+    const contentStyle: any = {
         content: {
-            inset: 'unset',
+            inset: 'auto',
+            position: 'relative',
         },
         ...style,
     }

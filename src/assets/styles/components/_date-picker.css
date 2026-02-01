@@ -10,6 +10,7 @@
   .date-picker-header-label {
     @apply cursor-pointer mx-0.5 select-none text-gray-900 dark:text-gray-100;
   }
+
   .date-picker-current-month {
     @apply text-gray-700 dark:text-gray-100;
   }
@@ -63,7 +64,7 @@
   }
 
   .picker-view {
-    @apply min-w-[280px] w-full flex gap-6;
+    @apply min-w-fit w-full flex gap-6;
   }
 
   .picker-table {
@@ -88,7 +89,7 @@
   }
 
   .date-picker-cell {
-    @apply text-center w-10 h-10 p-0;
+    @apply text-center w-9 h-9 sm:w-10 sm:h-10 p-0;
   }
 
   .date-picker-cell-selected {

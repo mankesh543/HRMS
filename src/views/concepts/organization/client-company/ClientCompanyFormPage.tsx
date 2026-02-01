@@ -27,7 +27,7 @@ const ClientCompanyFormPage = () => {
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({})
     const [fields, setFields] = useState(FORM_CONFIG_MAP.clientCompany.fields)
 
-    // Detect mode from URL
+    // Accurate mode detection
     const formMode: FormMode = location.pathname.includes('/edit/')
         ? 'edit'
         : location.pathname.includes('/view/')
@@ -35,6 +35,12 @@ const ClientCompanyFormPage = () => {
             : 'create'
 
     const clientCompanyConfig = FORM_CONFIG_MAP.clientCompany
+
+    const pageTitle = formMode === 'view'
+        ? 'View Company Details'
+        : formMode === 'edit'
+            ? 'Edit Client Company'
+            : 'Create Client Company'
 
     // Fetch Client Groups for Dropdown
     useEffect(() => {
@@ -55,11 +61,6 @@ const ClientCompanyFormPage = () => {
                 )
             } catch (error) {
                 console.error('Failed to fetch client groups', error)
-                toast.push(
-                    <Notification title="Error" type="danger">
-                        Failed to load Client Groups
-                    </Notification>
-                )
             }
         }
 
@@ -71,13 +72,18 @@ const ClientCompanyFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[INSTANT_LOAD] Client Company - Hydrating from state:', rowData)
+            console.log('[HYDRATION] Client Company - Data found in state:', rowData)
+
+            const groupId = rowData.groupId ||
+                rowData.group?.id ||
+                (typeof rowData.group === 'string' ? rowData.group : undefined)
+
             setDefaultValues({
-                name: rowData.companyName || rowData.name,
-                code: rowData.companyCode || rowData.code,
-                group: rowData.groupId || rowData.group,
-                address: rowData.address,
-                status: rowData.status,
+                name: rowData.companyName || rowData.name || '',
+                code: rowData.companyCode || rowData.code || '',
+                group: groupId || '',
+                address: rowData.address || '',
+                status: rowData.status || 'Active',
                 note: rowData.remark || rowData.note || '',
             })
         }
@@ -86,28 +92,30 @@ const ClientCompanyFormPage = () => {
     // Fetch Data for Edit/View
     useEffect(() => {
         if (formMode === 'create' || !id) return
-
-        // Skip fetch if we already have data from state
         if ((location.state as any)?.rowData) return
 
         const fetchData = async () => {
             setLoading(true)
             try {
                 const response: any = await apiGetClientCompanyById(id)
-                const data = response.data || response
+                const data = response.data?.data || response.data || response
+                console.log('[FETCH] Client Company - Loaded from API:', data)
+
+                const groupId = data.groupId || data.group?.id
+
                 setDefaultValues({
-                    name: data.companyName,
-                    code: data.companyCode,
-                    group: data.groupId,
-                    address: data.address,
-                    status: data.status,
-                    note: data.remark || '',
+                    name: data.companyName || data.name || '',
+                    code: data.companyCode || data.code || '',
+                    group: groupId || '',
+                    address: data.address || '',
+                    status: data.status || 'Active',
+                    note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch company', error)
                 toast.push(
                     <Notification title="Error" type="danger">
-                        Failed to load Client Company
+                        Failed to load Client Company details
                     </Notification>
                 )
                 navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company`)
@@ -127,13 +135,15 @@ const ClientCompanyFormPage = () => {
         const copyFrom = (location.state as any)?.copyFrom
         if (!copyFrom) return
 
+        const groupId = copyFrom.groupId || copyFrom.group?.id
+
         setDefaultValues({
-            name: copyFrom.companyName,
-            code: copyFrom.companyCode,
-            group: copyFrom.groupId,
-            address: copyFrom.address,
-            status: copyFrom.status,
-            note: copyFrom.remark || '',
+            name: copyFrom.companyName || copyFrom.name || '',
+            code: copyFrom.companyCode || copyFrom.code || '',
+            group: groupId || '',
+            address: copyFrom.address || '',
+            status: copyFrom.status || 'Active',
+            note: copyFrom.remark || copyFrom.note || '',
         })
     }, [formMode, location.state])
 
@@ -153,16 +163,18 @@ const ClientCompanyFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateClientCompany(payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Client Company created successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
                 await apiUpdateClientCompany(id, payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Client Company updated successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh
@@ -173,9 +185,10 @@ const ClientCompanyFormPage = () => {
         } catch (error: any) {
             console.error('Submit failed', error)
             toast.push(
-                <Notification title="Error" type="danger">
+                <Notification title="Error" type="danger" variant="centered">
                     {error?.response?.data?.message || 'Failed to submit'}
-                </Notification>
+                </Notification>,
+                { placement: 'middle-center' }
             )
         } finally {
             setLoading(false)
@@ -183,7 +196,7 @@ const ClientCompanyFormPage = () => {
     }
 
     return (
-        <StandardFormLayout title={clientCompanyConfig.title} mode={formMode}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={fields}
                 validationSchema={

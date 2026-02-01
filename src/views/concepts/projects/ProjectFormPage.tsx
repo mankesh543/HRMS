@@ -38,6 +38,12 @@ const ProjectFormPage = () => {
 
     const projectConfig = FORM_CONFIG_MAP.project
 
+    const pageTitle = formMode === 'view'
+        ? 'View Project Details'
+        : formMode === 'edit'
+            ? 'Edit Project'
+            : 'Create Project'
+
     // --- Field Fetchers ---
     const fetchGroups = async () => {
         try {
@@ -147,64 +153,94 @@ const ProjectFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            setDefaultValues({
-                name: rowData.projectName || rowData.name,
-                clientGroup: rowData.subLocation?.location?.company?.group?.id || rowData.clientGroup,
-                company: rowData.subLocation?.location?.companyId || rowData.company,
-                location: rowData.subLocation?.locationId || rowData.location,
-                sublocation: rowData.subLocationId || rowData.sublocation,
-                deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
-                priority: rowData.priority,
-                status: rowData.status,
-                note: rowData.remark || rowData.note || '',
-            })
+            console.log('[HYDRATION] Project - Data found in state:', rowData)
+            // Load options first, then set values
+            const loadOptionsAndSetDefaults = async () => {
+                const groupId = rowData.clientGroupId ||
+                    rowData.clientGroup?.id ||
+                    rowData.subLocation?.location?.company?.group?.id ||
+                    rowData.group?.id ||
+                    rowData.company?.group?.id
 
-            // Load options in background
-            const groupId = rowData.subLocation?.location?.company?.group?.id || rowData.clientGroup
-            const companyId = rowData.subLocation?.location?.companyId || rowData.company
-            const locationId = rowData.subLocation?.locationId || rowData.location
-            if (groupId) fetchCompanies(groupId)
-            if (companyId) fetchLocations(companyId)
-            if (locationId) fetchSubLocations(locationId, companyId)
+                const companyId = rowData.companyId ||
+                    rowData.company?.id ||
+                    rowData.subLocation?.location?.company?.id ||
+                    (typeof rowData.company === 'object' ? rowData.company?.id : rowData.company)
+
+                const locationId = rowData.locationId ||
+                    rowData.location?.id ||
+                    rowData.subLocation?.location?.id ||
+                    (typeof rowData.location === 'object' ? rowData.location?.id : rowData.location)
+
+                const subLocationId = rowData.subLocationId ||
+                    rowData.subLocation?.id ||
+                    (typeof rowData.sublocation === 'object' ? rowData.sublocation?.id : rowData.sublocation)
+
+                // Load options in sequence
+                if (groupId) await fetchCompanies(groupId)
+                if (companyId) await fetchLocations(companyId)
+                if (locationId) await fetchSubLocations(locationId, companyId)
+
+                // Now set default values after options are loaded
+                setDefaultValues({
+                    name: rowData.projectName || rowData.name || '',
+                    clientGroup: groupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    sublocation: subLocationId || '',
+                    deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
+                    priority: rowData.priority || 'Medium',
+                    status: rowData.status || 'Active',
+                    note: rowData.remark || rowData.note || '',
+                })
+            }
+
+            loadOptionsAndSetDefaults()
         }
     }, [location.state, formMode])
 
     // Fetch Data for Edit/View & Pre-load Options
     useEffect(() => {
         if (formMode === 'create' || !id) return
-
-        // Skip fetch if we already have data
         if ((location.state as any)?.rowData) return
 
         const fetchData = async () => {
             setLoading(true)
             try {
                 const response: any = await apiGetProjectById(id)
-                const data = response.data || response
-                // Pre-load options
-                if (data.subLocation?.location?.company?.group?.id) {
+                const data = response.data?.data || response.data || response
+                console.log('[FETCH] Project - Loaded from API:', data)
+
+                // Extract hierarchical IDs
+                const groupId = data.clientGroupId || data.clientGroup?.id || data.subLocation?.location?.company?.group?.id || data.company?.group?.id
+                const companyId = data.companyId || data.company?.id || data.subLocation?.location?.companyId || data.subLocation?.location?.company?.id
+                const locationId = data.locationId || data.location?.id || data.subLocation?.locationId || data.subLocation?.location?.id
+                const subLocationId = data.subLocationId || data.subLocation?.id
+
+                // Pre-load options in sequence
+                if (groupId) {
                     await fetchGroups()
-                    await fetchCompanies(data.subLocation.location.company.group.id)
-                    await fetchLocations(data.subLocation.location.companyId)
-                    await fetchSubLocations(data.subLocation.locationId, data.subLocation.location.companyId)
+                    await fetchCompanies(groupId)
                 }
+                if (companyId) await fetchLocations(companyId)
+                if (locationId) await fetchSubLocations(locationId, companyId)
 
                 setDefaultValues({
-                    name: data.projectName,
-                    clientGroup: data.subLocation?.location?.company?.group?.id,
-                    company: data.subLocation?.location?.companyId,
-                    location: data.subLocation?.locationId,
-                    sublocation: data.subLocationId,
+                    name: data.projectName || data.name || '',
+                    clientGroup: groupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    sublocation: subLocationId || '',
                     deadline: data.deadline ? new Date(data.deadline) : undefined,
-                    priority: data.priority,
-                    status: data.status,
-                    note: data.remark || '',
+                    priority: data.priority || 'Medium',
+                    status: data.status || 'Active',
+                    note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch project', error)
                 toast.push(
                     <Notification title="Error" type="danger">
-                        Failed to load Project
+                        Failed to load Project details
                     </Notification>
                 )
                 navigate(`${CONCEPTS_PREFIX_PATH}/projects`)
@@ -223,23 +259,28 @@ const ProjectFormPage = () => {
         if (!copyFrom) return
 
         const loadCopyOptions = async () => {
-            if (copyFrom.subLocation?.location?.company?.group?.id) {
+            const groupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || copyFrom.subLocation?.location?.company?.group?.id || copyFrom.group?.id
+            const companyId = copyFrom.companyId || copyFrom.company?.id || copyFrom.subLocation?.location?.company?.id || (typeof copyFrom.company === 'object' ? copyFrom.company?.id : copyFrom.company)
+            const locationId = copyFrom.locationId || copyFrom.location?.id || copyFrom.subLocation?.location?.id || (typeof copyFrom.location === 'object' ? copyFrom.location?.id : copyFrom.location)
+            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'object' ? copyFrom.sublocation?.id : copyFrom.sublocation)
+
+            if (groupId) {
                 await fetchGroups()
-                await fetchCompanies(copyFrom.subLocation.location.company.group.id)
-                await fetchLocations(copyFrom.subLocation.location.companyId)
-                await fetchSubLocations(copyFrom.subLocation.locationId, copyFrom.subLocation.location.companyId)
+                await fetchCompanies(groupId)
             }
+            if (companyId) await fetchLocations(companyId)
+            if (locationId) await fetchSubLocations(locationId, companyId)
 
             setDefaultValues({
-                name: copyFrom.projectName,
-                clientGroup: copyFrom.subLocation?.location?.company?.group?.id,
-                company: copyFrom.subLocation?.location?.companyId,
-                location: copyFrom.subLocation?.locationId,
-                sublocation: copyFrom.subLocationId,
+                name: copyFrom.projectName || copyFrom.name || '',
+                clientGroup: groupId || '',
+                company: companyId || '',
+                location: locationId || '',
+                sublocation: subLocationId || '',
                 deadline: copyFrom.deadline ? new Date(copyFrom.deadline) : undefined,
-                priority: copyFrom.priority,
-                status: copyFrom.status,
-                note: copyFrom.remark || '',
+                priority: copyFrom.priority || 'Medium',
+                status: copyFrom.status || 'Active',
+                note: copyFrom.remark || copyFrom.note || '',
             })
         }
         loadCopyOptions()
@@ -263,16 +304,18 @@ const ProjectFormPage = () => {
             if (formMode === 'create') {
                 await apiCreateProject(payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Project created successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
                 await apiUpdateProject(id, payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Project updated successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh
@@ -283,9 +326,10 @@ const ProjectFormPage = () => {
         } catch (error: any) {
             console.error('Submit failed', error)
             toast.push(
-                <Notification title="Error" type="danger">
+                <Notification title="Error" type="danger" variant="centered">
                     {error?.response?.data?.message || 'Failed to submit'}
-                </Notification>
+                </Notification>,
+                { placement: 'middle-center' }
             )
         } finally {
             setLoading(false)
@@ -293,7 +337,7 @@ const ProjectFormPage = () => {
     }
 
     return (
-        <StandardFormLayout title={projectConfig.title} mode={formMode}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={fields}
                 validationSchema={

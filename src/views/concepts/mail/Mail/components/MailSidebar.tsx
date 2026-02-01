@@ -45,7 +45,7 @@ const MailSideBarContent = ({ title }: { title?: string }) => {
 
         navigate(
             {
-                pathname: '/concepts/mail',
+                pathname: '/workspace/mail',
                 search: createSearchParams(params).toString(),
             },
             { replace: true },
@@ -64,11 +64,10 @@ const MailSideBarContent = ({ title }: { title?: string }) => {
                         <MenuItem
                             key={menu.value}
                             eventKey={menu.value}
-                            className={`mb-2 ${
-                                selectedCategory.value === menu.value
+                            className={`mb-2 ${selectedCategory.value === menu.value
                                     ? 'bg-gray-100 dark:bg-gray-700'
                                     : ''
-                            }`}
+                                }`}
                             isActive={currentPath === menu.value}
                             onSelect={() =>
                                 onMenuClick({ category: menu.value, label: '' })
@@ -87,11 +86,10 @@ const MailSideBarContent = ({ title }: { title?: string }) => {
                             <MenuItem
                                 key={label.value}
                                 eventKey={label.value}
-                                className={`mb-2 ${
-                                    selectedCategory.value === label.value
+                                className={`mb-2 ${selectedCategory.value === label.value
                                         ? 'bg-gray-100 dark:bg-gray-700'
                                         : ''
-                                }`}
+                                    }`}
                                 isActive={currentPath === label.value}
                                 onSelect={() =>
                                     onMenuClick({

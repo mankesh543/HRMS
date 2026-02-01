@@ -5,3 +5,8 @@ export type NotificationPlacement =
     | 'bottom-start'
     | 'bottom-center'
     | 'bottom-end'
+    | 'middle-center'
+    | 'middle-start-top'
+    | 'middle-start-bottom'
+    | 'middle-end-top'
+    | 'middle-end-bottom'

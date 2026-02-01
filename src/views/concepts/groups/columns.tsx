@@ -19,6 +19,15 @@ export type GroupRow = {
     companyName?: string
     locationName?: string
     subLocationName?: string
+    teamMemberEmails?: string
+    members?: Array<{
+        team?: {
+            id: string
+            firstName?: string
+            lastName?: string
+            email?: string
+        }
+    }>
 }
 
 /* ================= ACTIONS ================= */
@@ -89,35 +98,65 @@ export const groupColumns = (
         {
             header: 'Group No.',
             accessorKey: 'groupNo',
+            size: 120,
         },
         {
-            header: 'Group Name',
+            header: 'Group',
             accessorKey: 'groupName',
+            size: 180,
         },
-
         {
             header: 'Client Group',
             accessorKey: 'clientGroupName',
+            size: 150,
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
+            size: 150,
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
+            size: 150,
         },
         {
-            header: 'SubLocation',
+            header: 'Sublocation',
             accessorKey: 'subLocationName',
+            size: 150,
+        },
+        {
+            header: 'Team Members',
+            accessorKey: 'teamMemberEmails',
+            size: 250,
+            cell: ({ row }) => {
+                const emails = row.original.teamMemberEmails || ''
+                if (!emails) return <span className="text-gray-400">-</span>
+                
+                // Show first 2 emails, truncate rest
+                const emailList = emails.split(', ')
+                const displayEmails = emailList.slice(0, 2).join(', ')
+                const remaining = emailList.length - 2
+                
+                return (
+                    <Tooltip title={emails}>
+                        <span className="cursor-help">
+                            {displayEmails}
+                            {remaining > 0 && <span className="text-gray-500"> +{remaining} more</span>}
+                        </span>
+                    </Tooltip>
+                )
+            },
         },
         {
             header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
+            size: 200,
         },
     ]
 }

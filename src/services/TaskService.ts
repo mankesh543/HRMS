@@ -259,10 +259,15 @@ export const apiGetTeamCompletedTasks = async (params?: any): Promise<TaskListRe
 }
 
 export const apiDownloadTasks = async (params?: any): Promise<void> => {
+    const mappedParams: any = { ...params }
+    if (mappedParams.pageIndex) mappedParams.page = mappedParams.pageIndex
+    if (mappedParams.pageSize) mappedParams.limit = mappedParams.pageSize
+    if (mappedParams.query) mappedParams.search = mappedParams.query
+
     const response = await ApiService.fetchDataWithAxios<any>({
-        url: `${endpointConfig.tasks}/download`,
+        url: endpointConfig.tasksExportExcel,
         method: 'get',
-        params,
+        params: mappedParams,
         responseType: 'blob',
     })
 

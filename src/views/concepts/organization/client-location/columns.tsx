@@ -22,7 +22,6 @@ type ClientLocationTableActions = {
 }
 
 /* ================= COLUMNS ================= */
-/* 🔒 NAME SAME: clientLocationColumns */
 
 export const clientLocationColumns = (
     actions: ClientLocationTableActions
@@ -46,7 +45,7 @@ export const clientLocationColumns = (
                             <PermissionCheck module="organization" action="edit">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onEdit(data)}
                                 >
                                     <TbPencil />
@@ -58,7 +57,7 @@ export const clientLocationColumns = (
                             <PermissionCheck module="organization" action="view">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />
@@ -70,7 +69,7 @@ export const clientLocationColumns = (
                             <PermissionCheck module="organization" action="add">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onCopy(data)}
                                 >
                                     <TbCopy />
@@ -84,31 +83,45 @@ export const clientLocationColumns = (
         {
             header: 'Location No.',
             accessorKey: 'locationNo',
+            size: 120,
         },
         {
-            header: 'Location Name',
+            header: 'Location',
             accessorKey: 'locationName',
+            size: 180,
         },
         {
             header: 'Location Code',
             accessorKey: 'locationCode',
+            size: 120,
         },
-
         {
-            header: 'Company Name',
-            accessorKey: 'companyName',
+            header: 'Client Group',
+            id: 'groupName',
+            size: 150,
+            accessorFn: (row: any) => row.company?.group?.groupName || row.clientGroup?.groupName || row.group?.groupName || 'No Group',
+        },
+        {
+            header: 'Company',
+            id: 'companyName',
+            size: 150,
+            accessorFn: (row: any) => row.company?.companyName || 'No Company',
         },
         {
             header: 'Address',
             accessorKey: 'address',
+            size: 200,
         },
         {
             header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Remark',
-            accessorKey: 'remark',
+            id: 'remark',
+            size: 200,
+            accessorFn: (row: any) => row.remark || row.note || '-',
         },
     ]
 }

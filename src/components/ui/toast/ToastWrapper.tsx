@@ -24,7 +24,7 @@ type Message = {
     node: NodeProps
 }
 
-const useMessages = (msgKey: string) => {
+const useMessages = (msgKey: string, singleMode = false) => {
     const [messages, setMessages] = useState<Message[]>([])
 
     const getKey = useCallback(
@@ -40,10 +40,17 @@ const useMessages = (msgKey: string) => {
     const push = useCallback(
         (message: NodeProps) => {
             const key = msgKey || '_' + Math.random().toString(36).substr(2, 12)
-            setMessages([...messages, { key, visible: true, node: message }])
+            if (singleMode) {
+                setMessages([{ key, visible: true, node: message }])
+            } else {
+                setMessages((prev) => [
+                    ...prev,
+                    { key, visible: true, node: message },
+                ])
+            }
             return key
         },
-        [messages, msgKey],
+        [msgKey, singleMode],
     )
 
     const removeAll = useCallback(() => {
@@ -80,6 +87,7 @@ export interface ToastProps {
     offsetX?: string | number
     offsetY?: string | number
     block?: boolean
+    singleMode?: boolean
 }
 
 export interface ToastWrapperInstance {
@@ -106,12 +114,16 @@ const ToastWrapper = (props: ToastWrapperProps) => {
         offsetY = 30,
         messageKey,
         block = false,
+        singleMode = false,
         ref,
         callback,
         ...rest
     } = props
 
-    const { push, removeAll, remove, messages } = useMessages(messageKey)
+    const { push, removeAll, remove, messages } = useMessages(
+        messageKey,
+        singleMode,
+    )
 
     useImperativeHandle(ref, () => {
         return { root: rootRef.current, push, removeAll, remove }

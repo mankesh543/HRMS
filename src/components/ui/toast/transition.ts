@@ -132,6 +132,52 @@ const scaleTransition = (
                 ...scaleMotionProps,
             },
         },
+        'middle-center': {
+            default: {
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+            },
+            variants: {
+                ...scaleMotionProps,
+            },
+        },
+        'middle-start-top': {
+            default: {
+                top: '25%',
+                left: offsetX,
+            },
+            variants: {
+                ...scaleMotionProps,
+            },
+        },
+        'middle-start-bottom': {
+            default: {
+                top: '75%',
+                left: offsetX,
+            },
+            variants: {
+                ...scaleMotionProps,
+            },
+        },
+        'middle-end-top': {
+            default: {
+                top: '25%',
+                right: offsetX,
+            },
+            variants: {
+                ...scaleMotionProps,
+            },
+        },
+        'middle-end-bottom': {
+            default: {
+                top: '75%',
+                right: offsetX,
+            },
+            variants: {
+                ...scaleMotionProps,
+            },
+        },
     }
 }
 
@@ -191,6 +237,52 @@ const fadeTransition = (
                 bottom: offsetY,
                 left: '50%',
                 transform: 'translateX(-50%)',
+            },
+            variants: {
+                ...fadeMotionProps,
+            },
+        },
+        'middle-center': {
+            default: {
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+            },
+            variants: {
+                ...fadeMotionProps,
+            },
+        },
+        'middle-start-top': {
+            default: {
+                top: '25%',
+                left: offsetX,
+            },
+            variants: {
+                ...fadeMotionProps,
+            },
+        },
+        'middle-start-bottom': {
+            default: {
+                top: '75%',
+                left: offsetX,
+            },
+            variants: {
+                ...fadeMotionProps,
+            },
+        },
+        'middle-end-top': {
+            default: {
+                top: '25%',
+                right: offsetX,
+            },
+            variants: {
+                ...fadeMotionProps,
+            },
+        },
+        'middle-end-bottom': {
+            default: {
+                top: '75%',
+                right: offsetX,
             },
             variants: {
                 ...fadeMotionProps,

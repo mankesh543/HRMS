@@ -2,7 +2,9 @@ import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import classNames from '@/utils/classNames'
 import { Link } from 'react-router'
-import { TbProgressBolt, TbCopyCheck, TbArrowDownToArc } from 'react-icons/tb'
+import { LuCalendarClock  } from 'react-icons/lu'
+import { PiWarningBold ,PiUsersBold     } from 'react-icons/pi'
+import { HiOutlineClipboardCheck } from "react-icons/hi";
 import { Project } from '../types'
 import type { ReactNode } from 'react'
 
@@ -57,26 +59,26 @@ const ProjectOverview = ({ data }: ProjectOverviewProps) => {
                 <StatisticCard
                     title="Critical"
                     className="bg-sky-100 dark:bg-sky/75"
-                    value={data.ongoingProject}
-                    icon={<TbProgressBolt />}
+                    value={data.criticalProject || 0}
+                    icon={<PiWarningBold  size={30}  />}
                 />
                 <StatisticCard
                     title="My Pending"
                     className="bg-purple-100 dark:bg-purple/75"
                     value={data.upcomingProject}
-                    icon={<TbArrowDownToArc />}
+                    icon={<LuCalendarClock />}
                 />
                 <StatisticCard
                     title="Team Pending"
                     className="bg-emerald-100 dark:bg-emerald/75"
                     value={data.projectCompleted}
-                    icon={<TbCopyCheck />}
+                    icon={<PiUsersBold   />}
                 />
                 <StatisticCard
                     title="Review Pending"
                     className="bg-[#ffedd5] dark:bg-[#fbbf24]/75"
                     value={data.totalProject}
-                    icon={<TbArrowDownToArc />}
+                    icon={<HiOutlineClipboardCheck />}
                 />
             </div>
         </Card>

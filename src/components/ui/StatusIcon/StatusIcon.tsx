@@ -4,6 +4,7 @@ import {
     HiExclamation,
     HiXCircle,
 } from 'react-icons/hi'
+import classNames from '../utils/classNames'
 import type { TypeAttributes, CommonProps } from '../@types/common'
 import type { ReactNode, JSX } from 'react'
 
@@ -39,12 +40,12 @@ const ICONS: Record<
 }
 
 const StatusIcon = (props: StatusIconProps) => {
-    const { type = 'info', custom, iconColor } = props
+    const { type = 'info', custom, iconColor, className } = props
 
     const icon = ICONS[type]
 
     return (
-        <span className={`text-2xl ${iconColor || icon.color}`}>
+        <span className={classNames('text-2xl', iconColor || icon.color, className)}>
             {custom || icon.icon}
         </span>
     )

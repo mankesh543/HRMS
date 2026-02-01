@@ -40,6 +40,12 @@ const TeamFormPage = () => {
 
     const teamConfig = FORM_CONFIG_MAP.user
 
+    const pageTitle = formMode === 'view'
+        ? 'View Team Details'
+        : formMode === 'edit'
+            ? 'Edit Team'
+            : 'Create Team'
+
     // --- Field Fetchers ---
     const fetchRoles = async () => {
         try {
@@ -47,9 +53,9 @@ const TeamFormPage = () => {
             const roles = Array.isArray(resp) ? resp : (resp?.data || [])
             const options = roles.map((r: any) => ({
                 label: r.name,
-                value: r.name,
+                value: r.id,
             }))
-            setFields((prev) => prev.map((f) => (f.name === 'taskAssignPermission' ? { ...f, options } : f)))
+            setFields((prev) => prev.map((f) => (f.name === 'roleId' ? { ...f, options } : f)))
         } catch (e) {
             console.error('Roles Fetch Error', e)
         }
@@ -159,62 +165,90 @@ const TeamFormPage = () => {
         }
     }
 
-    // Fetch Data for Edit/View & Pre-load Options
+    // Instant Hydration from Navigation State
+    useEffect(() => {
+        const rowData = (location.state as any)?.rowData
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            console.log('[HYDRATION] Team - Data found in state:', rowData)
+
+            const loadOptionsAndSetDefaults = async () => {
+                const groupId = rowData.clientGroupId ||
+                    rowData.clientGroup?.id ||
+                    rowData.group?.id ||
+                    rowData.company?.group?.id ||
+                    rowData.location?.company?.group?.id ||
+                    (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
+
+                const companyId = rowData.companyId ||
+                    rowData.company?.id ||
+                    rowData.location?.company?.id ||
+                    (typeof rowData.company === 'string' ? rowData.company : undefined)
+
+                const locationId = rowData.locationId ||
+                    rowData.location?.id ||
+                    (typeof rowData.location === 'string' ? rowData.location : undefined)
+
+                const subLocationId = rowData.subLocationId ||
+                    rowData.subLocation?.id ||
+                    (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined)
+
+                // Pre-load cascading dropdowns in sequence
+                if (groupId) await fetchCompanies(groupId)
+                if (companyId) await fetchLocations(companyId)
+                if (locationId) await fetchSubLocations(locationId)
+
+                setDefaultValues({
+                    name: rowData.teamName || rowData.name || '',
+                    email: rowData.email || '',
+                    phone: rowData.phone || '',
+                    roleId: rowData.roleId || '',
+                    clientGroup: groupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    sublocation: subLocationId || '',
+                    status: rowData.status || 'Active',
+                    loginMethod: rowData.loginMethod || 'General',
+                    note: rowData.remark || rowData.note || '',
+                })
+            }
+            loadOptionsAndSetDefaults()
+        }
+    }, [location.state, formMode])
+
+    // Fetch Data for Edit/View & Pre-load Options (API Fallback)
     useEffect(() => {
         if (formMode === 'create' || !id) return
+        if ((location.state as any)?.rowData) return
 
         const fetchData = async () => {
-            // Check if we have row data from navigation state (instant load)
-            const state = location.state as any
-            const rowData = state?.rowData
-
-            if (rowData) {
-                // Instant hydration from table data
-                setDefaultValues({
-                    name: rowData.teamName,
-                    email: rowData.email,
-                    phone: rowData.phone,
-                    taskAssignPermission: rowData.taskAssignPermission,
-                    clientGroup: rowData.clientGroupId,
-                    company: rowData.companyId,
-                    location: rowData.locationId,
-                    sublocation: rowData.subLocationId,
-                    status: rowData.status,
-                    loginMethod: rowData.loginMethod,
-                    note: rowData.remark || '',
-                })
-
-                // Pre-load cascading dropdowns in background
-                if (rowData.clientGroupId) fetchCompanies(rowData.clientGroupId)
-                if (rowData.companyId) fetchLocations(rowData.companyId)
-                if (rowData.locationId) fetchSubLocations(rowData.locationId)
-
-                return // Skip API fetch
-            }
-
-            // Fallback: Fetch from API if no state data
             setLoading(true)
             try {
                 const response: any = await apiGetTeamById(id)
-                const data = response.data || response
+                const data = response.data?.data || response.data || response
+                console.log('[FETCH] Team - Loaded from API:', data)
 
                 // Cascading Fetch
-                if (data.clientGroupId) await fetchCompanies(data.clientGroupId)
-                if (data.companyId) await fetchLocations(data.companyId)
-                if (data.locationId) await fetchSubLocations(data.locationId)
+                const groupId = data.clientGroupId || data.clientGroup?.id
+                const companyId = data.companyId || data.company?.id
+                const locationId = data.locationId || data.location?.id
+                const subLocationId = data.subLocationId || data.subLocation?.id
+
+                if (groupId) await fetchCompanies(groupId)
+                if (companyId) await fetchLocations(companyId)
+                if (locationId) await fetchSubLocations(locationId)
 
                 setDefaultValues({
-                    name: data.teamName,
-                    email: data.email,
-                    phone: data.phone,
-                    taskAssignPermission: data.taskAssignPermission,
-                    clientGroup: data.clientGroupId,
-                    company: data.companyId,
-                    location: data.locationId,
-                    sublocation: data.subLocationId,
-                    status: data.status,
-                    loginMethod: data.loginMethod,
-                    note: data.remark || '',
+                    name: data.teamName || data.name || '',
+                    email: data.email || '',
+                    phone: data.phone || '',
+                    roleId: data.roleId || '',
+                    clientGroup: groupId || '',
+                    company: companyId || '',
+                    location: locationId || '',
+                    sublocation: subLocationId || '',
+                    status: data.status || 'Active',
+                    loginMethod: data.loginMethod || 'General',
+                    note: data.remark || data.note || '',
                 })
             } catch (error) {
                 console.error('Failed to fetch team', error)
@@ -232,30 +266,35 @@ const TeamFormPage = () => {
         fetchData()
     }, [formMode, id, navigate, location.state])
 
+
     // Handle Copy Mode
     useEffect(() => {
         if (formMode !== 'create') return
-        const state = location.state as any
-        const copyFrom = state?.copyFrom
+        const copyFrom = (location.state as any)?.copyFrom
         if (!copyFrom) return
 
         const loadCopyData = async () => {
-            if (copyFrom.clientGroupId) await fetchCompanies(copyFrom.clientGroupId)
-            if (copyFrom.companyId) await fetchLocations(copyFrom.companyId)
-            if (copyFrom.locationId) await fetchSubLocations(copyFrom.locationId)
+            const clientGroupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || (typeof copyFrom.clientGroup === 'string' ? copyFrom.clientGroup : undefined)
+            const companyId = copyFrom.companyId || copyFrom.company?.id || (typeof copyFrom.company === 'string' ? copyFrom.company : undefined)
+            const locationId = copyFrom.locationId || copyFrom.location?.id || (typeof copyFrom.location === 'string' ? copyFrom.location : undefined)
+            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'string' ? copyFrom.sublocation : undefined)
+
+            if (clientGroupId) await fetchCompanies(clientGroupId)
+            if (companyId) await fetchLocations(companyId)
+            if (locationId) await fetchSubLocations(locationId, companyId)
 
             setDefaultValues({
-                name: copyFrom.teamName,
-                email: copyFrom.email,
-                phone: copyFrom.phone,
-                taskAssignPermission: copyFrom.taskAssignPermission,
-                clientGroup: copyFrom.clientGroupId,
-                company: copyFrom.companyId,
-                location: copyFrom.locationId,
-                sublocation: copyFrom.subLocationId,
-                status: copyFrom.status,
-                loginMethod: copyFrom.loginMethod,
-                note: copyFrom.remark || '',
+                name: copyFrom.teamName || copyFrom.name || '',
+                email: copyFrom.email || '',
+                phone: copyFrom.phone || '',
+                roleId: copyFrom.roleId || '',
+                clientGroup: clientGroupId || '',
+                company: companyId || '',
+                location: locationId || '',
+                sublocation: subLocationId || '',
+                status: copyFrom.status || 'Active',
+                loginMethod: copyFrom.loginMethod || 'General',
+                note: copyFrom.remark || copyFrom.note || '',
             })
         }
         loadCopyData()
@@ -264,11 +303,11 @@ const TeamFormPage = () => {
     const handleSubmit = async (values: any) => {
         setLoading(true)
         try {
-            const payload = {
+            const payload: any = {
                 teamName: values.name,
                 email: values.email,
                 phone: values.phone,
-                taskAssignPermission: values.taskAssignPermission,
+                roleId: values.roleId,
                 clientGroupId: values.clientGroup,
                 companyId: values.company || undefined,
                 locationId: values.location || undefined,
@@ -278,19 +317,26 @@ const TeamFormPage = () => {
                 remark: values.note,
             }
 
+            // Include password only for create mode
+            if (formMode === 'create' && values.password) {
+                payload.password = values.password
+            }
+
             if (formMode === 'create') {
                 await apiCreateTeam(payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Team created successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
                 await apiUpdateTeam(id, payload as any)
                 toast.push(
-                    <Notification title="Success" type="success">
+                    <Notification title="Success" type="success" variant="centered">
                         Team updated successfully
-                    </Notification>
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh
@@ -301,9 +347,10 @@ const TeamFormPage = () => {
         } catch (error: any) {
             console.error('Submit failed', error)
             toast.push(
-                <Notification title="Error" type="danger">
+                <Notification title="Error" type="danger" variant="centered">
                     {error?.response?.data?.message || 'Failed to submit'}
-                </Notification>
+                </Notification>,
+                { placement: 'middle-center' }
             )
         } finally {
             setLoading(false)
@@ -311,7 +358,7 @@ const TeamFormPage = () => {
     }
 
     return (
-        <StandardFormLayout title={teamConfig.title} mode={formMode}>
+        <StandardFormLayout title={pageTitle} mode={formMode}>
             <DynamicForm
                 config={fields}
                 validationSchema={

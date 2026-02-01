@@ -10,7 +10,9 @@ export type Team = {
     teamName: string
     email?: string
     phone?: string
-    taskAssignPermission: boolean
+    role?: string
+    roleId?: string
+    roleName?: string
     loginMethod: LoginMethod
     clientGroupId?: string
     companyId?: string
@@ -24,6 +26,7 @@ export type Team = {
     company?: { id: string; companyName: string; companyCode: string }
     location?: { id: string; locationName: string; locationCode: string }
     subLocation?: { id: string; subLocationName: string; subLocationCode: string }
+    customRole?: { id: string; name: string }
 }
 
 export type CreateTeamPayload = {
@@ -31,7 +34,7 @@ export type CreateTeamPayload = {
     teamName: string
     email?: string
     phone?: string
-    taskAssignPermission?: boolean
+    roleId?: string
     loginMethod?: LoginMethod
     clientGroupId?: string
     companyId?: string
@@ -39,6 +42,7 @@ export type CreateTeamPayload = {
     subLocationId?: string
     status?: TeamStatus
     remark?: string
+    password?: string
 }
 
 export type UpdateTeamPayload = Partial<CreateTeamPayload>
@@ -280,4 +284,26 @@ export const apiUploadTeamsExcel = async (
             'Content-Type': 'multipart/form-data',
         },
     })
+}
+export const apiDownloadTeams = async (params?: any): Promise<void> => {
+    const mappedParams: any = { ...params }
+    if (mappedParams.pageIndex) mappedParams.page = mappedParams.pageIndex
+    if (mappedParams.pageSize) mappedParams.limit = mappedParams.pageSize
+    if (mappedParams.query) mappedParams.search = mappedParams.query
+
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.teamsExportExcel,
+        method: 'get',
+        params: mappedParams,
+        responseType: 'blob',
+    })
+
+    const url = window.URL.createObjectURL(new Blob([response as any]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', 'teams.xlsx')
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.URL.revokeObjectURL(url)
 }

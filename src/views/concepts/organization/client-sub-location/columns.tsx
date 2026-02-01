@@ -22,7 +22,6 @@ type ClientSubLocationTableActions = {
 }
 
 /* ================= COLUMNS ================= */
-/* 🔒 NAME SAME: clientSubLocationColumns */
 
 export const clientSubLocationColumns = (
     actions: ClientSubLocationTableActions
@@ -46,7 +45,7 @@ export const clientSubLocationColumns = (
                             <PermissionCheck module="organization" action="edit">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onEdit(data)}
                                 >
                                     <TbPencil />
@@ -58,7 +57,7 @@ export const clientSubLocationColumns = (
                             <PermissionCheck module="organization" action="view">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onView(data)}
                                 >
                                     <TbEye />
@@ -70,7 +69,7 @@ export const clientSubLocationColumns = (
                             <PermissionCheck module="organization" action="add">
                                 <button
                                     type="button"
-                                    className="text-xl cursor-pointer hover:text-primary"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors"
                                     onClick={() => onCopy(data)}
                                 >
                                     <TbCopy />
@@ -84,31 +83,51 @@ export const clientSubLocationColumns = (
         {
             header: 'SubLocation No.',
             accessorKey: 'subLocationNo',
+            size: 120,
         },
         {
-            header: 'SubLocation Name',
+            header: 'Sublocation',
             accessorKey: 'subLocationName',
+            size: 180,
         },
         {
             header: 'SubLocation Code',
             accessorKey: 'subLocationCode',
+            size: 120,
         },
-
         {
-            header: 'Location Name',
-            accessorKey: 'locationName',
+            header: 'Client Group',
+            id: 'groupName',
+            size: 150,
+            accessorFn: (row: any) => row.location?.company?.group?.groupName || row.clientGroup?.groupName || row.group?.groupName || 'No Group',
+        },
+        {
+            header: 'Company',
+            id: 'companyName',
+            size: 150,
+            accessorFn: (row: any) => row.location?.company?.companyName || row.company?.companyName || 'No Company',
+        },
+        {
+            header: 'Location',
+            id: 'locationName',
+            size: 150,
+            accessorFn: (row: any) => row.location?.locationName || 'No Location',
         },
         {
             header: 'Address',
             accessorKey: 'address',
+            size: 200,
         },
         {
             header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Remark',
-            accessorKey: 'remark',
+            id: 'remark',
+            size: 200,
+            accessorFn: (row: any) => row.remark || row.note || '-',
         },
     ]
 }

@@ -71,4 +71,18 @@ export const accessModules = [
             { label: 'Change Theme', value: 'theme' },
         ],
     },
+    // Others section - Combined module with all sub-features as accessors
+    {
+        id: 'others',
+        name: 'Others',
+        category: 'Others',
+        description: 'Access Calendar, AI, File Manager, Mail & Chat',
+        accessor: [
+            { label: 'Calendar', value: 'calendar' },
+            { label: 'AI', value: 'ai' },
+            { label: 'File Manager', value: 'fileManager' },
+            { label: 'Mail', value: 'mail' },
+            { label: 'Chat', value: 'chat' },
+        ],
+    },
 ]

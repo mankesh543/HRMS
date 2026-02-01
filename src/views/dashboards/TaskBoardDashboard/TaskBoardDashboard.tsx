@@ -9,6 +9,7 @@ import { projectData } from '@/mock/data/dashboardData'
 import type { GetProjectDashboardResponse, Task as DashboardTask } from './types'
 import { apiGetTasks, TaskViewMode, Task } from '@/services/TaskService'
 import useAuth from '@/auth/useAuth'
+import dayjs from 'dayjs'
 
 const TaskBoardDashboard = () => {
     const { user } = useAuth()
@@ -49,7 +50,8 @@ const TaskBoardDashboard = () => {
         assignee: {
             name: task.assignee ? (task.assignee.firstName ? `${task.assignee.firstName} ${task.assignee.lastName}` : (task.assignee.userName || 'Unknown')) : 'Unassigned',
             img: ''
-        }
+        },
+        taskNo: task.taskNo
     })
 
     const fetchDashboardData = async () => {
@@ -99,9 +101,13 @@ const TaskBoardDashboard = () => {
             setDashboardData((prev: any) => ({
                 ...prev,
                 projectOverview: {
-                    ongoingProject: myPending.total + teamPending.total,
-                    projectCompleted: myCompleted.total + teamCompleted.total,
-                    upcomingProject: myPending.total
+                    criticalProject: [
+                        ...myPending.data,
+                        ...teamPending.data,
+                    ].filter((t: any) => t.dueDate && dayjs(t.dueDate).isBefore(dayjs())).length,
+                    myPending: myPending.total,
+                    teamPending: teamPending.total,
+                    reviewPending: reviewMy.total + reviewTeam.total
                 }
             }))
         } catch (e) {
@@ -125,8 +131,11 @@ const TaskBoardDashboard = () => {
                         <ProjectOverview data={dashboardData.projectOverview} />
                         <Schedule data={dashboardData.schedule} />
                     </div>
-                    <div>
-                        <UpcomingSchedule />
+                    <div className="flex flex-col xl:w-[350px]">
+                        <UpcomingSchedule
+                            data={tasks.myPending.data}
+                            className="h-full"
+                        />
                     </div>
                 </div>
 

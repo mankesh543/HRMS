@@ -9,6 +9,7 @@ import {
     apiGetProjects,
     apiBulkDeleteProjects,
     apiUploadProjectsExcel,
+    apiDownloadProjects,
 } from '@/services/ProjectService'
 import endpointConfig from '@/configs/endpoint.config'
 import { toast } from '@/components/ui'
@@ -20,7 +21,7 @@ const ProjectList = () => {
     const navigate = useNavigate()
     const swrKey = endpointConfig.projects
 
-    const { setFilterData, setTableData, tableData, triggerRefresh } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
@@ -117,6 +118,7 @@ const ProjectList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadProjects({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns
@@ -130,17 +132,17 @@ const ProjectList = () => {
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
+                        { id: 'groupName', label: 'Group Name', type: 'text' },
+                        { id: 'companyName', label: 'Company', type: 'text' },
+                        { id: 'locationName', label: 'Location', type: 'text' },
+                        { id: 'subLocationName', label: 'Sublocation', type: 'text' },
                     ]}
                     otherFields={[
                         { id: 'priority', label: 'Priority', isMulti: true },
                         { id: 'projectNo', label: 'Project No.' },
-                        { id: 'name', label: 'Project Name' },
-                        // { id: 'clientGroup', label: 'Client Group' },
-                        { id: 'company', label: 'Company' },
-                        { id: 'location', label: 'Location Name' },
-                        { id: 'sublocation', label: 'SubLocation Name' },
+                        { id: 'projectName', label: 'Project Name' },
                         { id: 'deadline', label: 'Deadline' },
-                        { id: 'note', label: 'Remark' },
+                        { id: 'remark', label: 'Remark' },
                     ]}
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}

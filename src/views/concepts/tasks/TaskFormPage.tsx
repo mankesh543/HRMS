@@ -109,9 +109,10 @@ const TaskFormPage = () => {
                     const isManager = user?.authority?.includes('MANAGER')
                     const isEmployee = user?.authority?.includes('EMPLOYEE')
 
-                    // Find current user's team record to check for Outbound Permission
+                    // Find current user's team record to check role
                     const currentUserTeam = allTeams.find((team: any) => team.email === user?.email)
-                    const hasOutboundPermission = currentUserTeam?.taskAssignPermission || isAdmin
+                    // User can assign tasks if they have a role assigned or are admin
+                    const hasOutboundPermission = currentUserTeam?.roleId || isAdmin
 
                     // Role level mapping for Hierarchy check (Equal or Child)
                     const getRoleLevel = (roles: string[] = []) => {
@@ -133,9 +134,9 @@ const TaskFormPage = () => {
                         // Rule 2: If you have permission for outbound task (Admins always have it)
                         if (!hasOutboundPermission) return false
 
-                        // Rule 3: If target team allow Permission for inbound task (taskAssignPermission must be true)
-                        // (Admins might bypass this, but the image suggests it's a team-level setting)
-                        if (!team.taskAssignPermission && !isAdmin) return false
+                        // Rule 3: Target team must have a role assigned to receive tasks
+                        // (Admins can assign to anyone)
+                        if (!team.roleId && !isAdmin) return false
 
                         // Rule 4: Hierarchy check based on available metadata
                         // For now, if it's an Admin, they see all. For others, we assume team members are usually Employees/equal level
@@ -210,30 +211,53 @@ const TaskFormPage = () => {
 
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
+        const copyFrom = (location.state as any)?.copyFrom
         const sharedContent = (location.state as any)?.sharedContent
         const isSharedAction = location.search.includes('action=shared')
 
-        if (rowData && (formMode === 'edit' || formMode === 'view' || location.state)) {
-            // Convert back to prefixed format for editing
+        const setFormValues = (data: any) => {
             let assignedToValue = ''
-            if (rowData.targetGroupId) {
-                assignedToValue = `GROUP:${rowData.targetGroupId}`
-            } else if (rowData.targetTeamId) {
-                assignedToValue = `TEAM:${rowData.targetTeamId}`
-            } else if (rowData.assignedTo) {
-                assignedToValue = `USER:${rowData.assignedTo}`
+            if (data.targetGroupId) {
+                assignedToValue = `GROUP:${data.targetGroupId}`
+            } else if (data.targetTeamId) {
+                assignedToValue = `TEAM:${data.targetTeamId}`
+            } else if (data.assignedTo && typeof data.assignedTo === 'string') {
+                assignedToValue = `USER:${data.assignedTo}`
+            } else if (data.assignedTo && typeof data.assignedTo === 'object') {
+                assignedToValue = `USER:${data.assignedTo.id}`
             }
 
             setDefaultValues((prev) => ({
                 ...prev,
-                taskTitle: rowData.taskTitle,
+                taskTitle: data.taskTitle,
                 assignedTo: assignedToValue,
-                projectId: rowData.projectId,
-                deadline: rowData.deadline ? new Date(rowData.deadline) : prev.deadline,
-                priority: rowData.priority,
-                remark: rowData.additionalNote || '',
-                document: rowData.document ? rowData.document.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
+                projectId: data.projectId,
+                deadline: data.deadline ? new Date(data.deadline) : prev.deadline,
+                priority: data.priority,
+                remark: data.additionalNote || '',
+                document: data.document ? (typeof data.document === 'string' ? data.document.split(',').map((s: string) => s.trim()).filter(Boolean) : data.document) : [],
             }))
+        }
+
+        if (rowData && (formMode === 'edit' || formMode === 'view')) {
+            setFormValues(rowData)
+        } else if (copyFrom && formMode === 'create') {
+            setFormValues(copyFrom)
+        } else if (id && (formMode === 'edit' || formMode === 'view')) {
+            const fetchTask = async () => {
+                setLoading(true)
+                try {
+                    const data = await apiGetTaskById(id)
+                    if (data) {
+                        setFormValues(data)
+                    }
+                } catch (e) {
+                    console.error('Error fetching task', e)
+                } finally {
+                    setLoading(false)
+                }
+            }
+            fetchTask()
         } else if (sharedContent || isSharedAction) {
             const handleSharedData = async () => {
                 let sharedFiles: File[] = []
@@ -386,23 +410,30 @@ const TaskFormPage = () => {
 
             if (formMode === 'create') {
                 await apiCreateTask(formData)
-                toast.push(<Notification title="Success" type="success">Task created successfully</Notification>)
+                toast.push(
+                    <Notification title="Success" type="success" variant="centered">
+                        Task created successfully
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
                 // Trigger browser notification
                 NotificationSoundService.play()
                 showBrowserNotification('New Task Assigned', {
                     body: `Task "${values.taskTitle}" has been created.`
                 })
             } else if (formMode === 'edit' && id) {
-                // For update, we might want to support JSON if no new file is uploaded
-                // but let's keep it consistent for now.
                 await apiUpdateTask(id, formData)
-                toast.push(<Notification title="Success" type="success">Task updated successfully</Notification>)
+                toast.push(
+                    <Notification title="Success" type="success" variant="centered">
+                        Task updated successfully
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
                 // Trigger browser notification
-                if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
-                    const audio = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=')
-                    audio.play().catch(() => { })
-                    new window.Notification('Task Updated', { body: `Task "${values.taskTitle}" has been updated.` })
-                }
+                NotificationSoundService.play()
+                showBrowserNotification('Task Updated', {
+                    body: `Task "${values.taskTitle}" has been updated.`
+                })
             }
 
             // Force Cache Invalidation using global mutate to ensure list is fresh
@@ -416,15 +447,26 @@ const TaskFormPage = () => {
         } catch (error: any) {
             const errorMsg = error?.response?.data?.message || error.message || 'Failed to submit'
             console.error('[TaskFormPage] Submission Error:', error);
-            toast.push(<Notification title="Error" type="danger">{errorMsg}</Notification>)
+            toast.push(
+                <Notification title="Error" type="danger" variant="centered">
+                    {errorMsg}
+                </Notification>,
+                { placement: 'middle-center' }
+            )
         } finally {
             setLoading(false)
         }
     }
 
+    const pageTitle = formMode === 'view'
+        ? 'View Task Details'
+        : formMode === 'edit'
+            ? 'Edit Task'
+            : 'Create Task'
+
     return (
         <StandardFormLayout
-            title={taskConfig.title}
+            title={pageTitle}
             mode={formMode}
             onBack={handleBack}
         >

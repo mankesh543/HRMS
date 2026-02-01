@@ -16,6 +16,7 @@ export interface NotificationProps extends CommonProps {
     triggerByToast?: boolean
     type?: TypeAttributes.Status
     width?: number | string
+    variant?: 'default' | 'centered'
 }
 
 const Notification = (props: NotificationProps) => {
@@ -24,7 +25,6 @@ const Notification = (props: NotificationProps) => {
         children,
         closable = false,
         customIcon,
-        duration = 3000,
         onClose,
         style,
         ref,
@@ -32,6 +32,8 @@ const Notification = (props: NotificationProps) => {
         triggerByToast,
         type,
         width = 350,
+        variant = 'centered',
+        duration = variant === 'centered' ? 0 : 3000,
         ...rest
     } = props
 
@@ -56,6 +58,7 @@ const Notification = (props: NotificationProps) => {
     const notificationClass = classNames(
         'notification',
         type && `notification-${type}`,
+        variant && `notification-${variant}`,
         className
     )
 
@@ -72,22 +75,31 @@ const Notification = (props: NotificationProps) => {
         >
             <div
                 className={classNames(
-                    'notification-content',
+                    variant === 'centered' ? 'flex flex-col items-center text-center p-6' : 'notification-content',
                     !children && 'no-child',
                 )}
             >
                 {type && !customIcon ? (
-                    <div className="mr-3 mt-0.5">
-                        <StatusIcon type={type} />
+                    <div className={variant === 'centered' ? 'mb-4' : 'mr-3 mt-0.5'}>
+                        <StatusIcon
+                            type={type}
+                            className={classNames(
+                                variant === 'centered' && 'text-7xl',
+                                variant === 'centered' && type === 'success' && 'text-success drop-shadow-[0_0_10px_var(--success-subtle)]',
+                                variant === 'centered' && type === 'info' && 'text-info drop-shadow-[0_0_10px_var(--info-subtle)]',
+                                variant === 'centered' && type === 'warning' && 'text-warning drop-shadow-[0_0_10px_var(--warning-subtle)]',
+                                variant === 'centered' && type === 'danger' && 'text-error drop-shadow-[0_0_10px_var(--error-subtle)]',
+                            )}
+                        />
                     </div>
                 ) : null}
-                {customIcon && <div className="mr-3">{customIcon}</div>}
-                <div className="mr-4">
+                {customIcon && <div className={variant === 'centered' ? 'mb-4' : 'mr-3'}>{customIcon}</div>}
+                <div className={variant === 'centered' ? 'w-full flex flex-col items-center' : 'mr-4'}>
                     {title && (
                         <div
                             className={classNames(
                                 'notification-title',
-                                children ? 'mb-2' : '',
+                                variant === 'centered' ? 'mb-2' : (children ? 'mb-2' : ''),
                             )}
                         >
                             {title}
@@ -96,11 +108,22 @@ const Notification = (props: NotificationProps) => {
                     <div
                         className={classNames(
                             'notification-description',
-                            !title && children ? 'mt-1' : '',
+                            variant === 'centered' ? 'mb-8 px-4' : (!title && children ? 'mt-1' : ''),
                         )}
                     >
                         {children}
                     </div>
+
+                    {variant === 'centered' && (
+                        <div className="flex justify-center w-full">
+                            <button
+                                className="bg-primary hover:bg-primary-deep text-white font-bold py-4 px-20 rounded-2xl transition-all active:scale-95 text-lg uppercase tracking-widest shadow-[0_8px_20px_-4px_var(--primary-subtle)]"
+                                onClick={(e: any) => handleClose(e)}
+                            >
+                                OK
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
             {closable && (

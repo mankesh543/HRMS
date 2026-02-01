@@ -69,7 +69,7 @@ const TimeColumn = ({
                 style={{ height: '310px' }}
                 className="pb-2"
             >
-                <div className="flex flex-col gap-1 p-1">
+                <div className="flex flex-col gap-1 p-1 pt-8">
                     {options.map((opt) => (
                         <button
                             key={opt}
@@ -270,70 +270,72 @@ const DateTimepicker = (props: DateTimepickerProps) => {
             onDropdownOpen={onDropdownOpen}
             {...rest}
         >
-            <div className="flex bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden relative">
+            <div className="relative mt-4 mr-4">
                 <button
                     type="button"
-                    className="absolute top-2 right-2 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 z-10 text-gray-400"
+                    className="absolute -top-4 -right-4 p-2 rounded-full bg-white dark:bg-gray-800 shadow-xl border border-gray-200 dark:border-gray-700 z-50 text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 transition-all hover:scale-110 active:scale-95"
                     onClick={closeDropdown}
                 >
-                    <HiX />
+                    <HiX className="text-xl" />
                 </button>
 
-                <div className="flex flex-col">
-                    <Calendar
-                        locale={finalLocale}
-                        month={calendarMonth}
-                        value={_value instanceof Date ? _value : null}
-                        labelFormat={labelFormat}
-                        dayClassName={dayClassName}
-                        dayStyle={dayStyle}
-                        disableOutOfMonth={disableOutOfMonth}
-                        minDate={minDate}
-                        maxDate={maxDate}
-                        disableDate={disableDate}
-                        firstDayOfWeek={firstDayOfWeek}
-                        preventFocus={false}
-                        dateViewCount={dateViewCount}
-                        enableHeaderLabel={enableHeaderLabel}
-                        defaultView={defaultView}
-                        hideOutOfMonthDates={hideOutOfMonthDates}
-                        hideWeekdays={hideWeekdays}
-                        renderDay={renderDay}
-                        weekendDays={weekendDays}
-                        yearLabelFormat={yearLabelFormat}
-                        lockView={lockView}
-                        onMonthChange={setCalendarMonth}
-                        onChange={handleValueChange}
-                    />
-                    <div className="flex items-center justify-between px-4 pb-4 mt-[-8px]">
-                        <button
-                            type="button"
-                            className="text-primary hover:underline text-sm font-medium"
-                            onClick={handleClear}
-                        >
-                            Clear
-                        </button>
-                        <button
-                            type="button"
-                            className="text-primary hover:underline text-sm font-medium"
-                            onClick={handleToday}
-                        >
-                            Today
-                        </button>
+                <div className="flex bg-white dark:bg-gray-900 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden relative">
+                    <div className="flex flex-col">
+                        <Calendar
+                            locale={finalLocale}
+                            month={calendarMonth}
+                            value={_value instanceof Date ? _value : null}
+                            labelFormat={labelFormat}
+                            dayClassName={dayClassName}
+                            dayStyle={dayStyle}
+                            disableOutOfMonth={disableOutOfMonth}
+                            minDate={minDate}
+                            maxDate={maxDate}
+                            disableDate={disableDate}
+                            firstDayOfWeek={firstDayOfWeek}
+                            preventFocus={false}
+                            dateViewCount={dateViewCount}
+                            enableHeaderLabel={enableHeaderLabel}
+                            defaultView={defaultView}
+                            hideOutOfMonthDates={hideOutOfMonthDates}
+                            hideWeekdays={hideWeekdays}
+                            renderDay={renderDay}
+                            weekendDays={weekendDays}
+                            yearLabelFormat={yearLabelFormat}
+                            lockView={lockView}
+                            onMonthChange={setCalendarMonth}
+                            onChange={handleValueChange}
+                        />
+                        <div className="flex items-center justify-between px-4 pb-4 mt-[-8px]">
+                            <button
+                                type="button"
+                                className="text-primary hover:underline text-sm font-medium"
+                                onClick={handleClear}
+                            >
+                                Clear
+                            </button>
+                            <button
+                                type="button"
+                                className="text-primary hover:underline text-sm font-medium"
+                                onClick={handleToday}
+                            >
+                                Today
+                            </button>
+                        </div>
                     </div>
-                </div>
 
-                <div className="flex border-l border-gray-100 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-800/30">
-                    <TimeColumn
-                        options={HOURS}
-                        value={_value?.getHours() || 0}
-                        onChange={(v) => handleTimeChange('hours', v)}
-                    />
-                    <TimeColumn
-                        options={MINUTES}
-                        value={_value?.getMinutes() || 0}
-                        onChange={(v) => handleTimeChange('minutes', v)}
-                    />
+                    <div className="flex border-l border-gray-100 dark:border-gray-700 bg-gray-50/30 dark:bg-gray-800/30">
+                        <TimeColumn
+                            options={HOURS}
+                            value={_value?.getHours() || 0}
+                            onChange={(v) => handleTimeChange('hours', v)}
+                        />
+                        <TimeColumn
+                            options={MINUTES}
+                            value={_value?.getMinutes() || 0}
+                            onChange={(v) => handleTimeChange('minutes', v)}
+                        />
+                    </div>
                 </div>
             </div>
         </BasePicker>

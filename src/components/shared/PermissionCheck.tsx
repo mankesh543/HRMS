@@ -17,26 +17,11 @@ const PermissionCheck = ({
     hideIfNoPermission = false,
     showNoPermission = false,
 }: PermissionCheckProps) => {
-    const { hasPermission, refreshPermissions, permissions } = usePermission()
-    const [isRefreshing, setIsRefreshing] = useState(false)
-    
+    const { hasPermission, permissions } = usePermission()
+
     // Re-calculate allowed whenever permissions change
     const allowed = hasPermission(module, action)
 
-    useEffect(() => {
-        // Sync permissions with backend on mount to ensure real-time updates work
-        const doRefresh = async () => {
-            setIsRefreshing(true)
-            await refreshPermissions()
-            setIsRefreshing(false)
-        }
-        doRefresh()
-    }, [])
-    
-    // If still refreshing on first load and no permissions yet, show loading state
-    if (isRefreshing && Object.keys(permissions).length === 0) {
-        return children // Show children while loading (optimistic)
-    }
 
     if (allowed) {
         return children

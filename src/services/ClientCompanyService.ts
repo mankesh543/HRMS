@@ -265,3 +265,25 @@ export const apiUploadClientCompaniesExcel = async (
         },
     })
 }
+export const apiDownloadClientCompanies = async (params?: any): Promise<void> => {
+    const mappedParams: any = { ...params }
+    if (mappedParams.pageIndex) mappedParams.page = mappedParams.pageIndex
+    if (mappedParams.pageSize) mappedParams.limit = mappedParams.pageSize
+    if (mappedParams.query) mappedParams.search = mappedParams.query
+
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.clientCompaniesExportExcel,
+        method: 'get',
+        params: mappedParams,
+        responseType: 'blob',
+    })
+
+    const url = window.URL.createObjectURL(new Blob([response as any]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', 'client_companies.xlsx')
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.URL.revokeObjectURL(url)
+}

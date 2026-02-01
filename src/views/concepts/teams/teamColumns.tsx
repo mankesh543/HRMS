@@ -11,7 +11,9 @@ export type TeamRow = {
     teamName: string
     email?: string
     phone?: string
-    taskAssignPermission?: boolean
+    role?: string
+    roleName?: string
+    roleId?: string
     groupName?: string
     companyName?: string
     locationName?: string
@@ -92,51 +94,63 @@ export const teamColumns = (
         {
             header: 'Team No.',
             accessorKey: 'teamNo',
+            size: 120,
         },
         {
-            header: 'Team Name',
+            header: 'Team',
             accessorKey: 'teamName',
+            size: 180,
         },
         {
             header: 'Email',
             accessorKey: 'email',
+            size: 180,
         },
         {
             header: 'Phone',
             accessorKey: 'phone',
+            size: 120,
         },
         {
-            header: 'Task Assign',
-            accessorKey: 'taskAssignPermission',
-            cell: ({ row }) => (row.original.taskAssignPermission ? 'Yes' : 'No'),
+            header: 'Role',
+            accessorKey: 'roleName',
+            size: 120,
+            cell: ({ row }) => row.original.roleName || row.original.role || '-',
         },
         {
             header: 'Client Group',
             accessorKey: 'groupName',
+            size: 150,
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
+            size: 150,
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
+            size: 150,
         },
         {
-            header: 'SubLocation',
+            header: 'Sublocation',
             accessorKey: 'subLocationName',
+            size: 150,
         },
         {
             header: 'Status',
             accessorKey: 'status',
+            size: 100,
         },
         {
             header: 'Login Method',
             accessorKey: 'loginMethod',
+            size: 120,
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
+            size: 200,
         },
     ]
 }

@@ -27,6 +27,26 @@ const AuthorityGuard = (props: AuthorityGuardProps) => {
         }
 
         const perms = permissions || {};
+
+        // Handle nested module format like "others.calendar", "others.ai", etc.
+        if (module.includes('.')) {
+            const [parentKey, childKey] = module.split('.');
+            const parentPerms = perms[parentKey];
+            
+            if (!parentPerms || typeof parentPerms !== 'object') {
+                return <Navigate to="/access-denied" />
+            }
+            
+            // Check if child module has 'view' permission
+            // Expected structure: others: { calendar: ["view"], ai: ["view"], ... }
+            const childPerms = (parentPerms as Record<string, any>)[childKey];
+            if (Array.isArray(childPerms) && childPerms.includes('view')) {
+                return <>{children}</>
+            }
+            
+            return <Navigate to="/access-denied" />
+        }
+
         const moduleKey = Object.keys(perms).find(k => k.toLowerCase() === module.toLowerCase());
         const modulePermissions = moduleKey ? perms[moduleKey] : null;
 

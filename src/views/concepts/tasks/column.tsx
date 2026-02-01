@@ -1,8 +1,7 @@
 import PermissionCheck from '@/components/shared/PermissionCheck'
 import appConfig from '@/configs/app.config'
 import Tooltip from '@/components/ui/Tooltip'
-import Checkbox from '@/components/ui/Checkbox'
-import { TbPencil, TbEye, TbCheck, TbInfoCircle, TbHistory, TbPaperclip, TbBellFilled, TbCopy } from 'react-icons/tb'
+import { TbPencil, TbEye, TbHistory, TbPaperclip, TbBellFilled, TbCopy } from 'react-icons/tb'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
 import { TaskViewMode } from '@/services/TaskService'
@@ -24,7 +23,7 @@ export type TaskRow = {
     taskStatus?: string
     reviewedTime?: string
     reminderTime?: string
-    deletedTime?: string // Conserving type just in case, but column removed
+    deletedTime?: string
     readingTime?: string
     document?: string
     remarkChat?: string
@@ -153,11 +152,13 @@ export const taskColumns = (
             header: 'Task No.',
             id: 'taskNo',
             accessorKey: 'taskNo',
+            size: 120,
         },
         {
             header: 'Task Title',
             id: 'taskTitle',
             accessorKey: 'taskTitle',
+            size: 200,
             cell: ({ row }) => {
                 const status = row.original.taskStatus
                 const title = row.original.taskTitle
@@ -171,51 +172,16 @@ export const taskColumns = (
         {
             header: 'Assigned To',
             id: 'assignedTo',
+            size: 180,
             accessorFn: (row) => {
-                // Priority: Assignee (User) -> Target Team -> Target Group
                 if (row.assignee) {
                     const parts = [row.assignee.firstName, row.assignee.lastName].filter(Boolean)
-                    let name = parts.length > 0
+                    return parts.length > 0
                         ? parts.join(' ')
                         : (row.assignee.teamName || row.assignee.email || row.assignee.userName || 'Unknown User')
-
-                    // Visual Hint: Removed (Me) logic as requested
-                    /* if (row.assignedTo === currentUserId || row.assignee.id === currentUserId) {
-                        name += ' (Me)'
-                    } */
-                    return name
                 }
-
-                // Fallback for Team (Check Object first, then try ID lookup if data is missing)
-                if (row.targetTeam) {
-                    let teamName = `${row.targetTeam.teamName}`
-                    // Removed (Me) logic as requested
-                    // if (row.targetTeamId === currentUserId) teamName += ' (Me)'
-                    return teamName
-                }
-
-                // Fallback for Group
-                if (row.targetGroup) {
-                    return `👥 ${row.targetGroup.groupName}`
-                }
-
-                // Explicit Debugging: If ID exists but no object, it means backend didn't join it or data is corrupt
-                if (row.assignedTo || row.targetTeamId || row.targetGroupId) {
-                    console.warn(`Task [${row.taskNo}] has assignment but missing details. User:${row.assignedTo}, Team:${row.targetTeamId}, Group:${row.targetGroupId}`, row)
-
-                    // Fallback to showing ID if name is missing (so user knows SOMETHING is there)
-                    if (row.targetTeamId) return `👥 Team ID: ${row.targetTeamId.substring(0, 8)}...`
-                    if (row.targetGroupId) return `📁 Group ID: ${row.targetGroupId.substring(0, 8)}...`
-                    if (row.assignedTo) {
-                        let text = `👤 User ID: ${row.assignedTo.substring(0, 8)}...`
-                        // Removed (Me) logic as requested
-                        // if (row.assignedTo === currentUserId) text += ' (Me)'
-                        return text
-                    }
-
-                    return 'Loading...'
-                }
-
+                if (row.targetTeam) return row.targetTeam.teamName
+                if (row.targetGroup) return `👥 ${row.targetGroup.groupName}`
                 return '-'
             },
         },
@@ -223,39 +189,26 @@ export const taskColumns = (
             header: 'Priority',
             id: 'priority',
             accessorKey: 'priority',
-            cell: ({ row }) => (
-                <div className="flex items-center gap-2">
-                    <span>{row.original.priority}</span>
-                </div>
-            )
+            size: 100,
         },
         {
             header: 'Document',
             id: 'document',
+            size: 120,
             cell: ({ row }) => {
                 const { document } = row.original
                 if (!document || typeof document !== 'string') return <div className="flex justify-center">-</div>
-
                 const files = document.split(',').map(s => s.trim()).filter(Boolean)
                 const baseUrl = appConfig.apiBaseUrl
-
                 return (
                     <div className="flex justify-center gap-1">
                         {files.map((file, index) => {
                             let fullUrl = file.startsWith('http') ? file : `${baseUrl}${file}`
-
-                            // If it's a Cloudinary URL, force download using fl_attachment
-                            if (fullUrl.includes('cloudinary.com') && fullUrl.includes('/upload/')) {
-                                fullUrl = fullUrl.replace('/upload/', '/upload/fl_attachment/')
-                            }
-
                             const fileName = file.split('/').pop() || 'attachment'
-
                             return (
                                 <Tooltip key={index} title={`Download: ${fileName}`}>
                                     <a
                                         href={fullUrl}
-                                        // Removed target="_blank" to fulfill "no new page" request
                                         rel="noopener noreferrer"
                                         download={fileName}
                                         className="text-xl hover:text-primary transition-colors cursor-pointer text-slate-500"
@@ -272,21 +225,23 @@ export const taskColumns = (
         {
             header: 'Project',
             id: 'project',
+            size: 150,
             accessorFn: (row) => row.project?.projectName || '-',
         },
         {
-            header: 'Task Status',
+            header: 'Status',
             id: 'taskStatus',
             accessorKey: 'taskStatus',
+            size: 100,
         },
         {
             header: 'Created By',
             id: 'createdBy',
+            size: 150,
             accessorFn: (row) => {
                 if (row.creator) {
                     const parts = [row.creator.firstName, row.creator.lastName].filter(Boolean)
-                    if (parts.length > 0) return parts.join(' ')
-                    return row.creator.email || row.creator.userName || 'Unknown User'
+                    return parts.length > 0 ? parts.join(' ') : (row.creator.email || row.creator.userName || 'Unknown User')
                 }
                 return '-'
             },
@@ -294,42 +249,41 @@ export const taskColumns = (
         {
             header: 'Created Time',
             id: 'createdTime',
+            size: 150,
             accessorFn: (row) => formatDate(row.createdTime),
         },
         {
             header: 'Edit Time',
             id: 'editTime',
+            size: 150,
             accessorFn: (row) => {
-                // Return '-' if no edit time entries exist
-                if (!row.editTime || !Array.isArray(row.editTime) || row.editTime.length === 0) {
-                    return '-'
-                }
-                // Return '-' if there is only one edit entry and it's the same as createdTime (init entry)
-                if (row.editTime.length === 1 && row.editTime[0] === row.createdTime) {
-                    return '-'
-                }
+                if (!row.editTime || !Array.isArray(row.editTime) || row.editTime.length === 0) return '-'
                 return formatDateList(row.editTime)
             },
         },
         {
             header: 'Reminder Time',
             id: 'reminderTime',
+            size: 150,
             accessorFn: (row) => formatDateList(row.reminderTime),
         },
         {
             header: 'In Review Time',
             id: 'reviewedTime',
+            size: 150,
             accessorFn: (row) => formatDateList(row.reviewedTime),
         },
         {
             header: 'Completed Time',
             id: 'completeTime',
+            size: 150,
             accessorFn: (row) => formatDate(row.completeTime),
         },
         {
             header: 'Remark',
-            id: 'remarkChat',
-            accessorKey: 'remarkChat',
+            id: 'remark',
+            size: 200,
+            accessorFn: (row) => row.remarkChat || row.additionalNote || '-',
         },
     ]
 }

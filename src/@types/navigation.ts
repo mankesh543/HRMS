@@ -22,6 +22,7 @@ export interface NavigationTree {
     type: 'title' | 'collapse' | 'item'
     authority: string[]
     module?: string
+    moduleAction?: string
     subMenu: NavigationTree[]
     description?: string
     meta?: {

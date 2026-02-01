@@ -13,7 +13,7 @@ const ShareTarget = () => {
 
         // Redirect to task create page with shared content
         setTimeout(() => {
-            navigate('/concepts/tasks/create?viewMode=TEAM_PENDING', {
+            navigate('/workspace/tasks/create?viewMode=TEAM_PENDING', {
                 state: {
                     sharedContent: { title, text, url }
                 }

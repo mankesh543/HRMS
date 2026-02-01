@@ -8,58 +8,40 @@ export const projectData = {
         projectCompleted: 68,
         upcomingProject: 7,
     },
+
     taskOverview: {
         weekly: {
             onGoing: 126,
             finished: 87,
             total: 213,
             series: [
-                {
-                    name: 'On Going',
-                    data: [45, 52, 68, 84, 103, 112, 126],
-                },
-                {
-                    name: 'Finished',
-                    data: [35, 41, 62, 62, 75, 81, 87],
-                },
+                { name: 'On Going', data: [45, 52, 68, 84, 103, 112, 126] },
+                { name: 'Finished', data: [35, 41, 62, 62, 75, 81, 87] },
             ],
-            range: [
-                '21 Jan',
-                '22 Jan',
-                '23 Jan',
-                '24 Jan',
-                '25 Jan',
-                '26 Jan',
-                '27 Jan',
-            ],
+            range: ['21 Jan', '22 Jan', '23 Jan', '24 Jan', '25 Jan', '26 Jan', '27 Jan'],
         },
         daily: {
             onGoing: 25,
             finished: 18,
             total: 43,
             series: [
-                {
-                    name: 'On Going',
-                    data: [15, 20, 23, 24, 25],
-                },
-                {
-                    name: 'Finished',
-                    data: [10, 12, 15, 17, 18],
-                },
+                { name: 'On Going', data: [15, 20, 23, 24, 25] },
+                { name: 'Finished', data: [10, 12, 15, 17, 18] },
             ],
             range: ['08:00', '12:00', '16:00', '20:00', '24:00'],
         },
     },
+
     currentTasks: taskBugFix,
+
     schedule: [
+        // =======================
+        // DESIGN → PENDING TASK
+        // =======================
         {
-            start: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                1,
-            ),
+            start: new Date(currentDate.getFullYear(), currentDate.getMonth(), 1),
             end: new Date(currentDate.getFullYear(), currentDate.getMonth(), 8),
-            name: 'Design',
+            name: 'Pending Task',
             id: 'fd521fec-35bb-4c84-abc7-df590afc9076',
             progress: 40,
             type: 'project',
@@ -67,186 +49,98 @@ export const projectData = {
             displayOrder: 1,
             barVariant: 'overallDesign',
         },
+
+        // 🔴 CRITICAL (1st)
         {
-            start: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                1,
-            ),
-            end: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                2,
-                12,
-                28,
-            ),
-            name: 'User research',
-            id: '2102bc55-6b7a-4218-b5d8-ed9ecc5fc737',
-            progress: 85,
+            start: new Date(currentDate.getFullYear(), currentDate.getMonth(), 12),
+            end: new Date(currentDate.getFullYear(), currentDate.getMonth(), 20),
+            name: 'Critical',
+            id: '7d59bda8-c78e-4b7d-b66d-a5862f4c2644',
+            progress: 10,
             type: 'task',
             project: 'fd521fec-35bb-4c84-abc7-df590afc9076',
             displayOrder: 2,
             barVariant: 'design',
         },
+
+        // 🟠 HIGH (2nd)
         {
-            start: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                2,
-            ),
-            end: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                4,
-                0,
-                0,
-            ),
-            name: 'Design system',
-            id: 'ae9ebb76-5241-4c24-a921-b4b704a7edbd',
-            progress: 35,
-            dependencies: ['2102bc55-6b7a-4218-b5d8-ed9ecc5fc737'],
+            start: new Date(currentDate.getFullYear(), currentDate.getMonth(), 1),
+            end: new Date(currentDate.getFullYear(), currentDate.getMonth(), 2, 12, 28),
+            name: 'High',
+            id: '2102bc55-6b7a-4218-b5d8-ed9ecc5fc737',
+            progress: 85,
             type: 'task',
             project: 'fd521fec-35bb-4c84-abc7-df590afc9076',
             displayOrder: 3,
             barVariant: 'design',
         },
+
+        // 🟡 MEDIUM (3rd)
         {
-            start: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                4,
-            ),
-            end: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                8,
-                0,
-                0,
-            ),
-            name: 'Prototype',
-            id: '4bd47b1d-bb51-40f4-843e-0e4dd632b5e7',
-            progress: 60,
-            dependencies: ['ae9ebb76-5241-4c24-a921-b4b704a7edbd'],
+            start: new Date(currentDate.getFullYear(), currentDate.getMonth(), 2),
+            end: new Date(currentDate.getFullYear(), currentDate.getMonth(), 4, 0, 0),
+            name: 'Medium',
+            id: 'ae9ebb76-5241-4c24-a921-b4b704a7edbd',
+            progress: 35,
+            dependencies: ['2102bc55-6b7a-4218-b5d8-ed9ecc5fc737'],
             type: 'task',
             project: 'fd521fec-35bb-4c84-abc7-df590afc9076',
             displayOrder: 4,
             barVariant: 'design',
         },
+
+        // 🟢 LOW (4th)
         {
-            start: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                6,
-            ),
-            end: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                20,
-            ),
-            name: 'Development',
+            start: new Date(currentDate.getFullYear(), currentDate.getMonth(), 4),
+            end: new Date(currentDate.getFullYear(), currentDate.getMonth(), 8, 0, 0),
+            name: 'Low',
+            id: '4bd47b1d-bb51-40f4-843e-0e4dd632b5e7',
+            progress: 60,
+            dependencies: ['ae9ebb76-5241-4c24-a921-b4b704a7edbd'],
+            type: 'task',
+            project: 'fd521fec-35bb-4c84-abc7-df590afc9076',
+            displayOrder: 5,
+            barVariant: 'design',
+        },
+
+        // ===========================
+        // DEVELOPMENT → REVIEW PENDING
+        // ===========================
+        {
+            start: new Date(currentDate.getFullYear(), currentDate.getMonth(), 6),
+            end: new Date(currentDate.getFullYear(), currentDate.getMonth(), 20),
+            name: 'Review Pending',
             id: '96c97159-aaff-45d0-b874-74e4aa059b0f',
             progress: 40,
             type: 'project',
             hideChildren: false,
-            displayOrder: 5,
+            displayOrder: 6,
             barVariant: 'overallDevelopment',
         },
+
         {
-            start: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                6,
-            ),
+            start: new Date(currentDate.getFullYear(), currentDate.getMonth(), 6),
             end: new Date(currentDate.getFullYear(), currentDate.getMonth(), 9),
-            name: 'Infra architure',
+            name: 'Review pending by me',
             id: '3209fd05-a73d-4947-84d9-cd0f6a286238',
             progress: 20,
-            type: 'task',
-            project: '96c97159-aaff-45d0-b874-74e4aa059b0f',
-            displayOrder: 6,
-            barVariant: 'development',
-        },
-        {
-            start: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                9,
-            ),
-            end: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                15,
-            ),
-            name: 'Develop core modules',
-            id: '68b2a36f-74b3-432a-a7f5-ec66db501514',
-            progress: 10,
             type: 'task',
             project: '96c97159-aaff-45d0-b874-74e4aa059b0f',
             displayOrder: 7,
             barVariant: 'development',
         },
+
         {
-            start: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                12,
-            ),
-            end: new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth(),
-                20,
-            ),
-            name: 'Integrate modules',
-            id: '7d59bda8-c78e-4b7d-b66d-a5862f4c2644',
+            start: new Date(currentDate.getFullYear(), currentDate.getMonth(), 9),
+            end: new Date(currentDate.getFullYear(), currentDate.getMonth(), 15),
+            name: 'Review pending by team',
+            id: '68b2a36f-74b3-432a-a7f5-ec66db501514',
             progress: 10,
             type: 'task',
             project: '96c97159-aaff-45d0-b874-74e4aa059b0f',
             displayOrder: 8,
             barVariant: 'development',
-        },
-    ],
-    recentActivity: [
-        {
-            type: 'UPDATE-TICKET',
-            dateTime: 1646580000,
-            ticket: 'PD-979',
-            status: 0,
-            userName: 'Angelina Gotelli fawelf ja felaejwf l jweflajwlf jalwejf alwekf lawf alwfejalw jflawjelfj welf',
-            userImg: '',
-        },
-        {
-            type: 'COMMENT',
-            dateTime: 1646578417,
-            userName: 'Max Alexander',
-            userImg: '/img/avatars/thumb-3.jpg',
-            comment: `Fine, Java MIGHT be a good example of what a programming language should be like. But Java applications are good examples of what applications SHOULDN'T be like.`,
-        },
-        {
-            type: 'ADD-TAGS-TO-TICKET',
-            dateTime: 1646574027,
-            userName: 'Eugene Stewart',
-            tags: ['Live Issue', 'Backend'],
-        },
-        {
-            type: 'ADD-FILES-TO-TICKET',
-            dateTime: 1646569123,
-            userName: 'Shannon Baker',
-            files: ['document.csv'],
-            ticket: 'PD-1092',
-        },
-        {
-            type: 'COMMENT-MENTION',
-            dateTime: 1646565473,
-            userName: 'Roberta Horton',
-            userImg: '/img/avatars/thumb-7.jpg',
-            comment: `<strong>@Carolyn</strong> One of the main causes of the fall of the Roman Empire was that-lacking zero-they had no way to indicate successful termination of their C programs. `,
-        },
-        {
-            type: 'ASSIGN-TICKET',
-            dateTime: 1646554397,
-            userName: 'Lee Wheeler',
-            assignee: 'Alvin Moreno',
-            ticket: 'PD-1092',
         },
     ],
 }
