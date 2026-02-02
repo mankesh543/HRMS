@@ -27,69 +27,50 @@ type AuthProviderProps = {
 }
 
 function AuthProvider({ children }: AuthProviderProps) {
-    const navigate = useNavigate()
+    const navigate = useNavigate();
 
-    /* ---------- Zustand store ---------- */
-    const { token, setToken, clearToken } = useToken()
-    const setUser = useSessionUser((state) => state.setUser)
+    const setUser = useSessionUser((state) => state.setUser);
     const setSessionSignedIn = useSessionUser(
         (state) => state.setSessionSignedIn,
-    )
-    const sessionId = useSessionUser((state) => state.sessionId)
-    const setSessionId = useSessionUser((state) => state.setSessionId)
+    );
 
-    /* ---------- Local state ---------- */
     const [authStep, setAuthStep] = useState<AuthStep>(
         useSessionUser.getState().session.signedIn
             ? 'AUTHENTICATED'
             : 'LOGIN',
-    )
+    );
     const [authenticated, setAuthenticated] = useState<boolean>(
         useSessionUser.getState().session.signedIn,
-    )
-    const [loading, setLoading] = useState<boolean>(true)
-    const [currentEmail, setCurrentEmail] = useState<string | null>(null)
+    );
+    const [loading, setLoading] = useState<boolean>(true);
+    const [currentEmail, setCurrentEmail] = useState<string | null>(null);
     const [user, setLocalUser] = useState<User | null>(
         useSessionUser.getState().user,
-    )
+    );
 
-    /* ---------- Restore session on refresh ---------- */
     useEffect(() => {
-        const storedSignedIn = useSessionUser.getState().session.signedIn
+        apiMe()
+            .then((res) => {
+                const { user: userData } = res;
 
-        // Only attempt to restore session if user was previously signed in
-        if (storedSignedIn) {
-            apiMe()
-                .then((res) => {
-                    const { user: userData, sessionId: sid } = res
+                if (!userData.authority || userData.authority.length === 0) {
+                    throw new Error('No authority');
+                }
 
-                    if (!userData.authority || userData.authority.length === 0) {
-                        throw new Error('No authority')
-                    }
+                setAuthenticated(true);
+                setAuthStep('AUTHENTICATED');
+                setLocalUser(userData);
 
-                    setAuthenticated(true)
-                    setAuthStep('AUTHENTICATED')
-                    setLocalUser(userData)
-                    setSessionId(sid)
-
-                    setUser(userData)
-                    setSessionSignedIn(true)
-                })
-                .catch(() => {
-                    // Session expired or invalid
-                    setSessionSignedIn(false)
-                    setAuthenticated(false)
-                    setAuthStep('LOGIN')
-                })
-                .finally(() => setLoading(false))
-        } else {
-            // No previous session, skip apiMe call
-            setAuthenticated(false)
-            setAuthStep('LOGIN')
-            setLoading(false)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+                setUser(userData);
+                setSessionSignedIn(true);
+            })
+            .catch(() => {
+                setSessionSignedIn(false);
+                setAuthenticated(false);
+                setAuthStep('LOGIN');
+            })
+            .finally(() => setLoading(false));
+    }, []);
 
     const redirectAfterLogin = () => {
         const search = window.location.search
@@ -204,30 +185,26 @@ function AuthProvider({ children }: AuthProviderProps) {
                 }
             }
 
-            const resp = await apiLogin(payload)
+            const resp = await apiLogin(payload);
 
-            // Handle direct login scenarios where OTP is bypassed
-            // If backend returned tokens directly, complete the login process here
-            if (resp.otpSkipped && resp.user) {
+            if (resp.user) {
                 if (resp.user.authority && resp.user.authority.length > 0) {
-                    setSessionId(resp.sessionId || '')
-
-                    setAuthenticated(true)
-                    setAuthStep('AUTHENTICATED')
-                    setLocalUser(resp.user)
-                    setUser(resp.user)
-                    setSessionSignedIn(true)
+                    setAuthenticated(true);
+                    setAuthStep('AUTHENTICATED');
+                    setLocalUser(resp.user);
+                    setUser(resp.user);
+                    setSessionSignedIn(true);
 
                     setTimeout(() => {
-                        redirectAfterLogin()
-                    }, 100)
+                        redirectAfterLogin();
+                    }, 100);
 
-                    return { success: true }
+                    return { success: true };
                 } else {
                     return {
                         success: false,
                         message: 'Access denied: No role assigned',
-                    }
+                    };
                 }
             }
 
@@ -273,23 +250,20 @@ function AuthProvider({ children }: AuthProviderProps) {
                 return {
                     success: false,
                     message: 'Access denied: No role assigned',
-                }
+                };
             }
 
-            // Store tokens and session (Tokens are in HTTP-only cookies)
-            setSessionId(resp.sessionId)
+            setAuthenticated(true);
+            setAuthStep('AUTHENTICATED');
+            setCurrentEmail(null);
 
-            setAuthenticated(true)
-            setAuthStep('AUTHENTICATED')
-            setCurrentEmail(null)
+            setLocalUser(resp.user);
+            setUser(resp.user);
+            setSessionSignedIn(true);
 
-            setLocalUser(resp.user)
-            setUser(resp.user)
-            setSessionSignedIn(true)
+            redirectAfterLogin();
 
-            redirectAfterLogin()
-
-            return { success: true }
+            return { success: true };
         } catch (error: any) {
             // Handle IP mismatch error specifically
             const errorMessage = error?.response?.data?.message || 'Invalid OTP'
@@ -301,24 +275,18 @@ function AuthProvider({ children }: AuthProviderProps) {
         }
     }
 
-    /* ---------- Logout ---------- */
     const handleSignOut = async () => {
         try {
-            if (sessionId) {
-                const logoutPayload: LogoutPayload = { sessionId }
-                await apiLogout(logoutPayload)
-            }
+            await apiLogout();
         } finally {
-            clearToken()
-            setSessionId(null)
-            setSessionSignedIn(false)
-            setAuthenticated(false)
-            setAuthStep('LOGIN')
-            setCurrentEmail(null)
-            setLocalUser(null)
-            navigate('/')
+            setSessionSignedIn(false);
+            setAuthenticated(false);
+            setAuthStep('LOGIN');
+            setCurrentEmail(null);
+            setLocalUser(null);
+            navigate('/');
         }
-    }
+    };
 
     /**
      * NOTE: We NO LONGER return null when loading.

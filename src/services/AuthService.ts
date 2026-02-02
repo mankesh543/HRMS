@@ -190,11 +190,6 @@ export const apiVerifyRegistrationOtp = async (
    AUTH APIs - LOGIN FLOW (2-STEP + IP VALIDATION)
 ========================================================= */
 
-/**
- * LOGIN STEP 1: Submit email + password
- * Backend validates credentials and sends login OTP
- * IF OTP is disabled, backend returns tokens directly
- */
 export const apiLogin = async (
     data: LoginPayload,
 ): Promise<LoginResponse> => {
@@ -206,26 +201,7 @@ export const apiLogin = async (
 
     const payload = response.data || response
 
-    // 🛡️ ULTIMATE TOKEN SHIELD: Handover to Service Worker Private Vault
-    if (payload.accessToken) {
-        const swSynced = syncTokenToServiceWorker(payload.accessToken)
-
-        if (swSynced) {
-            console.log('🛡️ Protection level: ULTIMATE (Token in Service Worker Vault - Storage Clean)')
-            // ❌ No localStorage saving here!
-        } else {
-            // Fallback only if SW is absolutely blocked by browser
-            const storage = getPersistStorage()
-            storage.setItem(TOKEN_NAME_IN_STORAGE, payload.accessToken)
-            if (payload.refreshToken) {
-                storage.setItem(REFRESH_TOKEN_NAME_IN_STORAGE, payload.refreshToken)
-            }
-            console.log('🍪 Fallback: Tokens stored in normal storage')
-        }
-    }
-
-    // If OTP was skipped, backend returned user data directly
-    if (payload.otpSkipped && payload.user) {
+    if (payload.user) {
         return {
             ...payload,
             user: mapBackendUserToFrontend(payload.user),
@@ -235,11 +211,6 @@ export const apiLogin = async (
     return payload
 }
 
-/**
- * LOGIN STEP 2: Verify login OTP + IP validation
- * Backend checks OTP AND validates that current IP matches trusted IP
- * Returns tokens and session only if IP matches
- */
 export const apiVerifyLoginOtp = async (
     data: VerifyLoginOtpPayload,
 ): Promise<VerifyLoginOtpResponse> => {
@@ -251,27 +222,9 @@ export const apiVerifyLoginOtp = async (
 
     const payload = response.data || response
 
-    // 🛡️ ULTIMATE TOKEN SHIELD: Handover to Service Worker Private Vault
-    if (payload.accessToken) {
-        const swSynced = syncTokenToServiceWorker(payload.accessToken)
-
-        if (swSynced) {
-            console.log('🛡️ Protection level: ULTIMATE (Token in Service Worker Vault - Storage Clean)')
-            // ❌ No localStorage saving here!
-        } else {
-            // Fallback only if SW is absolutely blocked by browser
-            const storage = getPersistStorage()
-            storage.setItem(TOKEN_NAME_IN_STORAGE, payload.accessToken)
-            if (payload.refreshToken) {
-                storage.setItem(REFRESH_TOKEN_NAME_IN_STORAGE, payload.refreshToken)
-            }
-        }
-    }
-
-    // Map backend response to frontend User type
     return {
-        ...payload,
         user: mapBackendUserToFrontend(payload.user),
+        sessionId: ''
     }
 }
 
@@ -312,17 +265,13 @@ export const apiMe = async (): Promise<{ user: User, sessionId: string }> => {
     }
 }
 
-/**
- * Logout - requires sessionId
- */
-export const apiLogout = async (data: LogoutPayload): Promise<void> => {
-    // 🛡️ TOKEN SHIELD: Clear vault on logout
+export const apiLogout = async (): Promise<void> => {
     syncTokenToServiceWorker(null)
 
     return ApiService.fetchDataWithAxios({
         url: endpointConfig.signOut,
         method: 'post',
-        data,
+        data: {},
     })
 }
 
@@ -389,7 +338,7 @@ export const apiUpdateProfile = async (
     data: UpdateProfilePayload,
 ): Promise<any> => {
     const response = await ApiService.fetchDataWithAxios<any>({
-        url: endpointConfig.me, // '/auth/profile'
+        url: '/auth/profile',
         method: 'patch',
         data,
     })
