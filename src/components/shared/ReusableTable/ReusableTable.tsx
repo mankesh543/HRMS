@@ -88,6 +88,7 @@ const ReusableTable = <T,>({
             }
             return
         }
+
         if (!fetchData) return
         setIsDownloading(true)
         toast.push(
@@ -103,6 +104,7 @@ const ReusableTable = <T,>({
                 setIsDownloading(false)
                 return
             }
+
             const dataToExport = list.map((row: any, index: number) => {
                 const newRow: any = {}
                 newRow['#'] = index + 1

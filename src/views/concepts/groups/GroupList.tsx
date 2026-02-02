@@ -91,6 +91,7 @@ const GroupList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadGroups(filterData)}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

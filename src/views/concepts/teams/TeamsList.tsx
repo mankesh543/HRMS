@@ -96,7 +96,7 @@ const TeamsList = () => {
     return (
         <ReusableTable
             title="Teams"
-            permissionModule="users"
+            permissionModule="team"
             columns={filteredColumns}
             filterColumns={allColumns}
             onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/teams/create`)}
@@ -104,6 +104,7 @@ const TeamsList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadTeams(filterData)}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

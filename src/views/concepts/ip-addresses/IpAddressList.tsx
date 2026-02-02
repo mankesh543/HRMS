@@ -84,6 +84,7 @@ const IpAddressesList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
+            onDownload={() => apiDownloadIpAddresses(filterData)}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

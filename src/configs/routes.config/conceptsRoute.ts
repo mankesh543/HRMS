@@ -465,7 +465,7 @@ const conceptsRoute: Routes = [
         path: `${CONCEPTS_PREFIX_PATH}/teams`,
         component: lazy(() => import('@/views/concepts/teams/TeamsList')),
         authority: [],
-        module: 'users',
+        module: 'team',
         meta: {
             pageContainerType: 'contained',
         },
@@ -475,7 +475,7 @@ const conceptsRoute: Routes = [
         path: `${CONCEPTS_PREFIX_PATH}/teams/create`,
         component: lazy(() => import('@/views/concepts/teams/TeamFormPage')),
         authority: [],
-        module: 'users',
+        module: 'team',
         meta: {
             pageContainerType: 'contained',
         },
@@ -485,7 +485,7 @@ const conceptsRoute: Routes = [
         path: `${CONCEPTS_PREFIX_PATH}/teams/view/:id`,
         component: lazy(() => import('@/views/concepts/teams/TeamFormPage')),
         authority: [],
-        module: 'users',
+        module: 'team',
         meta: {
             pageContainerType: 'contained',
         },
@@ -495,7 +495,7 @@ const conceptsRoute: Routes = [
         path: `${CONCEPTS_PREFIX_PATH}/teams/edit/:id`,
         component: lazy(() => import('@/views/concepts/teams/TeamFormPage')),
         authority: [],
-        module: 'users',
+        module: 'team',
         meta: {
             pageContainerType: 'contained',
         },

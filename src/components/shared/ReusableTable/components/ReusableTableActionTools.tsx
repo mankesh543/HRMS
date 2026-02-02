@@ -90,10 +90,11 @@ const ReusableTableActionTools = ({
     const executeDownload = async () => {
         setConfirmDownload(false)
         const dataToUse = downloadParams
-        const listToExport = dataToUse || []
 
-        if (!dataToUse && onDownload) {
+        if (onDownload) {
             try {
+                // If we have selected IDs, we could pass them, but for now we call the general download
+                // most backend export endpoints already handle the current filterData.
                 await onDownload()
                 toast.removeAll()
                 toast.push(
@@ -115,11 +116,11 @@ const ReusableTableActionTools = ({
             return
         }
 
-        let list = listToExport
+        // Fallback or Selected rows logic (keeping a refined version if onDownload is missing)
+        let list = dataToUse || []
         if (!dataToUse) {
             if (!fetchData) return
             setIsDownloading(true)
-
             try {
                 const response = await fetchData({
                     ...tableData,
@@ -127,32 +128,17 @@ const ReusableTableActionTools = ({
                     pageIndex: 1,
                     pageSize: 10000000,
                 })
-
                 list = Array.isArray(response)
                     ? response
                     : response?.data?.data || response?.list || response?.data || []
             } catch (error) {
                 console.error('Download error:', error)
-                toast.removeAll()
-                toast.push(
-                    <Notification title="Download Failed" type="danger" variant="centered">
-                        Failed to generate the report. Please try again.
-                    </Notification>,
-                    { placement: 'middle-center' }
-                )
                 setIsDownloading(false)
                 return
             }
         }
 
         if (!list || list.length === 0) {
-            toast.removeAll()
-            toast.push(
-                <Notification title="No Data Found" type="warning" variant="centered">
-                    There is no data available to download.
-                </Notification>,
-                { placement: 'middle-center' }
-            )
             setIsDownloading(false)
             return
         }
@@ -178,22 +164,8 @@ const ReusableTableActionTools = ({
             const workbook = utils.book_new()
             utils.book_append_sheet(workbook, worksheet, 'Data')
             writeFile(workbook, filename)
-            toast.removeAll()
-            toast.push(
-                <Notification title="Download Successful" type="success" variant="centered">
-                    Your file has been successfully downloaded.
-                </Notification>,
-                { placement: 'middle-center' }
-            )
         } catch (error) {
             console.error('Export error:', error)
-            toast.removeAll()
-            toast.push(
-                <Notification title="Export Failed" type="danger" variant="centered">
-                    An error occurred while exporting the data.
-                </Notification>,
-                { placement: 'middle-center' }
-            )
         } finally {
             setIsDownloading(false)
         }

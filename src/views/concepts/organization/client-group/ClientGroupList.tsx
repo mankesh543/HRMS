@@ -169,6 +169,7 @@ const ClientGroupList = () => {
                 swrKey="client-groups"
                 onUpload={handleUpload}
                 onDelete={handleDelete}
+                onDownload={() => apiDownloadClientGroups(filterData)}
                 onReset={() => {
                     setVisibleColumns(
                         allColumns
