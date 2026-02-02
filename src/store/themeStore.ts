@@ -7,36 +7,33 @@ import type { Theme, LayoutType, Direction } from '@/@types/theme'
    Day-based theme + layout
 ========================= */
 const getDayBasedConfig = () => {
-    // Epoch day index (0, 1, 2...) ensuring strict daily rotation
-    const day = Math.floor(Date.now() / (1000 * 60 * 60 * 24))
+    // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+    const dayOfWeek = new Date().getDay()
 
-    const themePool = [
-        'purple',
-        'default', // Blue
-        'dark',    // Black
-        'green',
-        'orange',
-        'pink'
+    // Configuration map for each day of the week
+    const dailyConfigs = [
+        // Sunday
+        { themeSchema: 'orange', layoutType: 'contentOverlay' },
+        // Monday
+        { themeSchema: 'default', layoutType: 'collapsibleSide' },
+        // Tuesday
+        { themeSchema: 'purple', layoutType: 'stackedSide' },
+        // Wednesday
+        { themeSchema: 'blue', layoutType: 'topBarClassic' },
+        // Thursday
+        { themeSchema: 'pink', layoutType: 'framelessSide' },
+        // Friday
+        { themeSchema: 'dark', layoutType: 'contentOverlay' },
+        // Saturday
+        { themeSchema: 'default', layoutType: 'collapsibleSide' },
     ]
 
-    // We want a stable but cycling pattern. 
-    // day % length guarantees 0..N-1
-    const themeSchema = themePool[day % themePool.length]
-
-    const layoutPool: LayoutType[] = [
-        'collapsibleSide',
-        'stackedSide',
-        'topBarClassic',
-        'framelessSide',
-        'contentOverlay',
-        'collapsibleSide'
-    ]
-    const layoutType = layoutPool[day % layoutPool.length]
+    const config = dailyConfigs[dayOfWeek]
 
     return {
-        themeSchema,
-        layoutType,
-        day,
+        themeSchema: config.themeSchema,
+        layoutType: config.layoutType as LayoutType,
+        day: Math.floor(Date.now() / (1000 * 60 * 60 * 24)), // Keep tracking epoch day for update detection
     }
 }
 
