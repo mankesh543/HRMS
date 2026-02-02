@@ -1,3 +1,4 @@
+import { TbFile } from 'react-icons/tb'
 import Badge from '@/components/ui/Badge'
 import Card from '@/components/ui/Card'
 import Tag from '@/components/ui/Tag'
@@ -86,283 +87,178 @@ const HighlightedText = ({ children, className }: CommonProps) => {
     )
 }
 
-const ActivityEvent = ({ data, compact }: ActivityEventProps) => {
+const ActivityEvent = ({ data }: ActivityEventProps) => {
     const options: HTMLReactParserOptions = {
-        // eslint-disable-next-line  @typescript-eslint/no-explicit-any
         replace: (node: any) => {
             if (node.type === 'tag' && node?.name === 'strong') {
                 return (
-                    <HighlightedText key={node?.children[0]?.data}>
+                    <span key={node?.children[0]?.data} className="font-bold text-slate-900">
                         {node?.children[0]?.data}
-                    </HighlightedText>
+                    </span>
                 )
             }
             return node.data
         },
     }
 
+    const Entity = ({ children }: { children: React.ReactNode }) => (
+        <span className="font-bold text-slate-900 leading-none">{children}</span>
+    )
+
+    const Action = ({ children }: { children: React.ReactNode }) => (
+        <span className="text-slate-400 mx-1 leading-none">{children}</span>
+    )
+
+    const Time = ({ value }: { value: number }) => (
+        <span className="text-slate-400 ml-2 text-xs font-medium capitalize tracking-tighter self-center">
+            <UnixDateTime value={value} />
+        </span>
+    )
+
+    const formatTaskNo = (no?: string) => {
+        if (!no) return 'Task';
+        const digits = no.replace(/\D/g, '');
+        return digits ? `#${digits}` : no;
+    }
+
+    const FileList = ({ files }: { files?: string[] }) => {
+        if (!files || files.length === 0) return null;
+        return (
+            <div className="flex flex-wrap gap-2 mt-2">
+                {files.map((file, index) => (
+                    <div
+                        key={file + index}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 shadow-sm transition-all hover:bg-slate-50 cursor-pointer"
+                    >
+                        <TbFile className="text-slate-400 text-base" />
+                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 max-w-[150px] truncate">
+                            {file.split('/').pop() || `Document ${index + 1}`}
+                        </span>
+                    </div>
+                ))}
+            </div>
+        )
+    }
+
+    const RemarkCard = ({ comment, files }: { comment?: string, files?: string[] }) => {
+        if (!comment && (!files || files.length === 0)) return null;
+        return (
+            <div className="mt-2">
+                <Card
+                    bordered={false}
+                    className="bg-slate-50 dark:bg-slate-800/40 shadow-none rounded-[1.25rem]"
+                    bodyClass="p-4"
+                >
+                    {comment && (
+                        <div className="text-slate-500 text-[13.5px] leading-relaxed">
+                            {ReactHtmlParser(comment, options)}
+                        </div>
+                    )}
+                    <FileList files={files} />
+                </Card>
+            </div>
+        )
+    }
+
     switch (data.type) {
         case UPDATE_TASK:
-            return compact ? (
-                <>
-                    <div className="flex flex-col gap-y-0.5">
-                        <HighlightedText>{data.userName}</HighlightedText>
-                        <span className="text-xs font-semibold">
-                            <UnixDateTime value={data.dateTime} />
-                        </span>
-                    </div>
-                    <div className="mt-2">
-                        <span className="mx-1">has change </span>
-                        <HighlightedText>{data.taskNo}</HighlightedText>
-                        <span className="mx-1"> status to </span>
-                        <span className="inline-flex items-center gap-1">
-                            <Badge
-                                className={
-                                    getStatusInfo(data.status).bgClass
-                                }
-                            />
-                            <HighlightedText className="ml-1 rtl:mr-1">
-                                {getStatusInfo(data.status).label}
-                            </HighlightedText>
-                        </span>
-                    </div>
-                </>
-            ) : (
-                <p className="my-1">
-                    <HighlightedText>{data.userName}</HighlightedText>
-                    <span className="mx-1">has change task </span>
-                    <HighlightedText>{data.taskNo}</HighlightedText>
-                    <span className="mx-1"> status to </span>
-                    <span className="inline-flex items-center gap-1">
-                        <Badge
-                            className={getStatusInfo(data.status).bgClass}
-                        />
-                        <HighlightedText>
-                            {getStatusInfo(data.status).label}
-                        </HighlightedText>
+            return (
+                <div className="flex items-center flex-wrap gap-y-1 text-[13.5px]">
+                    <Entity>{data.userName}</Entity>
+                    <Action>has change</Action>
+                    <Entity>{formatTaskNo(data.taskNo)}</Entity>
+                    <Action>status to</Action>
+                    <span className="inline-flex items-center gap-1.5 mr-auto">
+                        <Badge className={getStatusInfo(data.status).bgClass} />
+                        <Entity>{getStatusInfo(data.status).label}</Entity>
                     </span>
-                    <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
-                        <UnixDateTime value={data.dateTime} />
-                    </span>
-                </p>
+                    <Time value={data.dateTime} />
+                </div>
             )
         case COMMENT:
             return (
-                <>
-                    {compact ? (
-                        <>
-                            <div className="flex flex-col gap-y-0.5">
-                                <HighlightedText>
-                                    {data.userName}
-                                </HighlightedText>
-                                <span className="text-xs font-semibold">
-                                    <UnixDateTime value={data.dateTime} />
-                                </span>
-                            </div>
-                            <div className="mt-2">
-                                <span className="mx-1">added a remark on task </span>
-                                <HighlightedText>{data.taskNo || 'Task'}</HighlightedText>
-                            </div>
-                        </>
-                    ) : (
-                        <p className="gap-1 inline-flex items-center flex-wrap">
-                            <HighlightedText>{data.userName}</HighlightedText>
-                            <span className="mx-1">added a remark on task </span>
-                            <HighlightedText>{data.taskNo || 'Task'}</HighlightedText>
-                            <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
-                                <UnixDateTime value={data.dateTime} />
-                            </span>
-                        </p>
-                    )}
-                    <Card
-                        bordered={false}
-                        className="mt-4 bg-gray-100 dark:bg-gray-700 shadow-none text-slate-500 italic"
-                    >
-                        {data.comment ? ReactHtmlParser(data.comment, options) : 'No remark'}
-                    </Card>
-                </>
+                <div className="flex flex-col gap-1">
+                    <p className="flex items-center flex-wrap text-[13.5px]">
+                        <Entity>{data.userName}</Entity>
+                        <Action>comment on your</Action>
+                        <Entity>Post</Entity>
+                        <Time value={data.dateTime} />
+                    </p>
+                    <RemarkCard comment={data.comment} files={data.files} />
+                </div>
             )
         case COMMENT_MENTION:
             return (
-                <>
-                    {compact ? (
-                        <>
-                            <div className="flex flex-col gap-y-0.5">
-                                <HighlightedText>
-                                    {data.userName}
-                                </HighlightedText>
-                                <span className="text-xs font-semibold">
-                                    <UnixDateTime value={data.dateTime} />
-                                </span>
-                            </div>
-                            <div className="mt-2">
-                                <span className="mx-1">
-                                    mentioned you in a remark on task
-                                </span>
-                                <HighlightedText>{data.taskNo || 'Task'}</HighlightedText>
-                            </div>
-                        </>
-                    ) : (
-                        <p className="my-1">
-                            <HighlightedText>{data.userName}</HighlightedText>
-                            <span className="mx-1">
-                                mentioned you in a remark on task
-                            </span>
-                            <HighlightedText>{data.taskNo || 'Task'}</HighlightedText>
-                            <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
-                                <UnixDateTime value={data.dateTime} />
-                            </span>
-                        </p>
-                    )}
-                    <Card
-                        bordered={false}
-                        className="mt-4 bg-gray-100 dark:bg-gray-700 shadow-none text-slate-500 italic"
-                    >
-                        {data.comment ? ReactHtmlParser(data.comment, options) : 'No remark'}
-                    </Card>
-                </>
+                <div className="flex flex-col gap-1">
+                    <p className="flex items-center flex-wrap text-[13.5px]">
+                        <Entity>{data.userName}</Entity>
+                        <Action>mentioned you in a comment</Action>
+                        <Entity>Post</Entity>
+                        <Time value={data.dateTime} />
+                    </p>
+                    <RemarkCard comment={data.comment} files={data.files} />
+                </div>
             )
         case ADD_TAGS_TO_TASK:
-            return compact ? (
-                <>
-                    <div className="flex flex-col gap-y-0.5">
-                        <HighlightedText>{data.userName}</HighlightedText>
-                        <span className="text-xs font-semibold">
-                            <UnixDateTime value={data.dateTime} />
-                        </span>
-                    </div>
-                    <div className="mt-2">
-                        <span className="mx-1">added tags </span>
+            return (
+                <div className="flex items-center flex-wrap gap-y-1 text-[13.5px]">
+                    <Entity>{data.userName}</Entity>
+                    <Action>added tags</Action>
+                    <div className="flex items-center gap-3">
                         {data?.tags?.map((label, index) => (
-                            <Tag
-                                key={label + index}
-                                prefix
-                                className="mx-1"
-                                prefixClass={`${taskLabelColors[label]}`}
-                            >
-                                {label}
-                            </Tag>
+                            <span key={label + index} className="flex items-center gap-1.5">
+                                <Badge className={taskLabelColors[label] || 'bg-slate-400'} />
+                                <Entity>{label}</Entity>
+                            </span>
                         ))}
                     </div>
-                </>
-            ) : (
-                <div>
-                    <HighlightedText>{data.userName} </HighlightedText>
-                    <span className="mx-1">added tags </span>
-                    <span className="inline-flex items-center gap-1">
-                        {data?.tags?.map((label, index) => (
-                            <Tag
-                                key={label + index}
-                                prefix
-                                prefixClass={`${taskLabelColors[label]}`}
-                            >
-                                {label}
-                            </Tag>
-                        ))}
-                    </span>
-                    <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
-                        <UnixDateTime value={data.dateTime} />
-                    </span>
+                    <Time value={data.dateTime} />
                 </div>
             )
         case ADD_FILES_TO_TASK:
-            return compact ? (
-                <>
-                    <div className="flex flex-col gap-y-0.5">
-                        <HighlightedText>{data.userName}</HighlightedText>
-                        <span className="text-xs font-semibold">
-                            <UnixDateTime value={data.dateTime} />
-                        </span>
+            return (
+                <div className="flex flex-col gap-1">
+                    <div className="flex items-center flex-wrap gap-y-1 text-[13.5px]">
+                        <Entity>{data.userName}</Entity>
+                        <Action>added documents to</Action>
+                        <Entity>{formatTaskNo(data.taskNo)}</Entity>
+                        <Time value={data.dateTime} />
                     </div>
-                    <div className="mt-2">
-                        <span className="mx-1">attached</span>
-                        {data?.files?.map((file, index) => (
-                            <HighlightedText key={file + index}>
-                                {file}
-                                {!isLastChild(data?.files || [], index) && (
-                                    <span className="ltr:mr-1 rtl:ml-1">
-                                        ,{' '}
-                                    </span>
-                                )}
-                            </HighlightedText>
-                        ))}
-                    </div>
-                </>
-            ) : (
-                <div className="inline-flex items-center flex-wrap">
-                    <HighlightedText>{data.userName} </HighlightedText>
-                    <span className="mx-1">attached</span>
-                    {data?.files?.map((file, index) => (
-                        <HighlightedText key={file + index}>
-                            {file}
-                            {!isLastChild(data?.files || [], index) && (
-                                <span className="ltr:mr-1 rtl:ml-1">, </span>
-                            )}
-                        </HighlightedText>
-                    ))}
-                    <span className="mx-1">to task</span>
-                    <HighlightedText>{data.taskNo} </HighlightedText>
-                    <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
-                        <UnixDateTime value={data.dateTime} />
-                    </span>
+                    <FileList files={data.files} />
                 </div>
             )
         case ASSIGN_TASK:
-            return compact ? (
-                <>
-                    <div className="flex flex-col gap-y-0.5">
-                        <HighlightedText>{data.userName}</HighlightedText>
-                        <span className="text-xs font-semibold">
-                            <UnixDateTime value={data.dateTime} />
-                        </span>
-                    </div>
-                    <div className="mt-2">
-                        <span className="mx-1">assigned task</span>
-                        <HighlightedText>{data.taskNo}</HighlightedText>
-                        <span className="mx-1">to</span>
-                        <HighlightedText>{data?.assignee} </HighlightedText>
-                    </div>
-                </>
-            ) : (
-                <div>
-                    <HighlightedText>{data.userName} </HighlightedText>
-                    <span className="mx-1">assigned task</span>
-                    <HighlightedText>{data.taskNo}</HighlightedText>
-                    <span className="mx-1">to</span>
-                    <HighlightedText>{data.assignee} </HighlightedText>
-                    <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
-                        <UnixDateTime value={data.dateTime} />
-                    </span>
+            return (
+                <div className="flex items-center flex-wrap gap-y-1 text-[13.5px]">
+                    <Entity>{data.userName}</Entity>
+                    <Action>assigned task</Action>
+                    <Entity>{formatTaskNo(data.taskNo)}</Entity>
+                    <Action>to</Action>
+                    <Entity>{data.assignee}</Entity>
+                    <Time value={data.dateTime} />
                 </div>
             )
         case CREATE_TASK:
             return (
-                <div className="inline-flex items-center flex-wrap">
-                    <HighlightedText>{data.userName} </HighlightedText>
-                    <span className="mx-1">has created task</span>
-                    <HighlightedText>{data.taskNo}</HighlightedText>
-                    <span className="ml-1 rtl:mr-1 md;ml-3 md:rtl:mr-3 font-semibold">
-                        <UnixDateTime value={data.dateTime} />
-                    </span>
+                <div className="flex flex-col gap-1">
+                    <div className="flex items-center flex-wrap gap-y-1 text-[13.5px]">
+                        <Entity>{data.userName}</Entity>
+                        <Action>has created task</Action>
+                        <Entity>{formatTaskNo(data.taskNo)}</Entity>
+                        <Time value={data.dateTime} />
+                    </div>
+                    <RemarkCard comment={data.comment} files={data.files} />
                 </div>
             )
         default:
-            // Handle notification-based activity logs
             return (
-                <div className="inline-flex items-center flex-wrap gap-1">
-                    <HighlightedText>{data.userName || 'System'}</HighlightedText>
-                    <span className="mx-1">
-                        {data.comment || 'performed an action'}
-                    </span>
+                <div className="flex items-center flex-wrap gap-y-1 text-[13.5px]">
+                    <Entity>{data.userName || 'System'}</Entity>
+                    <Action>{data.comment || 'performed an action'}</Action>
                     {data.taskNo && (
-                        <>
-                            <span className="mx-1">-</span>
-                            <HighlightedText>{data.taskNo}</HighlightedText>
-                        </>
+                        <Entity>{formatTaskNo(data.taskNo)}</Entity>
                     )}
-                    <span className="ml-1 rtl:mr-1 md:ml-3 md:rtl:mr-3 font-semibold">
-                        <UnixDateTime value={data.dateTime} />
-                    </span>
+                    <Time value={data.dateTime} />
                 </div>
             )
     }

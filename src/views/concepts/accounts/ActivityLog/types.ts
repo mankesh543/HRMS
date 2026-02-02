@@ -20,4 +20,20 @@ export type Activities = Activity[]
 export type GetActivityLogResponse = {
     data: Activities
     loadable: boolean
+    taskDetails?: {
+        taskNo: string
+        taskTitle: string
+        priority: string
+        taskStatus: string
+        deadline: string
+        createdTime: string
+        document?: string
+        remarkChat?: string
+        project?: { projectName: string }
+        assignee?: { teamName: string; avatar?: string }
+        creator?: { teamName: string; avatar?: string }
+        targetTeam?: { teamName: string; avatar?: string }
+        targetGroup?: { groupName: string }
+        worker?: { teamName: string; avatar?: string }
+    }
 }

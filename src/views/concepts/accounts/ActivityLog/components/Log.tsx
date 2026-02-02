@@ -36,13 +36,13 @@ const Log = ({
                 </div>
             ) : (
                 activities.map((log, index) => (
-                    <div key={log.id + index} className="mb-8">
+                    <div key={log.id + index} className="mb-10">
                         {log.events && log.events.length > 0 && (
-                            <div className="mb-4 font-semibold uppercase">
+                            <div className="mb-6 font-bold text-xs text-slate-400 capitalize tracking-widest">
                                 {dayjs.unix(log.date).format('dddd, DD MMMM')}
                             </div>
                         )}
-                        <Timeline>
+                        <Timeline className="activity-timeline">
                             {isEmpty(log.events) ? (
                                 <Timeline.Item>No Activities</Timeline.Item>
                             ) : (
@@ -50,8 +50,9 @@ const Log = ({
                                     <Timeline.Item
                                         key={log.id + event.type + eventIndex}
                                         media={<ActivityAvatar data={event} />}
+                                        className="pb-8"
                                     >
-                                        <div className="mt-1">
+                                        <div className="mt-0.5">
                                             <ActivityEvent data={event} />
                                         </div>
                                     </Timeline.Item>
@@ -60,6 +61,7 @@ const Log = ({
                         </Timeline>
                     </div>
                 ))
+
             )}
             <div className="text-center">
                 {loadable && activities.length > 0 ? (
