@@ -19,7 +19,7 @@ const Split = ({ children, content, ...rest }: SplitProps) => {
                         <h1 className='text-white text-2xl 2xl:text-4xl'>
                             The Smartest Workspace for Investation Team
                         </h1>
-                        <p className="text-black mx-auto mt-4 2xl:mt-8 font-semibold text-sm 2xl:text-lg">
+                        <p className="text-white/80 mx-auto mt-4 2xl:mt-8 font-medium text-sm 2xl:text-lg tracking-wide leading-relaxed">
                             Investation Team's intuitive dashboard brings all your projects, tasks,
                             and analytics under one powerful roof. Elevate your productivity today.
                         </p>

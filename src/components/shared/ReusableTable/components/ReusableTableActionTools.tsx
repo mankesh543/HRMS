@@ -493,8 +493,7 @@ const ConfirmUploadStartDialog = ({ isOpen, onClose, onConfirm }: { isOpen: bool
             <div className="flex flex-col p-6">
                 <h5 className="mb-4 text-lg font-bold text-gray-900 dark:text-gray-100">Confirm Upload</h5>
                 <p className="text-gray-600 dark:text-gray-400">
-                    Are you sure you want to upload a file?
-                    This will open the file picker.
+                    The upload will process in the background. You can continue your work.
                 </p>
                 <div className="text-right mt-6 flex justify-end gap-2">
                     <Button onClick={onClose} variant="default">Cancel</Button>
