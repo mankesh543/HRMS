@@ -180,12 +180,16 @@ const TaskList = () => {
     */
 
     const handleFilterChange = (filters: Record<string, any>) => {
-        setFilterData(filters)
+        const newFilters = { ...filters }
+        if (filterData.viewMode) {
+            newFilters.viewMode = filterData.viewMode
+        }
+        setFilterData(newFilters)
         setTableData({ ...tableData, pageIndex: 1 })
     }
 
     const handleReset = () => {
-        setFilterData({})
+        setFilterData(filterData.viewMode ? { viewMode: filterData.viewMode } : {})
         setTableData({ ...tableData, pageIndex: 1 })
     }
 

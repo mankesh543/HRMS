@@ -73,18 +73,16 @@ export const taskColumns = (
 
                 return (
                     <div className="flex items-center gap-3 pr-4 h-full">
-                        {(onEdit && canEdit) && (data.createdBy === currentUserId || canEdit) && (
-                            <PermissionCheck module="task" action="edit">
-                                <Tooltip title="Edit Task">
-                                    <button
-                                        type="button"
-                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
-                                        onClick={() => onEdit(data)}
-                                    >
-                                        <TbPencil />
-                                    </button>
-                                </Tooltip>
-                            </PermissionCheck>
+                        {onEdit && (canEdit || data.createdBy === currentUserId) && (
+                            <Tooltip title="Edit Task">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                    onClick={() => onEdit(data)}
+                                >
+                                    <TbPencil />
+                                </button>
+                            </Tooltip>
                         )}
 
                         {onView && (
