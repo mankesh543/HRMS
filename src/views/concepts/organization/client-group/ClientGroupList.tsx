@@ -12,11 +12,11 @@ import { apiGetClientGroups, apiUploadClientGroupsExcel, apiBulkDeleteClientGrou
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import ReusableVerticalFilter, { FilterField } from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import PermissionCheck from '@/components/shared/PermissionCheck'
-import StatusDialog from '@/components/shared/StatusDialog'
+
 
 const ClientGroupList = () => {
     const navigate = useNavigate()
-    const [statusDialog, setStatusDialog] = useState({ isOpen: false, type: 'success' as 'success' | 'error' | 'warning', title: '', message: '' })
+
 
     const allColumns = useMemo(
         () =>
@@ -81,6 +81,7 @@ const ClientGroupList = () => {
                             </div>
                         </Notification>
                     )
+                    throw new Error('Upload failed')
                 } else if (failedCount > 0) {
                     toast.push(
                         <Notification title="Partial Success" type="warning" duration={7000}>
@@ -92,19 +93,16 @@ const ClientGroupList = () => {
                         </Notification>
                     )
                 } else if (successCount > 0) {
-                    setStatusDialog({
-                        isOpen: true,
-                        type: 'success',
-                        title: 'Success',
-                        message: `Successfully created ${successCount} client groups.`,
-                    })
+                    // Success handled by ReusableTableActionTools
+                    return response
                 } else {
-                    setStatusDialog({
-                        isOpen: true,
-                        type: 'error',
-                        title: 'Upload Failed',
-                        message: 'File processed but no data found. Please ensure the file is a valid Excel/CSV and follows the correct template.',
-                    })
+                    toast.push(
+                        <Notification title="Upload Failed" type="danger" variant="centered">
+                            File processed but no data found. Please ensure the file is a valid Excel/CSV and follows the correct template.
+                        </Notification>,
+                        { placement: 'middle-center' }
+                    )
+                    throw new Error('No data processed')
                 }
 
                 // Refresh the table data
@@ -124,6 +122,7 @@ const ClientGroupList = () => {
                     </div>
                 </Notification>
             )
+            throw error;
         }
     }
 
@@ -133,12 +132,7 @@ const ClientGroupList = () => {
             const response = await apiBulkDeleteClientGroups({ ids })
 
             if (response && (response.success > 0 || response.results?.length > 0)) {
-                setStatusDialog({
-                    isOpen: true,
-                    type: 'success',
-                    title: 'Success',
-                    message: `Deleted ${response.success} items successfully.`,
-                })
+                // Success handled by ReusableTableActionTools
                 triggerRefresh()
             }
         } catch (error: any) {
@@ -174,22 +168,7 @@ const ClientGroupList = () => {
                 fetchData={apiGetClientGroups}
                 swrKey="client-groups"
                 onDownload={async () => {
-                    try {
-                        await apiDownloadClientGroups({ ...tableData, ...filterData })
-                        setStatusDialog({
-                            isOpen: true,
-                            type: 'success',
-                            title: 'Success',
-                            message: 'Your download has started.',
-                        })
-                    } catch (error) {
-                        setStatusDialog({
-                            isOpen: true,
-                            type: 'error',
-                            title: 'Error',
-                            message: 'Failed to download file.',
-                        })
-                    }
+                    await apiDownloadClientGroups({ ...tableData, ...filterData })
                 }}
                 onUpload={handleUpload}
                 onDelete={handleDelete}
@@ -227,13 +206,7 @@ const ClientGroupList = () => {
                     />
                 }
             />
-            <StatusDialog
-                isOpen={statusDialog.isOpen}
-                onClose={() => setStatusDialog({ ...statusDialog, isOpen: false })}
-                type={statusDialog.type}
-                title={statusDialog.title}
-                message={statusDialog.message}
-            />
+
         </>
     )
 }

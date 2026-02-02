@@ -16,11 +16,11 @@ import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
-import StatusDialog from '@/components/shared/StatusDialog'
+
 
 const ClientCompanyList = () => {
     const navigate = useNavigate()
-    const [statusDialog, setStatusDialog] = useState({ isOpen: false, type: 'success' as 'success' | 'error', title: '', message: '' })
+
     const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
     const swrKey = endpointConfig.clientCompanies
 
@@ -60,42 +60,14 @@ const ClientCompanyList = () => {
     )
 
     const handleDelete = async (items: any[]) => {
-        try {
-            const ids = items.map((item) => item.id)
-            await apiBulkDeleteClientCompanies({ ids })
-            setStatusDialog({
-                isOpen: true,
-                type: 'success',
-                title: 'Success',
-                message: `${items.length} records deleted successfully`,
-            })
-            triggerRefresh()
-        } catch (error: any) {
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error?.response?.data?.message || 'Failed to delete records'}
-                </Notification>
-            )
-        }
+        const ids = items.map((item) => item.id)
+        await apiBulkDeleteClientCompanies({ ids })
+        triggerRefresh()
     }
 
     const handleUpload = async (file: File) => {
-        try {
-            const response = await apiUploadClientCompaniesExcel(file)
-            setStatusDialog({
-                isOpen: true,
-                type: 'success',
-                title: 'Success',
-                message: `${response.success} records uploaded successfully`,
-            })
-            triggerRefresh()
-        } catch (error: any) {
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error?.response?.data?.message || 'Upload failed'}
-                </Notification>
-            )
-        }
+        await apiUploadClientCompaniesExcel(file)
+        triggerRefresh()
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {
@@ -121,22 +93,7 @@ const ClientCompanyList = () => {
                 onDelete={handleDelete}
                 onUpload={handleUpload}
                 onDownload={async () => {
-                    try {
-                        await apiDownloadClientCompanies({ ...tableData, ...filterData })
-                        setStatusDialog({
-                            isOpen: true,
-                            type: 'success',
-                            title: 'Success',
-                            message: 'File downloaded successfully.',
-                        })
-                    } catch (error) {
-                        setStatusDialog({
-                            isOpen: true,
-                            type: 'error',
-                            title: 'Error',
-                            message: 'Failed to download file.',
-                        })
-                    }
+                    await apiDownloadClientCompanies({ ...tableData, ...filterData })
                 }}
                 onReset={() => {
                     setVisibleColumns(
@@ -173,13 +130,7 @@ const ClientCompanyList = () => {
                     />
                 }
             />
-            <StatusDialog
-                isOpen={statusDialog.isOpen}
-                onClose={() => setStatusDialog({ ...statusDialog, isOpen: false })}
-                type={statusDialog.type}
-                title={statusDialog.title}
-                message={statusDialog.message}
-            />
+
         </>
     )
 }

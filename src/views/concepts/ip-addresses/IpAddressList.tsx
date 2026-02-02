@@ -12,8 +12,7 @@ import {
     apiDownloadIpAddresses,
 } from '@/services/IpAddressService'
 import endpointConfig from '@/configs/endpoint.config'
-import { toast } from '@/components/ui'
-import { Notification } from '@/components/ui'
+
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
@@ -56,40 +55,12 @@ const IpAddressesList = () => {
     )
 
     const handleDelete = async (items: any[]) => {
-        try {
-            const ids = items.map((item) => item.id)
-            await apiBulkDeleteIpAddresses({ ids })
-            toast.push(
-                <Notification title="Success" type="success">
-                    {items.length} records deleted successfully
-                </Notification>
-            )
-            triggerRefresh()
-        } catch (error: any) {
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error?.response?.data?.message || 'Failed to delete records'}
-                </Notification>
-            )
-        }
+        const ids = items.map((item) => item.id)
+        await apiBulkDeleteIpAddresses({ ids })
     }
 
     const handleUpload = async (file: File) => {
-        try {
-            const response = await apiUploadIpAddressesExcel(file)
-            toast.push(
-                <Notification title="Success" type="success">
-                    {response.success} records uploaded successfully
-                </Notification>
-            )
-            triggerRefresh()
-        } catch (error: any) {
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error?.response?.data?.message || 'Upload failed'}
-                </Notification>
-            )
-        }
+        await apiUploadIpAddressesExcel(file)
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {

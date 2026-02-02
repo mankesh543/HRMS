@@ -93,17 +93,24 @@ const ReusableTableActionTools = ({
         const listToExport = dataToUse || []
 
         if (!dataToUse && onDownload) {
-            toast.push(
-                <Notification title="Download Started" type="info">
-                    The report is being generated in the background. You can continue your work.
-                </Notification>
-            )
-
             try {
                 await onDownload()
+                toast.removeAll()
+                toast.push(
+                    <Notification title="Download Successful" type="success" variant="centered">
+                        Your file has been successfully downloaded.
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
             } catch (error) {
                 console.error('Download error:', error)
-                toast.push(<Notification title="Download failed" type="danger" />)
+                toast.removeAll()
+                toast.push(
+                    <Notification title="Download Failed" type="danger" variant="centered">
+                        Something went wrong while downloading the file.
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
             }
             return
         }
@@ -112,12 +119,6 @@ const ReusableTableActionTools = ({
         if (!dataToUse) {
             if (!fetchData) return
             setIsDownloading(true)
-
-            toast.push(
-                <Notification title="Report Generation" type="info">
-                    Gathering data... this may take a moment.
-                </Notification>
-            )
 
             try {
                 const response = await fetchData({
@@ -132,14 +133,26 @@ const ReusableTableActionTools = ({
                     : response?.data?.data || response?.list || response?.data || []
             } catch (error) {
                 console.error('Download error:', error)
-                toast.push(<Notification title="Download failed" type="danger" />)
+                toast.removeAll()
+                toast.push(
+                    <Notification title="Download Failed" type="danger" variant="centered">
+                        Failed to generate the report. Please try again.
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
                 setIsDownloading(false)
                 return
             }
         }
 
         if (!list || list.length === 0) {
-            toast.push(<Notification title="No data to download" type="warning" />)
+            toast.removeAll()
+            toast.push(
+                <Notification title="No Data Found" type="warning" variant="centered">
+                    There is no data available to download.
+                </Notification>,
+                { placement: 'middle-center' }
+            )
             setIsDownloading(false)
             return
         }
@@ -165,10 +178,22 @@ const ReusableTableActionTools = ({
             const workbook = utils.book_new()
             utils.book_append_sheet(workbook, worksheet, 'Data')
             writeFile(workbook, filename)
-            toast.push(<Notification title="Download successful" type="success" />)
+            toast.removeAll()
+            toast.push(
+                <Notification title="Download Successful" type="success" variant="centered">
+                    Your file has been successfully downloaded.
+                </Notification>,
+                { placement: 'middle-center' }
+            )
         } catch (error) {
             console.error('Export error:', error)
-            toast.push(<Notification title="Export failed" type="danger" />)
+            toast.removeAll()
+            toast.push(
+                <Notification title="Export Failed" type="danger" variant="centered">
+                    An error occurred while exporting the data.
+                </Notification>,
+                { placement: 'middle-center' }
+            )
         } finally {
             setIsDownloading(false)
         }
@@ -195,18 +220,33 @@ const ReusableTableActionTools = ({
         if (!onUpload) return
 
         // Specific requirements: Popup -> Yes -> Picker -> Upload (Immediate in background)
+        toast.removeAll()
         toast.push(
-            <Notification title="Upload Started" type="info">
-                Uploading {file.name}...
-            </Notification>
+            <Notification title="Upload Started" type="info" variant="centered">
+                Uploading {file.name}... Please wait.
+            </Notification>,
+            { placement: 'middle-center' }
         )
 
         try {
             await Promise.resolve(onUpload(file))
             mutate()
+            toast.removeAll()
+            toast.push(
+                <Notification title="Upload Successful" type="success" variant="centered">
+                    File uploaded successfully.
+                </Notification>,
+                { placement: 'middle-center' }
+            )
         } catch (error) {
             console.error('Upload error:', error)
-            toast.push(<Notification title="Upload failed" type="danger" />)
+            toast.removeAll()
+            toast.push(
+                <Notification title="Upload Failed" type="danger" variant="centered">
+                    Failed to upload the file. Please check the file and try again.
+                </Notification>,
+                { placement: 'middle-center' }
+            )
         } finally {
             e.target.value = '' // Reset input
         }
@@ -216,7 +256,13 @@ const ReusableTableActionTools = ({
 
     const handleDeleteClick = () => {
         if (!selectedCustomer || selectedCustomer.length === 0) {
-            toast.push(<Notification title="No items selected" type="warning" />)
+            toast.removeAll()
+            toast.push(
+                <Notification title="Selection Empty" type="warning" variant="centered">
+                    Please select at least one item to delete.
+                </Notification>,
+                { placement: 'middle-center' }
+            )
             return
         }
         setConfirmDelete(true)
@@ -226,20 +272,34 @@ const ReusableTableActionTools = ({
         setConfirmDelete(false)
         if (!onDelete || !selectedCustomer.length) return
 
+        toast.removeAll()
         toast.push(
-            <Notification title="Deletion Started" type="info">
+            <Notification title="Deletion Started" type="info" variant="centered">
                 Deleting {selectedCustomer.length} items...
-            </Notification>
+            </Notification>,
+            { placement: 'middle-center' }
         )
 
         try {
             await onDelete(selectedCustomer)
             setSelectAllCustomer([]) // Clear selection after delete
             mutate() // Refresh table
-            toast.push(<Notification title="Deletion successful" type="success" />)
+            toast.removeAll()
+            toast.push(
+                <Notification title="Deletion Successful" type="success" variant="centered">
+                    Selected items have been permanently deleted.
+                </Notification>,
+                { placement: 'middle-center' }
+            )
         } catch (error) {
             console.error('Delete error:', error)
-            toast.push(<Notification title="Deletion failed" type="danger" />)
+            toast.removeAll()
+            toast.push(
+                <Notification title="Deletion Failed" type="danger" variant="centered">
+                    Could not delete the selected items. Please try again.
+                </Notification>,
+                { placement: 'middle-center' }
+            )
         }
     }
 
@@ -410,8 +470,7 @@ const ConfirmDownloadDialog = ({ isOpen, onClose, onConfirm }: { isOpen: boolean
             <div className="flex flex-col p-6">
                 <h5 className="mb-4 text-lg font-bold text-gray-900 dark:text-gray-100">Confirm Download</h5>
                 <p className="text-gray-600 dark:text-gray-400">
-                    Are you sure you want to download this report?
-                    The process will continue in the background.
+                    The download will process in the background. You can continue your work.
                 </p>
                 <div className="text-right mt-6 flex justify-end gap-2">
                     <Button onClick={onClose} variant="default">Cancel</Button>

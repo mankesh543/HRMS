@@ -14,8 +14,7 @@ import {
 import endpointConfig from '@/configs/endpoint.config'
 import useSWR from 'swr'
 import { useSWRConfig } from 'swr'
-import { toast } from '@/components/ui'
-import { Notification } from '@/components/ui'
+
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
@@ -62,40 +61,12 @@ const ClientLocationList = () => {
     )
 
     const handleDelete = async (items: any[]) => {
-        try {
-            const ids = items.map((item) => item.id)
-            await apiBulkDeleteClientLocations({ ids })
-            toast.push(
-                <Notification title="Success" type="success">
-                    {items.length} records deleted successfully
-                </Notification>
-            )
-            mutate(swrKey)
-        } catch (error: any) {
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error?.response?.data?.message || 'Failed to delete records'}
-                </Notification>
-            )
-        }
+        const ids = items.map((item) => item.id)
+        await apiBulkDeleteClientLocations({ ids })
     }
 
     const handleUpload = async (file: File) => {
-        try {
-            const response = await apiUploadClientLocationsExcel(file)
-            toast.push(
-                <Notification title="Success" type="success">
-                    {response.success} records uploaded successfully
-                </Notification>
-            )
-            mutate(swrKey)
-        } catch (error: any) {
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error?.response?.data?.message || 'Upload failed'}
-                </Notification>
-            )
-        }
+        await apiUploadClientLocationsExcel(file)
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {
