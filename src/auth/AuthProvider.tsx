@@ -18,6 +18,7 @@ import {
     apiMe,
 } from '@/services/AuthService'
 import { REDIRECT_URL_KEY } from '@/constants/app.constant'
+import sessionManager from '@/utils/sessionManager'
 import type { ReactNode } from 'react'
 import type { User } from '@/@types/auth'
 
@@ -31,7 +32,7 @@ type AuthProviderProps = {
  * KEY PRINCIPLES:
  * 1. Backend is the SINGLE source of truth
  * 2. No tokens stored in localStorage/sessionStorage/indexedDB
- * 3. Session managed via httpOnly cookie (sessionId)
+ * 3. Session managed via httpOnly cookie (sessionId) + header fallback for incognito
  * 4. Auth state derived ONLY from /auth/me API call
  * 5. Works in Incognito, survives hard refresh, browser restart
  * 6. Logout ONLY when user explicitly clicks logout
@@ -51,6 +52,11 @@ function AuthProvider({ children }: AuthProviderProps) {
     const [currentEmail, setCurrentEmail] = useState<string | null>(null);
     const [user, setLocalUser] = useState<User | null>(null);
 
+    // Initialize session manager on mount
+    useEffect(() => {
+        sessionManager.init();
+    }, []);
+
     /**
      * 🔐 CORE: Check session with backend on every app load
      * This is the WhatsApp-style pattern - backend decides auth status
@@ -61,10 +67,15 @@ function AuthProvider({ children }: AuthProviderProps) {
         
         try {
             const res = await apiMe();
-            const { user: userData } = res;
+            const { user: userData, sessionId } = res;
 
             if (!userData || !userData.authority || userData.authority.length === 0) {
                 throw new Error('No valid user data');
+            }
+
+            // 🔐 Store sessionId in memory for header-based auth (incognito fallback)
+            if (sessionId) {
+                sessionManager.set(sessionId);
             }
 
             // Valid session - set authenticated
@@ -77,6 +88,7 @@ function AuthProvider({ children }: AuthProviderProps) {
 
         } catch (error) {
             // Invalid/expired session - clear everything
+            sessionManager.clear();
             setSessionSignedIn(false);
             setAuthenticated(false);
             setAuthStep('LOGIN');
@@ -164,6 +176,11 @@ function AuthProvider({ children }: AuthProviderProps) {
                     };
                 }
 
+                // 🔐 Store sessionId in memory for header-based auth (incognito fallback)
+                if (resp.sessionId) {
+                    sessionManager.set(resp.sessionId);
+                }
+
                 // Session cookie is set by backend, we just update UI state
                 setAuthenticated(true);
                 setAuthStep('AUTHENTICATED');
@@ -210,6 +227,11 @@ function AuthProvider({ children }: AuthProviderProps) {
                 };
             }
 
+            // 🔐 Store sessionId in memory for header-based auth (incognito fallback)
+            if (resp.sessionId) {
+                sessionManager.set(resp.sessionId);
+            }
+
             // Session cookie is set by backend, we just update UI state
             setAuthenticated(true);
             setAuthStep('AUTHENTICATED');
@@ -237,6 +259,8 @@ function AuthProvider({ children }: AuthProviderProps) {
         try {
             await apiLogout();
         } finally {
+            // 🔐 Clear session from memory
+            sessionManager.clear();
             // Clear UI state
             setSessionSignedIn(false);
             setAuthenticated(false);

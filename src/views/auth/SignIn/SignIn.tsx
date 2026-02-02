@@ -26,11 +26,10 @@ export const SignInBase = ({
     return (
         <>
             <div className="mb-8 flex justify-center">
-                <Logo
-                    type="streamline"
-                    mode={mode}
-                    imgClass="mx-auto"
-                    logoWidth="min(100%, 280px)"
+                <img
+                    src="/investationTeam.png"
+                    alt="Investation Team"
+                    className="mx-auto max-h-[150px] w-auto object-contain"
                 />
             </div>
 

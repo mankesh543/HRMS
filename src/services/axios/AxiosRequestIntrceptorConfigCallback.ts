@@ -4,12 +4,20 @@ import {
     REQUEST_HEADER_AUTH_KEY,
     TOKEN_NAME_IN_STORAGE,
 } from '@/constants/api.constant'
+import { getSessionId } from '@/utils/sessionManager'
 import type { InternalAxiosRequestConfig } from 'axios'
 
 const AxiosRequestIntrceptorConfigCallback = (
     config: InternalAxiosRequestConfig,
 ): InternalAxiosRequestConfig => {
     const strategy = appConfig.accessTokenPersistStrategy
+
+    // 🔐 HYBRID AUTH: Always include X-Session-Id header for incognito/cross-origin support
+    // This header is used as fallback when httpOnly cookies don't work
+    const sessionId = getSessionId()
+    if (sessionId) {
+        config.headers['X-Session-Id'] = sessionId
+    }
 
     // 🛡️ TOKEN SHIELD / COOKIE STRATEGY
     // When Service Worker is active or strategy is 'cookies', 
