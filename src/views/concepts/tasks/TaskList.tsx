@@ -199,7 +199,6 @@ const TaskList = () => {
                 })}
                 fetchData={apiGetTasks}
                 swrKey={swrKey}
-                onDownload={() => apiDownloadTasks({ ...tableData, ...filterData })}
                 // onDelete removed to disable delete option in table
                 onReset={() => {
                     setVisibleColumns(

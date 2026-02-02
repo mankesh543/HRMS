@@ -573,12 +573,32 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                                 </div>
                                                                             ) : (
                                                                                 <div className="whitespace-nowrap flex items-center">
-                                                                                    {flexRender(
-                                                                                        cell.column
-                                                                                            .columnDef
-                                                                                            .cell,
-                                                                                        cell.getContext(),
-                                                                                    )}
+                                                                                    {(() => {
+                                                                                        const cellValue = cell.getValue()
+
+                                                                                        // Check if value is empty
+                                                                                        const isEmpty = cellValue === null || cellValue === undefined || cellValue === ''
+
+                                                                                        // If cell has custom renderer
+                                                                                        if (cell.column.columnDef.cell) {
+                                                                                            const rendered = flexRender(
+                                                                                                cell.column.columnDef.cell,
+                                                                                                cell.getContext(),
+                                                                                            )
+                                                                                            // If custom renderer returns empty, show "-"
+                                                                                            if (rendered === null || rendered === undefined || rendered === '') {
+                                                                                                return <span>-</span>
+                                                                                            }
+                                                                                            return <>{rendered}</>
+                                                                                        }
+
+                                                                                        // No custom renderer, use direct value
+                                                                                        if (isEmpty) {
+                                                                                            return <span>-</span>
+                                                                                        }
+
+                                                                                        return <>{String(cellValue)}</>
+                                                                                    })()}
                                                                                 </div>
                                                                             )}
                                                                         </div>

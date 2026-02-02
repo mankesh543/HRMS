@@ -11,6 +11,15 @@ export type ClientCompanyRow = {
     code?: string
     city?: string
     state?: string
+    companyNo?: string
+    companyName?: string
+    companyCode?: string
+    address?: string
+    status?: string
+    remark?: string
+    note?: string
+    group?: { groupName: string }
+    clientGroup?: { groupName: string }
 }
 
 /* ================= ACTIONS ================= */
@@ -90,38 +99,43 @@ export const clientCompanyColumns = (
             header: 'Company No.',
             accessorKey: 'companyNo',
             size: 120,
+            cell: ({ row }) => row.original.companyNo || '-',
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
             size: 180,
+            cell: ({ row }) => row.original.companyName || '-',
         },
         {
             header: 'Company Code',
             accessorKey: 'companyCode',
             size: 120,
+            cell: ({ row }) => row.original.companyCode || '-',
         },
         {
             header: 'Client Group',
             id: 'groupName',
             size: 150,
-            accessorFn: (row: any) => row.group?.groupName || row.clientGroup?.groupName || 'No Group',
+            cell: ({ row }) => (row.original.group?.groupName || row.original.clientGroup?.groupName || '-'),
         },
         {
             header: 'Address',
             accessorKey: 'address',
             size: 200,
+            cell: ({ row }) => row.original.address || '-',
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
+            cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Remark',
             id: 'remark',
             size: 200,
-            accessorFn: (row: any) => row.remark || row.note || '-',
+            cell: ({ row }) => row.original.remark || row.original.note || '-',
         },
     ]
 }

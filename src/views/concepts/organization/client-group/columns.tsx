@@ -99,18 +99,21 @@ export const clientGroupColumns = (
             id: 'groupNo',
             accessorKey: 'groupNo',
             size: 120,
+            cell: ({ row }) => row.original.groupNo || '-',
         },
         {
             header: 'Client Group',
             id: 'groupName',
             accessorKey: 'groupName',
             size: 180,
+            cell: ({ row }) => row.original.groupName || '-',
         },
         {
             header: 'Group Code',
             id: 'groupCode',
             accessorKey: 'groupCode',
             size: 120,
+            cell: ({ row }) => row.original.groupCode || '-',
         },
 
         {
@@ -118,18 +121,21 @@ export const clientGroupColumns = (
             id: 'country',
             accessorKey: 'country',
             size: 150,
+            cell: ({ row }) => row.original.country || '-',
         },
         {
             header: 'Status',
             id: 'status',
             accessorKey: 'status',
             size: 100,
+            cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Remark',
             id: 'remark',
             accessorKey: 'remark',
             size: 200,
+            cell: ({ row }) => row.original.remark || '-',
         },
     ]
 }

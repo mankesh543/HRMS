@@ -95,7 +95,6 @@ const ClientLocationList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={() => apiDownloadClientLocations({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

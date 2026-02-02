@@ -92,9 +92,6 @@ const ClientCompanyList = () => {
                 swrKey={swrKey}
                 onDelete={handleDelete}
                 onUpload={handleUpload}
-                onDownload={async () => {
-                    await apiDownloadClientCompanies({ ...tableData, ...filterData })
-                }}
                 onReset={() => {
                     setVisibleColumns(
                         allColumns

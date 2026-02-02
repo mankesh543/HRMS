@@ -112,7 +112,7 @@ const ReusableTable = <T,>({
                         const key = (col as any).accessorKey || (col as any).id
                         if (key) {
                             const val = key.split('.').reduce((acc: any, part: any) => acc && acc[part] !== undefined ? acc[part] : undefined, row)
-                            newRow[header] = val !== undefined && val !== null ? val : '-'
+                            newRow[header] = (val !== undefined && val !== null && val !== '') ? val : '-'
                         }
                     }
                 })
@@ -185,7 +185,7 @@ const ReusableTable = <T,>({
                                 actionTools={actionTools}
                                 onUpload={onUpload}
                                 onDownload={onDownload}
-                                columns={(filterColumns || columns) as any}
+                                columns={columns as any}
                                 fetchData={fetchData}
                                 swrKey={swrKey}
                                 onMenuClick={() => setToolbarOpen(!toolbarOpen)}

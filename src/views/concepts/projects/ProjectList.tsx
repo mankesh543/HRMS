@@ -89,7 +89,6 @@ const ProjectList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={() => apiDownloadProjects({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

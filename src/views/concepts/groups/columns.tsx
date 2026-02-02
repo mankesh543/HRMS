@@ -105,31 +105,37 @@ export const groupColumns = (
             header: 'Group No.',
             accessorKey: 'groupNo',
             size: 120,
+            cell: ({ row }) => row.original.groupNo || '-',
         },
         {
             header: 'Group',
             accessorKey: 'groupName',
             size: 180,
+            cell: ({ row }) => row.original.groupName || '-',
         },
         {
             header: 'Client Group',
             accessorKey: 'clientGroupName',
             size: 150,
+            cell: ({ row }) => row.original.clientGroupName || '-',
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
             size: 150,
+            cell: ({ row }) => row.original.companyName || '-',
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
             size: 150,
+            cell: ({ row }) => row.original.locationName || '-',
         },
         {
             header: 'Sublocation',
             accessorKey: 'subLocationName',
             size: 150,
+            cell: ({ row }) => row.original.subLocationName || '-',
         },
         {
             header: 'Team Members',
@@ -137,13 +143,13 @@ export const groupColumns = (
             size: 250,
             cell: ({ row }) => {
                 const emails = row.original.teamMemberEmails || ''
-                if (!emails) return <span className="text-gray-400">-</span>
-                
+                if (!emails) return <span>-</span>
+
                 // Show first 2 emails, truncate rest
                 const emailList = emails.split(', ')
                 const displayEmails = emailList.slice(0, 2).join(', ')
                 const remaining = emailList.length - 2
-                
+
                 return (
                     <Tooltip title={emails}>
                         <span className="cursor-help">
@@ -158,11 +164,13 @@ export const groupColumns = (
             header: 'Status',
             accessorKey: 'status',
             size: 100,
+            cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
             size: 200,
+            cell: ({ row }) => row.original.remark || '-',
         },
     ]
 }

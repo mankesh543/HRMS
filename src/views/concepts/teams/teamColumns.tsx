@@ -101,21 +101,25 @@ export const teamColumns = (
             header: 'Team No.',
             accessorKey: 'teamNo',
             size: 120,
+            cell: ({ row }) => row.original.teamNo || '-',
         },
         {
             header: 'Team',
             accessorKey: 'teamName',
             size: 180,
+            cell: ({ row }) => row.original.teamName || '-',
         },
         {
             header: 'Email',
             accessorKey: 'email',
             size: 180,
+            cell: ({ row }) => row.original.email || '-',
         },
         {
             header: 'Phone',
             accessorKey: 'phone',
             size: 120,
+            cell: ({ row }) => row.original.phone || '-',
         },
         {
             header: 'Role',
@@ -132,36 +136,43 @@ export const teamColumns = (
             header: 'Client Group',
             accessorKey: 'groupName',
             size: 150,
+            cell: ({ row }) => row.original.groupName || '-',
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
             size: 150,
+            cell: ({ row }) => row.original.companyName || '-',
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
             size: 150,
+            cell: ({ row }) => row.original.locationName || '-',
         },
         {
             header: 'Sublocation',
             accessorKey: 'subLocationName',
             size: 150,
+            cell: ({ row }) => row.original.subLocationName || '-',
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
+            cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Login Method',
             accessorKey: 'loginMethod',
             size: 120,
+            cell: ({ row }) => row.original.loginMethod || '-',
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
             size: 200,
+            cell: ({ row }) => row.original.remark || '-',
         },
     ]
 }

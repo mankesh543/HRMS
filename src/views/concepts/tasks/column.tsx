@@ -153,6 +153,7 @@ export const taskColumns = (
             id: 'taskNo',
             accessorKey: 'taskNo',
             size: 120,
+            cell: ({ row }) => row.original.taskNo || '-',
         },
         {
             header: 'Task Title',
@@ -161,7 +162,7 @@ export const taskColumns = (
             size: 200,
             cell: ({ row }) => {
                 const status = row.original.taskStatus
-                const title = row.original.taskTitle
+                const title = row.original.taskTitle || '-'
                 return (
                     <span className={status === 'Completed' ? 'line-through opacity-50' : ''}>
                         {title}
@@ -173,12 +174,13 @@ export const taskColumns = (
             header: 'Assigned To',
             id: 'assignedTo',
             size: 180,
-            accessorFn: (row) => {
+            cell: ({ row: { original } }) => {
+                const row = original
                 if (row.assignee) {
                     const parts = [row.assignee.firstName, row.assignee.lastName].filter(Boolean)
                     return parts.length > 0
                         ? parts.join(' ')
-                        : (row.assignee.teamName || row.assignee.email || row.assignee.userName || 'Unknown User')
+                        : (row.assignee.teamName || row.assignee.email || row.assignee.userName || '-')
                 }
                 if (row.targetTeam) return row.targetTeam.teamName
                 if (row.targetGroup) return `👥 ${row.targetGroup.groupName}`
@@ -190,6 +192,7 @@ export const taskColumns = (
             id: 'priority',
             accessorKey: 'priority',
             size: 100,
+            cell: ({ row }) => row.original.priority || '-',
         },
         {
             header: 'Document',
@@ -197,8 +200,9 @@ export const taskColumns = (
             size: 120,
             cell: ({ row }) => {
                 const { document } = row.original
-                if (!document || typeof document !== 'string') return <div className="flex justify-center">-</div>
+                if (!document || typeof document !== 'string') return <span>-</span>
                 const files = document.split(',').map(s => s.trim()).filter(Boolean)
+                if (files.length === 0) return <span>-</span>
                 const baseUrl = appConfig.apiBaseUrl
                 return (
                     <div className="flex justify-center gap-1">
@@ -226,22 +230,24 @@ export const taskColumns = (
             header: 'Project',
             id: 'project',
             size: 150,
-            accessorFn: (row) => row.project?.projectName || '-',
+            cell: ({ row }) => row.original.project?.projectName || '-',
         },
         {
             header: 'Status',
             id: 'taskStatus',
             accessorKey: 'taskStatus',
             size: 100,
+            cell: ({ row }) => row.original.taskStatus || '-',
         },
         {
             header: 'Created By',
             id: 'createdBy',
             size: 150,
-            accessorFn: (row) => {
+            cell: ({ row: { original } }) => {
+                const row = original
                 if (row.creator) {
                     const parts = [row.creator.firstName, row.creator.lastName].filter(Boolean)
-                    return parts.length > 0 ? parts.join(' ') : (row.creator.email || row.creator.userName || 'Unknown User')
+                    return parts.length > 0 ? parts.join(' ') : (row.creator.email || row.creator.userName || '-')
                 }
                 return '-'
             },
@@ -250,40 +256,40 @@ export const taskColumns = (
             header: 'Created Time',
             id: 'createdTime',
             size: 150,
-            accessorFn: (row) => formatDate(row.createdTime),
+            cell: ({ row }) => row.original.createdTime ? formatDate(row.original.createdTime) : '-',
         },
         {
             header: 'Edit Time',
             id: 'editTime',
             size: 150,
-            accessorFn: (row) => {
-                if (!row.editTime || !Array.isArray(row.editTime) || row.editTime.length === 0) return '-'
-                return formatDateList(row.editTime)
+            cell: ({ row }) => {
+                if (!row.original.editTime || !Array.isArray(row.original.editTime) || row.original.editTime.length === 0) return '-'
+                return formatDateList(row.original.editTime)
             },
         },
         {
             header: 'Reminder Time',
             id: 'reminderTime',
             size: 150,
-            accessorFn: (row) => formatDateList(row.reminderTime),
+            cell: ({ row }) => formatDateList(row.original.reminderTime) || '-',
         },
         {
             header: 'In Review Time',
             id: 'reviewedTime',
             size: 150,
-            accessorFn: (row) => formatDateList(row.reviewedTime),
+            cell: ({ row }) => formatDateList(row.original.reviewedTime) || '-',
         },
         {
             header: 'Completed Time',
             id: 'completeTime',
             size: 150,
-            accessorFn: (row) => formatDate(row.completeTime),
+            cell: ({ row }) => row.original.completeTime ? formatDate(row.original.completeTime) : '-',
         },
         {
             header: 'Remark',
             id: 'remark',
             size: 200,
-            accessorFn: (row) => row.remarkChat || row.additionalNote || '-',
+            cell: ({ row }) => row.original.remarkChat || row.original.additionalNote || '-',
         },
     ]
 }

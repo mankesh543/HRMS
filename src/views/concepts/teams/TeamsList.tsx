@@ -104,7 +104,6 @@ const TeamsList = () => {
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={() => apiDownloadTeams({ ...tableData, ...filterData })}
             onReset={() => {
                 setVisibleColumns(
                     allColumns

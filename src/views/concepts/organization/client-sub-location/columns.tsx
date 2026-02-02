@@ -11,6 +11,23 @@ export type ClientSubLocationRow = {
     code?: string
     city?: string
     state?: string
+    subLocationNo?: string
+    subLocationName?: string
+    subLocationCode?: string
+    address?: string
+    status?: string
+    remark?: string
+    note?: string
+    location?: {
+        locationName: string
+        company?: {
+            companyName: string
+            group?: { groupName: string }
+        }
+    }
+    clientGroup?: { groupName: string }
+    group?: { groupName: string }
+    company?: { companyName: string }
 }
 
 /* ================= ACTIONS ================= */
@@ -90,50 +107,55 @@ export const clientSubLocationColumns = (
             header: 'SubLocation No.',
             accessorKey: 'subLocationNo',
             size: 120,
+            cell: ({ row }) => row.original.subLocationNo || '-',
         },
         {
             header: 'Sublocation',
             accessorKey: 'subLocationName',
             size: 180,
+            cell: ({ row }) => row.original.subLocationName || '-',
         },
         {
             header: 'SubLocation Code',
             accessorKey: 'subLocationCode',
             size: 120,
+            cell: ({ row }) => row.original.subLocationCode || '-',
         },
         {
             header: 'Client Group',
             id: 'groupName',
             size: 150,
-            accessorFn: (row: any) => row.location?.company?.group?.groupName || row.clientGroup?.groupName || row.group?.groupName || 'No Group',
+            cell: ({ row }) => (row.original.location?.company?.group?.groupName || row.original.clientGroup?.groupName || row.original.group?.groupName || '-'),
         },
         {
             header: 'Company',
             id: 'companyName',
             size: 150,
-            accessorFn: (row: any) => row.location?.company?.companyName || row.company?.companyName || 'No Company',
+            cell: ({ row }) => (row.original.location?.company?.companyName || row.original.company?.companyName || '-'),
         },
         {
             header: 'Location',
             id: 'locationName',
             size: 150,
-            accessorFn: (row: any) => row.location?.locationName || 'No Location',
+            cell: ({ row }) => row.original.location?.locationName || '-',
         },
         {
             header: 'Address',
             accessorKey: 'address',
             size: 200,
+            cell: ({ row }) => row.original.address || '-',
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
+            cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Remark',
             id: 'remark',
             size: 200,
-            accessorFn: (row: any) => row.remark || row.note || '-',
+            cell: ({ row }) => row.original.remark || row.original.note || '-',
         },
     ]
 }

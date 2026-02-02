@@ -20,6 +20,10 @@ export type ProjectRow = {
     priority: string
     note?: string
     remark?: string
+    groupName?: string
+    clientGroup?: { groupName: string }
+    company?: { companyName: string }
+    location?: { locationName: string }
     subLocation?: {
         subLocationName: string
         location?: {
@@ -110,58 +114,61 @@ export const projectColumns = (
             header: 'Project No.',
             accessorKey: 'projectNo',
             size: 120,
+            cell: ({ row }) => row.original.projectNo || '-',
         },
         {
             header: 'Project Name',
             id: 'projectName',
             size: 180,
-            accessorFn: (row: any) => row.projectName || row.name || '-',
+            cell: ({ row }) => row.original.projectName || row.original.name || '-',
         },
         {
             header: 'Client Group',
             id: 'groupName',
             size: 150,
-            accessorFn: (row: any) => row.subLocation?.location?.company?.group?.groupName || row.clientGroup?.groupName || row.groupName || 'No Group',
+            cell: ({ row }) => (row.original.subLocation?.location?.company?.group?.groupName || row.original.clientGroup?.groupName || row.original.groupName || '-'),
         },
         {
             header: 'Company',
             id: 'companyName',
             size: 150,
-            accessorFn: (row: any) => row.subLocation?.location?.company?.companyName || row.company?.companyName || 'No Company',
+            cell: ({ row }) => (row.original.subLocation?.location?.company?.companyName || row.original.company?.companyName || '-'),
         },
         {
             header: 'Location',
             id: 'locationName',
             size: 150,
-            accessorFn: (row: any) => row.subLocation?.location?.locationName || row.location?.locationName || 'No Location',
+            cell: ({ row }) => (row.original.subLocation?.location?.locationName || row.original.location?.locationName || '-'),
         },
         {
             header: 'Sublocation',
             id: 'subLocationName',
             size: 150,
-            accessorFn: (row: any) => row.subLocation?.subLocationName || 'No Sublocation',
+            cell: ({ row }) => row.original.subLocation?.subLocationName || '-',
         },
         {
             header: 'Deadline',
             accessorKey: 'deadline',
             size: 150,
-            cell: ({ row }) => formatDate(row.original.deadline)
+            cell: ({ row }) => row.original.deadline ? formatDate(row.original.deadline) : '-'
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
+            cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Priority',
             accessorKey: 'priority',
             size: 100,
+            cell: ({ row }) => row.original.priority || '-',
         },
         {
             header: 'Remark',
             id: 'remark',
             size: 200,
-            accessorFn: (row: any) => row.remark || row.note || '-',
+            cell: ({ row }) => row.original.remark || row.original.note || '-',
         },
     ]
 }

@@ -167,9 +167,6 @@ const ClientGroupList = () => {
                 }
                 fetchData={apiGetClientGroups}
                 swrKey="client-groups"
-                onDownload={async () => {
-                    await apiDownloadClientGroups({ ...tableData, ...filterData })
-                }}
                 onUpload={handleUpload}
                 onDelete={handleDelete}
                 onReset={() => {

@@ -11,6 +11,19 @@ export type ClientLocationRow = {
     code?: string
     city?: string
     state?: string
+    locationNo?: string
+    locationName?: string
+    locationCode?: string
+    address?: string
+    status?: string
+    remark?: string
+    note?: string
+    company?: {
+        companyName: string
+        group?: { groupName: string }
+    }
+    clientGroup?: { groupName: string }
+    group?: { groupName: string }
 }
 
 /* ================= ACTIONS ================= */
@@ -90,44 +103,49 @@ export const clientLocationColumns = (
             header: 'Location No.',
             accessorKey: 'locationNo',
             size: 120,
+            cell: ({ row }) => row.original.locationNo || '-',
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
             size: 180,
+            cell: ({ row }) => row.original.locationName || '-',
         },
         {
             header: 'Location Code',
             accessorKey: 'locationCode',
             size: 120,
+            cell: ({ row }) => row.original.locationCode || '-',
         },
         {
             header: 'Client Group',
             id: 'groupName',
             size: 150,
-            accessorFn: (row: any) => row.company?.group?.groupName || row.clientGroup?.groupName || row.group?.groupName || 'No Group',
+            cell: ({ row }) => (row.original.company?.group?.groupName || row.original.clientGroup?.groupName || row.original.group?.groupName || '-'),
         },
         {
             header: 'Company',
             id: 'companyName',
             size: 150,
-            accessorFn: (row: any) => row.company?.companyName || 'No Company',
+            cell: ({ row }) => row.original.company?.companyName || '-',
         },
         {
             header: 'Address',
             accessorKey: 'address',
             size: 200,
+            cell: ({ row }) => row.original.address || '-',
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
+            cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Remark',
             id: 'remark',
             size: 200,
-            accessorFn: (row: any) => row.remark || row.note || '-',
+            cell: ({ row }) => row.original.remark || row.original.note || '-',
         },
     ]
 }

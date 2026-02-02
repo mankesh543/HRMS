@@ -9,13 +9,13 @@ export type IpAddressRow = {
     id: string
     ipAddress: string
     ipAddressName: string
-    ipAddressNo: string
+    ipNo: string
     status: string
     remark?: string
-    clientGroup?: { groupName: string }
-    company?: { companyName: string }
-    location?: { locationName: string }
-    subLocation?: { subLocationName: string }
+    groupName?: string
+    companyName?: string
+    locationName?: string
+    subLocationName?: string
 }
 
 /* ================= ACTION HANDLERS ================= */
@@ -93,46 +93,55 @@ export const ipAddressesColumns = (
             header: 'IP No.',
             accessorKey: 'ipNo',
             size: 120,
+            cell: ({ row }) => row.original.ipNo || '-',
         },
         {
             header: 'IP Address',
             accessorKey: 'ipAddress',
             size: 150,
+            cell: ({ row }) => row.original.ipAddress || '-',
         },
         {
             header: 'IP Address Name',
             accessorKey: 'ipAddressName',
             size: 180,
+            cell: ({ row }) => row.original.ipAddressName || '-',
         },
         {
             header: 'Client Group',
             accessorKey: 'groupName',
             size: 150,
+            cell: ({ row }) => row.original.groupName || '-',
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
             size: 150,
+            cell: ({ row }) => row.original.companyName || '-',
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
             size: 150,
+            cell: ({ row }) => row.original.locationName || '-',
         },
         {
             header: 'Sublocation',
             accessorKey: 'subLocationName',
             size: 150,
+            cell: ({ row }) => row.original.subLocationName || '-',
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
+            cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
             size: 200,
+            cell: ({ row }) => row.original.remark || '-',
         },
     ]
 }

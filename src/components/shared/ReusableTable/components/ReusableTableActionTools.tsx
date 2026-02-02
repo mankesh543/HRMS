@@ -167,7 +167,7 @@ const ReusableTableActionTools = ({
                         const key = col.accessorKey || col.id
                         if (key) {
                             const value = getNestedValue(row, key)
-                            newRow[header] = value !== undefined && value !== null ? value : '-'
+                            newRow[header] = (value !== undefined && value !== null && value !== '') ? value : '-'
                         }
                     }
                 })
