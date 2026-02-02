@@ -60,12 +60,12 @@ const TaskFormPage = () => {
             const assignToOptions: any[] = []
 
             // --- TASK ADVANCE PERMISSIONS (Connected to RBAC System) ---
-            const isAdmin = user?.authority?.includes('ADMIN')
             const userPermissions = user?.permissions || {}
             const taskAdvancePerms = userPermissions.task_advance || []
 
             // Check if user is Super Admin or has specific task_advance permissions
             const isSuperAdmin = (userPermissions.isSuperAdmin as any) === true
+            const isAdmin = user?.authority?.includes('ADMIN') || isSuperAdmin
 
             // These levels correspond to the buttons in your "Task Advance" section in RBAC
             const permissions = {
