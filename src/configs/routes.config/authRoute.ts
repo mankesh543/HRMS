@@ -29,12 +29,7 @@ const authRoute: Routes = [
      * Below routes are OPTIONAL for Task Manager
      * Enable only when backend supports them
      */
-    {
-        key: 'signUp',
-        path: '/sign-up',
-        component: lazy(() => import('@/views/auth/SignUp')),
-        authority: [],
-    },
+
     {
         key: 'forgotPassword',
         path: '/forgot-password',

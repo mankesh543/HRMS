@@ -8,13 +8,13 @@ import { useThemeStore } from '@/store/themeStore'
 import useAuth from '@/auth/useAuth'
 
 type SignInProps = {
-    signUpUrl?: string
+
     forgetPasswordUrl?: string
     disableSubmit?: boolean
 }
 
 export const SignInBase = ({
-    signUpUrl = '/sign-up',
+
     forgetPasswordUrl = '/forgot-password',
     disableSubmit,
 }: SignInProps) => {
@@ -79,21 +79,7 @@ export const SignInBase = ({
                 />
             )}
 
-            {/* NO OAuth, NO signup for Task Manager */}
-            {authStep === 'LOGIN' && (
-                <div>
-                    {/* <div className="mt-6 text-center">
-                        <span>{`Don't have an account yet?`} </span>
-                        <ActionLink
-                            to={signUpUrl}
-                            className="heading-text font-bold"
-                            themeColor={false}
-                        >
-                            Contact Admin
-                        </ActionLink>
-                    </div> */}
-                </div>
-            )}
+
         </>
     )
 }
