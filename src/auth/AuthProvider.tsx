@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import AuthContext, {
     AuthStep,
@@ -8,7 +8,7 @@ import AuthContext, {
     AuthResponse,
 } from './AuthContext'
 import appConfig from '@/configs/app.config'
-import { useSessionUser, useToken } from '@/store/authStore'
+import { useSessionUser } from '@/store/authStore'
 import {
     apiRegister,
     apiVerifyRegistrationOtp,
@@ -16,7 +16,6 @@ import {
     apiVerifyLoginOtp,
     apiLogout,
     apiMe,
-    LogoutPayload,
 } from '@/services/AuthService'
 import { REDIRECT_URL_KEY } from '@/constants/app.constant'
 import type { ReactNode } from 'react'
@@ -26,225 +25,183 @@ type AuthProviderProps = {
     children: ReactNode
 }
 
+/**
+ * 🔐 WhatsApp-Style Authentication Provider
+ * 
+ * KEY PRINCIPLES:
+ * 1. Backend is the SINGLE source of truth
+ * 2. No tokens stored in localStorage/sessionStorage/indexedDB
+ * 3. Session managed via httpOnly cookie (sessionId)
+ * 4. Auth state derived ONLY from /auth/me API call
+ * 5. Works in Incognito, survives hard refresh, browser restart
+ * 6. Logout ONLY when user explicitly clicks logout
+ */
 function AuthProvider({ children }: AuthProviderProps) {
     const navigate = useNavigate();
+    const authCheckComplete = useRef(false);
 
+    // Zustand store - for UI convenience only, NOT source of truth
     const setUser = useSessionUser((state) => state.setUser);
-    const setSessionSignedIn = useSessionUser(
-        (state) => state.setSessionSignedIn,
-    );
+    const setSessionSignedIn = useSessionUser((state) => state.setSessionSignedIn);
 
-    const [authStep, setAuthStep] = useState<AuthStep>(
-        useSessionUser.getState().session.signedIn
-            ? 'AUTHENTICATED'
-            : 'LOGIN',
-    );
-    const [authenticated, setAuthenticated] = useState<boolean>(
-        useSessionUser.getState().session.signedIn,
-    );
+    // Local state - derived from backend
+    const [authStep, setAuthStep] = useState<AuthStep>('LOGIN');
+    const [authenticated, setAuthenticated] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(true);
     const [currentEmail, setCurrentEmail] = useState<string | null>(null);
-    const [user, setLocalUser] = useState<User | null>(
-        useSessionUser.getState().user,
-    );
+    const [user, setLocalUser] = useState<User | null>(null);
 
+    /**
+     * 🔐 CORE: Check session with backend on every app load
+     * This is the WhatsApp-style pattern - backend decides auth status
+     */
+    const checkAuthStatus = useCallback(async () => {
+        // Prevent multiple simultaneous checks
+        if (authCheckComplete.current) return;
+        
+        try {
+            const res = await apiMe();
+            const { user: userData } = res;
+
+            if (!userData || !userData.authority || userData.authority.length === 0) {
+                throw new Error('No valid user data');
+            }
+
+            // Valid session - set authenticated
+            setAuthenticated(true);
+            setAuthStep('AUTHENTICATED');
+            setLocalUser(userData);
+            setUser(userData);
+            setSessionSignedIn(true);
+            authCheckComplete.current = true;
+
+        } catch (error) {
+            // Invalid/expired session - clear everything
+            setSessionSignedIn(false);
+            setAuthenticated(false);
+            setAuthStep('LOGIN');
+            setLocalUser(null);
+            authCheckComplete.current = true;
+        } finally {
+            setLoading(false);
+        }
+    }, [setUser, setSessionSignedIn]);
+
+    // Check auth on mount - THE source of truth
     useEffect(() => {
-        apiMe()
-            .then((res) => {
-                const { user: userData } = res;
-
-                if (!userData.authority || userData.authority.length === 0) {
-                    throw new Error('No authority');
-                }
-
-                setAuthenticated(true);
-                setAuthStep('AUTHENTICATED');
-                setLocalUser(userData);
-
-                setUser(userData);
-                setSessionSignedIn(true);
-            })
-            .catch(() => {
-                setSessionSignedIn(false);
-                setAuthenticated(false);
-                setAuthStep('LOGIN');
-            })
-            .finally(() => setLoading(false));
-    }, []);
+        checkAuthStatus();
+    }, [checkAuthStatus]);
 
     const redirectAfterLogin = () => {
-        const search = window.location.search
-        const params = new URLSearchParams(search)
-        const redirectUrl = params.get(REDIRECT_URL_KEY)
-
-        navigate(
-            redirectUrl ? redirectUrl : appConfig.authenticatedEntryPath,
-        )
-    }
+        const search = window.location.search;
+        const params = new URLSearchParams(search);
+        const redirectUrl = params.get(REDIRECT_URL_KEY);
+        navigate(redirectUrl ? redirectUrl : appConfig.authenticatedEntryPath);
+    };
 
     /* ========================================================
        REGISTRATION FLOW (2-STEP)
     ======================================================== */
 
-    /**
-     * REGISTRATION STEP 1: Submit registration details
-     * Backend sends OTP but does NOT create user yet
-     */
-    const signUp = async (
-        payload: SignUpPayload,
-    ): Promise<AuthResponse> => {
+    const signUp = async (payload: SignUpPayload): Promise<AuthResponse> => {
         try {
-            const resp = await apiRegister(payload)
-
-            setCurrentEmail(payload.email)
-            setAuthStep('OTP_REGISTRATION')
-
+            const resp = await apiRegister(payload);
+            setCurrentEmail(payload.email);
+            setAuthStep('OTP_REGISTRATION');
             return {
                 success: true,
-                message: resp.message || 'OTP sent to your email/phone',
-            }
+                message: resp.message || 'OTP sent to your email',
+            };
         } catch (error: any) {
-            const errorMessage = error?.response?.data?.message || 'Unable to register'
             return {
                 success: false,
-                message: errorMessage,
-            }
+                message: error?.response?.data?.message || 'Unable to register',
+            };
         }
-    }
+    };
 
-    /**
-     * REGISTRATION STEP 2: Verify OTP
-     * Creates user and saves trusted IP
-     */
-    const verifyRegistrationOtp = async (
-        payload: VerifyOtpPayload,
-    ): Promise<AuthResponse> => {
+    const verifyRegistrationOtp = async (payload: VerifyOtpPayload): Promise<AuthResponse> => {
         if (!currentEmail) {
-            return {
-                success: false,
-                message: 'Registration session expired',
-            }
+            return { success: false, message: 'Registration session expired' };
         }
 
         try {
             const resp = await apiVerifyRegistrationOtp({
                 email: currentEmail,
                 otp: payload.otp,
-            })
+            });
 
-            // Registration successful, redirect to login
-            setAuthStep('LOGIN')
-            setCurrentEmail(null)
-            navigate('/sign-in')
+            setAuthStep('LOGIN');
+            setCurrentEmail(null);
+            navigate('/sign-in');
 
             return {
                 success: true,
                 message: resp.message || 'Registration successful! Please login.',
-            }
+            };
         } catch (error: any) {
             return {
                 success: false,
-                message:
-                    error?.response?.data?.message ||
-                    'Invalid OTP',
-            }
+                message: error?.response?.data?.message || 'Invalid OTP',
+            };
         }
-    }
+    };
 
     /* ========================================================
-       LOGIN FLOW (2-STEP + IP VALIDATION)
+       LOGIN FLOW - WhatsApp Style
     ======================================================== */
 
-    /**
-     * LOGIN STEP 1: Email + Password
-     * Backend validates credentials and sends login OTP
-     */
-    const signIn = async (
-        payload: SignInPayload,
-    ): Promise<AuthResponse> => {
+    const signIn = async (payload: SignInPayload): Promise<AuthResponse> => {
         try {
-            // Auto-login for Mock mode (Bypass OTP screen & Fix Race Condition)
-            if (appConfig.enableMock) {
-                const resp = await apiVerifyLoginOtp({
-                    email: payload.email,
-                    otp: '000000',
-                })
-
-                if (resp.user?.authority && resp.user.authority.length > 0) {
-                    setAuthenticated(true)
-                    setAuthStep('AUTHENTICATED')
-                    setLocalUser(resp.user)
-                    setUser(resp.user)
-                    setSessionSignedIn(true)
-
-                    setTimeout(() => {
-                        redirectAfterLogin()
-                    }, 100)
-
-                    return { success: true }
-                }
-            }
-
             const resp = await apiLogin(payload);
 
+            // Check if OTP was skipped (direct login) and user data received
             if (resp.user) {
-                if (resp.user.authority && resp.user.authority.length > 0) {
-                    setAuthenticated(true);
-                    setAuthStep('AUTHENTICATED');
-                    setLocalUser(resp.user);
-                    setUser(resp.user);
-                    setSessionSignedIn(true);
-
-                    setTimeout(() => {
-                        redirectAfterLogin();
-                    }, 100);
-
-                    return { success: true };
-                } else {
+                if (!resp.user.authority || resp.user.authority.length === 0) {
                     return {
                         success: false,
                         message: 'Access denied: No role assigned',
                     };
                 }
+
+                // Session cookie is set by backend, we just update UI state
+                setAuthenticated(true);
+                setAuthStep('AUTHENTICATED');
+                setLocalUser(resp.user);
+                setUser(resp.user);
+                setSessionSignedIn(true);
+                authCheckComplete.current = true;
+
+                setTimeout(() => redirectAfterLogin(), 100);
+                return { success: true };
             }
 
-            // Standard Flow: OTP sent
-            setCurrentEmail(payload.email)
-            setAuthStep('OTP_LOGIN')
+            // OTP is required - wait for second step
+            setCurrentEmail(payload.email);
+            setAuthStep('OTP_LOGIN');
 
             return {
                 success: true,
-                message: resp.message || 'OTP sent to your email/phone',
-            }
+                message: resp.message || 'OTP sent to your email',
+            };
         } catch (error: any) {
             return {
                 success: false,
-                message:
-                    error?.response?.data?.message ||
-                    'Unable to sign in',
-            }
+                message: error?.response?.data?.message || 'Unable to sign in',
+            };
         }
-    }
+    };
 
-    /**
-     * LOGIN STEP 2: OTP Verification + IP Validation
-     * Backend checks OTP AND validates IP matches trusted IP
-     */
-    const verifyLoginOtp = async (
-        payload: VerifyOtpPayload,
-    ): Promise<AuthResponse> => {
+    const verifyLoginOtp = async (payload: VerifyOtpPayload): Promise<AuthResponse> => {
         if (!currentEmail) {
-            return {
-                success: false,
-                message: 'Login session expired',
-            }
+            return { success: false, message: 'Login session expired' };
         }
 
         try {
             const resp = await apiVerifyLoginOtp({
                 email: currentEmail,
                 otp: payload.otp,
-            })
+            });
 
             if (!resp.user?.authority || resp.user.authority.length === 0) {
                 return {
@@ -253,46 +210,43 @@ function AuthProvider({ children }: AuthProviderProps) {
                 };
             }
 
+            // Session cookie is set by backend, we just update UI state
             setAuthenticated(true);
             setAuthStep('AUTHENTICATED');
             setCurrentEmail(null);
-
             setLocalUser(resp.user);
             setUser(resp.user);
             setSessionSignedIn(true);
+            authCheckComplete.current = true;
 
             redirectAfterLogin();
-
             return { success: true };
         } catch (error: any) {
-            // Handle IP mismatch error specifically
-            const errorMessage = error?.response?.data?.message || 'Invalid OTP'
-
             return {
                 success: false,
-                message: errorMessage,
-            }
+                message: error?.response?.data?.message || 'Invalid OTP',
+            };
         }
-    }
+    };
+
+    /* ========================================================
+       LOGOUT - Only explicit action
+    ======================================================== */
 
     const handleSignOut = async () => {
         try {
             await apiLogout();
         } finally {
+            // Clear UI state
             setSessionSignedIn(false);
             setAuthenticated(false);
             setAuthStep('LOGIN');
             setCurrentEmail(null);
             setLocalUser(null);
+            authCheckComplete.current = false;
             navigate('/');
         }
     };
-
-    /**
-     * NOTE: We NO LONGER return null when loading.
-     * This allows the app to render the Login page (or Dashboard) immediately.
-     * The apiMe check runs in the background to verify/restore the session.
-     */
 
     return (
         <AuthContext.Provider
