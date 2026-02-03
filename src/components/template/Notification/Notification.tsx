@@ -88,7 +88,7 @@ const _Notification = ({ className }: { className?: string }) => {
 
         // Navigate if needed
         if (notification.metadata?.taskId) {
-            navigate(`/concepts/tasks`)
+            navigate(`/workspace/tasks`)
         }
     }
 
@@ -134,7 +134,7 @@ const _Notification = ({ className }: { className?: string }) => {
     const notificationDropdownRef = useRef<DropdownRef>(null)
 
     const handleViewAllActivity = () => {
-        navigate('/concepts/account/activity-log')
+        navigate('/workspace/account/activity-log')
         if (notificationDropdownRef.current) {
             notificationDropdownRef.current.handleDropdownClose()
         }

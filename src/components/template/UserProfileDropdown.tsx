@@ -23,7 +23,7 @@ type DropdownList = {
 const dropdownItemList: DropdownList[] = [
     {
         label: 'My Account',
-        path: '/concepts/account/settings',
+        path: '/workspace/account/settings',
         icon: <PiLockDuotone />,
         state: { activeView: 'security' },
     },
