@@ -311,7 +311,17 @@ function DataTable<T>(props: DataTableProps<T>) {
 
     const headerRef = useRef<HTMLDivElement>(null)
     const bodyRef = useRef<HTMLDivElement>(null)
+    const [containerWidth, setContainerWidth] = useState(0)
     const [measuredColumnWidths, setMeasuredColumnWidths] = useState<Record<string, number>>({})
+
+    const visibleColumnIds = useMemo(
+        () =>
+            table
+                .getFlatHeaders()
+                .filter((h) => h.column.getIsVisible())
+                .map((h) => h.column.id),
+        [table.getState().columnVisibility, table.getState().columnOrder],
+    )
 
     const fallbackColumnWidths = useMemo(() => {
         const widths: Record<string, number> = {}
@@ -391,18 +401,47 @@ function DataTable<T>(props: DataTableProps<T>) {
         return widths
     }, [table.getState().columnVisibility, table.getState().columnOrder, data])
 
-    const columnContentWidths =
+    const baseColumnWidths =
         Object.keys(measuredColumnWidths).length > 0
             ? measuredColumnWidths
             : fallbackColumnWidths
 
+    const columnContentWidths = useMemo(() => {
+        if (!containerWidth || visibleColumnIds.length === 0) {
+            return baseColumnWidths
+        }
+
+        const total = visibleColumnIds.reduce(
+            (acc, id) => acc + (baseColumnWidths[id] || 0),
+            0,
+        )
+
+        if (total <= 0 || total >= containerWidth) {
+            return baseColumnWidths
+        }
+
+        const scale = containerWidth / total
+        const scaled: Record<string, number> = {}
+        let scaledTotal = 0
+
+        visibleColumnIds.forEach((id) => {
+            const width = baseColumnWidths[id] || 0
+            const next = Math.floor(width * scale)
+            scaled[id] = next
+            scaledTotal += next
+        })
+
+        const diff = Math.round(containerWidth - scaledTotal)
+        if (diff !== 0 && visibleColumnIds.length > 0) {
+            const lastId = visibleColumnIds[visibleColumnIds.length - 1]
+            scaled[lastId] = Math.max(0, (scaled[lastId] || 0) + diff)
+        }
+
+        return scaled
+    }, [baseColumnWidths, containerWidth, visibleColumnIds])
+
     // Calculate total layout size with custom column overrides
     const calculateTableWidth = () => {
-        const visibleColumnIds = table
-            .getFlatHeaders()
-            .filter((h) => h.column.getIsVisible())
-            .map((h) => h.column.id)
-
         const totalWidth = visibleColumnIds.reduce(
             (acc: number, id: string) => acc + (columnContentWidths[id] || 0),
             0,
@@ -414,20 +453,37 @@ function DataTable<T>(props: DataTableProps<T>) {
         const bodyEl = bodyRef.current
         if (!bodyEl) return
 
+        const updateWidth = () => {
+            const next = Math.floor(bodyEl.getBoundingClientRect().width)
+            setContainerWidth((prev) => (prev === next ? prev : next))
+        }
+
+        updateWidth()
+
+        if (typeof ResizeObserver !== 'undefined') {
+            const observer = new ResizeObserver(() => updateWidth())
+            observer.observe(bodyEl)
+            return () => observer.disconnect()
+        }
+
+        const handleResize = () => updateWidth()
+        window.addEventListener('resize', handleResize)
+        return () => window.removeEventListener('resize', handleResize)
+    }, [table.getState().columnVisibility, table.getState().columnOrder, stickyHeader])
+
+    useLayoutEffect(() => {
+        const bodyEl = bodyRef.current
+        if (!bodyEl) return
+
         const bodyTable = bodyEl.querySelector('table')
         if (!bodyTable) return
 
         const headerTable = headerRef.current?.querySelector('table') || null
 
-        const columnIds = table
-            .getFlatHeaders()
-            .filter((h) => h.column.getIsVisible())
-            .map((h) => h.column.id)
-
-        if (columnIds.length === 0) return
+        if (visibleColumnIds.length === 0) return
 
         const widths: Record<string, number> = {}
-        columnIds.forEach((id) => {
+        visibleColumnIds.forEach((id) => {
             widths[id] = 0
         })
 
@@ -454,7 +510,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                 ) as HTMLElement[]
                 headerCells.forEach((cell, index) => {
                     const columnId =
-                        cell.dataset.colId || columnIds[index] || ''
+                        cell.dataset.colId || visibleColumnIds[index] || ''
                     measureCell(cell, columnId)
                 })
             }
@@ -468,12 +524,12 @@ function DataTable<T>(props: DataTableProps<T>) {
             const cells = Array.from(row.children) as HTMLElement[]
             cells.forEach((cell, index) => {
                 const columnId =
-                    cell.dataset.colId || columnIds[index] || ''
+                    cell.dataset.colId || visibleColumnIds[index] || ''
                 measureCell(cell, columnId)
             })
         })
 
-        columnIds.forEach((id) => {
+        visibleColumnIds.forEach((id) => {
             if (!widths[id] || widths[id] <= 0) {
                 widths[id] = fallbackColumnWidths[id] || 0
             }
@@ -481,8 +537,8 @@ function DataTable<T>(props: DataTableProps<T>) {
 
         setMeasuredColumnWidths((prev) => {
             const prevKeys = Object.keys(prev)
-            if (prevKeys.length !== columnIds.length) return widths
-            for (const id of columnIds) {
+            if (prevKeys.length !== visibleColumnIds.length) return widths
+            for (const id of visibleColumnIds) {
                 if (prev[id] !== widths[id]) return widths
             }
             return prev
@@ -494,6 +550,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         table.getState().columnOrder,
         stickyHeader,
         fallbackColumnWidths,
+        visibleColumnIds,
     ])
 
     // Ultra-smooth horizontal scroll sync for split-table architecture
