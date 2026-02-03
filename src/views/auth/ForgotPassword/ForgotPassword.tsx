@@ -27,17 +27,16 @@ export const ForgotPasswordBase = ({
             <div className="mb-6">
                 {emailSent ? (
                     <>
-                        <h3 className="mb-2">OTP Sent</h3>
+                        <h3 className="mb-2">Identity Confirmed</h3>
                         <p className="font-semibold heading-text">
-                            We have sent a verification code to your email. Please use it to reset your password.
+                            Please proceed to update your password.
                         </p>
                     </>
                 ) : (
                     <>
-                        <h3 className="mb-2">Forgot Password</h3>
+                        <h3 className="mb-2">Reset Password</h3>
                         <p className="font-semibold heading-text">
-                            Please enter your email to receive a verification
-                            code
+                            Please enter your email to proceed with the password reset
                         </p>
                     </>
                 )}

@@ -17,7 +17,6 @@ interface ResetPasswordFormProps extends CommonProps {
 
 type ResetPasswordFormSchema = {
     email: string
-    otp: string
     newPassword: string
     confirmPassword: string
 }
@@ -25,7 +24,6 @@ type ResetPasswordFormSchema = {
 const validationSchema = z
     .object({
         email: z.string().email('Invalid email address'),
-        otp: z.string().min(1, 'OTP is required'),
         newPassword: z.string().min(6, 'Password must be at least 6 characters'),
         confirmPassword: z.string().min(1, 'Confirm Password Required'),
     })
@@ -49,13 +47,13 @@ const ResetPasswordForm = (props: ResetPasswordFormProps) => {
     })
 
     const onResetPassword = async (values: ResetPasswordFormSchema) => {
-        const { email, otp, newPassword } = values
+        const { email, newPassword } = values
         setSubmitting(true)
 
         try {
             const resp = await apiResetPassword<boolean>({
                 email,
-                otp,
+                otp: '', // Sending empty OTP to satisfy DTO if needed
                 newPassword,
             })
             if (resp) {
@@ -65,7 +63,8 @@ const ResetPasswordForm = (props: ResetPasswordFormProps) => {
             setMessage?.(
                 typeof error === 'string'
                     ? error
-                    : (error as any)?.response?.data?.message || 'Failed to reset password',
+                    : (error as any)?.response?.data?.message ||
+                    'Failed to reset password',
             )
         } finally {
             setSubmitting(false)
@@ -94,24 +93,7 @@ const ResetPasswordForm = (props: ResetPasswordFormProps) => {
                             )}
                         />
                     </FormItem>
-                    <FormItem
-                        label="OTP"
-                        invalid={Boolean(errors.otp)}
-                        errorMessage={errors.otp?.message}
-                    >
-                        <Controller
-                            name="otp"
-                            control={control}
-                            render={({ field }) => (
-                                <Input
-                                    type="text"
-                                    placeholder="Verification Code"
-                                    autoComplete="off"
-                                    {...field}
-                                />
-                            )}
-                        />
-                    </FormItem>
+
                     <FormItem
                         label="New Password"
                         invalid={Boolean(errors.newPassword)}

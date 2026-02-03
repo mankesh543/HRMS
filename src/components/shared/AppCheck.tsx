@@ -15,6 +15,9 @@ const AppCheck = (props: AppCheckProps) => {
     const user = useSessionUser((state) => state.user)
     const permissions = user?.permissions || {}
 
+    // 0. Hook must be called at top level
+    const roleMatched = useAuthority(userAuthority, authority)
+
     // 1. ADMIN Bypass - Agar user Admin hai, toh sab allow hai
     if (userAuthority.includes(ADMIN)) {
         return <>{children}</>
@@ -23,7 +26,7 @@ const AppCheck = (props: AppCheckProps) => {
     // 2. Dynamic Module Permission Check
     if (module) {
         const perms = permissions || {};
-        
+
         // Super Admin bypass
         if (perms.isSuperAdmin) {
             return <>{children}</>
@@ -61,9 +64,7 @@ const AppCheck = (props: AppCheckProps) => {
     }
 
     // 3. Fallback to Role Check (for non-module specific items)
-    const roleMatched = authority.length > 0 ? useAuthority(userAuthority, authority) : true
-
-    if (!roleMatched) {
+    if (!roleMatched && authority.length > 0) {
         return null
     }
 
