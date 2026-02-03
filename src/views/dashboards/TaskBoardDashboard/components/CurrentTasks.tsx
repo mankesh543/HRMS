@@ -67,7 +67,7 @@ const CurrentTasks = ({
                                         !isLastChild(arr, index) && 'border-b',
                                     )}
                                 >
-                                    <div className="flex items-center gap-4">
+                                    <div className="flex items-center gap-4 flex-1 min-w-0">
                                         <button
                                             className=" text-[26px] cursor-pointer"
                                             role="button"
@@ -81,11 +81,11 @@ const CurrentTasks = ({
                                                 <TbCircleCheck className="hover:text-primary" />
                                             )}
                                         </button>
-                                        <div>
+                                        <div className="flex-1 min-w-0">
                                             {/* Title */}
                                             <div
                                                 className={classNames(
-                                                    'heading-text font-semibold mb-1 leading-snug',
+                                                    'heading-text font-semibold mb-1 leading-snug truncate',
                                                     (isCompletedView ||
                                                         (task.checked &&
                                                             !title
@@ -100,6 +100,7 @@ const CurrentTasks = ({
                                                                 ))) &&
                                                     'line-through opacity-50',
                                                 )}
+                                                title={task.name}
                                             >
                                                 {task.name}
                                             </div>
@@ -131,8 +132,8 @@ const CurrentTasks = ({
                                     <div>
                                         <Tag
                                             className={`mr-2 rtl:ml-2 mb-2 ${task.priority
-                                                    ? labelClass[task.priority]
-                                                    : ''
+                                                ? labelClass[task.priority]
+                                                : ''
                                                 }`}
                                         >
                                             {task.priority}
