@@ -48,7 +48,7 @@ const TaskBoardDashboard = () => {
         priority: task.priority || 'Medium',
         createdAt: task.createdTime || '',
         assignee: {
-            name: task.assignee ? (task.assignee.firstName ? `${task.assignee.firstName} ${task.assignee.lastName}` : (task.assignee.userName || 'Unknown')) : 'Unassigned',
+            name: task.assignee ? (task.assignee.teamName || task.assignee.userName || 'Unknown') : 'Unassigned',
             img: ''
         },
         taskNo: task.taskNo

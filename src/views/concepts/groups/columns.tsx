@@ -23,8 +23,7 @@ export type GroupRow = {
     members?: Array<{
         team?: {
             id: string
-            firstName?: string
-            lastName?: string
+            teamName?: string
             email?: string
         }
     }>

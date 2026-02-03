@@ -179,7 +179,7 @@ const GroupFormPage = () => {
             const items = Array.isArray(resolvedData) ? resolvedData : []
 
             const options = items.map((t: any) => ({
-                label: `${t.teamName || `${t.firstName || ''} ${t.lastName || ''}`.trim()} (${t.email})`,
+                label: `${t.teamName || ''} (${t.email})`,
                 value: t.id,
             }))
 

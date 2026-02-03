@@ -19,8 +19,7 @@ export type Task = {
     assignedTo?: string
     assignee?: {
         id?: string
-        firstName: string
-        lastName: string
+        teamName: string
         email?: string
         userName?: string
     }
@@ -36,8 +35,7 @@ export type Task = {
     }
     createdBy?: string
     creator?: {
-        firstName?: string
-        lastName?: string
+        teamName?: string
         userName?: string
         email?: string
     }

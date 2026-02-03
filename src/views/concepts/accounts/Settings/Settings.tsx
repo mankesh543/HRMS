@@ -50,8 +50,7 @@ const Settings = () => {
             try {
                 const resp = await apiMe()
                 setProfileData({
-                    firstName: resp.user?.firstName || '',
-                    lastName: resp.user?.lastName || '',
+                    teamName: resp.user?.userName || '', // userName is mapped from teamName
                     email: resp.user?.email || '',
                     phone: resp.user?.phone || '',
                     address: resp.user?.address || '',
@@ -112,8 +111,7 @@ const Settings = () => {
         setLoading(true)
         try {
             const payload = {
-                firstName: values.firstName || profileData?.firstName,
-                lastName: values.lastName || profileData?.lastName,
+                teamName: values.teamName || profileData?.teamName,
                 phone: values.phone,
                 address: values.address,
                 city: values.city,
@@ -125,12 +123,11 @@ const Settings = () => {
             const updatedUser = resp.data?.user || resp.user
 
             if (updatedUser) {
-                setUser({ ...user, ...updatedUser, userName: `${updatedUser.firstName} ${updatedUser.lastName}`.trim() })
+                setUser({ ...user, ...updatedUser, userName: (updatedUser.teamName || updatedUser.userName || '').trim() })
 
                 // Update local form state too
                 setProfileData({
-                    firstName: updatedUser.firstName,
-                    lastName: updatedUser.lastName,
+                    teamName: updatedUser.teamName || updatedUser.userName,
                     email: updatedUser.email,
                     phone: updatedUser.phone,
                     address: updatedUser.address,

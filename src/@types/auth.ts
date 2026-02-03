@@ -43,8 +43,6 @@ export type User = {
     userName?: string | null
     email?: string | null
     authority?: string[]
-    firstName?: string | null
-    lastName?: string | null
     phone?: string | null
     address?: string | null
     city?: string | null

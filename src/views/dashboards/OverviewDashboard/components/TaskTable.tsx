@@ -421,14 +421,17 @@ const TaskTable = ({
                                                             {task.targetGroup ? (
                                                                 <>
                                                                     <TbUsers className="text-lg text-indigo-500" />
-                                                                    {task.targetGroup.groupName}
+                                                                    {task.assignee ? (
+                                                                        task.assignee.teamName || task.assignee.userName
+                                                                    ) : (
+                                                                        task.targetGroup.groupName
+                                                                    )}
                                                                 </>
                                                             ) : (
                                                                 task.targetTeam?.teamName ||
-                                                                task.assignee?.userName ||
-                                                                task.assignee?.firstName ||
-                                                                (task.assignee as any)?.teamName ||
-                                                                'Unknown'
+                                                                (task.assignee ? (
+                                                                    task.assignee.teamName || task.assignee.userName
+                                                                ) : 'Unknown')
                                                             )}
                                                         </span>
                                                     </div>
@@ -436,10 +439,7 @@ const TaskTable = ({
                                                     <div className="flex items-center gap-1">
                                                         <span className="font-semibold text-slate-700 dark:text-slate-300">By:</span>
                                                         <span className="text-slate-600 dark:text-slate-400 font-normal">
-                                                            {task.creator?.userName ||
-                                                                task.creator?.firstName ||
-                                                                (task.creator as any)?.teamName ||
-                                                                'Unknown'}
+                                                            {task.creator?.teamName || task.creator?.userName || 'Unknown'}
                                                         </span>
                                                     </div>
                                                 </div>

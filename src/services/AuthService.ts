@@ -28,8 +28,7 @@ const syncTokenToServiceWorker = (token: string | null) => {
 export type RegisterPayload = {
     email: string
     password: string
-    firstName: string
-    lastName: string
+    teamName: string
     phoneNumber: string
     otpChannel: 'EMAIL' | 'SMS'
 }
@@ -115,8 +114,7 @@ export type SetPasswordPayload = {
 }
 
 export type UpdateProfilePayload = {
-    firstName?: string
-    lastName?: string
+    teamName?: string
     phone?: string
     avatar?: string
     address?: string
@@ -137,7 +135,7 @@ const mapBackendUserToFrontend = (backendUser: any): User => {
     return {
         userId: backendUser.id,
         email: backendUser.email,
-        userName: (`${backendUser.firstName || ''} ${backendUser.lastName || ''}`.trim() || backendUser.teamName || backendUser.email).trim(),
+        userName: (backendUser.teamName || backendUser.email || '').trim(),
         authority: role ? [role] : [],
         avatar: backendUser.avatar,
         phone: backendUser.phone,
@@ -145,8 +143,6 @@ const mapBackendUserToFrontend = (backendUser: any): User => {
         city: backendUser.city,
         postcode: backendUser.postcode,
         country: backendUser.country,
-        firstName: backendUser.firstName,
-        lastName: backendUser.lastName,
         permissions: backendUser.permissions || {},
         roleId: backendUser.roleId,
         roleName: backendUser.roleName,

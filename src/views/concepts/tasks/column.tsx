@@ -175,14 +175,17 @@ export const taskColumns = (
             size: 180,
             cell: ({ row: { original } }) => {
                 const row = original
+                if (row.targetGroup) {
+                    const groupName = row.targetGroup.groupName
+                    const assigneeName = row.assignee
+                        ? row.assignee.teamName || row.assignee.userName
+                        : null
+                    return `👥 ${assigneeName || groupName}`
+                }
                 if (row.assignee) {
-                    const parts = [row.assignee.firstName, row.assignee.lastName].filter(Boolean)
-                    return parts.length > 0
-                        ? parts.join(' ')
-                        : (row.assignee.teamName || row.assignee.email || row.assignee.userName || '-')
+                    return row.assignee.teamName || row.assignee.userName || row.assignee.email || '-'
                 }
                 if (row.targetTeam) return row.targetTeam.teamName
-                if (row.targetGroup) return `👥 ${row.targetGroup.groupName}`
                 return '-'
             },
         },

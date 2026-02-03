@@ -144,8 +144,7 @@ const TaskAcceptanceModal = () => {
                         <p className="font-semibold leading-none">
                             {(() => {
                                 if (!task.creator) return '---'
-                                const fullName = [task.creator.firstName, task.creator.lastName].filter(Boolean).join(' ')
-                                return fullName || task.creator.userName || '---'
+                                return task.creator.teamName || task.creator.userName || '---'
                             })()}
                         </p>
                     </div>
