@@ -73,6 +73,22 @@ interface IndeterminateCheckboxProps extends Omit<CheckboxProps, 'onChange'> {
 
 const { Tr, Th, Td, THead, TBody, Sorter } = Table
 
+const getNodeText = (node: ReactNode): string => {
+    if (node === null || node === undefined || typeof node === 'boolean') {
+        return ''
+    }
+    if (typeof node === 'string' || typeof node === 'number') {
+        return String(node)
+    }
+    if (Array.isArray(node)) {
+        return node.map(getNodeText).join('')
+    }
+    if (typeof node === 'object' && node && 'props' in node) {
+        return getNodeText((node as { props?: { children?: ReactNode } }).props?.children)
+    }
+    return ''
+}
+
 const IndeterminateCheckbox = (props: IndeterminateCheckboxProps) => {
     const {
         indeterminate,
@@ -295,54 +311,90 @@ function DataTable<T>(props: DataTableProps<T>) {
 
     const headerRef = useRef<HTMLDivElement>(null)
     const bodyRef = useRef<HTMLDivElement>(null)
+    const [measuredColumnWidths, setMeasuredColumnWidths] = useState<Record<string, number>>({})
 
-    const columnContentWidths = useMemo(() => {
+    const fallbackColumnWidths = useMemo(() => {
         const widths: Record<string, number> = {}
-        const rows = table.getRowModel().rows.slice(0, 50)
-        const visibleHeaders = table.getFlatHeaders().filter((h) => h.column.getIsVisible())
+        const rows = table.getRowModel().rows
+        const visibleHeaders = table
+            .getFlatHeaders()
+            .filter((h) => h.column.getIsVisible())
+
+        const maxCharsByColumn: Record<string, number> = {}
+        visibleHeaders.forEach((header) => {
+            maxCharsByColumn[header.column.id] = 0
+        })
+
+        rows.forEach((row) => {
+            row.getVisibleCells().forEach((cell) => {
+                const columnId = cell.column.id
+                if (!(columnId in maxCharsByColumn)) return
+
+                let text = ''
+                const rawValue = cell.getValue()
+
+                if (
+                    typeof rawValue === 'string' ||
+                    typeof rawValue === 'number' ||
+                    typeof rawValue === 'boolean'
+                ) {
+                    text = String(rawValue)
+                } else if (rawValue !== null && rawValue !== undefined) {
+                    if (cell.column.columnDef.cell) {
+                        const rendered = flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                        )
+                        text = getNodeText(rendered)
+                    } else {
+                        text = String(rawValue)
+                    }
+                } else if (cell.column.columnDef.cell) {
+                    const rendered = flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                    )
+                    text = getNodeText(rendered)
+                }
+
+                maxCharsByColumn[columnId] = Math.max(
+                    maxCharsByColumn[columnId],
+                    text.length,
+                )
+            })
+        })
 
         visibleHeaders.forEach((header) => {
             const columnId = header.column.id
             const col = header.column
 
-            // Don't auto-expand select or manual action columns excessively
-            if (columnId === 'select' || columnId === 'action') {
-                widths[columnId] = col.columnDef.size && col.columnDef.size !== 150
-                    ? col.columnDef.size
-                    : (columnId === 'select' ? 50 : 120)
-                return
-            }
-
-            const headerText = typeof col.columnDef.header === 'string' ? col.columnDef.header : String(columnId)
+            const headerText =
+                typeof col.columnDef.header === 'string'
+                    ? col.columnDef.header
+                    : String(columnId)
             const headerLen = headerText.length
 
             // Bold uppercase headers take more space (~10px per char)
             const headerWidth = headerLen * 10
 
-            const maxChars = rows.reduce((max, row) => {
-                const val = row.getValue(columnId)
-                let text = (typeof val === 'string' || typeof val === 'number') ? String(val) : ''
-                if (text.length > 15 && !isNaN(Date.parse(text))) {
-                    text = 'DD/MM/YYYY HH:MM:SS'
-                }
-                return Math.max(max, text.length)
-            }, 0)
-
+            const maxChars = maxCharsByColumn[columnId] || 0
             const bodyWidth = maxChars * 8.5
 
             // Buffer and sorter space
             const paddingBuffer = 32
             const sorterSpace = col.getCanSort() ? 28 : 0
-            const contentWidth = Math.max(headerWidth, bodyWidth) + paddingBuffer + sorterSpace
+            const contentWidth =
+                Math.max(headerWidth, bodyWidth) + paddingBuffer + sorterSpace
 
-            // If explicit size is set, use it as minimum. Otherwise calculate from content
-            const explicitSize = col.columnDef.size && col.columnDef.size !== 150 ? col.columnDef.size : null
-            const calculatedWidth = Math.max(columnId === '#' || columnId === 'id' || columnId === 'row_index' ? 50 : 100, contentWidth)
-
-            widths[columnId] = explicitSize ? Math.max(explicitSize, calculatedWidth) : calculatedWidth
+            widths[columnId] = contentWidth
         })
         return widths
     }, [table.getState().columnVisibility, table.getState().columnOrder, data])
+
+    const columnContentWidths =
+        Object.keys(measuredColumnWidths).length > 0
+            ? measuredColumnWidths
+            : fallbackColumnWidths
 
     // Calculate total layout size with custom column overrides
     const calculateTableWidth = () => {
@@ -357,6 +409,92 @@ function DataTable<T>(props: DataTableProps<T>) {
         )
         return totalWidth
     }
+
+    useLayoutEffect(() => {
+        const bodyEl = bodyRef.current
+        if (!bodyEl) return
+
+        const bodyTable = bodyEl.querySelector('table')
+        if (!bodyTable) return
+
+        const headerTable = headerRef.current?.querySelector('table') || null
+
+        const columnIds = table
+            .getFlatHeaders()
+            .filter((h) => h.column.getIsVisible())
+            .map((h) => h.column.id)
+
+        if (columnIds.length === 0) return
+
+        const widths: Record<string, number> = {}
+        columnIds.forEach((id) => {
+            widths[id] = 0
+        })
+
+        const measureCell = (cell: HTMLElement, columnId: string) => {
+            if (!columnId) return
+            const style = window.getComputedStyle(cell)
+            const padding =
+                parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+            const inner = cell.firstElementChild as HTMLElement | null
+            const contentWidth = inner
+                ? inner.getBoundingClientRect().width
+                : Math.max(0, cell.scrollWidth - padding)
+            const totalWidth = Math.ceil(contentWidth + padding + 2)
+            if (totalWidth > (widths[columnId] || 0)) {
+                widths[columnId] = totalWidth
+            }
+        }
+
+        if (headerTable) {
+            const headerRow = headerTable.querySelector('thead tr')
+            if (headerRow) {
+                const headerCells = Array.from(
+                    headerRow.children,
+                ) as HTMLElement[]
+                headerCells.forEach((cell, index) => {
+                    const columnId =
+                        cell.dataset.colId || columnIds[index] || ''
+                    measureCell(cell, columnId)
+                })
+            }
+        }
+
+        const bodyRows = Array.from(
+            bodyTable.querySelectorAll('tbody tr'),
+        ) as HTMLElement[]
+
+        bodyRows.forEach((row) => {
+            const cells = Array.from(row.children) as HTMLElement[]
+            cells.forEach((cell, index) => {
+                const columnId =
+                    cell.dataset.colId || columnIds[index] || ''
+                measureCell(cell, columnId)
+            })
+        })
+
+        columnIds.forEach((id) => {
+            if (!widths[id] || widths[id] <= 0) {
+                widths[id] = fallbackColumnWidths[id] || 0
+            }
+        })
+
+        setMeasuredColumnWidths((prev) => {
+            const prevKeys = Object.keys(prev)
+            if (prevKeys.length !== columnIds.length) return widths
+            for (const id of columnIds) {
+                if (prev[id] !== widths[id]) return widths
+            }
+            return prev
+        })
+    }, [
+        data,
+        pageSize,
+        table.getState().columnVisibility,
+        table.getState().columnOrder,
+        stickyHeader,
+        fallbackColumnWidths,
+    ])
 
     // Ultra-smooth horizontal scroll sync for split-table architecture
     useLayoutEffect(() => {
@@ -385,14 +523,19 @@ function DataTable<T>(props: DataTableProps<T>) {
 
         return (
             <colgroup>
-                {visibleHeaders.map((header) => (
-                    <col
-                        key={header.id}
-                        style={{
-                            width: columnContentWidths[header.column.id],
-                        }}
-                    />
-                ))}
+                {visibleHeaders.map((header) => {
+                    const width = columnContentWidths[header.column.id]
+                    return (
+                        <col
+                            key={header.id}
+                            style={{
+                                width,
+                                minWidth: width,
+                                maxWidth: width,
+                            }}
+                        />
+                    )
+                })}
             </colgroup>
         )
     }
@@ -405,53 +548,61 @@ function DataTable<T>(props: DataTableProps<T>) {
                         .filter((header) => header.column.getIsVisible())
                         .map((header, headerIndex, allHeaders) => {
                             const isLastColumn = headerIndex === allHeaders.length - 1
+                            const isCompactCell =
+                                header.column.id === '#' ||
+                                header.column.id === 'row_index' ||
+                                header.column.id === 'id'
+                            const isCenterCell =
+                                isCompactCell || header.column.id === 'select'
                             return (
                                 <Th
                                     key={header.id}
                                     colSpan={header.colSpan}
+                                    data-col-id={header.column.id}
                                     className={classNames(
-                                        "whitespace-nowrap p-0 border-b border-gray-300 dark:border-gray-700 font-bold text-xs uppercase tracking-wider bg-primary-subtle dark:bg-primary/20",
-                                        header.column.getIsFirstColumn() && "rounded-tl-lg",
-                                        isLastColumn && "rounded-tr-lg"
+                                        'whitespace-nowrap border-b border-gray-300 dark:border-gray-700 font-bold text-xs uppercase tracking-wider bg-primary-subtle dark:bg-primary/20 py-0',
+                                        isCompactCell ? 'px-2' : 'px-4',
+                                        isCenterCell && 'text-center',
+                                        header.column.getIsFirstColumn() &&
+                                        'rounded-tl-lg',
+                                        isLastColumn && 'rounded-tr-lg',
                                     )}
                                 >
                                     {header.isPlaceholder ? null : (
-                                        <div className={classNames(
-                                            (header.column.id === '#' || header.column.id === 'row_index' || header.column.id === 'id') ? 'px-2' : 'px-4',
-                                            'flex items-center gap-1 w-full min-h-[48px] box-border text-primary dark:text-blue-400',
-                                            (header.column.id === '#' || header.column.id === 'row_index' || header.column.id === 'id') ? 'justify-center' : 'justify-start',
-                                            header.column.id !== 'select' && header.column.id !== '#' && header.column.id !== 'row_index' && header.column.id !== 'id' && 'overflow-hidden',
-                                            header.column.getCanSort() &&
-                                            'cursor-pointer select-none',
-                                            loading &&
-                                            'pointer-events-none',
-                                        )}
+                                        <div
+                                            className={classNames(
+                                                'inline-flex items-center gap-1 min-h-[48px] box-border text-primary dark:text-blue-400',
+                                                header.column.getCanSort() &&
+                                                'cursor-pointer select-none',
+                                                loading && 'pointer-events-none',
+                                            )}
                                             onClick={header.column.getToggleSortingHandler()}
                                         >
-                                            <div className={classNames('flex items-center gap-1 w-full', header.column.id !== 'select' && header.column.id !== '#' && header.column.id !== 'row_index' && header.column.id !== 'id' && 'overflow-hidden', (header.column.id === '#' || header.column.id === 'row_index' || header.column.id === 'id') && 'justify-center')}>
-                                                {header.column.id === 'select' ? (
-                                                    <div className="flex items-center justify-center w-full">
+                                            {header.column.id === 'select' ? (
+                                                <span className="inline-flex items-center justify-center">
+                                                    {flexRender(
+                                                        header.column
+                                                            .columnDef.header,
+                                                        header.getContext(),
+                                                    )}
+                                                </span>
+                                            ) : (
+                                                <>
+                                                    <span className="whitespace-nowrap">
                                                         {flexRender(
-                                                            header.column.columnDef.header,
+                                                            header.column
+                                                                .columnDef
+                                                                .header,
                                                             header.getContext(),
                                                         )}
-                                                    </div>
-                                                ) : (
-                                                    <>
-                                                        <span className="whitespace-nowrap">
-                                                            {flexRender(
-                                                                header.column.columnDef.header,
-                                                                header.getContext(),
-                                                            )}
-                                                        </span>
-                                                        {header.column.getCanSort() && (
-                                                            <Sorter
-                                                                sort={header.column.getIsSorted()}
-                                                            />
-                                                        )}
-                                                    </>
-                                                )}
-                                            </div>
+                                                    </span>
+                                                    {header.column.getCanSort() && (
+                                                        <Sorter
+                                                            sort={header.column.getIsSorted()}
+                                                        />
+                                                    )}
+                                                </>
+                                            )}
                                         </div>
                                     )}
                                 </Th>
@@ -461,6 +612,8 @@ function DataTable<T>(props: DataTableProps<T>) {
             ))}
         </THead>
     )
+
+    const tableWidth = calculateTableWidth()
 
     return (
         <Loading loading={Boolean(loading && data.length !== 0)} type="cover">
@@ -472,10 +625,13 @@ function DataTable<T>(props: DataTableProps<T>) {
                     >
                         <Table
                             {...rest}
-                            className="table-fixed border-0 w-full"
+                            className="table-fixed border-0 min-w-0"
                             overflow={false}
                             style={{
-                                width: calculateTableWidth() > 0 ? `max(100%, ${calculateTableWidth()}px)` : '100%',
+                                width: tableWidth > 0 ? `${tableWidth}px` : 'auto',
+                                minWidth: tableWidth > 0 ? `${tableWidth}px` : undefined,
+                                maxWidth: tableWidth > 0 ? `${tableWidth}px` : undefined,
+                                tableLayout: 'fixed',
                             }}
                         >
                             {renderColGroup()}
@@ -489,10 +645,13 @@ function DataTable<T>(props: DataTableProps<T>) {
                 >
                     <Table
                         {...rest}
-                        className="table-fixed border-0 w-full"
+                        className="table-fixed border-0 min-w-0"
                         overflow={false}
                         style={{
-                            width: calculateTableWidth() > 0 ? `max(100%, ${calculateTableWidth()}px)` : '100%',
+                            width: tableWidth > 0 ? `${tableWidth}px` : 'auto',
+                            minWidth: tableWidth > 0 ? `${tableWidth}px` : undefined,
+                            maxWidth: tableWidth > 0 ? `${tableWidth}px` : undefined,
+                            tableLayout: 'fixed',
                         }}
                     >
                         {renderColGroup()}
@@ -544,11 +703,21 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                         .getVisibleCells()
                                                         .map((cell, cellIndex, allCells) => {
                                                             const isLastCell = cellIndex === allCells.length - 1
+                                                            const isCompactCell =
+                                                                cell.column.id === '#' ||
+                                                                cell.column.id === 'row_index' ||
+                                                                cell.column.id === 'id'
+                                                            const isCenterCell =
+                                                                isCompactCell ||
+                                                                cell.column.id === 'select'
                                                             return (
                                                                 <Td
                                                                     key={cell.id}
+                                                                    data-col-id={cell.column.id}
                                                                     className={classNames(
-                                                                        'p-0 align-middle',
+                                                                        'align-middle py-0',
+                                                                        isCompactCell ? 'px-2' : 'px-4',
+                                                                        isCenterCell && 'text-center',
                                                                         !isLastRow && 'border-b border-gray-300 dark:border-gray-700',
                                                                         isLastRow && cellIndex === 0 && 'rounded-bl-lg',
                                                                         isLastRow && isLastCell && 'rounded-br-lg'
@@ -556,52 +725,50 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                 >
                                                                     <div
                                                                         className={classNames(
-                                                                            (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') ? 'px-2' : 'px-4',
-                                                                            "flex items-center gap-1 min-h-[48px] box-border font-medium text-[#666666] dark:text-gray-400 antialiased w-full",
-                                                                            (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') ? 'justify-center' : 'justify-start',
-                                                                            cell.column.id !== 'select' && cell.column.id !== '#' && cell.column.id !== 'row_index' && cell.column.id !== 'id' && cell.column.id !== 'action' && "overflow-hidden"
+                                                                            'inline-flex items-center gap-1 min-h-[48px] box-border font-medium text-[#666666] dark:text-gray-400 antialiased'
                                                                         )}
                                                                         title={cell.column.id !== 'select' ? String(cell.getValue() || '') : undefined}
                                                                     >
-                                                                        <div className={classNames("flex items-center gap-1 w-full", cell.column.id !== 'select' && cell.column.id !== '#' && cell.column.id !== 'row_index' && cell.column.id !== 'id' && cell.column.id !== 'action' && "overflow-hidden", (cell.column.id === '#' || cell.column.id === 'row_index' || cell.column.id === 'id') && 'justify-center')}>
-                                                                            {cell.column.id === 'select' ? (
-                                                                                <div className="flex items-center justify-center w-full">
-                                                                                    {flexRender(
-                                                                                        cell.column.columnDef.cell,
-                                                                                        cell.getContext(),
-                                                                                    )}
-                                                                                </div>
-                                                                            ) : (
-                                                                                <div className="whitespace-nowrap flex items-center">
-                                                                                    {(() => {
-                                                                                        const cellValue = cell.getValue()
+                                                                        {cell.column.id === 'select' ? (
+                                                                            <span className="inline-flex items-center justify-center">
+                                                                                {flexRender(
+                                                                                    cell.column.columnDef.cell,
+                                                                                    cell.getContext(),
+                                                                                )}
+                                                                            </span>
+                                                                        ) : (
+                                                                            <span className="inline-flex items-center whitespace-nowrap">
+                                                                                {(() => {
+                                                                                    const cellValue = cell.getValue()
 
-                                                                                        // Check if value is empty
-                                                                                        const isEmpty = cellValue === null || cellValue === undefined || cellValue === ''
+                                                                                    // Check if value is empty
+                                                                                    const isEmpty =
+                                                                                        cellValue === null ||
+                                                                                        cellValue === undefined ||
+                                                                                        cellValue === ''
 
-                                                                                        // If cell has custom renderer
-                                                                                        if (cell.column.columnDef.cell) {
-                                                                                            const rendered = flexRender(
-                                                                                                cell.column.columnDef.cell,
-                                                                                                cell.getContext(),
-                                                                                            )
-                                                                                            // If custom renderer returns empty, show "-"
-                                                                                            if (rendered === null || rendered === undefined || rendered === '') {
-                                                                                                return <span>-</span>
-                                                                                            }
-                                                                                            return <>{rendered}</>
-                                                                                        }
-
-                                                                                        // No custom renderer, use direct value
-                                                                                        if (isEmpty) {
+                                                                                    // If cell has custom renderer
+                                                                                    if (cell.column.columnDef.cell) {
+                                                                                        const rendered = flexRender(
+                                                                                            cell.column.columnDef.cell,
+                                                                                            cell.getContext(),
+                                                                                        )
+                                                                                        // If custom renderer returns empty, show "-"
+                                                                                        if (rendered === null || rendered === undefined || rendered === '') {
                                                                                             return <span>-</span>
                                                                                         }
+                                                                                        return <>{rendered}</>
+                                                                                    }
 
-                                                                                        return <>{String(cellValue)}</>
-                                                                                    })()}
-                                                                                </div>
-                                                                            )}
-                                                                        </div>
+                                                                                    // No custom renderer, use direct value
+                                                                                    if (isEmpty) {
+                                                                                        return <span>-</span>
+                                                                                    }
+
+                                                                                    return <>{String(cellValue)}</>
+                                                                                })()}
+                                                                            </span>
+                                                                        )}
                                                                     </div>
                                                                 </Td>
                                                             )
