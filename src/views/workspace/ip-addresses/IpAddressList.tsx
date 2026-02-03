@@ -54,9 +54,9 @@ const IpAddressesList = () => {
         [allColumns, visibleColumns],
     )
 
-    const handleDelete = async (items: any[]) => {
+    const handleDelete = (items: any[]) => {
         const ids = items.map((item) => item.id)
-        await apiBulkDeleteIpAddresses({ ids })
+        return apiBulkDeleteIpAddresses({ ids })
     }
 
     const handleUpload = async (file: File) => {

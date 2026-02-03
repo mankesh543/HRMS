@@ -60,9 +60,9 @@ const ClientLocationList = () => {
         [allColumns, visibleColumns],
     )
 
-    const handleDelete = async (items: any[]) => {
+    const handleDelete = (items: any[]) => {
         const ids = items.map((item) => item.id)
-        await apiBulkDeleteClientLocations({ ids })
+        return apiBulkDeleteClientLocations({ ids })
     }
 
     const handleUpload = async (file: File) => {

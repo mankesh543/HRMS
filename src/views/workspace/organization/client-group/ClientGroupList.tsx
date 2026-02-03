@@ -126,18 +126,9 @@ const ClientGroupList = () => {
         }
     }
 
-    const handleDelete = async (items: any[]) => {
-        try {
-            const ids = items.map((item) => item.id)
-            const response = await apiBulkDeleteClientGroups({ ids })
-
-            if (response && (response.success > 0 || response.results?.length > 0)) {
-                // Success handled by ReusableTableActionTools
-                triggerRefresh()
-            }
-        } catch (error: any) {
-            throw error
-        }
+    const handleDelete = (items: any[]) => {
+        const ids = items.map((item) => item.id)
+        return apiBulkDeleteClientGroups({ ids })
     }
 
     const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()

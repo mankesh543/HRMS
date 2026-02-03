@@ -59,10 +59,9 @@ const ClientCompanyList = () => {
         [allColumns, visibleColumns],
     )
 
-    const handleDelete = async (items: any[]) => {
+    const handleDelete = (items: any[]) => {
         const ids = items.map((item) => item.id)
-        await apiBulkDeleteClientCompanies({ ids })
-        triggerRefresh()
+        return apiBulkDeleteClientCompanies({ ids })
     }
 
     const handleUpload = async (file: File) => {

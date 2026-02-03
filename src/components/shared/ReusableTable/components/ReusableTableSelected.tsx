@@ -9,7 +9,7 @@ import { TbChecks } from 'react-icons/tb'
 import type { Entity } from '../types'
 
 type ReusableTableSelectedProps = {
-    onDelete?: (items: Entity[]) => Promise<void>
+    onDelete?: (items: Entity[]) => Promise<any>
     swrKey?: string
     fetchData?: any
 }
@@ -36,25 +36,50 @@ const ReusableTableSelected = ({ onDelete, swrKey, fetchData }: ReusableTableSel
     const handleConfirmDelete = async () => {
         setIsDeleting(true)
         try {
+            let response: any = null
             if (onDelete) {
-                await onDelete(selectedCustomer as Entity[])
+                response = await onDelete(selectedCustomer as Entity[])
             }
 
-            const newEntityList = entityList.filter((customer: any) => {
-                return !selectedCustomer.some(
-                    (selected) => selected.id === customer.id,
+            // Extract result properly (handling standard API response wrappers)
+            const resultData = response?.data || response
+
+            // Check for failures based on 'failed' count in payload
+            const isFailure = resultData && (
+                (typeof resultData.failed === 'number' && resultData.failed > 0) ||
+                (resultData.data && typeof resultData.data.failed === 'number' && resultData.data.failed > 0)
+            )
+
+            if (isFailure) {
+                const innerResult = (resultData.data && typeof resultData.data.failed === 'number') ? resultData.data : resultData
+                // Extract reason from errors array or standard message field
+                const errorDetail = innerResult.errors?.[0]?.error || innerResult.errors?.[0]?.message || innerResult.message || 'Failed to delete selected items'
+
+                toast.push(
+                    <Notification type="danger" title="Error" variant="centered">
+                        {errorDetail}
+                    </Notification>,
+                    { placement: 'middle-center' }
                 )
-            })
+            } else {
+                toast.push(
+                    <Notification type="success" title="Success" variant="centered">
+                        Selected items deleted successfully
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
+            }
+
             setSelectAllCustomer([])
-            // Full revalidation to ensure server sync
             await mutate()
         } catch (error: any) {
             console.error('Delete failed:', error)
             const errorMessage = error?.response?.data?.message || 'Failed to delete selected items';
             toast.push(
-                <Notification type="danger" title="Error">
+                <Notification type="danger" title="Error" variant="centered">
                     {errorMessage}
                 </Notification>,
+                { placement: 'middle-center' }
             )
         } finally {
             setIsDeleting(false)

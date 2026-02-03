@@ -40,7 +40,7 @@ const ReusableTable = <T,>({
     swrKey?: string
     onUpload?: (file: File) => void
     onDownload?: () => void
-    onDelete?: (items: Entity[]) => Promise<void>
+    onDelete?: (items: Entity[]) => Promise<any>
     sideFilter?: (onClose: () => void, currentFilters: any) => ReactNode
     onReset?: () => void
     permissionModule?: string
@@ -82,6 +82,11 @@ const ReusableTable = <T,>({
             )
             try {
                 await onDownload()
+                toast.push(
+                    <Notification title="Download Ready" type="success">
+                        The report has been generated successfully.
+                    </Notification>
+                )
             } catch (error) {
                 console.error('Download error:', error)
                 toast.push(<Notification title="Download failed" type="danger" />)
@@ -159,6 +164,11 @@ const ReusableTable = <T,>({
         try {
             await Promise.resolve(onUpload(selectedFile))
             mutate()
+            toast.push(
+                <Notification title="Upload Successful" type="success">
+                    {selectedFile.name} has been uploaded successfully.
+                </Notification>
+            )
         } catch (error) {
             console.error('Upload error:', error)
             toast.push(<Notification title="Upload failed" type="danger" />)

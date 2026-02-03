@@ -74,9 +74,9 @@ const TeamsList = () => {
         [allColumns, visibleColumns],
     )
 
-    const handleDelete = async (items: any[]) => {
+    const handleDelete = (items: any[]) => {
         const ids = items.map((item) => item.id)
-        await apiBulkDeleteTeams({ ids })
+        return apiBulkDeleteTeams({ ids })
     }
 
     const handleUpload = async (file: File) => {
