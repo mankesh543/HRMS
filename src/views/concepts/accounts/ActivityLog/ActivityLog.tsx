@@ -37,7 +37,6 @@ const ActivityLog = () => {
                 mentionedOnly: isMentioned
             })
 
-            console.log('[ActivityLog] API Response Payload:', resp)
 
             // Extract the actual data from the wrapped response { success: true, data: { data: [], loadable: boolean, taskDetails: {} } }
             // If the response is wrapped by ApiService/Axios, 'resp' might be the data or the whole response.

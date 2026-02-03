@@ -74,7 +74,6 @@ const TaskFormPage = () => {
                 inGroup: isSuperAdmin || taskAdvancePerms.includes('groups')
             }
 
-            // 1. Add Self (Permissions logic: check if 'Self' is allowed)
             if (permissions.self) {
                 assignToOptions.push({
                     label: 'Assign to Self',
@@ -82,8 +81,6 @@ const TaskFormPage = () => {
                 })
             }
 
-
-            // 2. Add Groups - Only if "In Group" permission is enabled
             if (permissions.inGroup) {
                 try {
                     const myGroups = getData(groupsResp)
@@ -100,7 +97,6 @@ const TaskFormPage = () => {
                 }
             }
 
-            // 3. Add Teams/Users - Only if "Another" permission is enabled
             if (permissions.another) {
                 try {
                     const teamsResp = await apiGetActiveTeams()
@@ -206,8 +202,6 @@ const TaskFormPage = () => {
     useEffect(() => {
         fetchDropdowns()
     }, [user?.userId])
-
-    // Request notification permission on component mount
 
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
