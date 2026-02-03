@@ -1,2 +1,2 @@
-export const APP_NAME = 'Investation Team'
+export const APP_NAME = 'Task Manager'
 export const REDIRECT_URL_KEY = 'redirectUrl'

@@ -6,7 +6,7 @@
   <link rel="shortcut icon" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/pwa-192x192.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="description" content="Mission Task Manager - Enterprise Human Resource Management System">
+  <meta name="description" content="Mission Task Manager - Next Gen Enterprise Solution">
   <meta name="theme-color" content="#ffffff" />
 
   <!-- Cross-Browser PWA Support -->
@@ -25,11 +25,45 @@
 <body>
   <div id="root">
     <style>
-      .initial-loader { display: flex; align-items: center; justify-content: center; height: 100vh; background: #f9fafb; font-family: sans-serif; transition: opacity 0.3s; }
-      .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #3b82f6; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto; }
-      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-      .dark .initial-loader { background: #111827; color: #f9fafb; }
-      .dark .spinner { border: 4px solid #374151; border-top: 4px solid #60a5fa; }
+      .initial-loader {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        background: #f9fafb;
+        font-family: sans-serif;
+        transition: opacity 0.3s;
+      }
+
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #3b82f6;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .dark .initial-loader {
+        background: #111827;
+        color: #f9fafb;
+      }
+
+      .dark .spinner {
+        border: 4px solid #374151;
+        border-top: 4px solid #60a5fa;
+      }
     </style>
     <div class="initial-loader">
       <div style="text-align: center;">
