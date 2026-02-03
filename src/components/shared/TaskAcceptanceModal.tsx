@@ -23,6 +23,7 @@ import {
 } from 'react-icons/hi'
 import { formatDate } from '@/utils/dateHelper'
 import appConfig from '@/configs/app.config'
+import { downloadFile } from '@/utils/downloadFile'
 const TaskAcceptanceModal = () => {
     const [pendingTasks, setPendingTasks] = useState<any[]>([])
     const [currentTask, setCurrentTask] = useState<any>(null)
@@ -225,27 +226,23 @@ const TaskAcceptanceModal = () => {
                                         .map((s: string) => s.trim())
                                         .filter(Boolean)
                                         .map((doc: string, idx: number) => {
-                                            const url = doc.startsWith('http')
-                                                ? doc
-                                                : `${appConfig.apiPrefix}${doc}`
-
-                                            // Force download for Cloudinary URLs
-                                            const finalUrl = url.includes('res.cloudinary.com')
-                                                ? url.replace('/upload/', '/upload/fl_attachment/')
-                                                : url;
-
                                             return (
-                                                <a
+                                                <button
                                                     key={idx}
-                                                    href={finalUrl}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/5 hover:bg-primary/10 text-primary text-xs font-bold rounded-full transition-colors border border-primary/10"
-                                                    download // Added download attribute
+                                                    type="button"
+                                                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/5 hover:bg-primary/10 text-primary text-xs font-bold rounded-full transition-colors border border-primary/10 cursor-pointer"
+                                                    onClick={() => {
+                                                        let url = doc.startsWith('http') ? doc : `${appConfig.apiBaseUrl}${doc}`
+                                                        if (url.includes('res.cloudinary.com')) {
+                                                            url = url.replace('/upload/', '/upload/fl_attachment/')
+                                                        }
+                                                        const fileName = doc.split('/').pop() || `Doc ${idx + 1}`
+                                                        downloadFile(url, fileName)
+                                                    }}
                                                 >
                                                     <HiOutlinePaperClip />
-                                                    Doc {idx + 1}
-                                                </a>
+                                                    {doc.split('/').pop() || `Doc ${idx + 1}`}
+                                                </button>
                                             )
                                         })}
                                 </div>

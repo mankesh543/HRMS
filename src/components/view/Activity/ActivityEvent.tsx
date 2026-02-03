@@ -1,4 +1,5 @@
 import { TbFile } from 'react-icons/tb'
+import { downloadFile } from '@/utils/downloadFile'
 import Badge from '@/components/ui/Badge'
 import Card from '@/components/ui/Card'
 import Tag from '@/components/ui/Tag'
@@ -125,17 +126,21 @@ const ActivityEvent = ({ data }: ActivityEventProps) => {
         if (!files || files.length === 0) return null;
         return (
             <div className="flex flex-wrap gap-2 mt-2">
-                {files.map((file, index) => (
-                    <div
-                        key={file + index}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 shadow-sm transition-all hover:bg-slate-50 cursor-pointer"
-                    >
-                        <TbFile className="text-slate-400 text-base" />
-                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 max-w-[150px] truncate">
-                            {file.split('/').pop() || `Document ${index + 1}`}
-                        </span>
-                    </div>
-                ))}
+                {files.map((file, index) => {
+                    const fileName = file.split('/').pop() || `Document ${index + 1}`
+                    return (
+                        <div
+                            key={file + index}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 shadow-sm transition-all hover:bg-slate-50 cursor-pointer"
+                            onClick={() => downloadFile(file, fileName)}
+                        >
+                            <TbFile className="text-slate-400 text-base" />
+                            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 max-w-[150px] truncate">
+                                {fileName}
+                            </span>
+                        </div>
+                    )
+                })}
             </div>
         )
     }

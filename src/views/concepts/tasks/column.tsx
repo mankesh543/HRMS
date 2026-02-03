@@ -5,6 +5,7 @@ import { TbPencil, TbEye, TbHistory, TbPaperclip, TbBellFilled, TbCopy } from 'r
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
 import { TaskViewMode } from '@/services/TaskService'
+import { downloadFile } from '@/utils/downloadFile'
 
 /* ================= ROW TYPE ================= */
 
@@ -209,14 +210,16 @@ export const taskColumns = (
                             const fileName = file.split('/').pop() || 'attachment'
                             return (
                                 <Tooltip key={index} title={`Download: ${fileName}`}>
-                                    <a
-                                        href={fullUrl}
-                                        rel="noopener noreferrer"
-                                        download={fileName}
-                                        className="text-xl hover:text-primary transition-colors cursor-pointer text-slate-500"
+                                    <button
+                                        type="button"
+                                        className="text-xl hover:text-primary transition-colors cursor-pointer text-slate-500 flex items-center justify-center p-1"
+                                        onClick={(e) => {
+                                            e.preventDefault()
+                                            downloadFile(fullUrl, fileName)
+                                        }}
                                     >
                                         <TbPaperclip />
-                                    </a>
+                                    </button>
                                 </Tooltip>
                             )
                         })}

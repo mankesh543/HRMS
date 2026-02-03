@@ -29,6 +29,7 @@ import Notification from '@/components/ui/Notification'
 import Tooltip from '@/components/ui/Tooltip'
 import { Tag } from '@/components/ui'
 import Dialog from '@/components/ui/Dialog'
+import { downloadFile } from '@/utils/downloadFile'
 
 type TaskTableProps = {
     title: string
@@ -143,7 +144,6 @@ const TaskTable = ({
         }
     }
 
-    console.log('[TaskTable] Rendering with data:', data)
     const handleSendReminder = async (id: string) => {
         try {
             await apiSendReminder(id)
@@ -305,12 +305,8 @@ const TaskTable = ({
                                                         {task.taskNo}{' '}
                                                         {task.taskTitle}
                                                     </span>
-                                                    {/* (By me) text removed */
-                                                    }
                                                 </div>
                                             </div>
-
-
 
                                             {/* Row 2: Documents/Priority & Deadline */}
                                             <div className="flex flex-col sm:grid sm:grid-cols-3 sm:items-center text-[10px] sm:text-xs text-slate-500 font-medium gap-1 sm:gap-4 mt-0.5">
@@ -332,44 +328,16 @@ const TaskTable = ({
                                                                     <button
                                                                         type="button"
                                                                         className="text-red-500 hover:text-red-700 transition-colors text-lg cursor-pointer"
-                                                                        onClick={(
-                                                                            e,
-                                                                        ) => {
+                                                                        onClick={(e) => {
                                                                             e.stopPropagation()
-                                                                            let url =
-                                                                                doc.startsWith(
-                                                                                    'http',
-                                                                                )
-                                                                                    ? doc
-                                                                                    : `${appConfig.apiBaseUrl}${doc}`
+                                                                            let url = doc.startsWith('http') ? doc : `${appConfig.apiBaseUrl}${doc}`
 
-                                                                            if (
-                                                                                url.includes(
-                                                                                    'res.cloudinary.com',
-                                                                                )
-                                                                            ) {
-                                                                                url =
-                                                                                    url.replace(
-                                                                                        '/upload/',
-                                                                                        '/upload/fl_attachment/',
-                                                                                    )
+                                                                            if (url.includes('res.cloudinary.com')) {
+                                                                                url = url.replace('/upload/', '/upload/fl_attachment/')
                                                                             }
-                                                                            // Trigger direct download without opening a new tab
-                                                                            const link =
-                                                                                document.createElement(
-                                                                                    'a',
-                                                                                )
-                                                                            link.href =
-                                                                                url
-                                                                            link.setAttribute(
-                                                                                'download',
-                                                                                '',
-                                                                            )
-                                                                            document.body.appendChild(
-                                                                                link,
-                                                                            )
-                                                                            link.click()
-                                                                            link.remove()
+
+                                                                            const fileName = doc.split('/').pop() || `Attachment`
+                                                                            downloadFile(url, fileName)
                                                                         }}
                                                                     >
                                                                         <TbPaperclip />
@@ -445,7 +413,6 @@ const TaskTable = ({
                                                     )}
                                                 </div>
 
-                                                {/* Right: Empty Spacer for Centering alignment */}
                                                 {/* Right: To/By Info */}
                                                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-start sm:justify-end gap-1 sm:gap-3 text-[10px] sm:text-xs text-slate-500 w-full sm:w-auto mt-2 sm:mt-0">
                                                     <div className="flex items-center gap-1">
@@ -480,9 +447,8 @@ const TaskTable = ({
                                         </div>
 
                                         {/* Action Buttons (Right Aligned) */}
-                                        < div className="flex items-center gap-1 sm:gap-2 ml-2 transition-opacity whitespace-nowrap self-center" >
-                                            {
-                                                task.createdBy === currentUserId &&
+                                        <div className="flex items-center gap-1 sm:gap-2 ml-2 transition-opacity whitespace-nowrap self-center">
+                                            {task.createdBy === currentUserId &&
                                                 task.taskStatus === 'Pending' &&
                                                 title.includes(
                                                     'Team Pending',
@@ -502,57 +468,50 @@ const TaskTable = ({
                                                             }
                                                         />
                                                     </Tooltip>
-                                                )
-                                            }
-                                            {
-                                                task.createdBy ===
-                                                currentUserId && (
-                                                    <Button
-                                                        size="sm"
-                                                        variant="plain"
-                                                        icon={
-                                                            <TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />
-                                                        }
-                                                        className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center"
-                                                        onClick={() =>
-                                                            navigate(
-                                                                `/workspace/tasks/edit/${task.id}`,
-                                                                {
-                                                                    state: {
-                                                                        rowData:
-                                                                            task,
-                                                                        returnUrl:
-                                                                            location.pathname,
-                                                                    },
+                                                )}
+                                            {task.createdBy === currentUserId && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="plain"
+                                                    icon={
+                                                        <TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />
+                                                    }
+                                                    className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center"
+                                                    onClick={() =>
+                                                        navigate(
+                                                            `/workspace/tasks/edit/${task.id}`,
+                                                            {
+                                                                state: {
+                                                                    rowData:
+                                                                        task,
+                                                                    returnUrl:
+                                                                        location.pathname,
                                                                 },
-                                                            )
-                                                        }
-                                                    />
-                                                )
-                                            }
+                                                            },
+                                                        )
+                                                    }
+                                                />
+                                            )}
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         </div>
                     </motion.div>
-                )
-                }
-            </AnimatePresence >
+                )}
+            </AnimatePresence>
 
             {/* Footer / Pagination - Only show when expanded */}
-            {
-                !isCollapsed && (
-                    <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900 border-none">
-                        <Pagination
-                            currentPage={pagingData.pageIndex}
-                            total={pagingData.total}
-                            pageSize={pagingData.pageSize}
-                            onChange={() => { }}
-                        />
-                    </div>
-                )
-            }
+            {!isCollapsed && (
+                <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900 border-none">
+                    <Pagination
+                        currentPage={pagingData.pageIndex}
+                        total={pagingData.total}
+                        pageSize={pagingData.pageSize}
+                        onChange={() => { }}
+                    />
+                </div>
+            )}
 
             <RemarkModal
                 isOpen={isRemarkModalOpen}
@@ -618,7 +577,7 @@ const TaskTable = ({
                     </div>
                 </div>
             </Dialog>
-        </Card >
+        </Card>
     )
 }
 

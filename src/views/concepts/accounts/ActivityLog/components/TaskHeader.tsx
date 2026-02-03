@@ -4,6 +4,7 @@ import Badge from '@/components/ui/Badge'
 import Card from '@/components/ui/Card'
 import dayjs from 'dayjs'
 import { TbCalendar, TbClock, TbUser, TbFile, TbMessage2 } from 'react-icons/tb'
+import { downloadFile } from '@/utils/downloadFile'
 import type { GetActivityLogResponse } from '../types'
 
 type TaskHeaderProps = {
@@ -86,17 +87,19 @@ const TaskHeader = ({ task }: TaskHeaderProps) => {
                         <div className="flex flex-col gap-2">
                             <p className="text-[11px] font-bold text-slate-400 capitalize tracking-tight">Attachments</p>
                             <div className="flex flex-wrap gap-2">
-                                {task.document.split(',').map((doc, i) => (
-                                    <a
-                                        key={i}
-                                        href={doc}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="inline-flex items-center gap-1 text-primary text-[11px] font-bold hover:underline bg-primary-subtle px-2 py-1 rounded"
-                                    >
-                                        <TbFile /> Document {i + 1}
-                                    </a>
-                                ))}
+                                {task.document.split(',').map((doc, i) => {
+                                    const fileName = doc.split('/').pop() || `Document ${i + 1}`
+                                    return (
+                                        <button
+                                            key={i}
+                                            type="button"
+                                            className="inline-flex items-center gap-1 text-primary text-[11px] font-bold hover:underline bg-primary-subtle px-2 py-1 rounded cursor-pointer"
+                                            onClick={() => downloadFile(doc, fileName)}
+                                        >
+                                            <TbFile /> {fileName}
+                                        </button>
+                                    )
+                                })}
                             </div>
                         </div>
                     )}
