@@ -309,6 +309,8 @@ function DataTable<T>(props: DataTableProps<T>) {
         }
     }
 
+    const isEmptyState = Boolean(noData && !loading)
+
     const headerRef = useRef<HTMLDivElement>(null)
     const bodyRef = useRef<HTMLDivElement>(null)
     const [containerWidth, setContainerWidth] = useState(0)
@@ -475,6 +477,8 @@ function DataTable<T>(props: DataTableProps<T>) {
         const bodyEl = bodyRef.current
         if (!bodyEl) return
 
+        if (isEmptyState) return
+
         const bodyTable = bodyEl.querySelector('table')
         if (!bodyTable) return
 
@@ -551,6 +555,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         stickyHeader,
         fallbackColumnWidths,
         visibleColumnIds,
+        isEmptyState,
     ])
 
     // Ultra-smooth horizontal scroll sync for split-table architecture
