@@ -3,7 +3,7 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
     apiGetClientCompanyById,
     apiCreateClientCompany,
@@ -118,7 +118,7 @@ const ClientCompanyFormPage = () => {
                         Failed to load Client Company details
                     </Notification>
                 )
-                navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company`)
+                navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-company`)
             } finally {
                 setLoading(false)
             }
@@ -181,7 +181,7 @@ const ClientCompanyFormPage = () => {
             useReusableTableStore.getState().triggerRefresh()
             revalidateTable(endpointConfig.clientCompanies)
 
-            navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company`)
+            navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-company`)
         } catch (error: any) {
             console.error('Submit failed', error)
             toast.push(

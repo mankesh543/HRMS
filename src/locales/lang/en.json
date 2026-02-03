@@ -7,20 +7,32 @@
             "taskBoard": "Task Board",
             "marketing": "Marketing"
         },
-        "concepts": "Workspace",
-        "conceptsAi": {
+        "workspace": "Workspace",
+        "workspaceAi": {
             "ai": "AI",
             "chat": "Chat",
             "image": "Image"
         },
-        "conceptsProjects": {
+        "workspaceProjects": {
             "projects": "Projects",
             "projectList": "List",
             "projectDetails": "Details",
             "projectTasks": "Tasks",
             "projectIssue": "Issue"
         },
-        "conceptsAccount": {
+        "workspaceOrganization": {
+            "organization": "Organization",
+            "organizationDesc": "Manage organization structure",
+            "clientGroup": "Client Group",
+            "clientGroupDesc": "Manage your client groups",
+            "clientCompany": "Company",
+            "clientCompanyDesc": "Manage your client companies",
+            "clientLocation": "Location",
+            "clientLocationDesc": "Manage your client locations",
+            "clientSubLocation": "SubLocation",
+            "clientSubLocationDesc": "Manage your client subLocations"
+        },
+        "workspaceAccount": {
             "account": "Account",
             "settings": "Settings",
             "activityLog": "Activity log",

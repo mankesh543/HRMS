@@ -1,66 +1,50 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate, useLocation } from 'react-router-dom'
+import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
-    apiGetTeamById,
-    apiCreateTeam,
-    apiUpdateTeam,
-} from '@/services/TeamService'
+    apiGetProjectById,
+    apiCreateProject,
+    apiUpdateProject,
+} from '@/services/ProjectService'
 import { apiGetActiveClientGroups } from '@/services/ClientGroupService'
 import { apiGetClientCompanies } from '@/services/ClientCompanyService'
 import { apiGetClientLocations } from '@/services/ClientLocationService'
-import { apiGetSubLocations } from '@/services/SubLocationService'
-import { apiGetRolesPermissionsRoles } from '@/services/AccontsService'
+import { apiGetSubLocations, apiGetActiveSubLocations } from '@/services/SubLocationService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
-import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import { revalidateTable } from '@/utils/revalidate'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import endpointConfig from '@/configs/endpoint.config'
 
 type FormMode = 'create' | 'view' | 'edit'
 
-const TeamFormPage = () => {
+const ProjectFormPage = () => {
     const { id } = useParams<{ id?: string }>()
     const location = useLocation()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({})
-    const [fields, setFields] = useState(FORM_CONFIG_MAP.user.fields)
+    const [fields, setFields] = useState(FORM_CONFIG_MAP.project.fields)
 
-    // Detect mode from URL
     const formMode: FormMode = location.pathname.includes('/edit/')
         ? 'edit'
         : location.pathname.includes('/view/')
             ? 'view'
             : 'create'
 
-    const teamConfig = FORM_CONFIG_MAP.user
+    const projectConfig = FORM_CONFIG_MAP.project
 
     const pageTitle = formMode === 'view'
-        ? 'View Team Details'
+        ? 'View Project Details'
         : formMode === 'edit'
-            ? 'Edit Team'
-            : 'Create Team'
+            ? 'Edit Project'
+            : 'Create Project'
 
     // --- Field Fetchers ---
-    const fetchRoles = async () => {
-        try {
-            const resp: any = await apiGetRolesPermissionsRoles()
-            const roles = Array.isArray(resp) ? resp : (resp?.data || [])
-            const options = roles.map((r: any) => ({
-                label: r.name,
-                value: r.id,
-            }))
-            setFields((prev) => prev.map((f) => (f.name === 'roleId' ? { ...f, options } : f)))
-        } catch (e) {
-            console.error('Roles Fetch Error', e)
-        }
-    }
-
     const fetchGroups = async () => {
         try {
             const resp: any = await apiGetActiveClientGroups()
@@ -111,20 +95,20 @@ const TeamFormPage = () => {
             const resp: any = await apiGetSubLocations({ locationId, companyId, status: 'Active', limit: 1000 })
             const data = resp.data?.data || resp.data || resp
             const sublocations = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
+
             const options = sublocations.map((s: any) => ({
                 label: `${s.subLocationName} (${s.subLocationCode})`,
                 value: s.id,
             }))
             setFields((prev) => prev.map((f) => (f.name === 'sublocation' ? { ...f, options } : f)))
-        } catch (e) {
-            console.error('SubLocations Fetch Error', e)
+        } catch (error) {
+            console.error('Failed to fetch sub-locations', error)
         }
     }
 
     // Initial Load
     useEffect(() => {
         fetchGroups()
-        fetchRoles()
     }, [])
 
     const handleFieldChange = (fieldName: string, value: any, { setValue, getValues }: any) => {
@@ -165,57 +149,57 @@ const TeamFormPage = () => {
         }
     }
 
-    // Instant Hydration from Navigation State
+    // Instant Hydration
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[HYDRATION] Team - Data found in state:', rowData)
-
+            console.log('[HYDRATION] Project - Data found in state:', rowData)
+            // Load options first, then set values
             const loadOptionsAndSetDefaults = async () => {
                 const groupId = rowData.clientGroupId ||
                     rowData.clientGroup?.id ||
+                    rowData.subLocation?.location?.company?.group?.id ||
                     rowData.group?.id ||
-                    rowData.company?.group?.id ||
-                    rowData.location?.company?.group?.id ||
-                    (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
+                    rowData.company?.group?.id
 
                 const companyId = rowData.companyId ||
                     rowData.company?.id ||
-                    rowData.location?.company?.id ||
-                    (typeof rowData.company === 'string' ? rowData.company : undefined)
+                    rowData.subLocation?.location?.company?.id ||
+                    (typeof rowData.company === 'object' ? rowData.company?.id : rowData.company)
 
                 const locationId = rowData.locationId ||
                     rowData.location?.id ||
-                    (typeof rowData.location === 'string' ? rowData.location : undefined)
+                    rowData.subLocation?.location?.id ||
+                    (typeof rowData.location === 'object' ? rowData.location?.id : rowData.location)
 
                 const subLocationId = rowData.subLocationId ||
                     rowData.subLocation?.id ||
-                    (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined)
+                    (typeof rowData.sublocation === 'object' ? rowData.sublocation?.id : rowData.sublocation)
 
-                // Pre-load cascading dropdowns in sequence
+                // Load options in sequence
                 if (groupId) await fetchCompanies(groupId)
                 if (companyId) await fetchLocations(companyId)
-                if (locationId) await fetchSubLocations(locationId)
+                if (locationId) await fetchSubLocations(locationId, companyId)
 
+                // Now set default values after options are loaded
                 setDefaultValues({
-                    name: rowData.teamName || rowData.name || '',
-                    email: rowData.email || '',
-                    phone: rowData.phone || '',
-                    roleId: rowData.roleId || '',
+                    name: rowData.projectName || rowData.name || '',
                     clientGroup: groupId || '',
                     company: companyId || '',
                     location: locationId || '',
                     sublocation: subLocationId || '',
+                    deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
+                    priority: rowData.priority || 'Medium',
                     status: rowData.status || 'Active',
-                    loginMethod: rowData.loginMethod || 'General',
                     note: rowData.remark || rowData.note || '',
                 })
             }
+
             loadOptionsAndSetDefaults()
         }
     }, [location.state, formMode])
 
-    // Fetch Data for Edit/View & Pre-load Options (API Fallback)
+    // Fetch Data for Edit/View & Pre-load Options
     useEffect(() => {
         if (formMode === 'create' || !id) return
         if ((location.state as any)?.rowData) return
@@ -223,41 +207,43 @@ const TeamFormPage = () => {
         const fetchData = async () => {
             setLoading(true)
             try {
-                const response: any = await apiGetTeamById(id)
+                const response: any = await apiGetProjectById(id)
                 const data = response.data?.data || response.data || response
-                console.log('[FETCH] Team - Loaded from API:', data)
+                console.log('[FETCH] Project - Loaded from API:', data)
 
-                // Cascading Fetch
-                const groupId = data.clientGroupId || data.clientGroup?.id
-                const companyId = data.companyId || data.company?.id
-                const locationId = data.locationId || data.location?.id
+                // Extract hierarchical IDs
+                const groupId = data.clientGroupId || data.clientGroup?.id || data.subLocation?.location?.company?.group?.id || data.company?.group?.id
+                const companyId = data.companyId || data.company?.id || data.subLocation?.location?.companyId || data.subLocation?.location?.company?.id
+                const locationId = data.locationId || data.location?.id || data.subLocation?.locationId || data.subLocation?.location?.id
                 const subLocationId = data.subLocationId || data.subLocation?.id
 
-                if (groupId) await fetchCompanies(groupId)
+                // Pre-load options in sequence
+                if (groupId) {
+                    await fetchGroups()
+                    await fetchCompanies(groupId)
+                }
                 if (companyId) await fetchLocations(companyId)
-                if (locationId) await fetchSubLocations(locationId)
+                if (locationId) await fetchSubLocations(locationId, companyId)
 
                 setDefaultValues({
-                    name: data.teamName || data.name || '',
-                    email: data.email || '',
-                    phone: data.phone || '',
-                    roleId: data.roleId || '',
+                    name: data.projectName || data.name || '',
                     clientGroup: groupId || '',
                     company: companyId || '',
                     location: locationId || '',
                     sublocation: subLocationId || '',
+                    deadline: data.deadline ? new Date(data.deadline) : undefined,
+                    priority: data.priority || 'Medium',
                     status: data.status || 'Active',
-                    loginMethod: data.loginMethod || 'General',
                     note: data.remark || data.note || '',
                 })
             } catch (error) {
-                console.error('Failed to fetch team', error)
+                console.error('Failed to fetch project', error)
                 toast.push(
                     <Notification title="Error" type="danger">
-                        Failed to load Team
+                        Failed to load Project details
                     </Notification>
                 )
-                navigate(`${CONCEPTS_PREFIX_PATH}/teams`)
+                navigate(`${WORKSPACE_PREFIX_PATH}/projects`)
             } finally {
                 setLoading(false)
             }
@@ -266,84 +252,77 @@ const TeamFormPage = () => {
         fetchData()
     }, [formMode, id, navigate, location.state])
 
-
     // Handle Copy Mode
     useEffect(() => {
         if (formMode !== 'create') return
         const copyFrom = (location.state as any)?.copyFrom
         if (!copyFrom) return
 
-        const loadCopyData = async () => {
-            const clientGroupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || (typeof copyFrom.clientGroup === 'string' ? copyFrom.clientGroup : undefined)
-            const companyId = copyFrom.companyId || copyFrom.company?.id || (typeof copyFrom.company === 'string' ? copyFrom.company : undefined)
-            const locationId = copyFrom.locationId || copyFrom.location?.id || (typeof copyFrom.location === 'string' ? copyFrom.location : undefined)
-            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'string' ? copyFrom.sublocation : undefined)
+        const loadCopyOptions = async () => {
+            const groupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || copyFrom.subLocation?.location?.company?.group?.id || copyFrom.group?.id
+            const companyId = copyFrom.companyId || copyFrom.company?.id || copyFrom.subLocation?.location?.company?.id || (typeof copyFrom.company === 'object' ? copyFrom.company?.id : copyFrom.company)
+            const locationId = copyFrom.locationId || copyFrom.location?.id || copyFrom.subLocation?.location?.id || (typeof copyFrom.location === 'object' ? copyFrom.location?.id : copyFrom.location)
+            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'object' ? copyFrom.sublocation?.id : copyFrom.sublocation)
 
-            if (clientGroupId) await fetchCompanies(clientGroupId)
+            if (groupId) {
+                await fetchGroups()
+                await fetchCompanies(groupId)
+            }
             if (companyId) await fetchLocations(companyId)
             if (locationId) await fetchSubLocations(locationId, companyId)
 
             setDefaultValues({
-                name: copyFrom.teamName || copyFrom.name || '',
-                email: copyFrom.email || '',
-                phone: copyFrom.phone || '',
-                roleId: copyFrom.roleId || '',
-                clientGroup: clientGroupId || '',
+                name: copyFrom.projectName || copyFrom.name || '',
+                clientGroup: groupId || '',
                 company: companyId || '',
                 location: locationId || '',
                 sublocation: subLocationId || '',
+                deadline: copyFrom.deadline ? new Date(copyFrom.deadline) : undefined,
+                priority: copyFrom.priority || 'Medium',
                 status: copyFrom.status || 'Active',
-                loginMethod: copyFrom.loginMethod || 'General',
                 note: copyFrom.remark || copyFrom.note || '',
             })
         }
-        loadCopyData()
+        loadCopyOptions()
     }, [formMode, location.state])
 
     const handleSubmit = async (values: any) => {
         setLoading(true)
         try {
-            const payload: any = {
-                teamName: values.name,
-                email: values.email,
-                phone: values.phone,
-                roleId: values.roleId,
+            const payload = {
+                projectName: values.name,
                 clientGroupId: values.clientGroup,
                 companyId: values.company || undefined,
                 locationId: values.location || undefined,
                 subLocationId: values.sublocation || undefined,
+                deadline: values.deadline ? new Date(values.deadline).toISOString() : undefined,
+                priority: values.priority,
                 status: values.status,
-                loginMethod: values.loginMethod,
                 remark: values.note,
             }
 
-            // Include password only for create mode
-            if (formMode === 'create' && values.password) {
-                payload.password = values.password
-            }
-
             if (formMode === 'create') {
-                await apiCreateTeam(payload as any)
+                await apiCreateProject(payload as any)
                 toast.push(
                     <Notification title="Success" type="success" variant="centered">
-                        Team created successfully
+                        Project created successfully
                     </Notification>,
                     { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
-                await apiUpdateTeam(id, payload as any)
+                await apiUpdateProject(id, payload as any)
                 toast.push(
                     <Notification title="Success" type="success" variant="centered">
-                        Team updated successfully
+                        Project updated successfully
                     </Notification>,
                     { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh
             useReusableTableStore.getState().triggerRefresh()
-            revalidateTable(endpointConfig.teams)
+            revalidateTable(endpointConfig.projects)
 
-            navigate(`${CONCEPTS_PREFIX_PATH}/teams`)
+            navigate(`${WORKSPACE_PREFIX_PATH}/projects`)
         } catch (error: any) {
             console.error('Submit failed', error)
             toast.push(
@@ -364,13 +343,13 @@ const TeamFormPage = () => {
                 validationSchema={
                     formMode === 'view'
                         ? undefined
-                        : teamConfig.validationSchema
+                        : projectConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
                     formMode === 'edit'
                         ? 'Save Changes'
-                        : teamConfig.submitLabel
+                        : projectConfig.submitLabel
                 }
                 mode={formMode}
                 loading={loading}
@@ -381,4 +360,4 @@ const TeamFormPage = () => {
     )
 }
 
-export default TeamFormPage
+export default ProjectFormPage

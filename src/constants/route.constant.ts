@@ -1,7 +1,7 @@
 /* ================= BASE PATHS ================= */
 export const ROOT = '/'
 export const DASHBOARDS_PREFIX_PATH = '/dashboards'
-export const CONCEPTS_PREFIX_PATH = '/workspace'
+export const WORKSPACE_PREFIX_PATH = '/workspace'
 export const AUTH_PREFIX_PATH = '/auth'
 export const UI_COMPONENTS_PREFIX_PATH = '/ui-components'
 export const PAGES_PREFIX_PATH = '/pages'

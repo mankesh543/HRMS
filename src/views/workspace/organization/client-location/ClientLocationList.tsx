@@ -2,41 +2,42 @@ import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
-import { projectColumns } from './column'
-import type { ProjectRow } from './column'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { clientLocationColumns } from './columns'
+import type { ClientLocationRow } from './columns'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
-    apiGetProjects,
-    apiBulkDeleteProjects,
-    apiUploadProjectsExcel,
-    apiDownloadProjects,
-} from '@/services/ProjectService'
+    apiGetClientLocations,
+    apiBulkDeleteClientLocations,
+    apiUploadClientLocationsExcel,
+    apiDownloadClientLocations,
+} from '@/services/ClientLocationService'
 import endpointConfig from '@/configs/endpoint.config'
+import useSWR from 'swr'
+import { useSWRConfig } from 'swr'
 
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
-const ProjectList = () => {
+const ClientLocationList = () => {
     const navigate = useNavigate()
-    const swrKey = endpointConfig.projects
+    const { mutate } = useSWRConfig()
+    const swrKey = endpointConfig.clientLocations
 
-    const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData } = useReusableTableStore()
 
     const allColumns = useMemo(
         () =>
-            projectColumns({
-                onEdit: (row: ProjectRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/projects/edit/${row.id}`, {
+            clientLocationColumns({
+                onEdit: (row: ClientLocationRow) =>
+                    navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-location/edit/${row.id}`, {
                         state: { rowData: row }
-                    })
-                },
-                onView: (row: ProjectRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/projects/view/${row.id}`, {
+                    }),
+                onView: (row: ClientLocationRow) =>
+                    navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-location/view/${row.id}`, {
                         state: { rowData: row }
-                    })
-                },
-                onCopy: (row: ProjectRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/projects/create`, {
+                    }),
+                onCopy: (row: ClientLocationRow) =>
+                    navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-location/create`, {
                         state: { copyFrom: row }
                     }),
             }),
@@ -61,15 +62,20 @@ const ProjectList = () => {
 
     const handleDelete = async (items: any[]) => {
         const ids = items.map((item) => item.id)
-        await apiBulkDeleteProjects({ ids })
+        await apiBulkDeleteClientLocations({ ids })
     }
 
     const handleUpload = async (file: File) => {
-        await apiUploadProjectsExcel(file)
+        await apiUploadClientLocationsExcel(file)
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {
-        setFilterData(filters)
+        const mappedFilters = { ...filters }
+        if (mappedFilters.company) {
+            mappedFilters.companyId = mappedFilters.company
+            delete mappedFilters.company
+        }
+        setFilterData(mappedFilters)
         setTableData({ ...tableData, pageIndex: 1 })
     }
 
@@ -80,16 +86,16 @@ const ProjectList = () => {
 
     return (
         <ReusableTable
-            title="Projects"
-            permissionModule="project"
+            title="Client Location"
+            permissionModule="organization"
             columns={filteredColumns}
             filterColumns={allColumns}
-            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/projects/create`)}
-            fetchData={apiGetProjects}
+            onAddNew={() => navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-location/create`)}
+            fetchData={apiGetClientLocations}
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={() => apiDownloadProjects(filterData)}
+            onDownload={() => apiDownloadClientLocations(filterData)}
             onReset={() => {
                 setVisibleColumns(
                     allColumns
@@ -99,17 +105,17 @@ const ProjectList = () => {
             }}
             sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
-                    entityKey="project"
+                    entityKey="clientLocation"
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
                         { id: 'groupName', label: 'Group Name', type: 'text' },
-                        { id: 'companyName', label: 'Company', type: 'text' },
-                        { id: 'locationName', label: 'Location', type: 'text' },
-                        { id: 'subLocationName', label: 'Sublocation', type: 'text' },
+                        { id: 'companyName', label: 'Company Name', type: 'text' },
+                        { id: 'locationName', label: 'Location Name', type: 'text' },
+                        { id: 'subLocationName', label: 'Sublocation Name', type: 'text' },
                     ]}
                     otherFields={[
-                        { id: 'priority', label: 'Priority', isMulti: true },
+                        { id: 'priority', label: 'Priority' },
                         { id: 'projectNo', label: 'Project No.' },
                         { id: 'projectName', label: 'Project Name' },
                         { id: 'deadline', label: 'Deadline', type: 'datetime' },
@@ -131,4 +137,4 @@ const ProjectList = () => {
     )
 }
 
-export default ProjectList
+export default ClientLocationList

@@ -1,43 +1,37 @@
 import { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
-import { clientLocationColumns } from './columns'
-import type { ClientLocationRow } from './columns'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { ipAddressesColumns } from './columns'
+import type { IpAddressRow } from './columns'
+import { useNavigate } from 'react-router-dom'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
-    apiGetClientLocations,
-    apiBulkDeleteClientLocations,
-    apiUploadClientLocationsExcel,
-    apiDownloadClientLocations,
-} from '@/services/ClientLocationService'
+    apiGetIpAddresses,
+    apiBulkDeleteIpAddresses,
+    apiUploadIpAddressesExcel,
+    apiDownloadIpAddresses,
+} from '@/services/IpAddressService'
 import endpointConfig from '@/configs/endpoint.config'
-import useSWR from 'swr'
-import { useSWRConfig } from 'swr'
 
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
-const ClientLocationList = () => {
+const IpAddressesList = () => {
     const navigate = useNavigate()
-    const { mutate } = useSWRConfig()
-    const swrKey = endpointConfig.clientLocations
-
-    const { setFilterData, setTableData, tableData, filterData } = useReusableTableStore()
+    const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
+    const swrKey = endpointConfig.ipAddresses
 
     const allColumns = useMemo(
         () =>
-            clientLocationColumns({
-                onEdit: (row: ClientLocationRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-location/edit/${row.id}`, {
-                        state: { rowData: row }
-                    }),
-                onView: (row: ClientLocationRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-location/view/${row.id}`, {
-                        state: { rowData: row }
-                    }),
-                onCopy: (row: ClientLocationRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-location/create`, {
+            ipAddressesColumns({
+                onEdit: (row: IpAddressRow) => navigate(`${WORKSPACE_PREFIX_PATH}/ip-addresses/edit/${row.id}`, {
+                    state: { rowData: row }
+                }),
+                onView: (row: IpAddressRow) => navigate(`${WORKSPACE_PREFIX_PATH}/ip-addresses/view/${row.id}`, {
+                    state: { rowData: row }
+                }),
+                onCopy: (row: IpAddressRow) =>
+                    navigate(`${WORKSPACE_PREFIX_PATH}/ip-addresses/create`, {
                         state: { copyFrom: row }
                     }),
             }),
@@ -62,20 +56,15 @@ const ClientLocationList = () => {
 
     const handleDelete = async (items: any[]) => {
         const ids = items.map((item) => item.id)
-        await apiBulkDeleteClientLocations({ ids })
+        await apiBulkDeleteIpAddresses({ ids })
     }
 
     const handleUpload = async (file: File) => {
-        await apiUploadClientLocationsExcel(file)
+        await apiUploadIpAddressesExcel(file)
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {
-        const mappedFilters = { ...filters }
-        if (mappedFilters.company) {
-            mappedFilters.companyId = mappedFilters.company
-            delete mappedFilters.company
-        }
-        setFilterData(mappedFilters)
+        setFilterData(filters)
         setTableData({ ...tableData, pageIndex: 1 })
     }
 
@@ -86,16 +75,16 @@ const ClientLocationList = () => {
 
     return (
         <ReusableTable
-            title="Client Location"
-            permissionModule="organization"
+            title="IP Address"
+            permissionModule="ip_address"
             columns={filteredColumns}
             filterColumns={allColumns}
-            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-location/create`)}
-            fetchData={apiGetClientLocations}
+            onAddNew={() => navigate(`${WORKSPACE_PREFIX_PATH}/ip-addresses/create`)}
+            fetchData={apiGetIpAddresses}
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={() => apiDownloadClientLocations(filterData)}
+            onDownload={() => apiDownloadIpAddresses(filterData)}
             onReset={() => {
                 setVisibleColumns(
                     allColumns
@@ -105,22 +94,30 @@ const ClientLocationList = () => {
             }}
             sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
-                    entityKey="clientLocation"
+                    entityKey="ipAddress"
                     defaultValues={defaultValues}
                     mainFields={[
-                        { id: 'status', label: 'Status', isMulti: true },
-                        { id: 'groupName', label: 'Group Name', type: 'text' },
-                        { id: 'companyName', label: 'Company Name', type: 'text' },
-                        { id: 'locationName', label: 'Location Name', type: 'text' },
-                        { id: 'subLocationName', label: 'Sublocation Name', type: 'text' },
+                        {
+                            id: 'status',
+                            label: 'Status',
+                            isMulti: true,
+                            options: [
+                                { label: 'Active', value: 'Active' },
+                                { label: 'Inactive', value: 'Inactive' },
+                            ],
+                        },
+                        { id: 'groupName', label: 'Group', type: 'text' },
+                        { id: 'companyName', label: 'Company', type: 'text' },
+                        { id: 'locationName', label: 'Location', type: 'text' },
+                        { id: 'subLocationName', label: 'Sublocation', type: 'text' },
                     ]}
                     otherFields={[
-                        { id: 'priority', label: 'Priority' },
-                        { id: 'projectNo', label: 'Project No.' },
-                        { id: 'projectName', label: 'Project Name' },
-                        { id: 'deadline', label: 'Deadline', type: 'datetime' },
+                        { id: 'ipNo', label: 'IP No.' },
+                        { id: 'ipAddress', label: 'IP Address' },
+                        { id: 'ipAddressName', label: 'IP Address Name' },
                         { id: 'remark', label: 'Remark' },
                     ]}
+
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}
                     onClose={onClose}
@@ -137,4 +134,4 @@ const ClientLocationList = () => {
     )
 }
 
-export default ClientLocationList
+export default IpAddressesList

@@ -11,7 +11,7 @@ import {
 import { formatDate } from '@/utils/dateHelper'
 import appConfig from '@/configs/app.config'
 import Tooltip from '@/components/ui/Tooltip'
-import type { TaskRow } from '@/views/concepts/tasks/column'
+import type { TaskRow } from '@/views/workspace/tasks/column'
 import { motion, AnimatePresence } from 'framer-motion'
 
 interface TaskDetailModalProps {

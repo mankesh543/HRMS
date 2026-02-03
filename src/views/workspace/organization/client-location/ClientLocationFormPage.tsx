@@ -3,7 +3,7 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
     apiGetClientLocationById,
     apiCreateClientLocation,
@@ -171,7 +171,7 @@ const ClientLocationFormPage = () => {
                         Failed to load Location details
                     </Notification>
                 )
-                navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-location`)
+                navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-location`)
             } finally {
                 setLoading(false)
             }
@@ -241,7 +241,7 @@ const ClientLocationFormPage = () => {
             useReusableTableStore.getState().triggerRefresh()
             revalidateTable(endpointConfig.clientLocations)
 
-            navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-location`)
+            navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-location`)
         } catch (error: any) {
             console.error('Submit failed', error)
             toast.push(

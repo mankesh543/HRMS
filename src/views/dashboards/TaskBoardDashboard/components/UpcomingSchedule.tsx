@@ -9,7 +9,7 @@ import dayjs from 'dayjs'
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore'
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter'
 import { useNavigate } from 'react-router-dom'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import type { Task } from '../types'
 import { labelClass } from './CurrentTasks'
 import { Tag } from '@/components/ui'
@@ -41,7 +41,7 @@ const UpcomingSchedule = ({ data = [], className }: UpcomingScheduleProps) => {
 
     const handleViewAll = () => {
         navigate(
-            `${CONCEPTS_PREFIX_PATH}/tasks?viewMode=MY_PENDING&taskStatus=Pending`,
+            `${WORKSPACE_PREFIX_PATH}/tasks?viewMode=MY_PENDING&taskStatus=Pending`,
         )
     }
 

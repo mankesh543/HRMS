@@ -2,56 +2,41 @@ import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
-import { teamColumns } from './teamColumns'
-import type { TeamRow } from './teamColumns'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { projectColumns } from './column'
+import type { ProjectRow } from './column'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
-    apiGetTeams,
-    apiBulkDeleteTeams,
-    apiUploadTeamsExcel,
-    apiDownloadTeams,
-} from '@/services/TeamService'
+    apiGetProjects,
+    apiBulkDeleteProjects,
+    apiUploadProjectsExcel,
+    apiDownloadProjects,
+} from '@/services/ProjectService'
 import endpointConfig from '@/configs/endpoint.config'
 
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
-import useSWR from 'swr'
-import { apiGetRolesPermissionsRoles } from '@/services/AccontsService'
-
-const TeamsList = () => {
+const ProjectList = () => {
     const navigate = useNavigate()
+    const swrKey = endpointConfig.projects
+
     const { setFilterData, setTableData, tableData, filterData, triggerRefresh } = useReusableTableStore()
-    const swrKey = endpointConfig.teams
-
-    const { data: rolesData } = useSWR(
-        ['/api/rbac/roles'],
-        () => apiGetRolesPermissionsRoles<any[]>(),
-    )
-
-    const roleOptions = useMemo(() => {
-        if (!rolesData) return []
-        return rolesData.map((role: any) => ({
-            label: role.name,
-            value: role.name,
-        }))
-    }, [rolesData])
 
     const allColumns = useMemo(
         () =>
-            teamColumns({
-                onEdit: (row: TeamRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/teams/edit/${row.id}`, {
+            projectColumns({
+                onEdit: (row: ProjectRow) => {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/projects/edit/${row.id}`, {
                         state: { rowData: row }
                     })
                 },
-                onView: (row: TeamRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/teams/view/${row.id}`, {
+                onView: (row: ProjectRow) => {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/projects/view/${row.id}`, {
                         state: { rowData: row }
                     })
                 },
-                onCopy: (row: TeamRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/teams/create`, {
+                onCopy: (row: ProjectRow) =>
+                    navigate(`${WORKSPACE_PREFIX_PATH}/projects/create`, {
                         state: { copyFrom: row }
                     }),
             }),
@@ -76,11 +61,11 @@ const TeamsList = () => {
 
     const handleDelete = async (items: any[]) => {
         const ids = items.map((item) => item.id)
-        await apiBulkDeleteTeams({ ids })
+        await apiBulkDeleteProjects({ ids })
     }
 
     const handleUpload = async (file: File) => {
-        await apiUploadTeamsExcel(file)
+        await apiUploadProjectsExcel(file)
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {
@@ -95,16 +80,16 @@ const TeamsList = () => {
 
     return (
         <ReusableTable
-            title="Teams"
-            permissionModule="team"
+            title="Projects"
+            permissionModule="project"
             columns={filteredColumns}
             filterColumns={allColumns}
-            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/teams/create`)}
-            fetchData={apiGetTeams}
+            onAddNew={() => navigate(`${WORKSPACE_PREFIX_PATH}/projects/create`)}
+            fetchData={apiGetProjects}
             swrKey={swrKey}
             onDelete={handleDelete}
             onUpload={handleUpload}
-            onDownload={() => apiDownloadTeams(filterData)}
+            onDownload={() => apiDownloadProjects(filterData)}
             onReset={() => {
                 setVisibleColumns(
                     allColumns
@@ -114,41 +99,22 @@ const TeamsList = () => {
             }}
             sideFilter={(onClose: any, defaultValues: any) => (
                 <ReusableVerticalFilter
-                    entityKey="team"
+                    entityKey="project"
                     defaultValues={defaultValues}
                     mainFields={[
                         { id: 'status', label: 'Status', isMulti: true },
+                        { id: 'groupName', label: 'Group Name', type: 'text' },
+                        { id: 'companyName', label: 'Company', type: 'text' },
+                        { id: 'locationName', label: 'Location', type: 'text' },
+                        { id: 'subLocationName', label: 'Sublocation', type: 'text' },
                     ]}
                     otherFields={[
-                        { id: 'groupName', label: 'Client Group', isMulti: true },
-                        { id: 'teamName', label: 'Team Name' },
-                        { id: 'teamNo', label: 'Team Number' },
-                        { id: 'email', label: 'Email' },
-                        { id: 'phone', label: 'Phone' },
-                        { id: 'companyName', label: 'Company' },
-                        { id: 'locationName', label: 'Location' },
-                        { id: 'subLocationName', label: 'SubLocation' },
-                        {
-                            id: 'roleName',
-                            label: 'Role',
-                            type: 'select',
-                            options: roleOptions
-                        },
-                        {
-                            id: 'loginMethod',
-                            label: 'Login Method',
-                            type: 'select',
-                            options: [
-                                { label: 'General', value: 'General' },
-                                { label: 'One Time Password', value: 'Otp' },
-                                { label: 'IP Address', value: 'Ip_address' },
-                                { label: 'IP Address & One Time Password', value: 'Ip_Otp' },
-                            ]
-                        },
-                        { id: 'note', label: 'Remark' },
+                        { id: 'priority', label: 'Priority', isMulti: true },
+                        { id: 'projectNo', label: 'Project No.' },
+                        { id: 'projectName', label: 'Project Name' },
+                        { id: 'deadline', label: 'Deadline', type: 'datetime' },
+                        { id: 'remark', label: 'Remark' },
                     ]}
-
-
                     onFilterChange={handleFilterChange}
                     onReset={handleReset}
                     onClose={onClose}
@@ -165,4 +131,4 @@ const TeamsList = () => {
     )
 }
 
-export default TeamsList
+export default ProjectList

@@ -53,7 +53,7 @@ export default defineConfig({
             name: 'Client Groups',
             short_name: 'Clients',
             description: 'Manage Client Groups',
-            url: '/concepts/client-groups',
+            url: '/workspace/organization/client-group',
             icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }]
           }
         ],

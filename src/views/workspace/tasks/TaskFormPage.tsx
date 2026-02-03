@@ -4,7 +4,7 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
     apiGetTaskById,
     apiCreateTask,
@@ -301,7 +301,7 @@ const TaskFormPage = () => {
         if (returnUrl) {
             navigate(returnUrl)
         } else if (isShared) {
-            navigate(`${CONCEPTS_PREFIX_PATH}/tasks`)
+            navigate(`${WORKSPACE_PREFIX_PATH}/tasks`)
         } else {
             navigate(-1)
         }
@@ -436,7 +436,7 @@ const TaskFormPage = () => {
 
             const returnUrl = (location.state as any)?.returnUrl
             setTimeout(() => {
-                navigate(returnUrl || `${CONCEPTS_PREFIX_PATH}/tasks`)
+                navigate(returnUrl || `${WORKSPACE_PREFIX_PATH}/tasks`)
             }, 100)
         } catch (error: any) {
             const errorMsg = error?.response?.data?.message || error.message || 'Failed to submit'

@@ -12,7 +12,7 @@ import {
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 import { revalidateTable } from '@/utils/revalidate'
 import endpointConfig from '@/configs/endpoint.config'
@@ -80,7 +80,7 @@ const ClientGroupFormPage = () => {
                         {error?.response?.data?.message || 'Failed to fetch client group'}
                     </Notification>,
                 )
-                navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
+                navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-group`)
             } finally {
                 setLoading(false)
             }
@@ -140,7 +140,7 @@ const ClientGroupFormPage = () => {
             useReusableTableStore.getState().triggerRefresh()
             revalidateTable(endpointConfig.clientGroups)
 
-            navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-group`)
+            navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-group`)
         } catch (error: any) {
             toast.push(
                 <Notification title={'Error'} type="danger" variant="centered">

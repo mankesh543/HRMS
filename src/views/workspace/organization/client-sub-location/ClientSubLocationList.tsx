@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { clientSubLocationColumns } from './columns'
 import type { ClientSubLocationRow } from './columns'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
     apiGetSubLocations,
     apiBulkDeleteSubLocations,
@@ -29,15 +29,15 @@ const ClientSubLocationList = () => {
         () =>
             clientSubLocationColumns({
                 onEdit: (row: ClientSubLocationRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/edit/${row.id}`, {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-sub-location/edit/${row.id}`, {
                         state: { rowData: row }
                     }),
                 onView: (row: ClientSubLocationRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/view/${row.id}`, {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-sub-location/view/${row.id}`, {
                         state: { rowData: row }
                     }),
                 onCopy: (row: ClientSubLocationRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/create`, {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-sub-location/create`, {
                         state: { copyFrom: row }
                     }),
             }),
@@ -90,7 +90,7 @@ const ClientSubLocationList = () => {
             permissionModule="organization"
             columns={filteredColumns}
             filterColumns={allColumns}
-            onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-sub-location/create`)}
+            onAddNew={() => navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-sub-location/create`)}
             fetchData={apiGetSubLocations}
             swrKey={swrKey}
             onDelete={handleDelete}

@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { clientGroupColumns } from './columns'
 import type { ClientGroupRow } from './columns'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 
 import { toast, Notification } from '@/components/ui'
 import { mutate } from 'swr'
@@ -23,17 +23,17 @@ const ClientGroupList = () => {
             clientGroupColumns({
                 onEdit: (row: ClientGroupRow) =>
                     navigate(
-                        `${CONCEPTS_PREFIX_PATH}/organization/client-group/edit/${row.id}`,
+                        `${WORKSPACE_PREFIX_PATH}/organization/client-group/edit/${row.id}`,
                         { state: { rowData: row } }
                     ),
                 onView: (row: ClientGroupRow) =>
                     navigate(
-                        `${CONCEPTS_PREFIX_PATH}/organization/client-group/view/${row.id}`,
+                        `${WORKSPACE_PREFIX_PATH}/organization/client-group/view/${row.id}`,
                         { state: { rowData: row } }
                     ),
                 onCopy: (row: ClientGroupRow) =>
                     navigate(
-                        `${CONCEPTS_PREFIX_PATH}/organization/client-group/create`,
+                        `${WORKSPACE_PREFIX_PATH}/organization/client-group/create`,
                         { state: { copyFrom: row } }
                     ),
             }),
@@ -162,7 +162,7 @@ const ClientGroupList = () => {
                 permissionModule="organization"
                 onAddNew={() =>
                     navigate(
-                        `${CONCEPTS_PREFIX_PATH}/organization/client-group/create`,
+                        `${WORKSPACE_PREFIX_PATH}/organization/client-group/create`,
                     )
                 }
                 fetchData={apiGetClientGroups}

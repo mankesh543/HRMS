@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { taskColumns } from './column'
 import type { TaskRow } from './column'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
     apiGetTasks,
     apiDeleteTask,
@@ -114,22 +114,22 @@ const TaskList = () => {
         () =>
             taskColumns({
                 onEdit: (row: TaskRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/tasks/edit/${row.id}`, {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/tasks/edit/${row.id}`, {
                         state: { rowData: row, returnUrl: location.pathname }
                     })
                 },
                 onView: (row: TaskRow) => {
-                    navigate(`${CONCEPTS_PREFIX_PATH}/tasks/edit/${row.id}?view=true`, {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/tasks/edit/${row.id}?view=true`, {
                         state: { rowData: row }
                     })
                 },
                 onCopy: (row: TaskRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`, {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/tasks/create`, {
                         state: { copyFrom: row, returnUrl: location.pathname }
                     }),
                 onComplete: handleComplete,
                 onViewDetails: handleViewDetails,
-                onViewActivityLog: (row: TaskRow) => navigate(`${CONCEPTS_PREFIX_PATH}/account/activity-log`, {
+                onViewActivityLog: (row: TaskRow) => navigate(`${WORKSPACE_PREFIX_PATH}/account/activity-log`, {
                     state: { taskNo: row.taskNo }
                 }),
                 onSendReminder: handleSendReminder,
@@ -200,7 +200,7 @@ const TaskList = () => {
                 permissionModule="task"
                 columns={filteredColumns}
                 filterColumns={allColumns}
-                onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/tasks/create`, {
+                onAddNew={() => navigate(`${WORKSPACE_PREFIX_PATH}/tasks/create`, {
                     state: { returnUrl: location.pathname }
                 })}
                 fetchData={apiGetTasks}

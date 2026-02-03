@@ -4,7 +4,7 @@ import UpcomingSchedule from './components/UpcomingSchedule'
 import CurrentTasks from './components/CurrentTasks'
 import Schedule from './components/Schedule'
 import ProjectOverview from './components/ProjectOverview'
-import { DASHBOARDS_PREFIX_PATH, CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { DASHBOARDS_PREFIX_PATH, WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import { projectData } from '@/mock/data/dashboardData'
 import type { GetProjectDashboardResponse, Task as DashboardTask } from './types'
 import { apiGetTasks, TaskViewMode, Task } from '@/services/TaskService'
@@ -121,7 +121,7 @@ const TaskBoardDashboard = () => {
         fetchDashboardData()
     }, [user?.userId])
 
-    const conceptsPrefix = `${CONCEPTS_PREFIX_PATH}/tasks`
+    const workspacePrefix = `${WORKSPACE_PREFIX_PATH}/tasks`
 
     return (
         <Loading loading={isLoading}>
@@ -145,21 +145,21 @@ const TaskBoardDashboard = () => {
                         <CurrentTasks
                             data={tasks.myPending.data}
                             title="My Pending Tasks"
-                            endpoint={`${conceptsPrefix}?viewMode=MY_PENDING&taskStatus=Pending`}
+                            endpoint={`${workspacePrefix}?viewMode=MY_PENDING&taskStatus=Pending`}
                         />
                     </div>
                     <div className="md:col-span-1 xl:col-span-1">
                         <CurrentTasks
                             data={tasks.teamPending.data}
                             title="Team Pending Tasks"
-                            endpoint={`${conceptsPrefix}?viewMode=TEAM_PENDING&taskStatus=Pending`}
+                            endpoint={`${workspacePrefix}?viewMode=TEAM_PENDING&taskStatus=Pending`}
                         />
                     </div>
                     <div className="md:col-span-1 xl:col-span-1">
                         <CurrentTasks
                             data={tasks.reviewMy.data}
                             title="Review Pending by Me"
-                            endpoint={`${conceptsPrefix}?viewMode=REVIEW_PENDING_BY_ME&taskStatus=ReviewPending`}
+                            endpoint={`${workspacePrefix}?viewMode=REVIEW_PENDING_BY_ME&taskStatus=ReviewPending`}
                         />
                     </div>
                 </div>
@@ -170,14 +170,14 @@ const TaskBoardDashboard = () => {
                         <CurrentTasks
                             data={tasks.reviewTeam.data}
                             title="Review Pending by Team"
-                            endpoint={`${conceptsPrefix}?viewMode=REVIEW_PENDING_BY_TEAM&taskStatus=ReviewPending`}
+                            endpoint={`${workspacePrefix}?viewMode=REVIEW_PENDING_BY_TEAM&taskStatus=ReviewPending`}
                         />
                     </div>
                     <div className="md:col-span-1 xl:col-span-1">
                         <CurrentTasks
                             data={tasks.myCompleted.data}
                             title="My Completed Tasks"
-                            endpoint={`${conceptsPrefix}?viewMode=MY_COMPLETED&taskStatus=Completed`}
+                            endpoint={`${workspacePrefix}?viewMode=MY_COMPLETED&taskStatus=Completed`}
                             isCompletedView
                         />
                     </div>
@@ -185,7 +185,7 @@ const TaskBoardDashboard = () => {
                         <CurrentTasks
                             data={tasks.teamCompleted.data}
                             title="Team Completed Tasks"
-                            endpoint={`${conceptsPrefix}?viewMode=TEAM_COMPLETED&taskStatus=Completed`}
+                            endpoint={`${workspacePrefix}?viewMode=TEAM_COMPLETED&taskStatus=Completed`}
                             isCompletedView
                         />
                     </div>

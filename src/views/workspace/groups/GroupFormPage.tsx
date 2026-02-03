@@ -3,7 +3,7 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import { apiGetGroupById, apiCreateGroup, apiUpdateGroup } from '@/services/GroupService'
 import { apiGetTeams } from '@/services/TeamService'
 import { apiGetClientGroups } from '@/services/ClientGroupService'
@@ -448,7 +448,7 @@ const GroupFormPage = () => {
                         Failed to load Group
                     </Notification>
                 )
-                navigate(`${CONCEPTS_PREFIX_PATH}/groups`)
+                navigate(`${WORKSPACE_PREFIX_PATH}/groups`)
             } finally {
                 setLoading(false)
             }
@@ -490,7 +490,7 @@ const GroupFormPage = () => {
 
             useReusableTableStore.getState().triggerRefresh()
             revalidateTable(endpointConfig.groups)
-            navigate(`${CONCEPTS_PREFIX_PATH}/groups`)
+            navigate(`${WORKSPACE_PREFIX_PATH}/groups`)
         } catch (error: any) {
             console.error('Submit failed', error)
             toast.push(

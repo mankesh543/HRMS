@@ -5,15 +5,15 @@ import {
 } from '@/constants/navigation.constant'
 import { ADMIN, USER } from '@/constants/roles.constant'
 import type { NavigationTree } from '@/@types/navigation'
-import { CONCEPTS_PREFIX_PATH, DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH, DASHBOARDS_PREFIX_PATH } from '@/constants/route.constant'
 
-const conceptsNavigationConfig: NavigationTree[] = [
+const workspaceNavigationConfig: NavigationTree[] = [
     {
-        key: 'concepts',
+        key: 'workspace',
         path: '',
         title: 'Workspace',
-        translateKey: 'nav.concepts',
-        icon: 'concepts',
+        translateKey: 'nav.workspace',
+        icon: 'workspace',
         type: NAV_ITEM_TYPE_TITLE,
         authority: [],
         meta: {
@@ -24,10 +24,10 @@ const conceptsNavigationConfig: NavigationTree[] = [
         subMenu: [
             // Organization Module ----------------------------------------------
             {
-                key: 'concepts.organization',
+                key: 'workspace.organization',
                 path: '',
                 title: 'Organization',
-                translateKey: 'nav.conceptsOrganization.organization',
+                translateKey: 'nav.workspaceOrganization.organization',
                 icon: 'organizationIcon',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [],
@@ -35,74 +35,74 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 meta: {
                     description: {
                         translateKey:
-                            'nav.conceptsOrganization.organizationDesc',
+                            'nav.workspaceOrganization.organizationDesc',
                         label: 'Manage organization structure',
                     },
                 },
                 subMenu: [
                     {
-                        key: 'concepts.organization.client-group',
-                        path: `${CONCEPTS_PREFIX_PATH}/organization/client-group`,
+                        key: 'workspace.organization.client-group',
+                        path: `${WORKSPACE_PREFIX_PATH}/organization/client-group`,
                         title: 'Client Group',
-                        translateKey: 'nav.conceptsOrganization.clientGroup',
+                        translateKey: 'nav.workspaceOrganization.clientGroup',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
                                 translateKey:
-                                    'nav.conceptsOrganization.clientGroupDesc',
+                                    'nav.workspaceOrganization.clientGroupDesc',
                                 label: 'Manage your client groups',
                             },
                         },
                         subMenu: [],
                     },
                     {
-                        key: 'concepts.organization.client-company',
-                        path: `${CONCEPTS_PREFIX_PATH}/organization/client-company`,
+                        key: 'workspace.organization.client-company',
+                        path: `${WORKSPACE_PREFIX_PATH}/organization/client-company`,
                         title: 'Company',
-                        translateKey: 'nav.conceptsOrganization.clientCompany',
+                        translateKey: 'nav.workspaceOrganization.clientCompany',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
                                 translateKey:
-                                    'nav.conceptsOrganization.CompanyDesc',
+                                    'nav.workspaceOrganization.clientCompanyDesc',
                                 label: 'Manage your client companies',
                             },
                         },
                         subMenu: [],
                     },
                     {
-                        key: 'concepts.organization.client-location',
-                        path: `${CONCEPTS_PREFIX_PATH}/organization/client-location`,
+                        key: 'workspace.organization.client-location',
+                        path: `${WORKSPACE_PREFIX_PATH}/organization/client-location`,
                         title: 'Location',
-                        translateKey: 'nav.conceptsOrganization.clientLocation',
+                        translateKey: 'nav.workspaceOrganization.clientLocation',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
                                 translateKey:
-                                    'nav.conceptsOrganization.LocationDesc',
+                                    'nav.workspaceOrganization.clientLocationDesc',
                                 label: 'Manage your client locations',
                             },
                         },
                         subMenu: [],
                     },
                     {
-                        key: 'concepts.organization.client-sub-location',
-                        path: `${CONCEPTS_PREFIX_PATH}/organization/client-sub-location`,
+                        key: 'workspace.organization.client-sub-location',
+                        path: `${WORKSPACE_PREFIX_PATH}/organization/client-sub-location`,
                         title: 'SubLocation',
-                        translateKey: 'nav.conceptsOrganization.SubLocation',
+                        translateKey: 'nav.workspaceOrganization.clientSubLocation',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
                                 translateKey:
-                                    'nav.conceptsOrganization.SubLocationDesc',
+                                    'nav.workspaceOrganization.clientSubLocationDesc',
                                 label: 'Manage your client subLocations',
                             },
                         },
@@ -113,8 +113,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
 
             // Project Module ----------------------------------------------
             {
-                key: 'concepts.projects',
-                path: `${CONCEPTS_PREFIX_PATH}/projects`,
+                key: 'workspace.projects',
+                path: `${WORKSPACE_PREFIX_PATH}/projects`,
                 title: 'Projects',
                 translateKey: 'nav.projects',
                 icon: 'projectsIcon',
@@ -132,8 +132,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
 
             // Tasks Module ----------------------------------------------
             {
-                key: 'concepts.tasks',
-                path: `${CONCEPTS_PREFIX_PATH}/tasks`,
+                key: 'workspace.tasks',
+                path: `${WORKSPACE_PREFIX_PATH}/tasks`,
                 title: 'Tasks',
                 translateKey: 'nav.tasks',
                 icon: 'tasksIcon',
@@ -151,8 +151,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
 
             // team Module ---------------------------------------------------------
             {
-                key: 'concepts.teams',
-                path: `${CONCEPTS_PREFIX_PATH}/teams`,
+                key: 'workspace.teams',
+                path: `${WORKSPACE_PREFIX_PATH}/teams`,
                 title: 'Team',
                 translateKey: 'nav.teams',
                 icon: 'teamIcon',
@@ -170,8 +170,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
 
             // Group Module ----------------------------------------------
             {
-                key: 'concepts.groups',
-                path: `${CONCEPTS_PREFIX_PATH}/groups`,
+                key: 'workspace.groups',
+                path: `${WORKSPACE_PREFIX_PATH}/groups`,
                 title: 'Groups',
                 translateKey: 'nav.groups',
                 icon: 'groupIcon',
@@ -189,8 +189,8 @@ const conceptsNavigationConfig: NavigationTree[] = [
 
             // IP Address Module ----------------------------------------------
             {
-                key: 'concepts.ip-addresses',
-                path: `${CONCEPTS_PREFIX_PATH}/ip-addresses`,
+                key: 'workspace.ip-addresses',
+                path: `${WORKSPACE_PREFIX_PATH}/ip-addresses`,
                 title: 'IP Address',
                 translateKey: 'nav.ipAddresses',
                 icon: 'ipAddressIcon',
@@ -209,48 +209,48 @@ const conceptsNavigationConfig: NavigationTree[] = [
             // Other Modules ----------------------------------------------
 
             {
-                key: 'concepts.account',
+                key: 'workspace.account',
                 path: '',
                 title: 'Account',
-                translateKey: 'nav.conceptsAccount.account',
+                translateKey: 'nav.workspaceAccount.account',
                 icon: 'accountIcon',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [],
                 meta: {
                     description: {
-                        translateKey: 'nav.conceptsAccount.accountDesc',
+                        translateKey: 'nav.workspaceAccount.accountDesc',
                         label: 'Account settings and info',
                     },
                 },
                 subMenu: [
                     {
-                        key: 'concepts.account.settings',
+                        key: 'workspace.account.settings',
                         path: `/workspace/account/settings`,
                         title: 'Settings',
-                        translateKey: 'nav.conceptsAccount.settings',
+                        translateKey: 'nav.workspaceAccount.settings',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
-                                translateKey: 'nav.conceptsAccount.settingsDesc',
+                                translateKey: 'nav.workspaceAccount.settingsDesc',
                                 label: 'Account settings',
                             },
                         },
                         subMenu: [],
                     },
                     {
-                        key: 'concepts.account.rolesPermission',
+                        key: 'workspace.account.rolesPermission',
                         path: `/workspace/account/rolesPermission`,
                         title: 'Roles & Permission',
-                        translateKey: 'nav.conceptsAccount.rolesPermission',
+                        translateKey: 'nav.workspaceAccount.rolesPermission',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN],
                         meta: {
                             description: {
                                 translateKey:
-                                    'nav.conceptsAccount.rolesPermission',
+                                    'nav.workspaceAccount.rolesPermission',
                                 label: 'Manage roles and permissions',
                             },
                         },
@@ -259,7 +259,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 ],
             },
             {
-                key: 'concepts.calendar',
+                key: 'workspace.calendar',
                 path: `/workspace/calendar`,
                 title: 'Calendar',
                 translateKey: 'nav.calendar',
@@ -277,7 +277,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
-                key: 'concepts.fileManager',
+                key: 'workspace.fileManager',
                 path: `/workspace/file-manager`,
                 title: 'File Manager',
                 translateKey: 'nav.fileManager',
@@ -295,7 +295,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
-                key: 'concepts.mail',
+                key: 'workspace.mail',
                 path: `/workspace/mail`,
                 title: 'Mail',
                 translateKey: 'nav.mail',
@@ -313,7 +313,7 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
-                key: 'concepts.chat',
+                key: 'workspace.chat',
                 path: `/workspace/chat`,
                 title: 'Chat',
                 translateKey: 'nav.chat',
@@ -332,10 +332,10 @@ const conceptsNavigationConfig: NavigationTree[] = [
             },
 
             {
-                key: 'concepts.ai',
+                key: 'workspace.ai',
                 path: '',
                 title: 'AI',
-                translateKey: 'nav.conceptsAi.ai',
+                translateKey: 'nav.workspaceAi.ai',
                 icon: 'aiIcon',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [],
@@ -343,38 +343,38 @@ const conceptsNavigationConfig: NavigationTree[] = [
                 moduleAction: 'ai',
                 meta: {
                     description: {
-                        translateKey: 'nav.conceptsAi.aiDesc',
+                        translateKey: 'nav.workspaceAi.aiDesc',
                         label: 'AI tools and resources',
                     },
                 },
                 subMenu: [
                     {
-                        key: 'concepts.ai.chat',
+                        key: 'workspace.ai.chat',
                         path: `/workspace/ai/chat`,
                         title: 'Chat',
-                        translateKey: 'nav.conceptsAi.chat',
+                        translateKey: 'nav.workspaceAi.chat',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
-                                translateKey: 'nav.conceptsAi.chatDesc',
+                                translateKey: 'nav.workspaceAi.chatDesc',
                                 label: 'AI-powered chat systems',
                             },
                         },
                         subMenu: [],
                     },
                     {
-                        key: 'concepts.ai.image',
+                        key: 'workspace.ai.image',
                         path: `/workspace/ai/image`,
                         title: 'Image',
-                        translateKey: 'nav.conceptsAi.image',
+                        translateKey: 'nav.workspaceAi.image',
                         icon: '',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
-                                translateKey: 'nav.conceptsAi.imageDesc',
+                                translateKey: 'nav.workspaceAi.imageDesc',
                                 label: 'AI image processing',
                             },
                         },
@@ -386,4 +386,4 @@ const conceptsNavigationConfig: NavigationTree[] = [
     },
 ]
 
-export default conceptsNavigationConfig
+export default workspaceNavigationConfig

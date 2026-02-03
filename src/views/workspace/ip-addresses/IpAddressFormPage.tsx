@@ -1,48 +1,49 @@
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import StandardFormLayout from '@/components/layouts/StandardFormLayout/StandardFormLayout'
 import DynamicForm from '@/components/shared/DynamicForm/DynamicForm'
 import { FORM_CONFIG_MAP } from '@/configs/formFieldsSchema.config'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
-    apiGetProjectById,
-    apiCreateProject,
-    apiUpdateProject,
-} from '@/services/ProjectService'
+    apiGetIpAddressById,
+    apiCreateIpAddress,
+    apiUpdateIpAddress,
+} from '@/services/IpAddressService'
 import { apiGetActiveClientGroups } from '@/services/ClientGroupService'
 import { apiGetClientCompanies } from '@/services/ClientCompanyService'
 import { apiGetClientLocations } from '@/services/ClientLocationService'
-import { apiGetSubLocations, apiGetActiveSubLocations } from '@/services/SubLocationService'
+import { apiGetSubLocations } from '@/services/SubLocationService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
-import { revalidateTable } from '@/utils/revalidate'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import { revalidateTable } from '@/utils/revalidate'
 import endpointConfig from '@/configs/endpoint.config'
 
 type FormMode = 'create' | 'view' | 'edit'
 
-const ProjectFormPage = () => {
+const IpAddressFormPage = () => {
     const { id } = useParams<{ id?: string }>()
     const location = useLocation()
     const navigate = useNavigate()
 
     const [loading, setLoading] = useState(false)
-    const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({})
-    const [fields, setFields] = useState(FORM_CONFIG_MAP.project.fields)
+    const [defaultValues, setDefaultValues] = useState<Record<string, any>>({})
+    const [fields, setFields] = useState(FORM_CONFIG_MAP.ipAddress.fields)
 
+    // Detect mode from URL
     const formMode: FormMode = location.pathname.includes('/edit/')
         ? 'edit'
         : location.pathname.includes('/view/')
             ? 'view'
             : 'create'
 
-    const projectConfig = FORM_CONFIG_MAP.project
+    const ipAddressConfig = FORM_CONFIG_MAP.ipAddress
 
     const pageTitle = formMode === 'view'
-        ? 'View Project Details'
+        ? 'View IP Address Details'
         : formMode === 'edit'
-            ? 'Edit Project'
-            : 'Create Project'
+            ? 'Edit IP Address'
+            : 'Create IP Address'
 
     // --- Field Fetchers ---
     const fetchGroups = async () => {
@@ -95,14 +96,13 @@ const ProjectFormPage = () => {
             const resp: any = await apiGetSubLocations({ locationId, companyId, status: 'Active', limit: 1000 })
             const data = resp.data?.data || resp.data || resp
             const sublocations = Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : [])
-
             const options = sublocations.map((s: any) => ({
                 label: `${s.subLocationName} (${s.subLocationCode})`,
                 value: s.id,
             }))
             setFields((prev) => prev.map((f) => (f.name === 'sublocation' ? { ...f, options } : f)))
-        } catch (error) {
-            console.error('Failed to fetch sub-locations', error)
+        } catch (e) {
+            console.error('SubLocations Fetch Error', e)
         }
     }
 
@@ -149,57 +149,54 @@ const ProjectFormPage = () => {
         }
     }
 
-    // Instant Hydration
+    // Instant Hydration from Navigation State
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[HYDRATION] Project - Data found in state:', rowData)
-            // Load options first, then set values
+            console.log('[HYDRATION] IP Address - Data found in state:', rowData)
+
             const loadOptionsAndSetDefaults = async () => {
-                const groupId = rowData.clientGroupId ||
+                const clientGroupId = rowData.clientGroupId ||
                     rowData.clientGroup?.id ||
-                    rowData.subLocation?.location?.company?.group?.id ||
                     rowData.group?.id ||
-                    rowData.company?.group?.id
+                    rowData.company?.group?.id ||
+                    rowData.location?.company?.group?.id ||
+                    (typeof rowData.clientGroup === 'string' ? rowData.clientGroup : undefined)
 
                 const companyId = rowData.companyId ||
                     rowData.company?.id ||
-                    rowData.subLocation?.location?.company?.id ||
-                    (typeof rowData.company === 'object' ? rowData.company?.id : rowData.company)
+                    rowData.location?.company?.id ||
+                    (typeof rowData.company === 'string' ? rowData.company : undefined)
 
                 const locationId = rowData.locationId ||
                     rowData.location?.id ||
-                    rowData.subLocation?.location?.id ||
-                    (typeof rowData.location === 'object' ? rowData.location?.id : rowData.location)
+                    (typeof rowData.location === 'string' ? rowData.location : undefined)
 
                 const subLocationId = rowData.subLocationId ||
                     rowData.subLocation?.id ||
-                    (typeof rowData.sublocation === 'object' ? rowData.sublocation?.id : rowData.sublocation)
+                    (typeof rowData.sublocation === 'string' ? rowData.sublocation : undefined)
 
-                // Load options in sequence
-                if (groupId) await fetchCompanies(groupId)
+                // Pre-load cascading dropdowns in sequence
+                if (clientGroupId) await fetchCompanies(clientGroupId)
                 if (companyId) await fetchLocations(companyId)
                 if (locationId) await fetchSubLocations(locationId, companyId)
 
-                // Now set default values after options are loaded
                 setDefaultValues({
-                    name: rowData.projectName || rowData.name || '',
-                    clientGroup: groupId || '',
+                    ip: rowData.ipAddress || rowData.ip || '',
+                    name: rowData.ipAddressName || rowData.name || '',
+                    clientGroup: clientGroupId || '',
                     company: companyId || '',
                     location: locationId || '',
                     sublocation: subLocationId || '',
-                    deadline: rowData.deadline ? new Date(rowData.deadline) : undefined,
-                    priority: rowData.priority || 'Medium',
                     status: rowData.status || 'Active',
                     note: rowData.remark || rowData.note || '',
                 })
             }
-
             loadOptionsAndSetDefaults()
         }
     }, [location.state, formMode])
 
-    // Fetch Data for Edit/View & Pre-load Options
+    // Fetch Data for Edit/View (API Fallback)
     useEffect(() => {
         if (formMode === 'create' || !id) return
         if ((location.state as any)?.rowData) return
@@ -207,43 +204,39 @@ const ProjectFormPage = () => {
         const fetchData = async () => {
             setLoading(true)
             try {
-                const response: any = await apiGetProjectById(id)
+                const response: any = await apiGetIpAddressById(id)
                 const data = response.data?.data || response.data || response
-                console.log('[FETCH] Project - Loaded from API:', data)
+                console.log('[FETCH] IP Address - Loaded from API:', data)
 
-                // Extract hierarchical IDs
-                const groupId = data.clientGroupId || data.clientGroup?.id || data.subLocation?.location?.company?.group?.id || data.company?.group?.id
-                const companyId = data.companyId || data.company?.id || data.subLocation?.location?.companyId || data.subLocation?.location?.company?.id
-                const locationId = data.locationId || data.location?.id || data.subLocation?.locationId || data.subLocation?.location?.id
+                // Hierarchical IDs
+                const clientGroupId = data.clientGroupId || data.clientGroup?.id || data.company?.group?.id
+                const companyId = data.companyId || data.company?.id || data.location?.company?.id
+                const locationId = data.locationId || data.location?.id
                 const subLocationId = data.subLocationId || data.subLocation?.id
 
-                // Pre-load options in sequence
-                if (groupId) {
-                    await fetchGroups()
-                    await fetchCompanies(groupId)
-                }
+                // Cascading Fetch
+                if (clientGroupId) await fetchCompanies(clientGroupId)
                 if (companyId) await fetchLocations(companyId)
                 if (locationId) await fetchSubLocations(locationId, companyId)
 
                 setDefaultValues({
-                    name: data.projectName || data.name || '',
-                    clientGroup: groupId || '',
+                    ip: data.ipAddress || data.ip || '',
+                    name: data.ipAddressName || data.name || '',
+                    clientGroup: clientGroupId || '',
                     company: companyId || '',
                     location: locationId || '',
                     sublocation: subLocationId || '',
-                    deadline: data.deadline ? new Date(data.deadline) : undefined,
-                    priority: data.priority || 'Medium',
                     status: data.status || 'Active',
                     note: data.remark || data.note || '',
                 })
             } catch (error) {
-                console.error('Failed to fetch project', error)
+                console.error('Failed to fetch ip address', error)
                 toast.push(
                     <Notification title="Error" type="danger">
-                        Failed to load Project details
+                        Failed to load IP Address
                     </Notification>
                 )
-                navigate(`${CONCEPTS_PREFIX_PATH}/projects`)
+                navigate(`${WORKSPACE_PREFIX_PATH}/ip-addresses`)
             } finally {
                 setLoading(false)
             }
@@ -252,77 +245,73 @@ const ProjectFormPage = () => {
         fetchData()
     }, [formMode, id, navigate, location.state])
 
+
     // Handle Copy Mode
     useEffect(() => {
         if (formMode !== 'create') return
         const copyFrom = (location.state as any)?.copyFrom
         if (!copyFrom) return
 
-        const loadCopyOptions = async () => {
-            const groupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || copyFrom.subLocation?.location?.company?.group?.id || copyFrom.group?.id
-            const companyId = copyFrom.companyId || copyFrom.company?.id || copyFrom.subLocation?.location?.company?.id || (typeof copyFrom.company === 'object' ? copyFrom.company?.id : copyFrom.company)
-            const locationId = copyFrom.locationId || copyFrom.location?.id || copyFrom.subLocation?.location?.id || (typeof copyFrom.location === 'object' ? copyFrom.location?.id : copyFrom.location)
-            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'object' ? copyFrom.sublocation?.id : copyFrom.sublocation)
+        const loadCopyData = async () => {
+            const clientGroupId = copyFrom.clientGroupId || copyFrom.clientGroup?.id || (typeof copyFrom.clientGroup === 'string' ? copyFrom.clientGroup : undefined)
+            const companyId = copyFrom.companyId || copyFrom.company?.id || (typeof copyFrom.company === 'string' ? copyFrom.company : undefined)
+            const locationId = copyFrom.locationId || copyFrom.location?.id || (typeof copyFrom.location === 'string' ? copyFrom.location : undefined)
+            const subLocationId = copyFrom.subLocationId || copyFrom.subLocation?.id || (typeof copyFrom.sublocation === 'string' ? copyFrom.sublocation : undefined)
 
-            if (groupId) {
-                await fetchGroups()
-                await fetchCompanies(groupId)
-            }
+            if (clientGroupId) await fetchCompanies(clientGroupId)
             if (companyId) await fetchLocations(companyId)
             if (locationId) await fetchSubLocations(locationId, companyId)
 
             setDefaultValues({
-                name: copyFrom.projectName || copyFrom.name || '',
-                clientGroup: groupId || '',
-                company: companyId || '',
-                location: locationId || '',
-                sublocation: subLocationId || '',
-                deadline: copyFrom.deadline ? new Date(copyFrom.deadline) : undefined,
-                priority: copyFrom.priority || 'Medium',
+                ip: copyFrom.ipAddress || copyFrom.ip,
+                name: copyFrom.ipAddressName || copyFrom.name,
+                clientGroup: clientGroupId,
+                company: companyId,
+                location: locationId,
+                sublocation: subLocationId,
                 status: copyFrom.status || 'Active',
                 note: copyFrom.remark || copyFrom.note || '',
             })
         }
-        loadCopyOptions()
+        loadCopyData()
     }, [formMode, location.state])
 
     const handleSubmit = async (values: any) => {
         setLoading(true)
         try {
             const payload = {
-                projectName: values.name,
+                ipAddress: values.ip,
+                ipAddressName: values.name,
                 clientGroupId: values.clientGroup,
                 companyId: values.company || undefined,
                 locationId: values.location || undefined,
                 subLocationId: values.sublocation || undefined,
-                deadline: values.deadline ? new Date(values.deadline).toISOString() : undefined,
-                priority: values.priority,
                 status: values.status,
                 remark: values.note,
             }
 
             if (formMode === 'create') {
-                await apiCreateProject(payload as any)
+                await apiCreateIpAddress(payload as any)
                 toast.push(
                     <Notification title="Success" type="success" variant="centered">
-                        Project created successfully
+                        IP Address created successfully
                     </Notification>,
                     { placement: 'middle-center' }
                 )
             } else if (formMode === 'edit' && id) {
-                await apiUpdateProject(id, payload as any)
+                await apiUpdateIpAddress(id, payload as any)
                 toast.push(
                     <Notification title="Success" type="success" variant="centered">
-                        Project updated successfully
+                        IP Address updated successfully
                     </Notification>,
                     { placement: 'middle-center' }
                 )
             }
             // Trigger table refresh
             useReusableTableStore.getState().triggerRefresh()
-            revalidateTable(endpointConfig.projects)
+            revalidateTable(endpointConfig.ipAddresses)
 
-            navigate(`${CONCEPTS_PREFIX_PATH}/projects`)
+            navigate(`${WORKSPACE_PREFIX_PATH}/ip-addresses`)
         } catch (error: any) {
             console.error('Submit failed', error)
             toast.push(
@@ -337,19 +326,19 @@ const ProjectFormPage = () => {
     }
 
     return (
-        <StandardFormLayout title={pageTitle} mode={formMode}>
+        <StandardFormLayout title={ipAddressConfig.title} mode={formMode}>
             <DynamicForm
                 config={fields}
                 validationSchema={
                     formMode === 'view'
                         ? undefined
-                        : projectConfig.validationSchema
+                        : ipAddressConfig.validationSchema
                 }
                 defaultValues={defaultValues}
                 submitButtonLabel={
                     formMode === 'edit'
                         ? 'Save Changes'
-                        : projectConfig.submitLabel
+                        : ipAddressConfig.submitLabel
                 }
                 mode={formMode}
                 loading={loading}
@@ -360,4 +349,4 @@ const ProjectFormPage = () => {
     )
 }
 
-export default ProjectFormPage
+export default IpAddressFormPage

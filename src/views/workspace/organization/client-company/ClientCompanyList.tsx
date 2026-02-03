@@ -4,7 +4,7 @@ import ReusableTable from '@/components/shared/ReusableTable/ReusableTable'
 import ColumnSelector from '@/components/shared/ColumnSelector'
 import { clientCompanyColumns } from './columns'
 import type { ClientCompanyRow } from './columns'
-import { CONCEPTS_PREFIX_PATH } from '@/constants/route.constant'
+import { WORKSPACE_PREFIX_PATH } from '@/constants/route.constant'
 import {
     apiGetClientCompanies,
     apiBulkDeleteClientCompanies,
@@ -28,15 +28,15 @@ const ClientCompanyList = () => {
         () =>
             clientCompanyColumns({
                 onEdit: (row: ClientCompanyRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/edit/${row.id}`, {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-company/edit/${row.id}`, {
                         state: { rowData: row }
                     }),
                 onView: (row: ClientCompanyRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/view/${row.id}`, {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-company/view/${row.id}`, {
                         state: { rowData: row }
                     }),
                 onCopy: (row: ClientCompanyRow) =>
-                    navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/create`, {
+                    navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-company/create`, {
                         state: { copyFrom: row }
                     }),
             }),
@@ -87,7 +87,7 @@ const ClientCompanyList = () => {
                 permissionModule="organization"
                 columns={filteredColumns}
                 filterColumns={allColumns}
-                onAddNew={() => navigate(`${CONCEPTS_PREFIX_PATH}/organization/client-company/create`)}
+                onAddNew={() => navigate(`${WORKSPACE_PREFIX_PATH}/organization/client-company/create`)}
                 fetchData={apiGetClientCompanies}
                 swrKey={swrKey}
                 onDelete={handleDelete}
