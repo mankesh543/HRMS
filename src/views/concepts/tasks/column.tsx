@@ -29,8 +29,8 @@ export type TaskRow = {
     document?: string
     remarkChat?: string
     project?: { projectName: string }
-    assignee?: { id?: string; firstName?: string; lastName?: string; email?: string; userName?: string; teamName?: string }
-    creator?: { firstName?: string; lastName?: string; email?: string; userName?: string }
+    assignee?: { id?: string; teamName?: string; email?: string; userName?: string }
+    creator?: { teamName?: string; email?: string; userName?: string }
     targetTeam?: { teamName: string }
     targetGroup?: { groupName: string }
     targetTeamId?: string
@@ -250,8 +250,7 @@ export const taskColumns = (
             cell: ({ row: { original } }) => {
                 const row = original
                 if (row.creator) {
-                    const parts = [row.creator.firstName, row.creator.lastName].filter(Boolean)
-                    return parts.length > 0 ? parts.join(' ') : (row.creator.email || row.creator.userName || '-')
+                    return row.creator.teamName || row.creator.userName || row.creator.email || '-'
                 }
                 return '-'
             },

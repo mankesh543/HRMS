@@ -49,8 +49,7 @@ export type Filter = Record<string, any>
 export type Entity = {
     id: string
     name: string
-    firstName: string
-    lastName: string
+    teamName: string
     email: string
     img: string
     role: string

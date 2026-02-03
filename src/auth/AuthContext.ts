@@ -18,8 +18,7 @@ export type SignInPayload = {
 export type SignUpPayload = {
     email: string
     password: string
-    firstName: string
-    lastName: string
+    teamName: string
     phoneNumber: string
     otpChannel: 'EMAIL' | 'SMS'
 }

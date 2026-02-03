@@ -19,7 +19,7 @@ export type Group = {
     members?: Array<{
         id: string
         userId: string
-        team: { id: string; firstName: string; lastName: string; teamName: string }
+        team: { id: string; teamName: string }
     }>
 }
 
