@@ -214,7 +214,7 @@ const ClientLocationFormPage = () => {
                 locationName: values.name,
                 locationCode: values.code,
                 clientGroupId: values.group,
-                companyId: values.company || undefined,
+                companyId: values.company || null,
                 address: values.address,
                 status: values.status,
                 remark: values.note,

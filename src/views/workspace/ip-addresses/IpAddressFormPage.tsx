@@ -283,9 +283,9 @@ const IpAddressFormPage = () => {
                 ipAddress: values.ip,
                 ipAddressName: values.name,
                 clientGroupId: values.clientGroup,
-                companyId: values.company || undefined,
-                locationId: values.location || undefined,
-                subLocationId: values.sublocation || undefined,
+                companyId: values.company || null,
+                locationId: values.location || null,
+                subLocationId: values.sublocation || null,
                 status: values.status,
                 remark: values.note,
             }
