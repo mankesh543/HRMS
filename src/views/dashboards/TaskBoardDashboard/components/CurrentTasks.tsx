@@ -18,10 +18,6 @@ type CurrentTasksProps = {
 }
 
 export const labelClass: Record<string, string> = {
-    'In Progress': 'bg-sky-200 dark:bg-sky-200 dark:text-gray-900',
-    Completed: 'bg-emerald-200 dark:bg-emerald-200 dark:text-gray-900',
-    Pending: 'bg-amber-200 dark:bg-amber-200 dark:text-gray-900',
-    Critical: 'bg-[#8c62ff] tag border-gray-100 dark:border-gray-700',
     High: 'tag border-gray-100 dark:border-gray-700 bg-emerald-200 dark:bg-emerald-200 text-gray-900 dark:text-gray-900',
     Low: 'bg-purple-200 dark:bg-purple-200 tag border-gray-100 dark:border-gray-700 text-gray-900 dark:text-gray-900',
     Medium: 'tag border-gray-100 dark:border-gray-700 bg-red-200 dark:bg-red-200 text-gray-900 dark:text-gray-900',
@@ -102,7 +98,7 @@ const CurrentTasks = ({
                                                                 .includes(
                                                                     'review',
                                                                 ))) &&
-                                                        'line-through opacity-50',
+                                                    'line-through opacity-50',
                                                 )}
                                             >
                                                 {task.name}
@@ -113,17 +109,17 @@ const CurrentTasks = ({
                                                 {/* Created */}
                                                 <div className="flex gap-1">
                                                     {/* Due */}
-                                                     <TbCalendar className="text-sm opacity-50" />
+                                                    <TbCalendar className="text-sm opacity-50" />
                                                     <div className="flex items-center gap-1.5 whitespace-nowrap">
                                                         <span className="tracking-wide">
                                                             Deadline:
                                                             <span className="ml-1 font-semibold text-gray-900 dark:text-gray-100">
                                                                 {task.dueDate
                                                                     ? dayjs(
-                                                                          task.dueDate,
-                                                                      ).format(
-                                                                          'MMM DD',
-                                                                      )
+                                                                        task.dueDate,
+                                                                    ).format(
+                                                                        'MMM DD',
+                                                                    )
                                                                     : '-'}
                                                             </span>
                                                         </span>
@@ -134,11 +130,10 @@ const CurrentTasks = ({
                                     </div>
                                     <div>
                                         <Tag
-                                            className={`mr-2 rtl:ml-2 mb-2 ${
-                                                task.priority
+                                            className={`mr-2 rtl:ml-2 mb-2 ${task.priority
                                                     ? labelClass[task.priority]
                                                     : ''
-                                            }`}
+                                                }`}
                                         >
                                             {task.priority}
                                         </Tag>

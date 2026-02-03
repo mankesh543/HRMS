@@ -3,7 +3,6 @@ import Card from '@/components/ui/Card'
 import Calendar from '@/components/ui/Calendar'
 import Button from '@/components/ui/Button'
 import ScrollBar from '@/components/ui/ScrollBar'
-import { isToday } from '../utils'
 import classNames from '@/utils/classNames'
 import dayjs from 'dayjs'
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore'
@@ -29,7 +28,7 @@ const UpcomingSchedule = ({ data = [], className }: UpcomingScheduleProps) => {
     const tasksForDate = useMemo(() => {
         return data.filter((task) => {
             if (!task.dueDate) return false
-            if (isToday(selectedDate)) {
+            if (dayjs(selectedDate).isSame(dayjs(), 'day')) {
                 return dayjs(task.dueDate).isSameOrBefore(selectedDate, 'day')
             }
             return dayjs(task.dueDate).isSame(selectedDate, 'day')
@@ -59,7 +58,7 @@ const UpcomingSchedule = ({ data = [], className }: UpcomingScheduleProps) => {
                 <div className="flex flex-col flex-1 min-h-0">
                     <div className="my-6">
                         <h5 className="mb-4">
-                            {isToday(selectedDate)
+                            {dayjs(selectedDate).isSame(dayjs(), 'day')
                                 ? 'Tasks for Today'
                                 : `Tasks for ${dayjs(selectedDate).format('DD MMM')}`}
                         </h5>
