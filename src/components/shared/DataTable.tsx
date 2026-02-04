@@ -160,7 +160,7 @@ function DataTable<T>(props: DataTableProps<T>) {
 
     const { pageSize, pageIndex, total } = pagingData
 
-    const [sorting, setSorting] = useState<ColumnSort[] | null>(null)
+    const [sorting, setSorting] = useState<ColumnSort[]>([])
     const [rowSelection, setRowSelection] = useState({})
     const [internalColumnOrder, setInternalColumnOrder] = useState<string[]>(columnOrder || [])
     const [prevColumnOrder, setPrevColumnOrder] = useState<string[] | undefined>(columnOrder)
@@ -270,6 +270,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         manualPagination: true,
         manualSorting: true,
         onColumnOrderChange: setInternalColumnOrder,
+        onSortingChange: setSorting,
         state: {
             sorting: sorting as ColumnSort[],
             rowSelection,

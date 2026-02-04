@@ -13,17 +13,17 @@ const Sorter = ({ sort, className }: SorterProps) => {
                 <HiArrowNarrowUp
                     className={classNames(
                         'text-[18px] transition-colors duration-200',
-                        sort === 'asc' || !sort
-                            ? 'text-primary'
-                            : 'text-gray-300 dark:text-gray-600'
+                        sort === 'asc'
+                            ? 'text-primary-deep'
+                            : 'text-primary'
                     )}
                 />
                 <HiArrowNarrowDown
                     className={classNames(
                         'text-[18px] transition-colors duration-200',
-                        sort === 'desc' || !sort
-                            ? 'text-primary'
-                            : 'text-gray-300 dark:text-gray-600'
+                        sort === 'desc'
+                            ? 'text-primary-deep'
+                            : 'text-primary'
                     )}
                 />
             </div>
