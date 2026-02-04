@@ -24,7 +24,13 @@
   }
   
   .form-explain {
-    @apply text-error absolute font-semibold;
+    @apply text-error font-semibold mt-1;
+  }
+
+  @screen lg {
+    .form-explain {
+      @apply absolute mt-0;
+    }
   }
   
   .form-container {
