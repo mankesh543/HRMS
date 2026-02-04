@@ -38,7 +38,7 @@ const ReusableTable = <T,>({
     actionTools?: ReactNode
     fetchData?: any
     swrKey?: string
-    onUpload?: (file: File) => void
+    onUpload?: (file: File) => Promise<any> | any
     onDownload?: () => void
     onDelete?: (items: Entity[]) => Promise<any>
     sideFilter?: (onClose: () => void, currentFilters: any) => ReactNode
@@ -155,10 +155,18 @@ const ReusableTable = <T,>({
         setConfirmUpload(false)
         if (!selectedFile || !onUpload) return
 
-
-
         try {
-            await Promise.resolve(onUpload(selectedFile))
+            const result = await Promise.resolve(onUpload(selectedFile))
+
+            if (result && typeof result === 'object' && 'isBackground' in result && (result as any).isBackground) {
+                toast.push(
+                    <Notification title="Upload Queued" type="info">
+                        Your file is being processed in the background. You can continue your work.
+                    </Notification>
+                )
+                return
+            }
+
             mutate()
             toast.push(
                 <Notification title="Upload Successful" type="success">

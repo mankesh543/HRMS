@@ -65,7 +65,11 @@ const ProjectList = () => {
     }
 
     const handleUpload = async (file: File) => {
-        await apiUploadProjectsExcel(file)
+        const response = await apiUploadProjectsExcel(file)
+        if (response && typeof response === 'object' && 'isBackground' in response && response.isBackground) {
+            return response
+        }
+        return response
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {

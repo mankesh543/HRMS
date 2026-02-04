@@ -71,6 +71,14 @@ export type BulkOperationResponse = {
     }>
 }
 
+export type ClientGroupUploadResponse =
+    | BulkOperationResponse
+    | {
+          isBackground: true
+          message: string
+          totalRecords?: number | null
+      }
+
 export type ChangeStatusPayload = {
     status: ClientGroupStatus
 }
@@ -283,7 +291,7 @@ export const apiBulkDeleteClientGroups = async (
  */
 export const apiUploadClientGroupsExcel = async (
     file: File,
-): Promise<BulkOperationResponse> => {
+): Promise<ClientGroupUploadResponse> => {
     const formData = new FormData()
     formData.append('file', file)
 

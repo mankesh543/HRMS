@@ -89,6 +89,14 @@ export type BulkOperationResponse = {
     errors: any[]
 }
 
+export type ProjectUploadResponse =
+    | BulkOperationResponse
+    | {
+          isBackground: true
+          message: string
+          totalRecords?: number | null
+      }
+
 export type ChangeProjectStatusPayload = {
     status: ProjectStatus
 }
@@ -272,7 +280,7 @@ export const apiBulkDeleteProjects = async (
 
 export const apiUploadProjectsExcel = async (
     file: File,
-): Promise<BulkOperationResponse> => {
+): Promise<ProjectUploadResponse> => {
     const formData = new FormData()
     formData.append('file', file)
 

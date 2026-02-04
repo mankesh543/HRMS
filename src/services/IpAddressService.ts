@@ -78,6 +78,14 @@ export type BulkOperationResponse = {
     errors: any[]
 }
 
+export type IpAddressUploadResponse =
+    | BulkOperationResponse
+    | {
+          isBackground: true
+          message: string
+          totalRecords?: number | null
+      }
+
 export type ChangeIpAddressStatusPayload = {
     status: IpAddressStatus
 }
@@ -253,7 +261,7 @@ export const apiBulkDeleteIpAddresses = async (
 
 export const apiUploadIpAddressesExcel = async (
     file: File,
-): Promise<BulkOperationResponse> => {
+): Promise<IpAddressUploadResponse> => {
     const formData = new FormData()
     formData.append('file', file)
 

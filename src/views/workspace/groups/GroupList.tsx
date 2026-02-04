@@ -64,7 +64,11 @@ const GroupList = () => {
     }
 
     const handleUpload = async (file: File) => {
-        await apiUploadGroupsExcel(file)
+        const response = await apiUploadGroupsExcel(file)
+        if (response && typeof response === 'object' && 'isBackground' in response && response.isBackground) {
+            return response
+        }
+        return response
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {

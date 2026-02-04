@@ -80,7 +80,11 @@ const TeamsList = () => {
     }
 
     const handleUpload = async (file: File) => {
-        await apiUploadTeamsExcel(file)
+        const response = await apiUploadTeamsExcel(file)
+        if (response && typeof response === 'object' && 'isBackground' in response && response.isBackground) {
+            return response
+        }
+        return response
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {

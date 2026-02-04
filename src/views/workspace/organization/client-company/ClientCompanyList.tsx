@@ -65,8 +65,12 @@ const ClientCompanyList = () => {
     }
 
     const handleUpload = async (file: File) => {
-        await apiUploadClientCompaniesExcel(file)
+        const response = await apiUploadClientCompaniesExcel(file)
+        if (response && typeof response === 'object' && 'isBackground' in response && response.isBackground) {
+            return response
+        }
         triggerRefresh()
+        return response
     }
 
     const handleFilterChange = (filters: Record<string, any>) => {

@@ -41,7 +41,7 @@ const ReusableTableActionTools = ({
     title?: string
     onAddNew?: () => void
     actionTools?: ReactNode
-    onUpload?: (file: File) => void
+    onUpload?: (file: File) => Promise<any> | any
     onDownload?: () => void
     columns?: any[]
     fetchData?: any
@@ -192,7 +192,19 @@ const ReusableTableActionTools = ({
         if (!onUpload) return
 
         try {
-            await Promise.resolve(onUpload(file))
+            const result = await Promise.resolve(onUpload(file))
+
+            if (result && typeof result === 'object' && 'isBackground' in result && (result as any).isBackground) {
+                toast.removeAll()
+                toast.push(
+                    <Notification title="Upload Queued" type="info" variant="centered">
+                        Your file is being processed in the background. You can continue working.
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
+                return
+            }
+
             mutate()
             toast.removeAll()
             toast.push(

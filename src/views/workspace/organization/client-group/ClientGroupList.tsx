@@ -61,6 +61,10 @@ const ClientGroupList = () => {
             const response = await apiUploadClientGroupsExcel(file)
 
             if (response) {
+                if ('isBackground' in response && response.isBackground) {
+                    return response
+                }
+
                 const successCount = Number(response.success) || 0;
                 const failedCount = Number(response.failed) || 0;
 

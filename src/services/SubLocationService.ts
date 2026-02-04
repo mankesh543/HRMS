@@ -93,6 +93,14 @@ export type BulkOperationResponse = {
     errors: any[]
 }
 
+export type SubLocationUploadResponse =
+    | BulkOperationResponse
+    | {
+          isBackground: true
+          message: string
+          totalRecords?: number | null
+      }
+
 export type ChangeSubLocationStatusPayload = {
     status: SubLocationStatus
 }
@@ -276,7 +284,7 @@ export const apiBulkDeleteSubLocations = async (
 
 export const apiUploadSubLocationsExcel = async (
     file: File,
-): Promise<BulkOperationResponse> => {
+): Promise<SubLocationUploadResponse> => {
     const formData = new FormData()
     formData.append('file', file)
 
