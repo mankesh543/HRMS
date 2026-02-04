@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import type { FormFieldConfig } from '@/components/shared/DynamicForm/types'
-import { countryList } from '@/constants/countries.constant'
 
 /* ======================================================
    CLIENT GROUP  (Excel Row: Client Group)
@@ -275,10 +274,10 @@ export const projectFormConfig = {
             type: 'select',
             colSpan: 1,
             options: [
-                { label: 'Low', value: 'Low' },
-                { label: 'Medium', value: 'Medium' },
-                { label: 'High', value: 'High' },
                 { label: 'Critical', value: 'Critical' },
+                { label: 'High', value: 'High' },
+                { label: 'Medium', value: 'Medium' },
+                { label: 'Low', value: 'Low' },
             ],
             showAsterisk: true,
         },
@@ -611,10 +610,10 @@ export const taskFormConfig = {
             type: 'select',
             colSpan: 1,
             options: [
-                { label: 'Low', value: 'Low' },
-                { label: 'Medium', value: 'Medium' },
-                { label: 'High', value: 'High' },
                 { label: 'Critical', value: 'Critical' },
+                { label: 'High', value: 'High' },
+                { label: 'Medium', value: 'Medium' },
+                { label: 'Low', value: 'Low' },
             ],
             showAsterisk: true,
         },
