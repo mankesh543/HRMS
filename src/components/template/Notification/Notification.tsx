@@ -76,11 +76,12 @@ const _Notification = ({ className }: { className?: string }) => {
                 // Mark as read and decrease count
                 await apiMarkNotificationAsRead(notification.id)
                 setNotificationList(prev =>
-                    prev.map(item =>
-                        item.id === notification.id ? { ...item, readed: true } : item
-                    )
+                    prev.filter(item => item.id !== notification.id)
                 )
                 decrementUnreadCount()
+                if (notificationList.length === 1) {
+                    setNoResult(true)
+                }
             } catch (err) {
                 console.error('Failed to mark notification as read', err)
             }
@@ -96,20 +97,27 @@ const _Notification = ({ className }: { className?: string }) => {
         if (notificationList.length === 0) {
             setLoading(true)
             try {
-                const resp: any = await apiGetNotificationList()
+                const resp: any = await apiGetNotificationList({ isRead: false })
                 setLoading(false)
                 const data = Array.isArray(resp.data) ? resp.data : (Array.isArray(resp) ? resp : [])
 
-                const mappedList = data.map((item: any) => ({
-                    id: item.id,
-                    target: item.title,
-                    description: item.description,
-                    date: new Date(item.createdAt).toLocaleString(),
-                    readed: item.isRead,
-                    type: item.type === 'SUCCESS' ? 1 : 0, // Simplified type mapping
-                }))
+                const mappedList = data
+                    .filter((item: any) => !item.isRead)
+                    .map((item: any) => ({
+                        id: item.id,
+                        target: item.title,
+                        description: item.description,
+                        date: new Date(item.createdAt).toLocaleString(),
+                        readed: item.isRead,
+                        type: item.type === 'SUCCESS' ? 1 : 0, // Simplified type mapping
+                    }))
 
                 setNotificationList(mappedList)
+                if (mappedList.length === 0) {
+                    setNoResult(true)
+                } else {
+                    setNoResult(false)
+                }
             } catch (e) {
                 setLoading(false)
                 console.error('Failed to get notification list', e)
@@ -120,11 +128,9 @@ const _Notification = ({ className }: { className?: string }) => {
     const onMarkAllAsRead = async () => {
         try {
             await apiMarkAllNotificationsAsRead()
-            const list = notificationList.map((item: NotificationList) => {
-                return { ...item, readed: true }
-            })
-            setNotificationList(list)
+            setNotificationList([])
             setUnreadCount(0)
+            setNoResult(true)
         } catch (e) {
             console.error('Failed to mark all as read', e)
         }

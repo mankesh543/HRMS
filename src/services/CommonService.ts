@@ -10,10 +10,11 @@ export async function apiGetNotificationCount() {
     return response.data || response
 }
 
-export async function apiGetNotificationList() {
+export async function apiGetNotificationList(params?: any) {
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.notifications,
-        method: 'get'
+        method: 'get',
+        params
     })
     return response.data || response
 }
