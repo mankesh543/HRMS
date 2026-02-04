@@ -12,7 +12,7 @@ import {
     apiDownloadTasks,
     Task,
 } from '@/services/TaskService'
-import { apiGetActiveProjects } from '@/services/ProjectService'
+import { apiGetProjects } from '@/services/ProjectService'
 import endpointConfig from '@/configs/endpoint.config'
 import { toast, Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
@@ -200,9 +200,27 @@ const TaskList = () => {
     useEffect(() => {
         const fetchProjects = async () => {
             try {
-                const projects = await apiGetActiveProjects()
-                const options = projects.map(p => ({
-                    label: p.projectName,
+                // Fetching with a safe high limit to avoid server errors (100k might be too large)
+                const response = await apiGetProjects({ pageSize: 2000 })
+                console.log('Projects API Response:', response)
+
+                // Handle different response structures
+                let projects = []
+                if (Array.isArray(response)) {
+                    projects = response
+                } else if (response && response.data) {
+                    // Check if response.data is an object with data property or direct array
+                    if (Array.isArray(response.data)) {
+                        projects = response.data
+                    } else if (response.data.data && Array.isArray(response.data.data)) {
+                        projects = response.data.data
+                    }
+                }
+
+                console.log('Parsed Projects:', projects)
+
+                const options = projects.map((p: any) => ({
+                    label: p.projectName || p.name,
                     value: p.id
                 }))
                 setProjectOptions(options)

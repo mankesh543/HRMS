@@ -92,10 +92,10 @@ export type BulkOperationResponse = {
 export type ProjectUploadResponse =
     | BulkOperationResponse
     | {
-          isBackground: true
-          message: string
-          totalRecords?: number | null
-      }
+        isBackground: true
+        message: string
+        totalRecords?: number | null
+    }
 
 export type ChangeProjectStatusPayload = {
     status: ProjectStatus
@@ -179,7 +179,7 @@ export const apiGetActiveProjects = async (): Promise<Project[]> => {
     const response = await ApiService.fetchDataWithAxios<any>({
         url: endpointConfig.projectsActive,
         method: 'get',
-        params: { limit: 1000 },
+
     })
     return response.data || response
 }
