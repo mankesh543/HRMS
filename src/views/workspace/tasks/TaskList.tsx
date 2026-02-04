@@ -12,6 +12,7 @@ import {
     apiDownloadTasks,
     Task,
 } from '@/services/TaskService'
+import { apiGetActiveProjects } from '@/services/ProjectService'
 import endpointConfig from '@/configs/endpoint.config'
 import { toast, Notification } from '@/components/ui'
 import ReusableVerticalFilter from '@/components/shared/RichTextEditor/ReusableVerticalFilter/ReusableVerticalFilter'
@@ -194,6 +195,24 @@ const TaskList = () => {
         setTableData({ ...tableData, pageIndex: 1 })
     }
 
+    const [projectOptions, setProjectOptions] = useState<{ label: string, value: string }[]>([])
+
+    useEffect(() => {
+        const fetchProjects = async () => {
+            try {
+                const projects = await apiGetActiveProjects()
+                const options = projects.map(p => ({
+                    label: p.projectName,
+                    value: p.id
+                }))
+                setProjectOptions(options)
+            } catch (error) {
+                console.error('Failed to fetch projects for filter', error)
+            }
+        }
+        fetchProjects()
+    }, [])
+
     return (
         <>
             <ReusableTable
@@ -239,10 +258,6 @@ const TaskList = () => {
                         entityKey="task"
                         defaultValues={defaultValues}
                         mainFields={[
-                            { id: 'taskNo', label: 'Task No.' },
-                            { id: 'taskTitle', label: 'Task Title' },
-                            { id: 'assignedTo', label: 'Assigned To', type: 'text' },
-                            { id: 'projectId', label: 'Project', type: 'text' },
                             {
                                 id: 'taskStatus',
                                 label: 'Task Status',
@@ -254,8 +269,17 @@ const TaskList = () => {
                                     { label: 'Completed', value: 'Completed' },
                                 ],
                             },
+                            {
+                                id: 'projectId',
+                                label: 'Project',
+                                type: 'select',
+                                options: projectOptions
+                            },
+                            { id: 'assignedTo', label: 'Assigned To', type: 'text' },
                         ]}
                         otherFields={[
+                            { id: 'taskNo', label: 'Task No.' },
+                            { id: 'taskTitle', label: 'Task Title' },
                             {
                                 id: 'priority',
                                 label: 'Priority',
