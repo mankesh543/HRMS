@@ -150,7 +150,6 @@ export const taskColumns = (
         },
         {
             header: 'Task No.',
-            id: 'taskNo',
             accessorKey: 'taskNo',
             size: 120,
             cell: ({ row }) => row.original.taskNo || '-',
