@@ -100,8 +100,9 @@ const CurrentTasks = ({
                                                                 ))) &&
                                                     'line-through opacity-50',
                                                 )}
-                                                title={task.name}
+                                                title={`${task.taskNo ? `${task.taskNo} ` : ''}${task.name}`}
                                             >
+                                                {task.taskNo && <span className="mr-1">{task.taskNo}</span>}
                                                 {task.name}
                                             </div>
 
