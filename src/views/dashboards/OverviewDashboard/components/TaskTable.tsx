@@ -239,7 +239,7 @@ const TaskTable = ({
                                 {data.map((task) => (
                                     <div
                                         key={task.id}
-                                        className={`flex items-start sm:items-center p-3 rounded-lg group transition-colors ${selectedTaskIds.includes(task.id) ? 'bg-primary-subtle dark:bg-primary/10' : 'bg-[#F8F9FB] dark:bg-gray-800/30 hover:bg-[#F1F5F9] dark:hover:bg-gray-800/50'}`}
+                                        className={`flex items-start sm:items-center p-2 rounded-lg group transition-colors ${selectedTaskIds.includes(task.id) ? 'bg-primary-subtle dark:bg-primary/10' : 'bg-[#F8F9FB] dark:bg-gray-800/30 hover:bg-[#F1F5F9] dark:hover:bg-gray-800/50'}`}
                                     >
                                         {/* Checkbox */}
                                         <div className="mr-3 sm:mr-4 pt-1 sm:pt-0">
@@ -392,7 +392,7 @@ const TaskTable = ({
 
                                                     <div>
                                                         <Tag
-                                                            className={`mr-2 rtl:ml-2 mb-2 ${task.priority
+                                                            className={`mr-2 rtl:ml-2 ${task.priority
                                                                 ? labelClass[
                                                                 task
                                                                     .priority
