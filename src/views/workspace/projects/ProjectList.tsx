@@ -65,7 +65,8 @@ const ProjectList = () => {
     }
 
     const handleUpload = async (file: File) => {
-        const response = await apiUploadProjectsExcel(file)
+        const result = await apiUploadProjectsExcel(file)
+        const response = (result as any)?.data || result
         if (response && typeof response === 'object' && 'isBackground' in response && response.isBackground) {
             return response
         }

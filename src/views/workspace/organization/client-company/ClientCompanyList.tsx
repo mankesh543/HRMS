@@ -65,7 +65,8 @@ const ClientCompanyList = () => {
     }
 
     const handleUpload = async (file: File) => {
-        const response = await apiUploadClientCompaniesExcel(file)
+        const result = await apiUploadClientCompaniesExcel(file)
+        const response = (result as any)?.data || result
         if (response && typeof response === 'object' && 'isBackground' in response && response.isBackground) {
             return response
         }

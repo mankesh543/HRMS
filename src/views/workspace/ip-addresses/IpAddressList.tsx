@@ -60,7 +60,8 @@ const IpAddressesList = () => {
     }
 
     const handleUpload = async (file: File) => {
-        const response = await apiUploadIpAddressesExcel(file)
+        const result = await apiUploadIpAddressesExcel(file)
+        const response = (result as any)?.data || result
         if (response && typeof response === 'object' && 'isBackground' in response && response.isBackground) {
             return response
         }

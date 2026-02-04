@@ -58,7 +58,8 @@ const ClientGroupList = () => {
 
     const handleUpload = async (file: File) => {
         try {
-            const response = await apiUploadClientGroupsExcel(file)
+            const result = await apiUploadClientGroupsExcel(file)
+            const response = (result as any)?.data || result
 
             if (response) {
                 if ('isBackground' in response && response.isBackground) {

@@ -64,7 +64,8 @@ const GroupList = () => {
     }
 
     const handleUpload = async (file: File) => {
-        const response = await apiUploadGroupsExcel(file)
+        const result = await apiUploadGroupsExcel(file)
+        const response = (result as any)?.data || result
         if (response && typeof response === 'object' && 'isBackground' in response && response.isBackground) {
             return response
         }

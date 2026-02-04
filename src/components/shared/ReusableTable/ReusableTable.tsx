@@ -142,54 +142,6 @@ const ReusableTable = <T,>({
     const [confirmUpload, setConfirmUpload] = useState(false)
     const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
-    const pollUploadStatus = async (jobId: string) => {
-        const startTime = Date.now()
-        const timeoutMs = 15 * 60 * 1000
-
-        const poll = async () => {
-            try {
-                const status = await apiGetUploadStatus(jobId)
-
-                if (status.status === 'completed') {
-                    mutate()
-                    toast.push(
-                        <Notification title="Upload Successful" type="success">
-                            {selectedFile?.name || 'File'} has been uploaded successfully.
-                        </Notification>
-                    )
-                    return
-                }
-
-                if (status.status === 'failed') {
-                    toast.push(
-                        <Notification title="Upload Failed" type="danger">
-                            {status.message || 'Upload failed. Please check the file and try again.'}
-                        </Notification>
-                    )
-                    return
-                }
-
-                if (Date.now() - startTime < timeoutMs) {
-                    setTimeout(poll, 3000)
-                } else {
-                    toast.push(
-                        <Notification title="Upload Timeout" type="warning">
-                            Upload is taking longer than expected. Please check notifications later.
-                        </Notification>
-                    )
-                }
-            } catch (error) {
-                toast.push(
-                    <Notification title="Upload Status Error" type="danger">
-                        Could not verify upload status. Please check notifications later.
-                    </Notification>
-                )
-            }
-        }
-
-        poll()
-    }
-
     const handleUploadClick = () => fileInputRef.current?.click()
 
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -205,17 +157,21 @@ const ReusableTable = <T,>({
         if (!selectedFile || !onUpload) return
 
         try {
+            const fileName = selectedFile.name
             const result = await Promise.resolve(onUpload(selectedFile))
+            const uploadResult = (result as any)?.data || result
 
-            if (result && typeof result === 'object' && 'isBackground' in result && (result as any).isBackground) {
-                const jobId = (result as any).jobId
+            if (uploadResult && typeof uploadResult === 'object' && 'isBackground' in uploadResult && (uploadResult as any).isBackground) {
+                const jobId = (uploadResult as any).jobId
                 toast.push(
-                    <Notification title="Upload Started" type="info">
-                        File is being processed in the background. Success will be shown once it completes.
+                    <Notification title="Processing Started" type="info">
+                        Large file detected ({fileName}). It is being processed in the background. You will be notified once it completes.
                     </Notification>
                 )
+
                 if (jobId) {
-                    pollUploadStatus(jobId)
+                    const { addJob } = (await import('@/store/backgroundJobStore')).useBackgroundJobStore.getState()
+                    addJob(jobId, `${title} - ${fileName}`)
                 }
                 return
             }

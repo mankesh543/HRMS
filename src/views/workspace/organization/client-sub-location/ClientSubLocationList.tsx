@@ -66,7 +66,8 @@ const ClientSubLocationList = () => {
     }
 
     const handleUpload = async (file: File) => {
-        const response = await apiUploadSubLocationsExcel(file)
+        const result = await apiUploadSubLocationsExcel(file)
+        const response = (result as any)?.data || result
         if (response && typeof response === 'object' && 'isBackground' in response && response.isBackground) {
             return response
         }
