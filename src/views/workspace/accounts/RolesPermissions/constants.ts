@@ -1,5 +1,5 @@
 const standardAccessors = [
-    { label: 'Add', value: 'add' },
+    { label: 'Add', value: 'create' },
     { label: 'View', value: 'view' },
     { label: 'Edit', value: 'edit' },
     { label: 'Copy', value: 'copy' },
