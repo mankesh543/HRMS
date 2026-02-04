@@ -57,6 +57,7 @@ const TaskList = () => {
             setFilterData(newFilters)
             setTableData({ ...tableData, pageIndex: 1 })
         } else {
+            setFilterData({ viewMode: 'ALL' })
             setViewTitle('All Tasks')
         }
     }, [location.search])
@@ -208,6 +209,25 @@ const TaskList = () => {
                 onDownload={() => apiDownloadTasks(filterData)}
                 // onDelete removed to disable delete option in table
                 onReset={() => {
+                    const params = new URLSearchParams(location.search)
+                    const viewMode = (params.get('viewMode') as any) || 'ALL'
+
+                    setFilterData({ viewMode })
+
+                    const titles: Record<string, string> = {
+                        'MY_PENDING': 'My Pending Tasks',
+                        'TEAM_PENDING': 'Team Pending Tasks',
+                        'MY_COMPLETED': 'My Completed Tasks',
+                        'TEAM_COMPLETED': 'Team Completed Tasks',
+                        'REVIEW_PENDING_BY_ME': 'Review Pending by Me',
+                        'REVIEW_PENDING_BY_TEAM': 'Review Pending by Team'
+                    }
+                    if (viewMode !== 'ALL') {
+                        setViewTitle(titles[viewMode] || 'All Tasks')
+                    } else {
+                        setViewTitle('All Tasks')
+                    }
+
                     setVisibleColumns(
                         allColumns
                             .map((col) => col.id || (col as any).accessorKey)
