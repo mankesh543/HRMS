@@ -46,6 +46,7 @@ type TaskTableProps = {
     onRefresh?: () => void
     collapsible?: boolean
     defaultCollapsed?: boolean
+    onPageChange?: (page: number) => void
 }
 
 const labelClass: Record<string, string> = {
@@ -69,6 +70,7 @@ const TaskTable = ({
     onRefresh,
     collapsible = false,
     defaultCollapsed = false,
+    onPageChange
 }: TaskTableProps) => {
     const navigate = useNavigate()
     const location = useLocation()
@@ -508,7 +510,7 @@ const TaskTable = ({
                         currentPage={pagingData.pageIndex}
                         total={pagingData.total}
                         pageSize={pagingData.pageSize}
-                        onChange={() => { }}
+                        onChange={onPageChange}
                     />
                 </div>
             )}

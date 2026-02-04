@@ -29,6 +29,8 @@ const StickyNotes = () => {
     const [noteContent, setNoteContent] = useState('')
     const [selectedColor, setSelectedColor] = useState(colors[0])
     const [editingNote, setEditingNote] = useState<StickyNote | null>(null)
+    const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
+    const [noteToDelete, setNoteToDelete] = useState<string | null>(null)
 
     const triggerRef = useRef<HTMLButtonElement>(null)
     const overlayRef = useRef<HTMLDivElement>(null)
@@ -78,14 +80,22 @@ const StickyNotes = () => {
         }
     }
 
-    const handleDelete = async (id: string, e: React.MouseEvent) => {
+    const handleDeleteClick = (id: string, e: React.MouseEvent) => {
         e.stopPropagation()
+        setNoteToDelete(id)
+        setIsDeleteConfirmOpen(true)
+    }
+
+    const confirmDelete = async () => {
+        if (!noteToDelete) return
         try {
-            await apiDeleteStickyNote(id)
-            toast.push(<Notification title="Sticky Note deleted" type="success" />)
+            await apiDeleteStickyNote(noteToDelete)
+            toast.push(<Notification title="Sticky Note Deleted" type="success" />)
+            setIsDeleteConfirmOpen(false)
+            setNoteToDelete(null)
             fetchNotes()
         } catch (error) {
-            toast.push(<Notification title="Failed to delete note" type="danger" />)
+            toast.push(<Notification title="Failed to Delete Note" type="danger" />)
         }
     }
 
@@ -116,7 +126,7 @@ const StickyNotes = () => {
                                 </div>
                                 <div>
                                     <h6 className="text-sm font-bold text-gray-900 dark:text-white leading-none">Sticky Notes</h6>
-                                    <span className="text-[10px] text-gray-500 uppercase tracking-widest font-black">{notes.length} Active Notes</span>
+                                    <span className="text-[10px] text-gray-500 tracking-widest font-black">{notes.length} Active Notes</span>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
@@ -157,13 +167,13 @@ const StickyNotes = () => {
                                                 <button onClick={(e) => handleEdit(note, e)} className="p-1.5 bg-black/5 hover:bg-black/10 rounded-lg backdrop-blur-md transition-all">
                                                     <HiPencil className="text-xs text-gray-600" />
                                                 </button>
-                                                <button onClick={(e) => handleDelete(note.id, e)} className="p-1.5 bg-black/5 hover:bg-red-500 hover:text-white rounded-lg backdrop-blur-md transition-all text-gray-600">
+                                                <button onClick={(e) => handleDeleteClick(note.id, e)} className="p-1.5 bg-black/5 hover:bg-red-500 hover:text-white rounded-lg backdrop-blur-md transition-all text-gray-600">
                                                     <HiTrash className="text-xs" />
                                                 </button>
                                             </div>
                                             <p className="text-sm font-bold text-gray-900 leading-relaxed mb-4 font-['Inter'] break-words line-clamp-3">{note.content}</p>
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider font-['Inter']">{new Date(note.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                                                <span className="text-[11px] font-bold text-gray-500 tracking-wider font-['Inter']">{new Date(note.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
                                                 <div className="h-1.5 w-1.5 rounded-full bg-gray-400 ring-4 ring-black/5" />
                                             </div>
                                         </motion.div>
@@ -231,6 +241,23 @@ const StickyNotes = () => {
                         <Button onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
                         <Button variant="solid" onClick={handleAddOrUpdate}>
                             Save
+                        </Button>
+                    </div>
+                </div>
+            </Dialog>
+
+            <Dialog
+                isOpen={isDeleteConfirmOpen}
+                onClose={() => setIsDeleteConfirmOpen(false)}
+                onRequestClose={() => setIsDeleteConfirmOpen(false)}
+            >
+                <div className="p-4">
+                    <h5 className="mb-4">Delete Sticky Note</h5>
+                    <p>Are you sure you want to delete this sticky note? This action cannot be undone.</p>
+                    <div className="flex justify-end gap-2 mt-6">
+                        <Button onClick={() => setIsDeleteConfirmOpen(false)}>Cancel</Button>
+                        <Button variant="solid" color="red-600" onClick={confirmDelete}>
+                            Delete
                         </Button>
                     </div>
                 </div>

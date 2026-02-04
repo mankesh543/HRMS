@@ -15,6 +15,7 @@ import { countryList } from '@/constants/countries.constant'
 import Checkbox from '@/components/ui/Checkbox'
 import { components } from 'react-select'
 import type { OptionProps } from 'react-select'
+import PasswordInput from '../PasswordInput'
 
 const CheckboxOption = (props: any) => {
     const { children, isSelected, innerProps, isDisabled } = props
@@ -158,6 +159,7 @@ const DynamicForm = ({
                                 label={field.label}
                                 asterisk={field.showAsterisk}
                                 invalid={Boolean(errors[field.name])}
+                                errorMessage={errors[field.name]?.message as string}
                             >
                                 <Controller
                                     name={field.name}
@@ -299,6 +301,18 @@ const DynamicForm = ({
                                                     accept={field.accept}
                                                     multiple
                                                     disabled={isViewMode}
+                                                />
+                                            )
+                                        }
+
+                                        // 🔹 PASSWORD
+                                        if (field.type === 'password') {
+                                            return (
+                                                <PasswordInput
+                                                    {...controllerField}
+                                                    placeholder={field.placeholder}
+                                                    disabled={isViewMode || field.disabled}
+                                                    invalid={Boolean(errors[field.name])}
                                                 />
                                             )
                                         }

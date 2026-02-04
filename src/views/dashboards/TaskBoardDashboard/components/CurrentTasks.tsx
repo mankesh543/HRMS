@@ -31,7 +31,7 @@ const CurrentTasks = ({
 }: CurrentTasksProps) => {
     const [tasks, setTasks] = useState<Task[]>([])
 
-    const SHOW_VIEW_ALL_AFTER = 4
+    const SHOW_VIEW_ALL_AFTER = 5
 
     const navigate = useNavigate()
 

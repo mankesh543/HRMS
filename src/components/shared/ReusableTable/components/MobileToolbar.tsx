@@ -21,6 +21,7 @@ interface MobileToolbarProps {
     onFilterClick?: () => void
     hasFilter?: boolean
     permissionModule?: string
+    moreOptions?: ReactNode
 }
 
 const MobileToolbar = ({
@@ -36,7 +37,8 @@ const MobileToolbar = ({
     renderSearch,
     onFilterClick,
     hasFilter,
-    permissionModule
+    permissionModule,
+    moreOptions
 }: MobileToolbarProps) => {
     const pageSizeOptions = [
         { value: 25, label: '25' },
@@ -89,7 +91,7 @@ const MobileToolbar = ({
                                 <PermissionCheck module={permissionModule || ''} action="add">
                                     <Button
                                         block
-                                        variant="solid"
+                                        variant="default"
                                         icon={<IoMdAdd className="text-xl" />}
                                         onClick={onAddNew}
                                     >
@@ -127,9 +129,8 @@ const MobileToolbar = ({
                             <Button
                                 block
                                 variant="default"
-                                icon={<GrPowerReset className="text-lg" />}
+                                icon={<GrPowerReset className="text-xl" />}
                                 onClick={onRefresh}
-                                className="justify-center h-11 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-600 font-semibold"
                             >
                                 Refresh
                             </Button>
@@ -140,12 +141,18 @@ const MobileToolbar = ({
                                     variant="default"
                                     icon={<TbFilter className="text-xl" />}
                                     onClick={onFilterClick}
-                                    className="justify-center h-11 border-gray-200 dark:border-gray-700 font-semibold bg-white dark:bg-gray-900 !text-slate-600"
                                 >
                                     Filter
                                 </Button>
                             )}
                         </div>
+
+                        {/* More Options */}
+                        {moreOptions && (
+                            <div className="w-full">
+                                {moreOptions}
+                            </div>
+                        )}
 
                         {/* 5. Search Input (Last Position) */}
                         {renderSearch && (

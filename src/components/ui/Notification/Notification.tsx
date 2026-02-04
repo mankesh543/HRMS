@@ -117,7 +117,7 @@ const Notification = (props: NotificationProps) => {
                     {variant === 'centered' && (
                         <div className="flex justify-center w-full">
                             <button
-                                className="bg-primary hover:bg-primary-deep text-white font-bold py-2.5 px-10 rounded-xl transition-all active:scale-95 text-sm uppercase tracking-wider shadow-[0_4px_12px_-2px_var(--primary-subtle)]"
+                                className="bg-primary hover:bg-primary-deep text-white font-bold py-2.5 px-10 rounded-xl transition-all active:scale-95 text-sm tracking-wider shadow-[0_4px_12px_-2px_var(--primary-subtle)]"
                                 onClick={(e: any) => handleClose(e)}
                             >
                                 OK

@@ -16,6 +16,8 @@ import cloneDeep from 'lodash/cloneDeep'
 import ReusableTableSearch from './components/ReusableTableSearch'
 import Dialog from '@/components/ui/Dialog'
 import { apiGetUploadStatus } from '@/services/UploadService'
+import PermissionCheck from '@/components/shared/PermissionCheck'
+import MoreOptions from './components/MoreOptions'
 
 const ReusableTable = <T,>({
     title,
@@ -245,6 +247,19 @@ const ReusableTable = <T,>({
                                 setToolbarOpen(false)
                             }}
                             permissionModule={permissionModule}
+                            moreOptions={
+                                <PermissionCheck module={permissionModule || ''} action="bulk">
+                                    <MoreOptions
+                                        isTaskTable={!!title?.toLowerCase().includes('task')}
+                                        setFilterData={setTableData}
+                                        setViewTitle={useReusableTableStore.getState().setViewTitle}
+                                        setSelectAllCustomer={useReusableTableStore.getState().setSelectAllCustomer}
+                                        handleDeleteClick={() => { }} // Handle this later if needed
+                                        permissionModule={permissionModule}
+                                        isMobile
+                                    />
+                                </PermissionCheck>
+                            }
                         />
 
                         {sideFilter && (

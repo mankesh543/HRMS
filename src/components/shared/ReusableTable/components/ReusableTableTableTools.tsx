@@ -46,13 +46,11 @@ const ReusableTableTableTools = ({
                 <div className="hidden md:flex gap-2">
 
                     <Button
-                        className="flex items-center justify-center p-2 text-slate-600 dark:text-gray-300"
+                        variant="default"
+                        icon={<GrPowerReset className="text-xl" />}
                         onClick={handleReset}
                     >
-                        <div className="flex gap-2 items-center px-1">
-                            <GrPowerReset className="text-xl" />
-                            <span className="font-semibold">Refresh</span>
-                        </div>
+                        Refresh
                     </Button>
                     {actionTools}
                 </div>
@@ -60,9 +58,9 @@ const ReusableTableTableTools = ({
                 {sideFilter ? (
                     <>
                         <Button
-                            icon={<TbFilter />}
+                            variant="default"
+                            icon={<TbFilter className="text-xl" />}
                             onClick={() => setFilterIsOpen(true)}
-                            className="text-slate-600 dark:text-gray-300 font-semibold"
                         >
                             Filter
                         </Button>
