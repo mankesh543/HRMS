@@ -788,7 +788,7 @@ function DataTable<T>(props: DataTableProps<T>) {
                                                                 >
                                                                     <div
                                                                         className={classNames(
-                                                                            'inline-flex items-center gap-1 min-h-[48px] box-border font-medium text-[#666666] dark:text-gray-400 antialiased'
+                                                                            'inline-flex items-center gap-1 min-h-[48px] box-border font-medium text-gray-500 dark:text-gray-400 antialiased'
                                                                         )}
                                                                         title={cell.column.id !== 'select' ? String(cell.getValue() || '') : undefined}
                                                                     >

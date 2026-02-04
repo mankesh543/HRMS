@@ -84,7 +84,7 @@ const ReusableTableTable = ({
                     cell: (props: any) => {
                         const { pageIndex, pageSize } = tableData
                         return (
-                            <span className="font-medium px-1 inline-flex items-center">
+                            <span className="font-medium px-1 inline-flex items-center text-gray-500 dark:text-gray-400">
                                 {((pageIndex as number) - 1) * (pageSize as number) +
                                     props.row.index +
                                     1}
