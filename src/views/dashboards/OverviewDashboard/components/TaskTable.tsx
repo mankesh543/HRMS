@@ -406,13 +406,51 @@ const TaskTable = ({
                                                 </div>
 
                                                 {/* Center: Deadline */}
-                                                <div className="whitespace-nowrap text-[#fb2c36] flex items-center justify-start sm:justify-center gap-1">
-                                                    Deadline:{' '}
-                                                    {dayjs(
-                                                        task.deadline,
-                                                    ).format(
-                                                        'DD-MM-YYYY HH:mm',
-                                                    )}
+                                                <div className="w-full sm:w-auto text-[#fb2c36] flex items-center justify-between sm:justify-center gap-1">
+                                                    <div className="whitespace-nowrap flex items-center gap-1">
+                                                        Deadline: {dayjs(task.deadline).format('DD-MM-YYYY HH:mm')}
+                                                    </div>
+
+                                                    {/* Mobile Action Buttons */}
+                                                    <div className="flex sm:hidden items-center gap-1 ml-2">
+                                                        {task.createdBy === currentUserId &&
+                                                            task.taskStatus === 'Pending' &&
+                                                            title.includes('Team Pending') && (
+                                                                <Tooltip title="Send Reminder">
+                                                                    <Button
+                                                                        size="sm"
+                                                                        variant="plain"
+                                                                        icon={
+                                                                            <TbBellFilled className="text-red-500 text-md hover:text-red-700 transition-colors" />
+                                                                        }
+                                                                        className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center pt-0 pb-0"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation()
+                                                                            handleSendReminder(task.id)
+                                                                        }}
+                                                                    />
+                                                                </Tooltip>
+                                                            )}
+                                                        {task.createdBy === currentUserId && (
+                                                            <Button
+                                                                size="sm"
+                                                                variant="plain"
+                                                                icon={
+                                                                    <TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />
+                                                                }
+                                                                className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center pt-0 pb-0"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation()
+                                                                    navigate(`/workspace/tasks/edit/${task.id}`, {
+                                                                        state: {
+                                                                            rowData: task,
+                                                                            returnUrl: location.pathname,
+                                                                        },
+                                                                    })
+                                                                }}
+                                                            />
+                                                        )}
+                                                    </div>
                                                 </div>
 
                                                 {/* Right: To/By Info */}
@@ -444,56 +482,49 @@ const TaskTable = ({
                                                             {task.creator?.teamName || task.creator?.userName || 'Unknown'}
                                                         </span>
                                                     </div>
+
+                                                    {/* Desktop Action Buttons */}
+                                                    <div className="hidden sm:flex items-center gap-1 ml-2 whitespace-nowrap">
+                                                        {task.createdBy === currentUserId &&
+                                                            task.taskStatus === 'Pending' &&
+                                                            title.includes('Team Pending') && (
+                                                                <Tooltip title="Send Reminder">
+                                                                    <Button
+                                                                        size="sm"
+                                                                        variant="plain"
+                                                                        icon={
+                                                                            <TbBellFilled className="text-red-500 text-md hover:text-red-700 transition-colors" />
+                                                                        }
+                                                                        className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center pt-0 pb-0"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation()
+                                                                            handleSendReminder(task.id)
+                                                                        }}
+                                                                    />
+                                                                </Tooltip>
+                                                            )}
+                                                        {task.createdBy === currentUserId && (
+                                                            <Button
+                                                                size="sm"
+                                                                variant="plain"
+                                                                icon={
+                                                                    <TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />
+                                                                }
+                                                                className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center pt-0 pb-0"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation()
+                                                                    navigate(`/workspace/tasks/edit/${task.id}`, {
+                                                                        state: {
+                                                                            rowData: task,
+                                                                            returnUrl: location.pathname,
+                                                                        },
+                                                                    })
+                                                                }}
+                                                            />
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-
-                                        {/* Action Buttons (Right Aligned) */}
-                                        <div className="flex items-center gap-1 sm:gap-2 ml-2 transition-opacity whitespace-nowrap self-center">
-                                            {task.createdBy === currentUserId &&
-                                                task.taskStatus === 'Pending' &&
-                                                title.includes(
-                                                    'Team Pending',
-                                                ) && (
-                                                    <Tooltip title="Send Reminder">
-                                                        <Button
-                                                            size="sm"
-                                                            variant="plain"
-                                                            icon={
-                                                                <TbBellFilled className="text-red-500 text-md hover:text-red-700 transition-colors" />
-                                                            }
-                                                            className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center"
-                                                            onClick={() =>
-                                                                handleSendReminder(
-                                                                    task.id,
-                                                                )
-                                                            }
-                                                        />
-                                                    </Tooltip>
-                                                )}
-                                            {task.createdBy === currentUserId && (
-                                                <Button
-                                                    size="sm"
-                                                    variant="plain"
-                                                    icon={
-                                                        <TbPencil className="text-red-500 text-md hover:text-red-700 transition-colors" />
-                                                    }
-                                                    className="p-1 h-auto w-auto min-h-0 min-w-0 flex items-center justify-center"
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `/workspace/tasks/edit/${task.id}`,
-                                                            {
-                                                                state: {
-                                                                    rowData:
-                                                                        task,
-                                                                    returnUrl:
-                                                                        location.pathname,
-                                                                },
-                                                            },
-                                                        )
-                                                    }
-                                                />
-                                            )}
                                         </div>
                                     </div>
                                 ))}
@@ -504,16 +535,18 @@ const TaskTable = ({
             </AnimatePresence>
 
             {/* Footer / Pagination - Only show when expanded */}
-            {!isCollapsed && (
-                <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900 border-none">
-                    <Pagination
-                        currentPage={pagingData.pageIndex}
-                        total={pagingData.total}
-                        pageSize={pagingData.pageSize}
-                        onChange={onPageChange}
-                    />
-                </div>
-            )}
+            {
+                !isCollapsed && (
+                    <div className="flex justify-end p-4 pt-0 bg-white dark:bg-gray-900 border-none">
+                        <Pagination
+                            currentPage={pagingData.pageIndex}
+                            total={pagingData.total}
+                            pageSize={pagingData.pageSize}
+                            onChange={onPageChange}
+                        />
+                    </div>
+                )
+            }
 
             <RemarkModal
                 isOpen={isRemarkModalOpen}
@@ -579,7 +612,7 @@ const TaskTable = ({
                     </div>
                 </div>
             </Dialog>
-        </Card>
+        </Card >
     )
 }
 
