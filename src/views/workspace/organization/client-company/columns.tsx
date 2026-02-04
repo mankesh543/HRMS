@@ -41,6 +41,7 @@ export const clientCompanyColumns = (
         {
             header: '#',
             id: 'row_index',
+            enableSorting: false,
         },
         {
             id: 'action',
@@ -106,7 +107,6 @@ export const clientCompanyColumns = (
             header: 'Company',
             accessorKey: 'companyName',
             size: 180,
-            enableSorting: false,
             cell: ({ row }) => row.original.companyName || '-',
         },
         {
@@ -117,30 +117,26 @@ export const clientCompanyColumns = (
         },
         {
             header: 'Client Group',
-            id: 'groupName',
+            accessorKey: 'groupName',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => (row.original.group?.groupName || row.original.clientGroup?.groupName || '-'),
         },
         {
             header: 'Address',
             accessorKey: 'address',
             size: 200,
-            enableSorting: false,
             cell: ({ row }) => row.original.address || '-',
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
-            enableSorting: false,
             cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Remark',
-            id: 'remark',
+            accessorKey: 'remark',
             size: 200,
-            enableSorting: false,
             cell: ({ row }) => row.original.remark || row.original.note || '-',
         },
     ]

@@ -49,6 +49,7 @@ export const clientSubLocationColumns = (
         {
             header: '#',
             id: 'row_index',
+            enableSorting: false,
         },
         {
             id: 'action',
@@ -114,7 +115,6 @@ export const clientSubLocationColumns = (
             header: 'Sublocation',
             accessorKey: 'subLocationName',
             size: 180,
-            enableSorting: false,
             cell: ({ row }) => row.original.subLocationName || '-',
         },
         {
@@ -125,44 +125,38 @@ export const clientSubLocationColumns = (
         },
         {
             header: 'Client Group',
-            id: 'groupName',
+            accessorKey: 'groupName',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => (row.original.location?.company?.group?.groupName || row.original.clientGroup?.groupName || row.original.group?.groupName || '-'),
         },
         {
             header: 'Company',
-            id: 'companyName',
+            accessorKey: 'companyName',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => (row.original.location?.company?.companyName || row.original.company?.companyName || '-'),
         },
         {
             header: 'Location',
-            id: 'locationName',
+            accessorKey: 'locationName',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => row.original.location?.locationName || '-',
         },
         {
             header: 'Address',
             accessorKey: 'address',
             size: 200,
-            enableSorting: false,
             cell: ({ row }) => row.original.address || '-',
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
-            enableSorting: false,
             cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Remark',
-            id: 'remark',
+            accessorKey: 'remark',
             size: 200,
-            enableSorting: false,
             cell: ({ row }) => row.original.remark || row.original.note || '-',
         },
     ]

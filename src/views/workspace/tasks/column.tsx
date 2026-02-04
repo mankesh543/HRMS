@@ -64,6 +64,7 @@ export const taskColumns = (
         {
             header: '#',
             id: 'row_index',
+            enableSorting: false,
         },
         {
             id: 'action',
@@ -159,7 +160,6 @@ export const taskColumns = (
             id: 'taskTitle',
             accessorKey: 'taskTitle',
             size: 200,
-            enableSorting: false,
             cell: ({ row }) => {
                 const status = row.original.taskStatus
                 const title = row.original.taskTitle || '-'
@@ -172,9 +172,8 @@ export const taskColumns = (
         },
         {
             header: 'Assigned To',
-            id: 'assignedTo',
+            accessorKey: 'assignedTo',
             size: 180,
-            enableSorting: false,
             cell: ({ row: { original } }) => {
                 const row = original
                 if (row.targetGroup) {
@@ -193,17 +192,14 @@ export const taskColumns = (
         },
         {
             header: 'Priority',
-            id: 'priority',
             accessorKey: 'priority',
             size: 100,
-            enableSorting: false,
             cell: ({ row }) => row.original.priority || '-',
         },
         {
             header: 'Document',
-            id: 'document',
+            accessorKey: 'document',
             size: 120,
-            enableSorting: false,
             cell: ({ row }) => {
                 const { document } = row.original
                 if (!document || typeof document !== 'string') return <span>-</span>
@@ -236,24 +232,20 @@ export const taskColumns = (
         },
         {
             header: 'Project',
-            id: 'project',
+            accessorKey: 'projectName',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => row.original.project?.projectName || '-',
         },
         {
             header: 'Status',
-            id: 'taskStatus',
             accessorKey: 'taskStatus',
             size: 100,
-            enableSorting: false,
             cell: ({ row }) => row.original.taskStatus || '-',
         },
         {
             header: 'Created By',
-            id: 'createdBy',
+            accessorKey: 'createdBy',
             size: 150,
-            enableSorting: false,
             cell: ({ row: { original } }) => {
                 const row = original
                 if (row.creator) {
@@ -264,15 +256,14 @@ export const taskColumns = (
         },
         {
             header: 'Created Time',
-            id: 'createdTime',
+            accessorKey: 'createdTime',
             size: 150,
             cell: ({ row }) => row.original.createdTime ? formatDate(row.original.createdTime) : '-',
         },
         {
             header: 'Edit Time',
-            id: 'editTime',
+            accessorKey: 'editTime',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => {
                 if (!row.original.editTime || !Array.isArray(row.original.editTime) || row.original.editTime.length === 0) return '-'
                 return formatDateList(row.original.editTime)
@@ -280,29 +271,26 @@ export const taskColumns = (
         },
         {
             header: 'Reminder Time',
-            id: 'reminderTime',
+            accessorKey: 'reminderTime',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => formatDateList(row.original.reminderTime) || '-',
         },
         {
             header: 'In Review Time',
-            id: 'reviewedTime',
+            accessorKey: 'reviewedTime',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => formatDateList(row.original.reviewedTime) || '-',
         },
         {
             header: 'Completed Time',
-            id: 'completeTime',
+            accessorKey: 'completeTime',
             size: 150,
             cell: ({ row }) => row.original.completeTime ? formatDate(row.original.completeTime) : '-',
         },
         {
             header: 'Remark',
-            id: 'remark',
+            accessorKey: 'remarkChat',
             size: 200,
-            enableSorting: false,
             cell: ({ row }) => row.original.remarkChat || row.original.additionalNote || '-',
         },
     ]

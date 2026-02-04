@@ -57,6 +57,7 @@ export const projectColumns = (
         {
             header: '#',
             id: 'row_index',
+            enableSorting: false,
             cell: ({ row }) => row.index + 1,
         },
         {
@@ -119,37 +120,32 @@ export const projectColumns = (
         },
         {
             header: 'Project Name',
-            id: 'projectName',
+            accessorKey: 'projectName',
             size: 180,
-            enableSorting: false,
             cell: ({ row }) => row.original.projectName || row.original.name || '-',
         },
         {
             header: 'Client Group',
-            id: 'groupName',
+            accessorKey: 'groupName',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => (row.original.subLocation?.location?.company?.group?.groupName || row.original.clientGroup?.groupName || row.original.groupName || '-'),
         },
         {
             header: 'Company',
-            id: 'companyName',
+            accessorKey: 'companyName',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => (row.original.subLocation?.location?.company?.companyName || row.original.company?.companyName || '-'),
         },
         {
             header: 'Location',
-            id: 'locationName',
+            accessorKey: 'locationName',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => (row.original.subLocation?.location?.locationName || row.original.location?.locationName || '-'),
         },
         {
             header: 'Sublocation',
-            id: 'subLocationName',
+            accessorKey: 'subLocationName',
             size: 150,
-            enableSorting: false,
             cell: ({ row }) => row.original.subLocation?.subLocationName || '-',
         },
         {
@@ -162,21 +158,18 @@ export const projectColumns = (
             header: 'Status',
             accessorKey: 'status',
             size: 100,
-            enableSorting: false,
             cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Priority',
             accessorKey: 'priority',
             size: 100,
-            enableSorting: false,
             cell: ({ row }) => row.original.priority || '-',
         },
         {
             header: 'Remark',
-            id: 'remark',
+            accessorKey: 'remark',
             size: 200,
-            enableSorting: false,
             cell: ({ row }) => row.original.remark || row.original.note || '-',
         },
     ]
