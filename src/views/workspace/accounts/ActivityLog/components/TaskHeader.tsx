@@ -88,7 +88,7 @@ const TaskHeader = ({ task }: TaskHeaderProps) => {
                             <p className="text-[11px] font-bold text-slate-400 capitalize tracking-tight">Attachments</p>
                             <div className="flex flex-wrap gap-2">
                                 {task.document.split(',').map((doc, i) => {
-                                    const fileName = doc.split('/').pop() || `Document ${i + 1}`
+                                    const fileName = (doc.split('/').pop() || `Document ${i + 1}`).replace(/_(\d{5})/g, '#$1')
                                     return (
                                         <button
                                             key={i}

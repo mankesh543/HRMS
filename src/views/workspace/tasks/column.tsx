@@ -208,7 +208,7 @@ export const taskColumns = (
                     <div className="flex justify-center gap-1">
                         {files.map((file, index) => {
                             let fullUrl = file.startsWith('http') ? file : `${baseUrl}${file}`
-                            const fileName = file.split('/').pop() || 'attachment'
+                            const fileName = (file.split('/').pop() || 'attachment').replace(/_(\d{5})/g, '#$1')
                             return (
                                 <Tooltip key={index} title={`Download: ${fileName}`}>
                                     <button

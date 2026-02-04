@@ -231,7 +231,7 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
                     <Upload
                         multiple
                         showList={false}
-                        accept=".png,.jpeg,.jpg,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+                        accept="image/png,image/jpeg,image/jpg,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain"
                         beforeUpload={(files) => {
                             const allowedExtensions = ['png', 'jpeg', 'jpg', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt']
                             if (files) {

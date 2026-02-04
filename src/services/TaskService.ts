@@ -157,9 +157,6 @@ export const apiSubmitForReview = async (id: string, remark: string, files?: Fil
         url: `${endpointConfig.tasks}/${id}/submit-review`,
         method: 'patch',
         data: formData,
-        headers: {
-            'Content-Type': 'multipart/form-data',
-        },
     })
     return (response?.data || response) as Task
 }
@@ -177,9 +174,6 @@ export const apiFinalizeComplete = async (id: string, remark: string, files?: Fi
         url: `${endpointConfig.tasks}/${id}/finalize-complete`,
         method: 'patch',
         data: formData,
-        headers: {
-            'Content-Type': 'multipart/form-data',
-        },
     })
     return (response?.data || response) as Task
 }

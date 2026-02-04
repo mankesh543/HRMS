@@ -240,7 +240,11 @@ const Settings = () => {
                         </div>
                         <div className="flex flex-col items-center sm:items-start gap-3">
                             <div className="flex flex-wrap justify-center sm:justify-start gap-2">
-                                <Upload showList={false} onChange={handleFileUpload}>
+                                <Upload 
+                                    showList={false} 
+                                    accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
+                                    onChange={handleFileUpload}
+                                >
                                     <Button size="sm" variant="solid">
                                         + Upload Image
                                     </Button>
