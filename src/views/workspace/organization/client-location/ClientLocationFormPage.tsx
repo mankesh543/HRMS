@@ -209,7 +209,17 @@ const ClientLocationFormPage = () => {
 
     const handleSubmit = async (values: any) => {
         setLoading(true)
-        try {
+        try {            // Validation: Company is required for Location
+            if (!values.company) {
+                toast.push(
+                    <Notification title="Validation Error" type="danger" variant="centered">
+                        Company Name is required
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
+                setLoading(false)
+                return
+            }
             const payload = {
                 locationName: values.name,
                 locationCode: values.code,

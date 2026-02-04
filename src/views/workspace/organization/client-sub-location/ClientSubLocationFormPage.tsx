@@ -250,12 +250,35 @@ const ClientSubLocationFormPage = () => {
     const handleSubmit = async (values: any) => {
         setLoading(true)
         try {
+            // Validation: Company and Location are required for Sub-Location
+            if (!values.company) {
+                toast.push(
+                    <Notification title="Validation Error" type="danger" variant="centered">
+                        Company is required
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
+                setLoading(false)
+                return
+            }
+
+            if (!values.location) {
+                toast.push(
+                    <Notification title="Validation Error" type="danger" variant="centered">
+                        Location Name is required
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
+                setLoading(false)
+                return
+            }
+
             const payload = {
                 subLocationName: values.name,
                 subLocationCode: values.code,
                 clientGroupId: values.clientGroup,
-                companyId: values.company || null,
-                locationId: values.location || null,
+                companyId: values.company,
+                locationId: values.location,
                 address: values.address,
                 status: values.status,
                 remark: values.note,
