@@ -6,6 +6,8 @@ module.exports = {
     darkMode: 'class',
     theme: {
         fontFamily: {
+            cursive: ['Dancing Script', 'cursive'],
+            outfit: ['Outfit', 'sans-serif'],
             sans: [
                 'Inter',
                 'ui-sans-serif',

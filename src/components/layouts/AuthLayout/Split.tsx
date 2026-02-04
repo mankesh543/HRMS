@@ -16,10 +16,10 @@ const Split = ({ children, content, ...rest }: SplitProps) => {
                         src="/img/others/auth-split-img.png"
                     />
                     <div className="text-center max-w-[320px] 2xl:max-w-[450px]">
-                        <h1 className='text-white text-2xl 2xl:text-4xl'>
+                        <h1 className='text-white text-2xl 2xl:text-4xl font-cursive font-bold'>
                             The Smartest Workspace for Investation Team
                         </h1>
-                        <p className="text-white mx-auto mt-4 2xl:mt-8 font-medium text-sm 2xl:text-lg tracking-wide leading-relaxed">
+                        <p className="text-white mx-auto mt-4 2xl:mt-8 font-medium text-sm 2xl:text-lg tracking-wide leading-relaxed font-outfit">
                             Investation Team's intuitive dashboard brings all your projects, tasks,
                             and analytics under one powerful roof. Elevate your productivity today.
                         </p>
