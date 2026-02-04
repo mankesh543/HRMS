@@ -1,4 +1,4 @@
-import { FaSort, FaSortUp, FaSortDown } from 'react-icons/fa'
+import { HiArrowNarrowUp, HiArrowNarrowDown } from 'react-icons/hi'
 import classNames from '../utils/classNames'
 
 export type SorterProps = {
@@ -7,27 +7,26 @@ export type SorterProps = {
 }
 
 const Sorter = ({ sort, className }: SorterProps) => {
-    const color = 'text-primary'
-
-    const renderSort = () => {
-        if (typeof sort === 'boolean') {
-            return <FaSort />
-        }
-
-        if (sort === 'asc') {
-            return <FaSortUp className={color} />
-        }
-
-        if (sort === 'desc') {
-            return <FaSortDown className={color} />
-        }
-
-        return null
-    }
-
     return (
-        <div className={classNames('inline-flex', className)}>
-            {renderSort()}
+        <div className={classNames('flex items-center', className)}>
+            <div className="flex items-center -space-x-2.5">
+                <HiArrowNarrowUp
+                    className={classNames(
+                        'text-[18px] transition-colors duration-200',
+                        sort === 'asc' || !sort
+                            ? 'text-primary'
+                            : 'text-gray-300 dark:text-gray-600'
+                    )}
+                />
+                <HiArrowNarrowDown
+                    className={classNames(
+                        'text-[18px] transition-colors duration-200',
+                        sort === 'desc' || !sort
+                            ? 'text-primary'
+                            : 'text-gray-300 dark:text-gray-600'
+                    )}
+                />
+            </div>
         </div>
     )
 }
