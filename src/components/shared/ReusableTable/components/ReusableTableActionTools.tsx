@@ -191,15 +191,6 @@ const ReusableTableActionTools = ({
 
         if (!onUpload) return
 
-        // Specific requirements: Popup -> Yes -> Picker -> Upload (Immediate in background)
-        toast.removeAll()
-        toast.push(
-            <Notification title="Upload Started" type="info" variant="centered">
-                Uploading {file.name}... Please wait.
-            </Notification>,
-            { placement: 'middle-center' }
-        )
-
         try {
             await Promise.resolve(onUpload(file))
             mutate()

@@ -155,11 +155,7 @@ const ReusableTable = <T,>({
         setConfirmUpload(false)
         if (!selectedFile || !onUpload) return
 
-        toast.push(
-            <Notification title="Upload Started" type="info">
-                Uploading {selectedFile.name}...
-            </Notification>
-        )
+
 
         try {
             await Promise.resolve(onUpload(selectedFile))
