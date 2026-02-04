@@ -49,6 +49,7 @@ export const clientLocationColumns = (
         {
             id: 'action',
             header: 'Action',
+            enableSorting: false,
             cell: ({ row }) => {
                 const data = row.original
 
@@ -109,6 +110,7 @@ export const clientLocationColumns = (
             header: 'Location',
             accessorKey: 'locationName',
             size: 180,
+            enableSorting: false,
             cell: ({ row }) => row.original.locationName || '-',
         },
         {
@@ -121,30 +123,35 @@ export const clientLocationColumns = (
             header: 'Client Group',
             id: 'groupName',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => (row.original.company?.group?.groupName || row.original.clientGroup?.groupName || row.original.group?.groupName || '-'),
         },
         {
             header: 'Company',
             id: 'companyName',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.company?.companyName || '-',
         },
         {
             header: 'Address',
             accessorKey: 'address',
             size: 200,
+            enableSorting: false,
             cell: ({ row }) => row.original.address || '-',
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
+            enableSorting: false,
             cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Remark',
             id: 'remark',
             size: 200,
+            enableSorting: false,
             cell: ({ row }) => row.original.remark || row.original.note || '-',
         },
     ]

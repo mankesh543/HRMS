@@ -44,6 +44,7 @@ export const clientGroupColumns = (
             header: 'Action',
             size: 130,
             minSize: 130,
+            enableSorting: false,
             cell: ({ row }) => {
                 const data = row.original
 
@@ -106,6 +107,7 @@ export const clientGroupColumns = (
             id: 'groupName',
             accessorKey: 'groupName',
             size: 180,
+            enableSorting: false,
             cell: ({ row }) => row.original.groupName || '-',
         },
         {
@@ -121,6 +123,7 @@ export const clientGroupColumns = (
             id: 'country',
             accessorKey: 'country',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.country || '-',
         },
         {
@@ -128,6 +131,7 @@ export const clientGroupColumns = (
             id: 'status',
             accessorKey: 'status',
             size: 100,
+            enableSorting: false,
             cell: ({ row }) => row.original.status || '-',
         },
         {
@@ -135,6 +139,7 @@ export const clientGroupColumns = (
             id: 'remark',
             accessorKey: 'remark',
             size: 200,
+            enableSorting: false,
             cell: ({ row }) => row.original.remark || '-',
         },
     ]

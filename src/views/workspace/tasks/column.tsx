@@ -69,6 +69,7 @@ export const taskColumns = (
             id: 'action',
             header: 'Action',
             size: 180,
+            enableSorting: false,
             cell: ({ row }) => {
                 const data = row.original
 
@@ -159,6 +160,7 @@ export const taskColumns = (
             id: 'taskTitle',
             accessorKey: 'taskTitle',
             size: 200,
+            enableSorting: false,
             cell: ({ row }) => {
                 const status = row.original.taskStatus
                 const title = row.original.taskTitle || '-'
@@ -173,6 +175,7 @@ export const taskColumns = (
             header: 'Assigned To',
             id: 'assignedTo',
             size: 180,
+            enableSorting: false,
             cell: ({ row: { original } }) => {
                 const row = original
                 if (row.targetGroup) {
@@ -194,12 +197,14 @@ export const taskColumns = (
             id: 'priority',
             accessorKey: 'priority',
             size: 100,
+            enableSorting: false,
             cell: ({ row }) => row.original.priority || '-',
         },
         {
             header: 'Document',
             id: 'document',
             size: 120,
+            enableSorting: false,
             cell: ({ row }) => {
                 const { document } = row.original
                 if (!document || typeof document !== 'string') return <span>-</span>
@@ -234,6 +239,7 @@ export const taskColumns = (
             header: 'Project',
             id: 'project',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.project?.projectName || '-',
         },
         {
@@ -241,12 +247,14 @@ export const taskColumns = (
             id: 'taskStatus',
             accessorKey: 'taskStatus',
             size: 100,
+            enableSorting: false,
             cell: ({ row }) => row.original.taskStatus || '-',
         },
         {
             header: 'Created By',
             id: 'createdBy',
             size: 150,
+            enableSorting: false,
             cell: ({ row: { original } }) => {
                 const row = original
                 if (row.creator) {
@@ -265,6 +273,7 @@ export const taskColumns = (
             header: 'Edit Time',
             id: 'editTime',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => {
                 if (!row.original.editTime || !Array.isArray(row.original.editTime) || row.original.editTime.length === 0) return '-'
                 return formatDateList(row.original.editTime)
@@ -274,12 +283,14 @@ export const taskColumns = (
             header: 'Reminder Time',
             id: 'reminderTime',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => formatDateList(row.original.reminderTime) || '-',
         },
         {
             header: 'In Review Time',
             id: 'reviewedTime',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => formatDateList(row.original.reviewedTime) || '-',
         },
         {
@@ -292,6 +303,7 @@ export const taskColumns = (
             header: 'Remark',
             id: 'remark',
             size: 200,
+            enableSorting: false,
             cell: ({ row }) => row.original.remarkChat || row.original.additionalNote || '-',
         },
     ]

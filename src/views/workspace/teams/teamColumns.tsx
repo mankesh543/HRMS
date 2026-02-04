@@ -47,6 +47,7 @@ export const teamColumns = (
         {
             id: 'action',
             header: 'Action',
+            enableSorting: false,
             cell: ({ row }) => {
                 const data = row.original
 
@@ -107,24 +108,28 @@ export const teamColumns = (
             header: 'Team',
             accessorKey: 'teamName',
             size: 180,
+            enableSorting: false,
             cell: ({ row }) => row.original.teamName || '-',
         },
         {
             header: 'Email',
             accessorKey: 'email',
             size: 180,
+            enableSorting: false,
             cell: ({ row }) => row.original.email || '-',
         },
         {
             header: 'Phone',
             accessorKey: 'phone',
             size: 120,
+            enableSorting: false,
             cell: ({ row }) => row.original.phone || '-',
         },
         {
             header: 'Role',
             accessorKey: 'roleName',
             size: 120,
+            enableSorting: false,
             cell: ({ row }) => {
                 const role = row.original.roleName || row.original.role
                 if (!role) return '-'
@@ -136,42 +141,49 @@ export const teamColumns = (
             header: 'Client Group',
             accessorKey: 'groupName',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.groupName || '-',
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.companyName || '-',
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.locationName || '-',
         },
         {
             header: 'Sublocation',
             accessorKey: 'subLocationName',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.subLocationName || '-',
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
+            enableSorting: false,
             cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Login Method',
             accessorKey: 'loginMethod',
             size: 120,
+            enableSorting: false,
             cell: ({ row }) => row.original.loginMethod || '-',
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
             size: 200,
+            enableSorting: false,
             cell: ({ row }) => row.original.remark || '-',
         },
     ]

@@ -41,6 +41,7 @@ export const ipAddressesColumns = (
         {
             id: 'action',
             header: 'Action',
+            enableSorting: false,
             cell: ({ row }) => {
                 const data = row.original
 
@@ -99,48 +100,56 @@ export const ipAddressesColumns = (
             header: 'IP Address',
             accessorKey: 'ipAddress',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.ipAddress || '-',
         },
         {
             header: 'IP Address Name',
             accessorKey: 'ipAddressName',
             size: 180,
+            enableSorting: false,
             cell: ({ row }) => row.original.ipAddressName || '-',
         },
         {
             header: 'Client Group',
             accessorKey: 'groupName',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.groupName || '-',
         },
         {
             header: 'Company',
             accessorKey: 'companyName',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.companyName || '-',
         },
         {
             header: 'Location',
             accessorKey: 'locationName',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.locationName || '-',
         },
         {
             header: 'Sublocation',
             accessorKey: 'subLocationName',
             size: 150,
+            enableSorting: false,
             cell: ({ row }) => row.original.subLocationName || '-',
         },
         {
             header: 'Status',
             accessorKey: 'status',
             size: 100,
+            enableSorting: false,
             cell: ({ row }) => row.original.status || '-',
         },
         {
             header: 'Remark',
             accessorKey: 'remark',
             size: 200,
+            enableSorting: false,
             cell: ({ row }) => row.original.remark || '-',
         },
     ]
