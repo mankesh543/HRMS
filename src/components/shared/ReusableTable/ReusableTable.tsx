@@ -289,6 +289,7 @@ const ReusableTable = <T,>({
                             columns={columns as any}
                             fetchData={fetchData}
                             swrKey={swrKey}
+                            disableSelectAll={title?.toLowerCase().includes('task')}
                         />
                     </div>
                 </AdaptiveCard>

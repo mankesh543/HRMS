@@ -15,10 +15,12 @@ const ReusableTableTable = ({
     columns,
     fetchData,
     swrKey,
+    disableSelectAll,
 }: {
     columns: ColumnDef<EntityRow>[]
     fetchData?: any
     swrKey?: string
+    disableSelectAll?: boolean
 }) => {
     const {
         entityList,
@@ -134,6 +136,7 @@ const ReusableTableTable = ({
             onCheckBoxChange={handleRowSelect}
             onIndeterminateCheckBoxChange={handleAllRowSelect}
             stickyHeader
+            disableSelectAll={disableSelectAll}
         />
     )
 }

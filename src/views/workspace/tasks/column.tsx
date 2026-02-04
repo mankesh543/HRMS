@@ -103,7 +103,7 @@ export const taskColumns = (
                         )}
 
                         {onCopy && (
-                            <PermissionCheck module="task" action="add">
+                            <PermissionCheck module="task" action="copy">
                                 <Tooltip title="Copy Task">
                                     <button
                                         type="button"
@@ -117,17 +117,15 @@ export const taskColumns = (
                         )}
 
                         {actions.onViewActivityLog && (
-                            <PermissionCheck module="task" action="view">
-                                <Tooltip title="Activity Log">
-                                    <button
-                                        type="button"
-                                        className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
-                                        onClick={() => actions.onViewActivityLog?.(data)}
-                                    >
-                                        <TbHistory />
-                                    </button>
-                                </Tooltip>
-                            </PermissionCheck>
+                            <Tooltip title="Activity Log">
+                                <button
+                                    type="button"
+                                    className="text-xl cursor-pointer hover:text-primary transition-colors flex items-center justify-center"
+                                    onClick={() => actions.onViewActivityLog?.(data)}
+                                >
+                                    <TbHistory />
+                                </button>
+                            </Tooltip>
                         )}
 
                         {actions.onSendReminder &&

@@ -60,6 +60,7 @@ type DataTableProps<T> = {
     ref?: Ref<DataTableResetHandle | HTMLTableElement>
     stickyHeader?: boolean
     columnOrder?: string[]
+    disableSelectAll?: boolean
 } & TableProps
 
 type CheckBoxChangeEvent = ChangeEvent<HTMLInputElement>
@@ -155,6 +156,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         instanceId = 'data-table',
         stickyHeader,
         ref,
+        disableSelectAll = false,
         ...rest
     } = props
 
@@ -215,23 +217,25 @@ function DataTable<T>(props: DataTableProps<T>) {
                     minSize: 50,
                     maxSize: 50,
                     header: ({ table }) => (
-                        <IndeterminateCheckbox
-                            checked={
-                                indeterminateCheckboxChecked
-                                    ? indeterminateCheckboxChecked(
+                        !disableSelectAll ? (
+                            <IndeterminateCheckbox
+                                checked={
+                                    indeterminateCheckboxChecked
+                                        ? indeterminateCheckboxChecked(
+                                            table.getRowModel().rows,
+                                        )
+                                        : table.getIsAllRowsSelected()
+                                }
+                                indeterminate={table.getIsSomeRowsSelected()}
+                                onChange={table.getToggleAllRowsSelectedHandler()}
+                                onIndeterminateCheckBoxChange={(e) => {
+                                    handleIndeterminateCheckBoxChange(
+                                        e.target.checked,
                                         table.getRowModel().rows,
                                     )
-                                    : table.getIsAllRowsSelected()
-                            }
-                            indeterminate={table.getIsSomeRowsSelected()}
-                            onChange={table.getToggleAllRowsSelectedHandler()}
-                            onIndeterminateCheckBoxChange={(e) => {
-                                handleIndeterminateCheckBoxChange(
-                                    e.target.checked,
-                                    table.getRowModel().rows,
-                                )
-                            }}
-                        />
+                                }}
+                            />
+                        ) : null
                     ),
                     cell: ({ row }) => (
                         <IndeterminateCheckbox
@@ -257,7 +261,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         }
         return columns
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [columnsProp, selectable, loading, checkboxChecked])
+    }, [columnsProp, selectable, loading, checkboxChecked, disableSelectAll])
 
     const table = useReactTable({
         data,
