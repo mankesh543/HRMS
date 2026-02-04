@@ -65,8 +65,8 @@ const ClientGroupList = () => {
                     return response
                 }
 
-                const successCount = Number(response.success) || 0;
-                const failedCount = Number(response.failed) || 0;
+                const successCount = Number((response as any).success) || 0;
+                const failedCount = Number((response as any).failed) || 0;
 
                 console.log(`Success: ${successCount}, Failed: ${failedCount}`);
 

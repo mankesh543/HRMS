@@ -219,13 +219,6 @@ const ReusableTable = <T,>({
                 }
                 return
             }
-                toast.push(
-                    <Notification title="Upload Queued" type="info">
-                        Your file is being processed in the background. You can continue your work.
-                    </Notification>
-                )
-                return
-            }
 
             mutate()
             toast.push(

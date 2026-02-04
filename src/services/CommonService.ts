@@ -33,7 +33,7 @@ export async function apiMarkNotificationAsRead(id: string) {
 }
 
 export async function apiGetSearchResult<T>(params: { query: string }) {
-    const results = searchQueryPoolData.filter((item) =>
+    const results = (searchQueryPoolData as any[]).filter((item) =>
         item.title.toLowerCase().includes(params.query.toLowerCase()),
     )
     return results as unknown as T

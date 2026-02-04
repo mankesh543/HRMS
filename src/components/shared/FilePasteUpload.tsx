@@ -6,8 +6,8 @@ import { TbFileText } from 'react-icons/tb';
 import appConfig from '@/configs/app.config';
 
 export type FilePasteUploadProps = {
-  value?: File[];
-  onChange?: (files: File[]) => void;
+  value?: (File | string)[];
+  onChange?: (files: (File | string)[]) => void;
   accept?: string;
   multiple?: boolean;
   disabled?: boolean;
@@ -25,7 +25,7 @@ const FilePasteUpload: React.FC<FilePasteUploadProps> = ({
   maxFiles = 10,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [files, setFiles] = useState<File[]>(value);
+  const [files, setFiles] = useState<(File | string)[]>(value);
   const [isDragging, setIsDragging] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
