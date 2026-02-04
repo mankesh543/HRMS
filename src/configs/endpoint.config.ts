@@ -101,6 +101,9 @@ const endpointConfig = {
     unreadCount: '/notifications/unread-count',
     markAllNotificationsRead: '/notifications/mark-all-read',
     markNotificationRead: '/notifications/:id/read',
+
+    // Upload status
+    uploadsStatus: '/uploads/status',
 }
 
 export default endpointConfig

@@ -23,6 +23,7 @@ import { utils, writeFile } from 'xlsx'
 import MobileToolbar from './MobileToolbar'
 import { TaskViewMode } from '@/services/TaskService'
 import PermissionCheck from '@/components/shared/PermissionCheck'
+import { apiGetUploadStatus } from '@/services/UploadService'
 
 const ReusableTableActionTools = ({
     title,
@@ -80,6 +81,62 @@ const ReusableTableActionTools = ({
     const [downloadParams, setDownloadParams] = useState<any[] | undefined>(undefined)
     const [isDownloading, setIsDownloading] = useState(false)
     const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+    const pollUploadStatus = async (jobId: string) => {
+        const startTime = Date.now()
+        const timeoutMs = 15 * 60 * 1000 // 15 min
+
+        const poll = async () => {
+            try {
+                const status = await apiGetUploadStatus(jobId)
+
+                if (status.status === 'completed') {
+                    mutate()
+                    toast.removeAll()
+                    toast.push(
+                        <Notification title="Upload Successful" type="success" variant="centered">
+                            File uploaded successfully.
+                        </Notification>,
+                        { placement: 'middle-center' }
+                    )
+                    return
+                }
+
+                if (status.status === 'failed') {
+                    toast.removeAll()
+                    toast.push(
+                        <Notification title="Upload Failed" type="danger" variant="centered">
+                            {status.message || 'Upload failed. Please check the file and try again.'}
+                        </Notification>,
+                        { placement: 'middle-center' }
+                    )
+                    return
+                }
+
+                if (Date.now() - startTime < timeoutMs) {
+                    setTimeout(poll, 3000)
+                } else {
+                    toast.removeAll()
+                    toast.push(
+                        <Notification title="Upload Timeout" type="warning" variant="centered">
+                            Upload is taking longer than expected. Please check notifications later.
+                        </Notification>,
+                        { placement: 'middle-center' }
+                    )
+                }
+            } catch (error) {
+                toast.removeAll()
+                toast.push(
+                    <Notification title="Upload Status Error" type="danger" variant="centered">
+                        Could not verify upload status. Please check notifications later.
+                    </Notification>,
+                    { placement: 'middle-center' }
+                )
+            }
+        }
+
+        poll()
+    }
 
     // DOWNLOAD LOGIC
     const handleDownload = async (dataToUse?: any[]) => {
@@ -195,13 +252,17 @@ const ReusableTableActionTools = ({
             const result = await Promise.resolve(onUpload(file))
 
             if (result && typeof result === 'object' && 'isBackground' in result && (result as any).isBackground) {
+                const jobId = (result as any).jobId
                 toast.removeAll()
                 toast.push(
-                    <Notification title="Upload Queued" type="info" variant="centered">
-                        Your file is being processed in the background. You can continue working.
+                    <Notification title="Upload Started" type="info" variant="centered">
+                        File is being processed in the background. Success will be shown once it completes.
                     </Notification>,
                     { placement: 'middle-center' }
                 )
+                if (jobId) {
+                    pollUploadStatus(jobId)
+                }
                 return
             }
 
