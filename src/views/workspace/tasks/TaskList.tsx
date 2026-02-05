@@ -208,12 +208,13 @@ const TaskList = () => {
                 let projects = []
                 if (Array.isArray(response)) {
                     projects = response
-                } else if (response && response.data) {
+                } else if (response && (response as any).data) {
                     // Check if response.data is an object with data property or direct array
-                    if (Array.isArray(response.data)) {
-                        projects = response.data
-                    } else if (response.data.data && Array.isArray(response.data.data)) {
-                        projects = response.data.data
+                    const resData = (response as any).data
+                    if (Array.isArray(resData)) {
+                        projects = resData
+                    } else if (resData.data && Array.isArray(resData.data)) {
+                        projects = resData.data
                     }
                 }
 
@@ -283,7 +284,7 @@ const TaskList = () => {
                                 isMulti: true,
                                 options: [
                                     { label: 'Pending', value: 'Pending' },
-                                    { label: 'Review Pending', value: 'ReviewPending' },
+                                    { label: 'Review Pending', value: 'Review Pending' },
                                     { label: 'Completed', value: 'Completed' },
                                 ],
                             },

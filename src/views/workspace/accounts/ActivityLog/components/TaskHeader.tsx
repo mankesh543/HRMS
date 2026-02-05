@@ -17,7 +17,7 @@ const TaskHeader = ({ task }: TaskHeaderProps) => {
 
     const statusColor: Record<string, string> = {
         'Pending': 'bg-amber-100 text-amber-600',
-        'ReviewPending': 'bg-blue-100 text-blue-600',
+        'Review Pending': 'bg-blue-100 text-blue-600',
         'Completed': 'bg-emerald-100 text-emerald-600',
     }
 
@@ -30,7 +30,7 @@ const TaskHeader = ({ task }: TaskHeaderProps) => {
                             Task #{task.taskNo?.replace(/^#/, '')}
                         </span>
                         <Tag className={`${statusColor[task.taskStatus] || statusColor.Pending} border-none font-bold`}>
-                            {task.taskStatus === 'ReviewPending' ? 'In Review' : task.taskStatus}
+                            {task.taskStatus === 'Review Pending' ? 'In Review' : task.taskStatus}
                         </Tag>
                     </div>
                     <h2 className="text-xl font-bold text-slate-900 dark:text-white leading-tight">

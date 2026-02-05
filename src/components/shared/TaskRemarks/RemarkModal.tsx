@@ -82,11 +82,11 @@ const RemarkModal = ({ isOpen, onClose, task, onSuccess }: RemarkModalProps) => 
         }
     }, [isOpen, normalizeTask(task)?.id, isSubmitting])
 
-    const isReviewPending = currentTask?.taskStatus === 'ReviewPending' || (currentTask?.taskStatus as any) === 'Review Pending' || (currentTask?.taskStatus as any) === 'REVIEW_PENDING'
+    const isReviewPending = currentTask?.taskStatus === 'Review Pending' || (currentTask?.taskStatus as any) === 'ReviewPending' || (currentTask?.taskStatus as any) === 'REVIEW_PENDING'
 
     const handleSubmit = async () => {
         console.log('[RemarkModal] Submitting task:', { id: currentTask?.id, status: currentTask?.taskStatus, isReviewPending });
-        
+
         // CRITICAL: Guard against missing task ID
         if (!currentTask?.id) {
             console.error('[RemarkModal] Cannot submit - task ID is missing!', currentTask);

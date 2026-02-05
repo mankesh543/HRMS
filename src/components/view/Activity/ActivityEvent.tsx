@@ -25,7 +25,7 @@ type ActivityEventProps = {
         type: string
         dateTime: number
         taskNo?: string
-        status?: number
+        status?: number | string
         userName: string
         userImg?: string
         comment?: string
@@ -49,7 +49,7 @@ const taskStatus: Record<
         bgClass: 'bg-emerald-500',
         textClass: 'text-emerald-500',
     },
-    ReviewPending: {
+    'Review Pending': {
         label: 'In Review',
         bgClass: 'bg-blue-500',
         textClass: 'text-blue-500',
@@ -64,7 +64,7 @@ const taskStatus: Record<
 // Fallback status for unknown values
 const getStatusInfo = (status: any) => {
     if (typeof status === 'number') {
-        const map: Record<number, string> = { 0: 'Completed', 1: 'ReviewPending', 2: 'Pending' }
+        const map: Record<number, string> = { 0: 'Completed', 1: 'Review Pending', 2: 'Pending' }
         return taskStatus[map[status]] || taskStatus.Pending
     }
     return taskStatus[status] || taskStatus.Pending

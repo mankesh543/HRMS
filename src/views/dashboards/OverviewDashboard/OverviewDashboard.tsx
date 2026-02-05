@@ -164,7 +164,7 @@ const OverviewDashboard = () => {
                     data={tasks.reviewMy.data}
                     pagingData={{ total: tasks.reviewMy.total, pageIndex: tasks.reviewMy.page, pageSize: 10 }}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/workspace/tasks?viewMode=REVIEW_PENDING_BY_ME&taskStatus=ReviewPending"
+                    viewAllRoute="/workspace/tasks?viewMode=REVIEW_PENDING_BY_ME&taskStatus=Review Pending"
                     onRefresh={() => fetchCategory(TaskViewMode.REVIEW_PENDING_BY_ME, tasks.reviewMy.page, 'reviewMy')}
                     onPageChange={(page) => fetchCategory(TaskViewMode.REVIEW_PENDING_BY_ME, page, 'reviewMy')}
                 />
@@ -174,7 +174,7 @@ const OverviewDashboard = () => {
                     data={tasks.reviewTeam.data}
                     pagingData={{ total: tasks.reviewTeam.total, pageIndex: tasks.reviewTeam.page, pageSize: 10 }}
                     currentUserId={user?.userId || undefined}
-                    viewAllRoute="/workspace/tasks?viewMode=REVIEW_PENDING_BY_TEAM&taskStatus=ReviewPending"
+                    viewAllRoute="/workspace/tasks?viewMode=REVIEW_PENDING_BY_TEAM&taskStatus=Review Pending"
                     onRefresh={() => fetchCategory(TaskViewMode.REVIEW_PENDING_BY_TEAM, tasks.reviewTeam.page, 'reviewTeam')}
                     onPageChange={(page) => fetchCategory(TaskViewMode.REVIEW_PENDING_BY_TEAM, page, 'reviewTeam')}
                 />

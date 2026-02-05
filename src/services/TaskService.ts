@@ -1,7 +1,7 @@
 import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 
-export type TaskStatus = 'Pending' | 'ReviewPending' | 'Completed'
+export type TaskStatus = 'Pending' | 'Review Pending' | 'Completed'
 
 export type Task = {
     id: string
@@ -101,6 +101,13 @@ export const apiGetTasks = async (params?: any): Promise<TaskListResponse> => {
             mappedParams.sortOrder = mappedParams.sort.order
         }
         delete mappedParams.sort
+    }
+
+    if (mappedParams.taskStatus && Array.isArray(mappedParams.taskStatus)) {
+        mappedParams.taskStatus = mappedParams.taskStatus.join(',')
+    }
+    if (mappedParams.priority && Array.isArray(mappedParams.priority)) {
+        mappedParams.priority = mappedParams.priority.join(',')
     }
 
     const response = await ApiService.fetchDataWithAxios<any>({

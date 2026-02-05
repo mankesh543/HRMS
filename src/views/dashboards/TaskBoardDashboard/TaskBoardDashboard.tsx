@@ -159,7 +159,7 @@ const TaskBoardDashboard = () => {
                         <CurrentTasks
                             data={tasks.reviewMy.data}
                             title="Review Pending by Me"
-                            endpoint={`${workspacePrefix}?viewMode=REVIEW_PENDING_BY_ME&taskStatus=ReviewPending`}
+                            endpoint={`${workspacePrefix}?viewMode=REVIEW_PENDING_BY_ME&taskStatus=Review Pending`}
                         />
                     </div>
                 </div>
@@ -170,7 +170,7 @@ const TaskBoardDashboard = () => {
                         <CurrentTasks
                             data={tasks.reviewTeam.data}
                             title="Review Pending by Team"
-                            endpoint={`${workspacePrefix}?viewMode=REVIEW_PENDING_BY_TEAM&taskStatus=ReviewPending`}
+                            endpoint={`${workspacePrefix}?viewMode=REVIEW_PENDING_BY_TEAM&taskStatus=Review Pending`}
                         />
                     </div>
                     <div className="md:col-span-1 xl:col-span-1">
