@@ -5,6 +5,7 @@ import CloseButton from '../CloseButton'
 import StatusIcon from '../StatusIcon'
 import type { CommonProps, TypeAttributes } from '../@types/common'
 import type { ReactNode, MouseEvent, Ref } from 'react'
+import { Button } from '../Button'
 
 export interface NotificationProps extends CommonProps {
     closable?: boolean
@@ -114,16 +115,18 @@ const Notification = (props: NotificationProps) => {
                         {children}
                     </div>
 
-                    {variant === 'centered' && (
-                        <div className="flex justify-center w-full">
-                            <button
-                                className="bg-primary hover:bg-primary-deep text-white font-bold py-2.5 px-10 rounded-xl transition-all active:scale-95 text-sm tracking-wider shadow-[0_4px_12px_-2px_var(--primary-subtle)]"
+                    
+                        {/* <div className="flex justify-center w-full"> */}
+                            <Button
+                                variant='solid'
+                                size='md'
+                                // className="bg-primary hover:bg-primary-deep text-white font-bold py-2.5 px-10 rounded-xl transition-all active:scale-95 text-sm tracking-wider shadow-[0_4px_12px_-2px_var(--primary-subtle)]"
                                 onClick={(e: any) => handleClose(e)}
                             >
                                 OK
-                            </button>
-                        </div>
-                    )}
+                            </Button>
+                        {/* </div> */}
+                    
                 </div>
             </div>
             {closable && (

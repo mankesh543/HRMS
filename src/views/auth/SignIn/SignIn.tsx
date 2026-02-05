@@ -37,7 +37,7 @@ export const SignInBase = ({
                 <h2 className="mb-2">
                     {authStep === 'OTP_LOGIN'
                         ? 'Verify OTP'
-                        : 'Welcome back!'}
+                        : ''}
                 </h2>
                 <p className="font-semibold heading-text">
                     {authStep === 'OTP_LOGIN'
