@@ -11,6 +11,7 @@ import { NotificationSoundService } from '@/services/NotificationSoundService'
 import { apiGetNotificationCount, apiGetNotificationList, apiMarkNotificationAsRead } from '@/services/CommonService'
 import { showBrowserNotification } from '@/utils/pwa-utils'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import { revalidateTable } from '@/utils/revalidate'
 
 export const useRealTimeNotifications = () => {
     const setUnreadCount = useNotificationStore((state) => state.setUnreadCount)
@@ -52,6 +53,15 @@ export const useRealTimeNotifications = () => {
 
             case 'new-notification':
                 if (actualEvent.notification) {
+                    const notif = actualEvent.notification
+                    const lowerType = (notif?.type || '').toLowerCase()
+                    const lowerTitle = (notif?.title || '').toLowerCase()
+                    const lowerDesc = (notif?.description || '').toLowerCase()
+                    const isTaskNotification =
+                        lowerType.includes('task') ||
+                        lowerTitle.includes('task') ||
+                        lowerDesc.includes('task')
+
                     // OPTIMISTIC UPDATE: Increment count immediately for instant badge update
                     incrementUnreadCount()
 
@@ -113,7 +123,13 @@ export const useRealTimeNotifications = () => {
                         { placement: 'middle-center' }
                     )
 
-                    // TRIGGER GLOBAL REFRESH for all ReusableTables
+                    // TRIGGER GLOBAL REFRESH for task views
+                    if (isTaskNotification) {
+                        revalidateTable(endpointConfig.tasks)
+                        revalidateTable(endpointConfig.projectsTasks)
+                    }
+
+                    // Keep previous behavior: refresh current tables on any new notification
                     useReusableTableStore.getState().triggerRefresh()
                 }
                 break

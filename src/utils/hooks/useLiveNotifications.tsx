@@ -5,6 +5,8 @@ import useAuth from '@/auth/useAuth'
 import endpointConfig, { apiPrefix } from '@/configs/endpoint.config'
 import { NotificationSoundService } from '@/services/NotificationSoundService'
 import { toast, Notification } from '@/components/ui'
+import { revalidateTable } from '@/utils/revalidate'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 const useLiveNotifications = () => {
     const { authenticated } = useAuth()
@@ -77,20 +79,26 @@ const useLiveNotifications = () => {
                     // Check description or metadata for keywords to refresh specific lists
                     const lowerDesc = (notif.description || '').toLowerCase()
                     const lowerTitle = (notif.title || '').toLowerCase()
+                    const lowerType = (notif.type || '').toLowerCase()
+                    const isTaskNotification =
+                        lowerType.includes('task') ||
+                        lowerTitle.includes('task') ||
+                        lowerDesc.includes('task')
 
-                    if (lowerTitle.includes('task') || lowerDesc.includes('task')) {
-                        mutate(endpointConfig.tasks)
-                        mutate(endpointConfig.projectsTasks)
+                    if (isTaskNotification) {
+                        revalidateTable(endpointConfig.tasks)
+                        revalidateTable(endpointConfig.projectsTasks)
+                        useReusableTableStore.getState().triggerRefresh()
                     }
 
                     if (lowerTitle.includes('project') || lowerDesc.includes('project')) {
-                        mutate(endpointConfig.projects)
-                        mutate(endpointConfig.projectsActive)
+                        revalidateTable(endpointConfig.projects)
+                        revalidateTable(endpointConfig.projectsActive)
                     }
 
                     if (lowerTitle.includes('team') || lowerDesc.includes('team')) {
-                        mutate(endpointConfig.teams)
-                        mutate(endpointConfig.teamsActive)
+                        revalidateTable(endpointConfig.teams)
+                        revalidateTable(endpointConfig.teamsActive)
                     }
                 }
             } catch (error) {

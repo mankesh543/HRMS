@@ -31,6 +31,7 @@ import { Tag } from '@/components/ui'
 import Dialog from '@/components/ui/Dialog'
 import { downloadFile } from '@/utils/downloadFile'
 import { formatTaskFileName } from '@/utils/taskFileName'
+import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
 
 type TaskTableProps = {
     title: string
@@ -75,6 +76,7 @@ const TaskTable = ({
 }: TaskTableProps) => {
     const navigate = useNavigate()
     const location = useLocation()
+    const triggerGlobalRefresh = useReusableTableStore((state) => state.triggerRefresh)
     const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false)
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
@@ -105,6 +107,7 @@ const TaskTable = ({
 
     const handleModalSuccess = () => {
         onRefresh?.()
+        triggerGlobalRefresh()
     }
 
     const handleRevertClick = (task: Task) => {
@@ -130,6 +133,7 @@ const TaskTable = ({
             setIsRevertDialogOpen(false)
             setTaskToRevert(null)
             onRefresh?.()
+            triggerGlobalRefresh()
         } catch (error: any) {
             toast.push(
                 <Notification title="Error" type="danger">
