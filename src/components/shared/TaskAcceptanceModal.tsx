@@ -24,6 +24,7 @@ import {
 import { formatDate } from '@/utils/dateHelper'
 import appConfig from '@/configs/app.config'
 import { downloadFile } from '@/utils/downloadFile'
+import { formatTaskFileName } from '@/utils/taskFileName'
 const TaskAcceptanceModal = () => {
     const [pendingTasks, setPendingTasks] = useState<any[]>([])
     const [currentTask, setCurrentTask] = useState<any>(null)
@@ -235,12 +236,12 @@ const TaskAcceptanceModal = () => {
                                                         if (url.includes('res.cloudinary.com')) {
                                                             url = url.replace('/upload/', '/upload/fl_attachment/')
                                                         }
-                                                        const fileName = doc.split('/').pop() || `Doc ${idx + 1}`
+                                                        const fileName = formatTaskFileName(doc, `Doc ${idx + 1}`)
                                                         downloadFile(url, fileName)
                                                     }}
                                                 >
                                                     <HiOutlinePaperClip />
-                                                    {doc.split('/').pop() || `Doc ${idx + 1}`}
+                                                    {formatTaskFileName(doc, `Doc ${idx + 1}`)}
                                                 </button>
                                             )
                                         })}

@@ -7,6 +7,7 @@ import classNames from 'classnames'
 import ReactHtmlParser from 'html-react-parser'
 import isLastChild from '@/utils/isLastChild'
 import dayjs from 'dayjs'
+import { formatTaskFileName } from '@/utils/taskFileName'
 import {
     UPDATE_TASK,
     COMMENT,
@@ -127,7 +128,7 @@ const ActivityEvent = ({ data }: ActivityEventProps) => {
         return (
             <div className="flex flex-wrap gap-2 mt-2">
                 {files.map((file, index) => {
-                    const fileName = file.split('/').pop() || `Document ${index + 1}`
+                    const fileName = formatTaskFileName(file, `Document ${index + 1}`)
                     return (
                         <div
                             key={file + index}

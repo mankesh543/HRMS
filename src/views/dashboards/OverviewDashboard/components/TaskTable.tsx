@@ -30,6 +30,7 @@ import Tooltip from '@/components/ui/Tooltip'
 import { Tag } from '@/components/ui'
 import Dialog from '@/components/ui/Dialog'
 import { downloadFile } from '@/utils/downloadFile'
+import { formatTaskFileName } from '@/utils/taskFileName'
 
 type TaskTableProps = {
     title: string
@@ -325,7 +326,7 @@ const TaskTable = ({
                                                             .map((doc, idx) => (
                                                                 <Tooltip
                                                                     key={idx}
-                                                                    title={`Download: ${doc.split('/').pop()}`}
+                                                                    title={`Download: ${formatTaskFileName(doc, 'Attachment')}`}
                                                                 >
                                                                     <button
                                                                         type="button"
@@ -338,7 +339,7 @@ const TaskTable = ({
                                                                                 url = url.replace('/upload/', '/upload/fl_attachment/')
                                                                             }
 
-                                                                            const fileName = doc.split('/').pop() || `Attachment`
+                                                                            const fileName = formatTaskFileName(doc, 'Attachment')
                                                                             downloadFile(url, fileName)
                                                                         }}
                                                                     >

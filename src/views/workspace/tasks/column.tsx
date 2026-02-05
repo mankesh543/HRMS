@@ -6,6 +6,7 @@ import type { ColumnDef } from '@/components/shared/DataTable'
 import { formatDate, formatDateList } from '@/utils/dateHelper'
 import { TaskViewMode } from '@/services/TaskService'
 import { downloadFile } from '@/utils/downloadFile'
+import { formatTaskFileName } from '@/utils/taskFileName'
 
 /* ================= ROW TYPE ================= */
 
@@ -208,7 +209,7 @@ export const taskColumns = (
                     <div className="flex justify-center gap-1">
                         {files.map((file, index) => {
                             let fullUrl = file.startsWith('http') ? file : `${baseUrl}${file}`
-                            const fileName = (file.split('/').pop() || 'attachment').replace(/_(\d{5})/g, '#$1')
+                            const fileName = formatTaskFileName(file, 'attachment')
                             return (
                                 <Tooltip key={index} title={`Download: ${fileName}`}>
                                     <button

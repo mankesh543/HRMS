@@ -5,6 +5,7 @@ import Card from '@/components/ui/Card'
 import dayjs from 'dayjs'
 import { TbCalendar, TbClock, TbUser, TbFile, TbMessage2 } from 'react-icons/tb'
 import { downloadFile } from '@/utils/downloadFile'
+import { formatTaskFileName } from '@/utils/taskFileName'
 import type { GetActivityLogResponse } from '../types'
 
 type TaskHeaderProps = {
@@ -88,7 +89,7 @@ const TaskHeader = ({ task }: TaskHeaderProps) => {
                             <p className="text-[11px] font-bold text-slate-400 capitalize tracking-tight">Attachments</p>
                             <div className="flex flex-wrap gap-2">
                                 {task.document.split(',').map((doc, i) => {
-                                    const fileName = (doc.split('/').pop() || `Document ${i + 1}`).replace(/_(\d{5})/g, '#$1')
+                                    const fileName = formatTaskFileName(doc, `Document ${i + 1}`)
                                     return (
                                         <button
                                             key={i}
