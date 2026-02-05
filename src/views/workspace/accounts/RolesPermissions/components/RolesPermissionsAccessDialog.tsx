@@ -1,4 +1,4 @@
-import { useMemo, useState, useRef } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import Button from '@/components/ui/Button'
 import Avatar from '@/components/ui/Avatar'
 import Segment from '@/components/ui/Segment'
@@ -37,9 +37,8 @@ const RolesPermissionsAccessDialog = ({
         useRolePermissionsStore()
 
     const [accessRight, setAccessRight] = useState<Record<string, string[]>>({})
-
-    const roleNameRef = useRef<HTMLInputElement>(null)
-    const descriptionRef = useRef<HTMLTextAreaElement>(null)
+    const [roleName, setRoleName] = useState('')
+    const [roleDescription, setRoleDescription] = useState('')
 
     const newId = useUniqueId('role-')
 
@@ -82,13 +81,16 @@ const RolesPermissionsAccessDialog = ({
         const roleToUpdate = roleList.find(r => r.id === selectedRole)
         if (!roleToUpdate) return
 
+        const nextName = roleName.trim() || roleToUpdate.name
+        const nextDescription = roleDescription ?? roleToUpdate.description
+
         // First flatten, then transform back to nested format before saving
         const flattenedRights = flattenNestedRights(roleToUpdate.accessRight || {});
         const transformedAccessRight = transformToNestedFormat(flattenedRights);
 
         await apiPatchRolesPermissionsRole(selectedRole, {
-            name: roleToUpdate.name,
-            description: roleToUpdate.description,
+            name: nextName,
+            description: nextDescription,
             accessRight: transformedAccessRight
         })
 
@@ -113,8 +115,8 @@ const RolesPermissionsAccessDialog = ({
         const transformedAccessRight = transformToNestedFormat(accessRight)
 
         const payload = {
-            name: roleNameRef.current?.value || `Untitle-${newId}`,
-            description: descriptionRef.current?.value || '',
+            name: roleName.trim() || `Untitle-${newId}`,
+            description: roleDescription || '',
             accessRight: transformedAccessRight,
         }
 
@@ -128,6 +130,8 @@ const RolesPermissionsAccessDialog = ({
     }, [selectedRole, roleList])
 
     const isViewMode = roleDialog.type === 'view'
+    const isEditMode = roleDialog.type === 'edit'
+    const isNewMode = roleDialog.type === 'new'
 
     // Helper function to flatten nested permissions format for display
     // Converts { others: { calendar: ["view"] } } to { "others.calendar": ["view"] }
@@ -206,6 +210,17 @@ const RolesPermissionsAccessDialog = ({
         return flattenNestedRights(parsed)
     }
 
+    useEffect(() => {
+        if (!roleDialog.open) return
+        if (isNewMode) {
+            setRoleName('')
+            setRoleDescription('')
+            return
+        }
+        setRoleName(modules?.name || '')
+        setRoleDescription(modules?.description || '')
+    }, [roleDialog.open, isNewMode, modules?.name, modules?.description])
+
     return (
         <Dialog
             isOpen={roleDialog.open}
@@ -223,13 +238,22 @@ const RolesPermissionsAccessDialog = ({
                 </h4>
                 <div className="mt-6 max-h-[70vh] overflow-y-auto pr-2">
                     <div className="px-1 space-y-10 pb-6">
-                        {roleDialog.type === 'new' && (
+                        {(isNewMode || isEditMode) && (
                             <div className="grid grid-cols-2 md:grid-cols-1 gap-6 rounded-2xl ">
                                 <FormItem label="Role Name" asterisk>
-                                    <Input ref={roleNameRef} placeholder="Enter the Role" />
+                                    <Input
+                                        value={roleName}
+                                        onChange={(e) => setRoleName(e.target.value)}
+                                        placeholder="Enter the Role"
+                                    />
                                 </FormItem>
                                 <FormItem label="Description">
-                                    <Input ref={descriptionRef} textArea placeholder="Role description..." />
+                                    <Input
+                                        value={roleDescription}
+                                        onChange={(e) => setRoleDescription(e.target.value)}
+                                        textArea
+                                        placeholder="Role description..."
+                                    />
                                 </FormItem>
                             </div>
                         )}
