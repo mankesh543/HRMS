@@ -1,111 +1,129 @@
 /**
- * 🔐 SECURE IN-MEMORY SESSION MANAGER
+ * 🔐 PERSISTENT SESSION MANAGER
  * 
- * This module provides a hybrid authentication solution that works in:
- * - Normal browsing mode (uses httpOnly cookies - most secure)
- * - Incognito/Private mode (uses in-memory + header fallback)
+ * This module provides a robust authentication solution that works in:
+ * - Normal browsing mode (cookies + localStorage backup)
+ * - Incognito/Private mode (in-memory + header fallback)
  * - Cross-origin production (Vercel + Render/Railway/AWS)
+ * - After browser restart (localStorage persistence)
  * 
  * KEY FEATURES:
- * 1. NO localStorage/sessionStorage for credentials
- * 2. Session stored in JS closure (memory-only)
- * 3. Survives soft refresh via beforeunload + sessionStorage temp backup
- * 4. Auto-cleared on tab/browser close
- * 5. Works when third-party cookies are blocked
+ * 1. Primary: localStorage for persistent session across browser restarts
+ * 2. Fallback: in-memory for incognito/private mode
+ * 3. Always sends X-Session-Id header (backend supports hybrid auth)
+ * 4. Backend validates session on every request (server is source of truth)
  * 
  * SECURITY:
- * - Memory storage is more secure than localStorage (no XSS persistence)
- * - Session backup is short-lived (5 seconds) for page reload only
- * - Backend validates session on every request
+ * - SessionId is an opaque identifier (not a JWT with user data)
+ * - All session validation happens server-side
+ * - Backend can invalidate sessions at any time
+ * - HTTPS protects transport
  */
 
-// 🔒 Private closure - not accessible from console/XSS
+const SESSION_STORAGE_KEY = '__hrms_session_id__';
+
+// In-memory fallback for incognito mode where localStorage may be blocked
 let inMemorySessionId: string | null = null;
-const sessionBackupKey = '__session_restore__';
+
+/**
+ * Check if localStorage is available
+ */
+const isLocalStorageAvailable = (): boolean => {
+    try {
+        const testKey = '__storage_test__';
+        localStorage.setItem(testKey, 'test');
+        localStorage.removeItem(testKey);
+        return true;
+    } catch {
+        return false;
+    }
+};
 
 /**
  * Initialize session manager
  * Called once when app loads
  */
 export const initSessionManager = (): void => {
-    // Try to restore session from temporary backup (page reload scenario)
-    try {
-        const backup = sessionStorage.getItem(sessionBackupKey);
-        if (backup) {
-            const { sessionId, timestamp } = JSON.parse(backup);
-            // Only restore if backup is less than 5 seconds old (refresh scenario)
-            if (Date.now() - timestamp < 5000) {
-                inMemorySessionId = sessionId;
+    // Try to restore session from localStorage (browser restart scenario)
+    if (isLocalStorageAvailable()) {
+        try {
+            const storedSession = localStorage.getItem(SESSION_STORAGE_KEY);
+            if (storedSession) {
+                inMemorySessionId = storedSession;
             }
-            // Always clear the backup after reading
-            sessionStorage.removeItem(sessionBackupKey);
+        } catch {
+            // Ignore errors - will use in-memory only
         }
-    } catch {
-        // Ignore errors
-    }
-
-    // Save session to temporary backup before page unload (for refresh)
-    if (typeof window !== 'undefined') {
-        window.addEventListener('beforeunload', () => {
-            if (inMemorySessionId) {
-                try {
-                    sessionStorage.setItem(sessionBackupKey, JSON.stringify({
-                        sessionId: inMemorySessionId,
-                        timestamp: Date.now()
-                    }));
-                } catch {
-                    // Ignore if sessionStorage is blocked
-                }
-            }
-        });
-
-        // Clear backup on page load after a delay (not a refresh)
-        setTimeout(() => {
-            try {
-                sessionStorage.removeItem(sessionBackupKey);
-            } catch {
-                // Ignore
-            }
-        }, 10000);
     }
 };
 
 /**
- * Store session ID in memory
+ * Store session ID persistently
  * Called after successful login
  */
 export const setSessionId = (sessionId: string | null): void => {
     inMemorySessionId = sessionId;
-    if (sessionId) {
+    
+    if (isLocalStorageAvailable()) {
+        try {
+            if (sessionId) {
+                localStorage.setItem(SESSION_STORAGE_KEY, sessionId);
+            } else {
+                localStorage.removeItem(SESSION_STORAGE_KEY);
+            }
+        } catch {
+            // Ignore storage errors - will rely on in-memory
+        }
     }
 };
 
 /**
- * Get session ID from memory
+ * Get session ID
  * Returns null if not logged in
  */
 export const getSessionId = (): string | null => {
-    return inMemorySessionId;
+    // First check in-memory (fastest)
+    if (inMemorySessionId) {
+        return inMemorySessionId;
+    }
+    
+    // Fallback to localStorage (for browser restart recovery)
+    if (isLocalStorageAvailable()) {
+        try {
+            const stored = localStorage.getItem(SESSION_STORAGE_KEY);
+            if (stored) {
+                inMemorySessionId = stored; // Cache in memory
+                return stored;
+            }
+        } catch {
+            // Ignore
+        }
+    }
+    
+    return null;
 };
 
 /**
- * Clear session from memory
+ * Clear session completely
  * Called on logout
  */
 export const clearSession = (): void => {
     inMemorySessionId = null;
-    try {
-        sessionStorage.removeItem(sessionBackupKey);
-    } catch {
-        // Ignore
+    
+    if (isLocalStorageAvailable()) {
+        try {
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+        } catch {
+            // Ignore
+        }
     }
 };
 
 /**
- * Check if we have an active session in memory
+ * Check if we have an active session
  */
 export const hasSession = (): boolean => {
-    return inMemorySessionId !== null;
+    return getSessionId() !== null;
 };
 
 /**
@@ -124,9 +142,6 @@ export const areCookiesWorking = (): boolean => {
         document.cookie = `${testKey}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=None; Secure`;
         cookieTestResult = result;
 
-        if (!result) {
-        }
-
         return result;
     } catch {
         cookieTestResult = false;
@@ -136,12 +151,12 @@ export const areCookiesWorking = (): boolean => {
 
 /**
  * Get session header for API requests
- * Only returns header if cookies aren't working
+ * Always include the header for reliable cross-origin/incognito support
  */
 export const getSessionHeader = (): { 'X-Session-Id'?: string } => {
-    // If we have a session and cookies might not work, include the header
-    if (inMemorySessionId) {
-        return { 'X-Session-Id': inMemorySessionId };
+    const sessionId = getSessionId();
+    if (sessionId) {
+        return { 'X-Session-Id': sessionId };
     }
     return {};
 };

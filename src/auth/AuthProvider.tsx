@@ -31,8 +31,8 @@ type AuthProviderProps = {
  * 
  * KEY PRINCIPLES:
  * 1. Backend is the SINGLE source of truth
- * 2. No tokens stored in localStorage/sessionStorage/indexedDB
- * 3. Session managed via httpOnly cookie (sessionId) + header fallback for incognito
+ * 2. SessionId stored in localStorage for persistence (validated server-side)
+ * 3. Session managed via httpOnly cookie + X-Session-Id header
  * 4. Auth state derived ONLY from /auth/me API call
  * 5. Works in Incognito, survives hard refresh, browser restart
  * 6. Logout ONLY when user explicitly clicks logout
