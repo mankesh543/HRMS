@@ -71,24 +71,19 @@ const _Notification = ({ className }: { className?: string }) => {
 
     const onNotificationClick = async (notification: NotificationList) => {
         if (!notification.readed) {
-            // OPTIMISTIC UPDATE: Remove from list and decrement count immediately
-            setNotificationList(prev =>
-                prev.filter(item => item.id !== notification.id)
-            )
+            // OPTIMISTIC UPDATE: Remove from unread list immediately
+            setNotificationList(prev => prev.filter(item => item.id !== notification.id))
             decrementUnreadCount()
 
-            if (notificationList.length === 1) {
+            if (notificationList.length <= 1) {
                 setNoResult(true)
             }
 
-            // Then mark as read in background
+            // Mark as read in background
             try {
                 await apiMarkNotificationAsRead(notification.id)
             } catch (err) {
-                // If API fails, revert the optimistic update
-                setNotificationList(prev => [notification, ...prev])
-                incrementUnreadCount()
-                setNoResult(false)
+                // Silent fail, if it fails user can still see it in Activity Log
             }
         }
 
@@ -99,33 +94,29 @@ const _Notification = ({ className }: { className?: string }) => {
     }
 
     const onNotificationOpen = async () => {
-        if (notificationList.length === 0) {
-            setLoading(true)
-            try {
-                const resp: any = await apiGetNotificationList({ isRead: false })
-                setLoading(false)
-                const data = Array.isArray(resp.data) ? resp.data : (Array.isArray(resp) ? resp : [])
+        setLoading(true)
+        try {
+            // Fetch ONLY UNREAD for the bell icon dropdown
+            const resp: any = await apiGetNotificationList({ isRead: false })
+            setLoading(false)
+            const data = Array.isArray(resp.data) ? resp.data : (Array.isArray(resp) ? resp : [])
 
-                const mappedList = data
-                    .filter((item: any) => !item.isRead)
-                    .map((item: any) => ({
-                        id: item.id,
-                        target: item.title,
-                        description: item.description,
-                        date: new Date(item.createdAt).toLocaleString(),
-                        readed: item.isRead,
-                        type: item.type === 'SUCCESS' ? 1 : 0, // Simplified type mapping
-                    }))
+            const mappedList = data
+                .filter((item: any) => !item.isRead)
+                .map((item: any) => ({
+                    id: item.id,
+                    target: item.title,
+                    description: item.description,
+                    date: new Date(item.createdAt).toLocaleString(),
+                    readed: item.isRead,
+                    type: item.type === 'SUCCESS' ? 1 : 0,
+                    metadata: item.metadata
+                }))
 
-                setNotificationList(mappedList)
-                if (mappedList.length === 0) {
-                    setNoResult(true)
-                } else {
-                    setNoResult(false)
-                }
-            } catch (e) {
-                setLoading(false)
-            }
+            setNotificationList(mappedList)
+            setNoResult(mappedList.length === 0)
+        } catch (e) {
+            setLoading(false)
         }
     }
 
