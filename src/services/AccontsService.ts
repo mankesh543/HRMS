@@ -46,7 +46,8 @@ export async function apiGetRolesPermissionsRoles<T>() {
         url: `${endpointConfig.rbacPrefix}/roles`,
         method: 'get',
     })
-    return (response.data || response) as T
+    const payload = response?.data ?? response
+    return (payload?.data ?? payload) as T
 }
 
 export async function apiPostRolesPermissionsRole<T, U>(data: U) {
@@ -55,7 +56,8 @@ export async function apiPostRolesPermissionsRole<T, U>(data: U) {
         method: 'post',
         data,
     })
-    return (response.data || response) as T
+    const payload = response?.data ?? response
+    return (payload?.data ?? payload) as T
 }
 
 export async function apiPatchRolesPermissionsRole<T, U>(id: string, data: U) {
@@ -64,7 +66,8 @@ export async function apiPatchRolesPermissionsRole<T, U>(id: string, data: U) {
         method: 'patch',
         data,
     })
-    return (response.data || response) as T
+    const payload = response?.data ?? response
+    return (payload?.data ?? payload) as T
 }
 
 export async function apiDeleteRolesPermissionsRole<T>(id: string) {
@@ -72,7 +75,8 @@ export async function apiDeleteRolesPermissionsRole<T>(id: string) {
         url: `${endpointConfig.rbacPrefix}/roles/${id}`,
         method: 'delete',
     })
-    return (response.data || response) as T
+    const payload = response?.data ?? response
+    return (payload?.data ?? payload) as T
 }
 
 export async function apiGetPricingPlans<T>() {

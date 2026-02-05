@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+﻿import { lazy } from 'react'
 import type { Routes } from '@/@types/routes'
 
 /**
@@ -16,6 +16,12 @@ const authRoute: Routes = [
         key: 'signIn',
         path: '/sign-in',
         component: lazy(() => import('@/views/auth/SignIn')),
+        authority: [],
+    },
+    {
+        key: 'adminSetup',
+        path: '/admin-setup',
+        component: lazy(() => import('@/views/auth/AdminSetup')),
         authority: [],
     },
     {
@@ -51,3 +57,5 @@ const authRoute: Routes = [
 ]
 
 export default authRoute
+
+

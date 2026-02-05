@@ -6,6 +6,7 @@ import Dialog from '@/components/ui/Dialog'
 import Input from '@/components/ui/Input'
 import ScrollBar from '@/components/ui/ScrollBar'
 import { FormItem } from '@/components/ui/Form'
+import { Notification, toast } from '@/components/ui'
 import hooks from '@/components/ui/hooks'
 import { useRolePermissionsStore } from '../store/rolePermissionsStore'
 import { accessModules } from '../constants'
@@ -47,6 +48,13 @@ const RolesPermissionsAccessDialog = ({
             type: '',
             open: false,
         })
+        setSelectedRole('')
+    }
+
+    const isAdminRoleName = (name?: string) => {
+        if (!name) return false
+        const normalized = name.trim().replace(/\s+/g, '_').toUpperCase()
+        return normalized === 'ADMIN' || normalized === 'SUPER_ADMIN'
     }
 
     // Helper function to transform flat "others.calendar" format to nested format
@@ -80,6 +88,7 @@ const RolesPermissionsAccessDialog = ({
 
         const roleToUpdate = roleList.find(r => r.id === selectedRole)
         if (!roleToUpdate) return
+        if (isAdminRoleName(roleToUpdate.name)) return
 
         const nextName = roleName.trim() || roleToUpdate.name
         const nextDescription = roleDescription ?? roleToUpdate.description
@@ -88,26 +97,45 @@ const RolesPermissionsAccessDialog = ({
         const flattenedRights = flattenNestedRights(roleToUpdate.accessRight || {});
         const transformedAccessRight = transformToNestedFormat(flattenedRights);
 
-        await apiPatchRolesPermissionsRole(selectedRole, {
-            name: nextName,
-            description: nextDescription,
-            accessRight: transformedAccessRight
-        })
+        try {
+            await apiPatchRolesPermissionsRole(selectedRole, {
+                name: nextName,
+                description: nextDescription,
+                accessRight: transformedAccessRight
+            })
 
-        mutate()
-        handleClose()
-        await sleep(300)
-        setSelectedRole('')
+            mutate()
+            handleClose()
+            await sleep(300)
+            setSelectedRole('')
+        } catch (error: any) {
+            toast.push(
+                <Notification title="Role update failed" type="danger">
+                    {error?.response?.data?.message || 'Unable to update role.'}
+                </Notification>,
+            )
+        }
     }
 
     const handleDelete = async () => {
         if (!selectedRole || !window.confirm('Are you sure you want to delete this role?')) return
 
-        await apiDeleteRolesPermissionsRole(selectedRole)
-        mutate()
-        handleClose()
-        await sleep(300)
-        setSelectedRole('')
+        const roleToDelete = roleList.find(r => r.id === selectedRole)
+        if (roleToDelete && isAdminRoleName(roleToDelete.name)) return
+
+        try {
+            await apiDeleteRolesPermissionsRole(selectedRole)
+            mutate()
+            handleClose()
+            await sleep(300)
+            setSelectedRole('')
+        } catch (error: any) {
+            toast.push(
+                <Notification title="Role delete failed" type="danger">
+                    {error?.response?.data?.message || 'Unable to delete role.'}
+                </Notification>,
+            )
+        }
     }
 
     const handleSubmit = async () => {
@@ -120,9 +148,17 @@ const RolesPermissionsAccessDialog = ({
             accessRight: transformedAccessRight,
         }
 
-        await apiPostRolesPermissionsRole(payload)
-        mutate()
-        handleClose()
+        try {
+            await apiPostRolesPermissionsRole(payload)
+            mutate()
+            handleClose()
+        } catch (error: any) {
+            toast.push(
+                <Notification title="Role create failed" type="danger">
+                    {error?.response?.data?.message || 'Unable to create role.'}
+                </Notification>,
+            )
+        }
     }
 
     const modules = useMemo(() => {
@@ -132,6 +168,8 @@ const RolesPermissionsAccessDialog = ({
     const isViewMode = roleDialog.type === 'view'
     const isEditMode = roleDialog.type === 'edit'
     const isNewMode = roleDialog.type === 'new'
+    const isSystemRole = !isNewMode && isAdminRoleName(modules?.name)
+    const isReadOnly = isViewMode || isSystemRole
 
     // Helper function to flatten nested permissions format for display
     // Converts { others: { calendar: ["view"] } } to { "others.calendar": ["view"] }
@@ -155,7 +193,7 @@ const RolesPermissionsAccessDialog = ({
     }
 
     const handleChange = (val: string[], key: string) => {
-        if (isViewMode) return
+        if (isReadOnly) return
 
         if (roleDialog.type === 'new') {
             setAccessRight((prev) => ({
@@ -232,7 +270,7 @@ const RolesPermissionsAccessDialog = ({
                 <h4 className="font-bold">
                     {roleDialog.type === 'new'
                         ? 'Create role'
-                        : isViewMode
+                        : isReadOnly
                             ? `View ${modules?.name}`
                             : modules?.name}
                 </h4>
@@ -245,6 +283,7 @@ const RolesPermissionsAccessDialog = ({
                                         value={roleName}
                                         onChange={(e) => setRoleName(e.target.value)}
                                         placeholder="Enter the Role"
+                                        disabled={isSystemRole}
                                     />
                                 </FormItem>
                                 <FormItem label="Description">
@@ -253,6 +292,7 @@ const RolesPermissionsAccessDialog = ({
                                         onChange={(e) => setRoleDescription(e.target.value)}
                                         textArea
                                         placeholder="Role description..."
+                                        disabled={isSystemRole}
                                     />
                                 </FormItem>
                             </div>
@@ -283,7 +323,7 @@ const RolesPermissionsAccessDialog = ({
                                             </div>
                                             <div className="flex-1 flex gap-3 items-center">
                                                 {/* All button for multi-option modules */}
-                                                {module.accessor.length > 2 && !isViewMode && (() => {
+                                                {module.accessor.length > 2 && !isReadOnly && (() => {
                                                     const currentValues = (() => {
                                                         const rights = roleDialog.type === 'new'
                                                             ? accessRight
@@ -339,7 +379,7 @@ const RolesPermissionsAccessDialog = ({
                                                         <Segment.Item
                                                             key={module.id + access.value}
                                                             value={access.value}
-                                                            disabled={isViewMode}
+                                                            disabled={isReadOnly}
                                                         >
                                                             {({ active, onSegmentItemClick, disabled }) => (
                                                                 <Button
@@ -357,7 +397,7 @@ const RolesPermissionsAccessDialog = ({
                                                                     customColorClass={({ active }) =>
                                                                         classNames(
                                                                             active && 'bg-primary text-white border-primary ring-0',
-                                                                            isViewMode && active && 'opacity-100',
+                                                                            isReadOnly && active && 'opacity-100',
                                                                             !active && 'hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300',
                                                                         )
                                                                     }
@@ -385,21 +425,21 @@ const RolesPermissionsAccessDialog = ({
                         onClick={handleClose}
                         className="font-bold px-6 rounded-xl"
                     >
-                        {isViewMode ? 'Close' : 'Cancel'}
+                        {isReadOnly ? 'Close' : 'Cancel'}
                     </Button>
-                    {isViewMode && (
+                    {isViewMode && !isSystemRole && (
                         <Button
                             variant="default"
                             size="md"
                             color="red-600"
                             icon={<TbTrash />}
                             onClick={handleDelete}
-                            className="font-bold px-6 rounded-xl hover:bg-red-50 hover:text-red-600 hover:border-red-600 dark:hover:bg-red-950"
+                            
                         >
                             Delete Role
                         </Button>
                     )}
-                    {!isViewMode && (
+                    {!isReadOnly && (
                         <Button
                             variant="solid"
                             size="md"

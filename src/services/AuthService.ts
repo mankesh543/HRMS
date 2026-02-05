@@ -1,4 +1,4 @@
-import ApiService from './ApiService'
+﻿import ApiService from './ApiService'
 import endpointConfig from '@/configs/endpoint.config'
 import { getPersistStorage } from '@/store/authStore'
 import { TOKEN_NAME_IN_STORAGE, REFRESH_TOKEN_NAME_IN_STORAGE } from '@/constants/api.constant'
@@ -78,6 +78,20 @@ export type VerifyLoginOtpResponse = {
     user: User
 }
 
+export type SetupStatusResponse = {
+    systemInitialized: boolean
+    adminExists: boolean
+}
+
+export type AdminSetupPayload = {
+    email: string
+    password: string
+}
+
+export type AdminSetupResponse = {
+    message: string
+    user?: User
+}
 // Token refresh
 export type RefreshTokenPayload = {
     refreshToken: string
@@ -150,6 +164,36 @@ const mapBackendUserToFrontend = (backendUser: any): User => {
     }
 }
 
+/* =========================================================
+   ADMIN SETUP APIs (ONE-TIME)
+========================================================= */
+
+export const apiSetupStatus = async (): Promise<SetupStatusResponse> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.setupStatus,
+        method: 'get',
+    })
+    const payload = response?.data ?? response
+    return payload?.data ?? payload
+}
+
+export const apiSetupAdmin = async (
+    data: AdminSetupPayload,
+): Promise<AdminSetupResponse> => {
+    const response = await ApiService.fetchDataWithAxios<any>({
+        url: endpointConfig.setupAdmin,
+        method: 'post',
+        data,
+    })
+
+    const payload = response.data || response
+
+    if (payload?.user) {
+        payload.user = mapBackendUserToFrontend(payload.user)
+    }
+
+    return payload
+}
 /* =========================================================
    AUTH APIs - REGISTRATION FLOW (2-STEP)
 ========================================================= */
@@ -359,3 +403,5 @@ export const apiRefreshPermissions = async (): Promise<User> => {
     const userData = response.data || response
     return mapBackendUserToFrontend(userData)
 }
+
+

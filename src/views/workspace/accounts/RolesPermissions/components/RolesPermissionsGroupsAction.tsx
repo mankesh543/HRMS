@@ -2,7 +2,7 @@ import Button from '@/components/ui/Button'
 import { useRolePermissionsStore } from '../store/rolePermissionsStore'
 
 const RolesPermissionsGroupsAction = () => {
-    const { setRoleDialog } = useRolePermissionsStore()
+    const { setRoleDialog, setSelectedRole } = useRolePermissionsStore()
 
     return (
         <div className="flex items-center gap-2">
@@ -10,12 +10,13 @@ const RolesPermissionsGroupsAction = () => {
                 variant="solid"
                 size="md"
                 className="font-bold rounded-xl"
-                onClick={() =>
+                onClick={() => {
+                    setSelectedRole('')
                     setRoleDialog({
                         type: 'new',
                         open: true,
                     })
-                }
+                }}
             >
                 Create role
             </Button>

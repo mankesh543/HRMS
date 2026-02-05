@@ -1,4 +1,4 @@
-export const apiPrefix = '/api/v1'
+﻿export const apiPrefix = '/api/v1'
 
 const endpointConfig = {
     // Authentication endpoints
@@ -13,6 +13,8 @@ const endpointConfig = {
     refreshToken: '/auth/refresh',
     me: '/auth/me',
     changePassword: '/auth/change-password',
+    setupStatus: '/auth/setup-status',
+    setupAdmin: '/auth/setup-admin',
 
     // RBAC endpoints
     rbacPrefix: '/rbac',
@@ -107,3 +109,4 @@ const endpointConfig = {
 }
 
 export default endpointConfig
+

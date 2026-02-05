@@ -1,11 +1,15 @@
+﻿import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import Logo from '@/components/template/Logo'
 import Alert from '@/components/ui/Alert'
 import SignInForm from './components/SignInForm'
 import OtpForm from './components/OtpForm'
 import ActionLink from '@/components/shared/ActionLink'
+import Loading from '@/components/shared/Loading'
 import useTimeOutMessage from '@/utils/hooks/useTimeOutMessage'
 import { useThemeStore } from '@/store/themeStore'
 import useAuth from '@/auth/useAuth'
+import { apiSetupStatus } from '@/services/AuthService'
 
 type SignInProps = {
 
@@ -85,7 +89,42 @@ export const SignInBase = ({
 }
 
 const SignIn = () => {
+    const navigate = useNavigate()
+    const [checkingSetup, setCheckingSetup] = useState(true)
+
+    useEffect(() => {
+        let active = true
+
+        const checkSetup = async () => {
+            try {
+                const status = await apiSetupStatus()
+                if (!active) return
+                if (!status.systemInitialized && !status.adminExists) {
+                    navigate('/admin-setup', { replace: true })
+                    return
+                }
+            } catch (error) {
+                // Allow normal sign in if setup status fails
+            } finally {
+                if (active) {
+                    setCheckingSetup(false)
+                }
+            }
+        }
+
+        checkSetup()
+
+        return () => {
+            active = false
+        }
+    }, [navigate])
+
+    if (checkingSetup) {
+        return <Loading loading={true} className="min-h-[320px]" />
+    }
+
     return <SignInBase />
 }
 
 export default SignIn
+
