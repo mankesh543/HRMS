@@ -169,7 +169,6 @@ const TeamFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[HYDRATION] Team - Data found in state:', rowData)
 
             const loadOptionsAndSetDefaults = async () => {
                 const groupId = rowData.clientGroupId ||
@@ -225,7 +224,6 @@ const TeamFormPage = () => {
             try {
                 const response: any = await apiGetTeamById(id)
                 const data = response.data?.data || response.data || response
-                console.log('[FETCH] Team - Loaded from API:', data)
 
                 // Cascading Fetch
                 const groupId = data.clientGroupId || data.clientGroup?.id

@@ -36,7 +36,6 @@ export const initSessionManager = (): void => {
             // Only restore if backup is less than 5 seconds old (refresh scenario)
             if (Date.now() - timestamp < 5000) {
                 inMemorySessionId = sessionId;
-                console.log('🔄 Session restored from reload backup');
             }
             // Always clear the backup after reading
             sessionStorage.removeItem(sessionBackupKey);
@@ -78,9 +77,6 @@ export const initSessionManager = (): void => {
 export const setSessionId = (sessionId: string | null): void => {
     inMemorySessionId = sessionId;
     if (sessionId) {
-        console.log('🔐 Session stored in secure memory');
-    } else {
-        console.log('🔓 Session cleared from memory');
     }
 };
 
@@ -103,7 +99,6 @@ export const clearSession = (): void => {
     } catch {
         // Ignore
     }
-    console.log('🔓 Session cleared');
 };
 
 /**
@@ -128,11 +123,10 @@ export const areCookiesWorking = (): boolean => {
         // Clean up
         document.cookie = `${testKey}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=None; Secure`;
         cookieTestResult = result;
-        
+
         if (!result) {
-            console.warn('⚠️ Cookies blocked - using header-based auth');
         }
-        
+
         return result;
     } catch {
         cookieTestResult = false;

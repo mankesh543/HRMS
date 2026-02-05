@@ -18,7 +18,7 @@ export const initDB = (): Promise<IDBDatabase> => {
 
 export const saveSharedFiles = async (files: File[]) => {
     const db = await initDB();
-    
+
     // Convert files to ArrayBuffer before starting transaction
     const fileRecords = await Promise.all(
         files.map(async (file) => ({
@@ -105,7 +105,6 @@ export const clearSharedFiles = async () => {
  */
 export const showBrowserNotification = async (title: string, options: NotificationOptions = {}) => {
     if (typeof window === 'undefined' || !('Notification' in window)) {
-        console.warn('This browser does not support notifications');
         return;
     }
 
@@ -116,7 +115,6 @@ export const showBrowserNotification = async (title: string, options: Notificati
     }
 
     if (permission !== 'granted') {
-        console.warn('Notification permission not granted:', permission);
         return;
     }
 
@@ -144,11 +142,9 @@ export const showBrowserNotification = async (title: string, options: Notificati
 
             if (registration && 'showNotification' in registration) {
                 await registration.showNotification(title, notificationOptions);
-                console.log('✅ Notification shown via ServiceWorker');
                 return;
             }
         } catch (e) {
-            console.warn('Service worker notification failed, falling back to window.Notification', e);
         }
     }
 
@@ -159,7 +155,6 @@ export const showBrowserNotification = async (title: string, options: Notificati
             window.focus();
             n.close();
         };
-        console.log('✅ Notification shown via Window Object');
     } catch (e) {
         console.error('Failed to show notification:', e);
     }

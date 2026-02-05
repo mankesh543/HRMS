@@ -5,7 +5,6 @@ import endpointConfig from '@/configs/endpoint.config'
 import { toast, Notification } from '@/components/ui'
 import useAuth from '@/auth/useAuth'
 import { getAuthToken } from '@/store/authStore'
-import { registerPushNotification } from '@/services/PushNotificationService'
 import { useNotificationStore } from '@/store/notificationStore'
 import { NotificationSoundService } from '@/services/NotificationSoundService'
 import { apiGetNotificationCount, apiGetNotificationList, apiMarkNotificationAsRead } from '@/services/CommonService'
@@ -39,7 +38,7 @@ export const useRealTimeNotifications = () => {
             try {
                 actualEvent = JSON.parse(event.data)
             } catch (e) {
-                console.error('Failed to parse event.data:', e)
+                // Silent fail for parsing
             }
         } else if (event.data && typeof event.data === 'object') {
             actualEvent = event.data
@@ -72,7 +71,7 @@ export const useRealTimeNotifications = () => {
                             const actualCount = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
                             setUnreadCount(actualCount)
                         } catch (error) {
-                            console.error('Background sync failed:', error)
+                            // Silent fail for background sync
                         }
                     }, 500)
 
@@ -107,14 +106,13 @@ export const useRealTimeNotifications = () => {
                                 try {
                                     // Mark notification as read via API
                                     await apiMarkNotificationAsRead(actualEvent.notification.id)
-                                    console.log('[Notification] Marked as read:', actualEvent.notification.id)
-                                    
+
                                     // Sync unread count from server
                                     const resp: any = await apiGetNotificationCount()
                                     const actualCount = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
                                     setUnreadCount(actualCount)
                                 } catch (err) {
-                                    console.error('Failed to mark read', err)
+                                    // Silent fail
                                 }
                             }}
                         >
@@ -152,14 +150,14 @@ export const useRealTimeNotifications = () => {
                 const resp: any = await apiGetNotificationCount()
                 const count = (typeof resp.data?.count === 'number') ? resp.data.count : (resp.count || 0)
                 setUnreadCount(count)
-                
+
                 // NOTE: We intentionally DO NOT show popups on page load/refresh
                 // This prevents annoying repeated popups every time user refreshes
                 // User can see unread count in bell icon and check notifications in panel
                 // Real-time popups will still appear for NEW notifications via SSE
-                
+
             } catch (error) {
-                console.error('Failed to bootstrap notifications:', error)
+                // Silent fail
             }
         }
 
@@ -183,12 +181,12 @@ export const useRealTimeNotifications = () => {
                     try {
                         await window.Notification.requestPermission()
                     } catch (err) {
-                        console.error('Failed to request notification permission:', err)
+                        // Silent fail
                     }
                 }
 
                 if (window.Notification.permission === 'granted') {
-                    registerPushNotification()
+                    // FCM registration is handled by useFcmNotifications hook globally
                 }
             }
         }
@@ -216,13 +214,23 @@ export const useRealTimeNotifications = () => {
         const pollingInterval = setInterval(async () => {
             if (!notificationSSE.isConnected()) {
                 try {
+                    const freshToken = getAuthToken()
+                    if (!freshToken) {
+                        return // Don't poll if no token
+                    }
+
                     const baseUrl = appConfig.apiBaseUrl || window.location.origin
                     const apiUrl = `${baseUrl}${appConfig.apiPrefix}/notifications/unread-count`
                     const response = await fetch(apiUrl, {
                         headers: {
-                            'Authorization': `Bearer ${token}`
+                            'Authorization': `Bearer ${freshToken}`
                         }
                     })
+
+                    if (!response.ok) {
+                        return // Don't process failed requests
+                    }
+
                     const data = await response.json()
                     const count = (typeof data?.count === 'number') ? data.count : (typeof data === 'number' ? data : 0)
 

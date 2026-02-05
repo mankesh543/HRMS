@@ -2,7 +2,6 @@ import classNames from '@/utils/classNames'
 import Badge from '@/components/ui/Badge'
 import { PiBellDuotone } from 'react-icons/pi'
 import { useNotificationStore } from '@/store/notificationStore'
-import { useEffect } from 'react'
 
 export type NotificationToggleProps = {
     dot?: boolean
@@ -11,18 +10,9 @@ export type NotificationToggleProps = {
 }
 
 const NotificationToggle = ({ className }: NotificationToggleProps) => {
-    const unreadCount = useNotificationStore((state) => {
-        console.log('🎯 NotificationToggle: Zustand selector FIRED, count:', state.unreadCount)
-        return state.unreadCount
-    })
+    const unreadCount = useNotificationStore((state) => state.unreadCount)
     const hasUnread = unreadCount > 0
 
-    // Debug: Log every time count changes
-    useEffect(() => {
-        console.log('🔔🔔🔔 NotificationToggle: COUNT CHANGED TO:', unreadCount)
-    }, [unreadCount])
-
-    console.log('🔔 NotificationToggle RENDER - count:', unreadCount, 'hasUnread:', hasUnread, 'WILL SHOW BADGE:', hasUnread ? 'YES ✅' : 'NO ❌')
 
     return (
         <div className={classNames('text-2xl pt-1.5', className)}>

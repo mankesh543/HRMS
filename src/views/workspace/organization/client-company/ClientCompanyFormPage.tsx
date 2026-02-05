@@ -72,7 +72,6 @@ const ClientCompanyFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[HYDRATION] Client Company - Data found in state:', rowData)
 
             const groupId = rowData.groupId ||
                 rowData.group?.id ||
@@ -99,7 +98,6 @@ const ClientCompanyFormPage = () => {
             try {
                 const response: any = await apiGetClientCompanyById(id)
                 const data = response.data?.data || response.data || response
-                console.log('[FETCH] Client Company - Loaded from API:', data)
 
                 const groupId = data.groupId || data.group?.id
 

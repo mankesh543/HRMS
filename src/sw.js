@@ -57,42 +57,7 @@ registerRoute(
     })
 )
 
-// Push Notification Handler
-self.addEventListener('push', (event) => {
-    let data = {
-        title: 'New Notification',
-        body: 'You have a new message from Mission Task Manager',
-        icon: '/pwa-192x192.png',
-        badge: '/pwa-192x192.png'
-    };
 
-    if (event.data) {
-        try {
-            const json = event.data.json();
-            data = { ...data, ...json };
-        } catch (e) {
-            data.body = event.data.text() || data.body;
-        }
-    }
-
-    const options = {
-        body: data.body,
-        icon: data.icon || '/pwa-192x192.png',
-        badge: data.badge || '/pwa-192x192.png',
-        data: data.data || {},
-        vibrate: [100, 50, 100],
-        tag: data.tag || 'generic-notification',
-        renotify: true,
-        actions: [
-            { action: 'open', title: 'View Task' }
-        ]
-    };
-
-    event.waitUntil(
-        self.registration.showNotification(data.title, options)
-            .catch(err => console.error('Error showing notification:', err))
-    );
-});
 
 // Notification Click Handler
 self.addEventListener('notificationclick', (event) => {

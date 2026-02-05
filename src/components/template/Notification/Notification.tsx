@@ -42,7 +42,7 @@ const _Notification = ({ className }: { className?: string }) => {
     const [notificationList, setNotificationList] = useState<
         NotificationList[]
     >([])
-    const { setUnreadCount, decrementUnreadCount, latestNotification } = useNotificationStore()
+    const { setUnreadCount, decrementUnreadCount, incrementUnreadCount, latestNotification } = useNotificationStore()
     const [noResult, setNoResult] = useState(false)
     const [loading, setLoading] = useState(false)
     const { larger } = useResponsive()
@@ -51,7 +51,6 @@ const _Notification = ({ className }: { className?: string }) => {
     // Listen to latest notification from store and update list
     useEffect(() => {
         if (latestNotification) {
-            console.log('🆕 Notification.tsx: Adding new notification to list:', latestNotification.title)
             const mappedItem: NotificationList = {
                 id: latestNotification.id,
                 target: latestNotification.title,
@@ -72,18 +71,24 @@ const _Notification = ({ className }: { className?: string }) => {
 
     const onNotificationClick = async (notification: NotificationList) => {
         if (!notification.readed) {
+            // OPTIMISTIC UPDATE: Remove from list and decrement count immediately
+            setNotificationList(prev =>
+                prev.filter(item => item.id !== notification.id)
+            )
+            decrementUnreadCount()
+
+            if (notificationList.length === 1) {
+                setNoResult(true)
+            }
+
+            // Then mark as read in background
             try {
-                // Mark as read and decrease count
                 await apiMarkNotificationAsRead(notification.id)
-                setNotificationList(prev =>
-                    prev.filter(item => item.id !== notification.id)
-                )
-                decrementUnreadCount()
-                if (notificationList.length === 1) {
-                    setNoResult(true)
-                }
             } catch (err) {
-                console.error('Failed to mark notification as read', err)
+                // If API fails, revert the optimistic update
+                setNotificationList(prev => [notification, ...prev])
+                incrementUnreadCount()
+                setNoResult(false)
             }
         }
 
@@ -120,7 +125,6 @@ const _Notification = ({ className }: { className?: string }) => {
                 }
             } catch (e) {
                 setLoading(false)
-                console.error('Failed to get notification list', e)
             }
         }
     }
@@ -132,7 +136,7 @@ const _Notification = ({ className }: { className?: string }) => {
             setUnreadCount(0)
             setNoResult(true)
         } catch (e) {
-            console.error('Failed to mark all as read', e)
+            // Silent fail
         }
     }
 

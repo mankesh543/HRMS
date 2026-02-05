@@ -202,7 +202,6 @@ const TaskList = () => {
             try {
                 // Fetching with a safe high limit to avoid server errors (100k might be too large)
                 const response = await apiGetProjects({ pageSize: 2000 })
-                console.log('Projects API Response:', response)
 
                 // Handle different response structures
                 let projects = []
@@ -218,7 +217,6 @@ const TaskList = () => {
                     }
                 }
 
-                console.log('Parsed Projects:', projects)
 
                 const options = projects.map((p: any) => ({
                     label: p.projectName || p.name,

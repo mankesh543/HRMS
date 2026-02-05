@@ -153,7 +153,6 @@ const ProjectFormPage = () => {
     useEffect(() => {
         const rowData = (location.state as any)?.rowData
         if (rowData && (formMode === 'edit' || formMode === 'view')) {
-            console.log('[HYDRATION] Project - Data found in state:', rowData)
             // Load options first, then set values
             const loadOptionsAndSetDefaults = async () => {
                 const groupId = rowData.clientGroupId ||
@@ -209,7 +208,6 @@ const ProjectFormPage = () => {
             try {
                 const response: any = await apiGetProjectById(id)
                 const data = response.data?.data || response.data || response
-                console.log('[FETCH] Project - Loaded from API:', data)
 
                 // Extract hierarchical IDs
                 const groupId = data.clientGroupId || data.clientGroup?.id || data.subLocation?.location?.company?.group?.id || data.company?.group?.id

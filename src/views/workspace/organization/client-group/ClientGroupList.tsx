@@ -69,7 +69,6 @@ const ClientGroupList = () => {
                 const successCount = Number((response as any).success) || 0;
                 const failedCount = Number((response as any).failed) || 0;
 
-                console.log(`Success: ${successCount}, Failed: ${failedCount}`);
 
                 if (failedCount > 0 && successCount === 0) {
                     toast.push(

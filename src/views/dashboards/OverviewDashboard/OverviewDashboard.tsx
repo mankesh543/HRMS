@@ -34,7 +34,6 @@ const OverviewDashboard = () => {
     })
 
     const extract = (res: any, label?: string) => {
-        console.log(`[OverviewDashboard] Raw API response for ${label}:`, res)
         let payload = res
 
         if (payload && typeof payload === 'object' && 'data' in payload && !Array.isArray(payload.data)) {
