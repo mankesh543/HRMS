@@ -367,7 +367,7 @@ const ReusableTableActionTools = ({
                                 <Button variant="default" icon={<TbCloudDownload className="text-xl" />} onClick={() => handleDownload()} loading={isDownloading}>Download</Button>
                             </PermissionCheck>
                             <PermissionCheck module={permissionModule} action="add">
-                                <Button variant="default" icon={<IoMdAdd className="text-xl" />} onClick={() => onAddNew?.()}>Add new</Button>
+                                <Button variant="solid" icon={<IoMdAdd className="text-xl" />} onClick={() => onAddNew?.()}>Add new</Button>
                             </PermissionCheck>
                         </>
                     ) : (

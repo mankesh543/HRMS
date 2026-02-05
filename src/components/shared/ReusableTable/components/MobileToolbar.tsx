@@ -91,7 +91,7 @@ const MobileToolbar = ({
                                 <PermissionCheck module={permissionModule || ''} action="add">
                                     <Button
                                         block
-                                        variant="default"
+                                        variant="solid"
                                         icon={<IoMdAdd className="text-xl" />}
                                         onClick={onAddNew}
                                     >
