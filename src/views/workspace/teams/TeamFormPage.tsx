@@ -17,6 +17,7 @@ import { apiGetRolesPermissionsRoles } from '@/services/AccontsService'
 import { toast } from '@/components/ui'
 import { Notification } from '@/components/ui'
 import { useReusableTableStore } from '@/components/shared/ReusableTable/store/ReusableTableStore'
+import { useSessionUser } from '@/store/authStore'
 import { revalidateTable } from '@/utils/revalidate'
 import endpointConfig from '@/configs/endpoint.config'
 
@@ -30,6 +31,13 @@ const TeamFormPage = () => {
     const [loading, setLoading] = useState(false)
     const [defaultValues, setDefaultValues] = useState<Record<string, unknown>>({})
     const [fields, setFields] = useState(FORM_CONFIG_MAP.user.fields)
+    const currentUser = useSessionUser((state) => state.user)
+
+    const isAdminUser = (() => {
+        const roleRaw = currentUser?.role || ''
+        const normalized = roleRaw.toString().trim().replace(/\s+/g, '_').toUpperCase()
+        return normalized === 'ADMIN' || normalized === 'SUPER_ADMIN'
+    })()
 
     // Detect mode from URL
     const formMode: FormMode = location.pathname.includes('/edit/')
@@ -51,7 +59,13 @@ const TeamFormPage = () => {
         try {
             const resp: any = await apiGetRolesPermissionsRoles()
             const roles = Array.isArray(resp) ? resp : (resp?.data || [])
-            const options = roles.map((r: any) => ({
+            const filteredRoles = isAdminUser
+                ? roles
+                : roles.filter((r: any) => {
+                    const name = (r?.name || '').toString().trim().replace(/\s+/g, '_').toUpperCase()
+                    return name !== 'ADMIN' && name !== 'SUPER_ADMIN'
+                })
+            const options = filteredRoles.map((r: any) => ({
                 label: r.name,
                 value: r.id,
             }))
