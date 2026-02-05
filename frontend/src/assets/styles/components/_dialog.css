@@ -1,0 +1,48 @@
+@layer components {
+  .dialog {
+    outline: none;
+    position: relative;
+    margin: auto;
+  }
+
+  .dialog-content {
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    position: relative;
+    background-color: white;
+    max-height: 90vh;
+    overflow-y: auto;
+    width: 100%;
+  }
+
+  .dialog-overlay {
+    transition: all 0.15s ease-in-out;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .dialog-overlay {
+      padding: 1.5rem;
+    }
+  }
+
+  .dialog-overlay-after-open {
+    opacity: 1;
+  }
+
+  .dialog-overlay-before-close {
+    opacity: 0;
+  }
+}

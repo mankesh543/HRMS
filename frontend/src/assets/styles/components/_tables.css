@@ -1,0 +1,228 @@
+@layer components {
+  .table-default {
+    @apply table-auto min-w-full divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded-lg;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    >thead {
+      @apply bg-primary-subtle dark:bg-primary;
+
+      >tr {
+        >th {
+          @apply px-4 py-3 text-left rtl:text-right text-xs font-semibold uppercase tracking-wider text-primary-deep dark:text-white;
+          vertical-align: middle;
+        }
+
+        >th:first-child {
+          @apply rounded-tl-lg;
+        }
+
+        >th:last-child {
+          @apply rounded-tr-lg;
+        }
+      }
+    }
+
+    >tbody {
+      @apply divide-y divide-gray-200 dark:divide-gray-700;
+
+      >tr {
+        >td {
+          @apply px-4 py-3 text-gray-500 dark:text-gray-400;
+          vertical-align: middle;
+        }
+      }
+    }
+
+    >tfoot {
+      >tr {
+        >td {
+          @apply px-6 py-3 border-t border-gray-200 dark:border-gray-700;
+        }
+      }
+    }
+  }
+
+  .table-default thead tr th {
+    border-bottom: 1px solid #d1d5db;
+  }
+
+
+  .table-flex {
+    @apply min-w-full divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded-lg;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    .thead {
+      @apply bg-primary-subtle dark:bg-primary;
+
+      .tr {
+        .th {
+          @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-primary-deep dark:text-white;
+          vertical-align: middle;
+        }
+
+        .th:first-child {
+          @apply rounded-tl-lg;
+        }
+
+        .th:last-child {
+          @apply rounded-tr-lg;
+        }
+      }
+    }
+
+    .tbody {
+      @apply divide-y divide-gray-200 dark:divide-gray-700;
+
+      .tr {
+        .td {
+          @apply px-4 py-3 text-gray-500 dark:text-gray-400;
+          vertical-align: middle;
+        }
+      }
+    }
+
+    .tfoot {
+      .tr {
+        .td {
+          @apply px-6 py-3 border-t dark:border-gray-700;
+        }
+      }
+    }
+  }
+
+  .table-border {
+    >thead {
+      >tr {
+        >th {
+          @apply border border-gray-200 dark:border-gray-700;
+        }
+      }
+    }
+
+    >tbody {
+      >tr {
+        >td {
+          @apply border border-gray-200 dark:border-gray-700;
+        }
+      }
+    }
+
+    >tfoot {
+      >tr {
+        >td {
+          @apply border border-gray-200 dark:border-gray-700;
+        }
+      }
+    }
+  }
+
+  .table-virtual {
+    >div {
+      @apply divide-y divide-gray-200 dark:divide-gray-700;
+    }
+  }
+
+  .table-compact {
+    thead {
+      >tr {
+        >th {
+          @apply px-3 py-2 text-xs;
+        }
+      }
+    }
+
+    tbody {
+      >tr {
+        >td {
+          @apply px-3 py-2;
+        }
+      }
+    }
+
+    .thead {
+      >.tr {
+        >.th {
+          @apply px-3 py-2 text-xs;
+        }
+      }
+    }
+
+    .tbody {
+      >.tr {
+        >.td {
+          @apply px-3 py-2;
+        }
+      }
+    }
+  }
+
+  .table-hover {
+    >tbody {
+      >tr:hover {
+        >* {
+          @apply bg-primary-subtle dark:bg-primary/20;
+        }
+      }
+    }
+  }
+
+  .table-resizer {
+    @apply right-0 h-full absolute top-0 z-10 border-r-2 border-gray-200 dark:border-gray-600 w-2;
+    touch-action: none;
+
+    &.resizing {}
+  }
+
+  th,
+  td {
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  /* =========================
+     Darker horizontal lines
+     ========================= */
+  .table-default tbody tr:not(:last-child) td {
+    border-bottom: 1px solid #d1d5db;
+    /* darker than before */
+  }
+
+  .dark .table-default tbody tr:not(:last-child) td {
+    border-bottom: 1px solid #4b5563;
+  }
+
+  /* =========================
+     Darker zebra rows
+     ========================= */
+  /* .table-default tbody tr:nth-child(even) {
+    background-color: #f3f4f6;
+  }
+
+  .dark .table-default tbody tr:nth-child(even) {
+    background-color: #1f2937;
+  } */
+
+  /* =========================
+     Darker vertical lines
+     ========================= */
+  /* .table-default th,
+  .table-default td {
+    border-right: 1px solid #d1d5db;
+  }
+
+  .dark .table-default th,
+  .dark .table-default td {
+    border-right: 1px solid #4b5563;
+  }
+
+  .table-default th:last-child,
+  .table-default td:last-child {
+    border-right: none;
+  } */
+
+  /* .td-wrap {
+    white-space: normal;
+  } */
+}

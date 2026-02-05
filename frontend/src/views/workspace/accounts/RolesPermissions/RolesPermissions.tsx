@@ -1,0 +1,33 @@
+import Container from '@/components/shared/Container'
+import RolesPermissionsGroups from './components/RolesPermissionsGroups'
+import RolesPermissionsGroupsAction from './components/RolesPermissionsGroupsAction'
+import RolesPermissionsAccessDialog from './components/RolesPermissionsAccessDialog'
+import useRolePermissonsRoles from './hooks/useRolePermissonsRoles'
+
+const RolesPermissions = () => {
+    const { roleList, mutate: roleMutate } = useRolePermissonsRoles()
+
+    return (
+        <div className="bg-white dark:bg-gray-900 min-h-screen px-4 py-4">
+            <Container>
+                <div>
+                    <div className="flex items-center justify-between mb-6">
+                        <h3>
+                            Roles & Permissions
+                        </h3>
+                        <RolesPermissionsGroupsAction />
+                    </div>
+                    <div className="mb-10">
+                        <RolesPermissionsGroups roleList={roleList} />
+                    </div>
+                </div>
+            </Container>
+            <RolesPermissionsAccessDialog
+                roleList={roleList}
+                mutate={roleMutate}
+            />
+        </div >
+    )
+}
+
+export default RolesPermissions

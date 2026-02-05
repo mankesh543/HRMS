@@ -1,0 +1,84 @@
+{
+    "nav": {
+        "dashboard": {
+            "dashboard": "Dashboard",
+            "ecommerce": "Ecommerce",
+            "analytic": "Analytic",
+            "taskBoard": "Task Board",
+            "marketing": "Marketing"
+        },
+        "workspace": "Workspace",
+        "workspaceAi": {
+            "ai": "AI",
+            "chat": "Chat",
+            "image": "Image"
+        },
+        "workspaceProjects": {
+            "projects": "Projects",
+            "projectList": "List",
+            "projectDetails": "Details",
+            "projectTasks": "Tasks",
+            "projectIssue": "Issue"
+        },
+        "workspaceOrganization": {
+            "organization": "Organization",
+            "organizationDesc": "Manage organization structure",
+            "clientGroup": "Client Group",
+            "clientGroupDesc": "Manage your client groups",
+            "clientCompany": "Company",
+            "clientCompanyDesc": "Manage your client companies",
+            "clientLocation": "Location",
+            "clientLocationDesc": "Manage your client locations",
+            "clientSubLocation": "SubLocation",
+            "clientSubLocationDesc": "Manage your client subLocations"
+        },
+        "workspaceAccount": {
+            "account": "Account",
+            "settings": "Settings",
+            "activityLog": "Activity log",
+            "pricing": "Pricing",
+            "rolesPermissions": "Roles & Permissions"
+        },
+        "calendar": "Calendar",
+        "fileManager": "File Manager",
+        "mail": "Mail",
+        "chat": "Chat",
+        "teams": "Teams",
+        "teamsDesc": "Manage your teams",
+        "pages": {
+            "pages": "Pages",
+            "welcome": "Welcome",
+            "accessDenied": "Access Denied"
+        },
+        "authentication": {
+            "authentication": "Authentication",
+            "signIn": "Sign In",
+            "signInSimple": "Simple",
+            "signInSide": "Side",
+            "signInSplit": "Split",
+            "signUp": "Sign Up",
+            "signUpSimple": "Simple",
+            "signUpSide": "Side",
+            "signUpSplit": "Split",
+            "forgotPassword": "Forgot Password",
+            "forgotPasswordSimple": "Simple",
+            "forgotPasswordSide": "Side",
+            "forgotPasswordSplit": "Split",
+            "resetPassword": "Reset Password",
+            "resetPasswordSimple": "Simple",
+            "resetPasswordSide": "Side",
+            "resetPasswordSplit": "Split",
+            "otpVerification": "Otp Verification",
+            "otpVerificationSimple": "Simple",
+            "otpVerificationSide": "Side",
+            "otpVerificationSplit": "Split"
+        },
+        "others": {
+            "others": "Others",
+            "accessDenied": "Access Denied",
+            "accessDeniedDesc": "Access denied page",
+            "landing": "Landing",
+            "landingDesc": "Landing page"
+        }
+    }
+}

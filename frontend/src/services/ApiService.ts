@@ -1,0 +1,28 @@
+import AxiosBase from './axios/AxiosBase'
+import type { AxiosRequestConfig } from 'axios'
+import { getAuthToken } from '@/store/authStore'
+
+const ApiService = {
+    fetchDataWithAxios<Response = unknown, Request = any>(
+        config: AxiosRequestConfig<Request>,
+    ): Promise<Response> {
+        return new Promise<Response>((resolve, reject) => {
+            const token = getAuthToken()
+
+            AxiosBase.request({
+                ...config,
+            })
+                .then((response) => {
+                    resolve(response.data as Response)
+                })
+                .catch((error) => {
+                    if (error?.response?.status === 401) {
+                        console.warn('Unauthorized request (401)')
+                    }
+                    reject(error)
+                })
+        })
+    },
+}
+
+export default ApiService

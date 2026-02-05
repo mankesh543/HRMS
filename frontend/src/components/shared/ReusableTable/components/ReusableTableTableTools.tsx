@@ -1,0 +1,88 @@
+import { Button } from '@/components/ui'
+import { useReusableTableStore } from '../store/ReusableTableStore'
+import ReusableTableSearch from './ReusableTableSearch'
+import ReusableTableTableFilter from './ReusableTableTableFilter'
+import cloneDeep from 'lodash/cloneDeep'
+import { ReactNode, useState } from 'react'
+import { GrPowerReset } from 'react-icons/gr'
+import { TbFilter } from 'react-icons/tb'
+import Dialog from '@/components/ui/Dialog'
+import Tooltip from '@/components/ui/Tooltip'
+
+const ReusableTableTableTools = ({
+    actionTools,
+    columns,
+    swrKey,
+    sideFilter,
+    onReset
+}: {
+    actionTools?: ReactNode,
+    columns?: any[],
+    swrKey?: string,
+    sideFilter?: (onClose: () => void, currentFilters: Record<string, any>) => ReactNode
+    onReset?: () => void
+}) => {
+    const { tableData, setTableData, filterData, resetTable } = useReusableTableStore((state) => state)
+    const [filterIsOpen, setFilterIsOpen] = useState(false)
+
+    const handleInputChange = (val: string) => {
+        const newTableData = cloneDeep(tableData)
+        newTableData.query = val
+        newTableData.pageIndex = 1
+        setTableData(newTableData)
+    }
+
+    const handleReset = () => {
+        resetTable()
+        if (onReset) {
+            onReset()
+        }
+    }
+
+    return (
+        <div className="flex items-center justify-between gap-2 w-full">
+            <ReusableTableSearch value={tableData.query} onInputChange={handleInputChange} />
+            <div className="flex items-center gap-2">
+                <div className="hidden md:flex gap-2">
+
+                    <Button
+                        variant="default"
+                        icon={<GrPowerReset className="text-xl" />}
+                        onClick={handleReset}
+                    >
+                        Refresh
+                    </Button>
+                    {actionTools}
+                </div>
+
+                {sideFilter ? (
+                    <>
+                        <Button
+                            variant="default"
+                            icon={<TbFilter className="text-xl" />}
+                            onClick={() => setFilterIsOpen(true)}
+                        >
+                            Filter
+                        </Button>
+                        <Dialog
+                            isOpen={filterIsOpen}
+                            onClose={() => setFilterIsOpen(false)}
+                            onRequestClose={() => setFilterIsOpen(false)}
+                            width={500}
+                        >
+                            <div className="p-0">
+                                {typeof sideFilter === 'function' ? sideFilter(() => setFilterIsOpen(false), filterData) : sideFilter}
+                            </div>
+                        </Dialog>
+                    </>
+                ) : (
+                    <div className="hidden md:flex gap-2">
+                        <ReusableTableTableFilter columns={columns} swrKey={swrKey} />
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+}
+
+export default ReusableTableTableTools
