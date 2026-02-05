@@ -10,8 +10,13 @@ export const usePermission = () => {
         if (!user || !user.permissions) return false
         const perms = user.permissions
 
-        // Super Admin check
-        if (perms.isSuperAdmin || perms.all?.includes(action)) {
+        // Admin check - full access
+        if (user.role === 'ADMIN' || perms.all === true) {
+            return true
+        }
+
+        // Super Admin backward compatibility
+        if (perms.isSuperAdmin || (Array.isArray(perms.all) && perms.all.includes(action))) {
             return true
         }
 
@@ -24,8 +29,6 @@ export const usePermission = () => {
                 return false;
             }
             
-            // Check if child module has the action permission
-            // Expected structure: others: { calendar: ["view"], ai: ["view"], ... }
             const childPerms = (parentPerms as Record<string, any>)[childKey];
             if (Array.isArray(childPerms)) {
                 return childPerms.map((a: string) => a.toLowerCase()).includes(action.toLowerCase());
@@ -44,19 +47,100 @@ export const usePermission = () => {
 
         if (!modulePermissions) return false
 
-        // Handle Array format: ['view', 'add']
+        // Handle Array format (backward compatibility): ['view', 'add', 'create']
         if (Array.isArray(modulePermissions)) {
-            return modulePermissions.map((a: string) => a.toLowerCase()).includes(action.toLowerCase())
+            const lowerActions = modulePermissions.map((a: string) => a.toLowerCase())
+            const actionLower = action.toLowerCase()
+            
+            // Direct match
+            if (lowerActions.includes(actionLower)) {
+                return true
+            }
+            
+            // Action equivalence mapping for array format
+            // 'add' and 'create' are equivalent
+            // 'view' and 'read' are equivalent
+            // 'edit' and 'update' and 'write' are equivalent
+            const equivalentActions: Record<string, string[]> = {
+                'add': ['create', 'add'],
+                'create': ['add', 'create'],
+                'view': ['read', 'view'],
+                'read': ['view', 'read'],
+                'edit': ['update', 'write', 'edit'],
+                'update': ['edit', 'write', 'update'],
+                'write': ['edit', 'update', 'write'],
+                'delete': ['remove', 'delete'],
+                'remove': ['delete', 'remove'],
+            }
+            
+            const equivalents = equivalentActions[actionLower] || []
+            return equivalents.some(eq => lowerActions.includes(eq))
         }
 
-        // Handle Object format: { view: true, add: false }
+        // Handle new Object format: { read: true, write: false, delete: true }
         if (typeof modulePermissions === 'object') {
-            // Case-insensitive action lookup in object keys
+            // Map common action names to standardized permissions
+            const actionMap: Record<string, string> = {
+                'view': 'read',
+                'read': 'read',
+                'add': 'write',
+                'create': 'write',
+                'edit': 'write',
+                'update': 'write',
+                'write': 'write',
+                'delete': 'delete',
+                'remove': 'delete',
+            }
+
+            // Get standardized action
+            const standardAction = actionMap[action.toLowerCase()] || action.toLowerCase()
+
+            // Check for direct permission
+            if (modulePermissions[standardAction] === true) {
+                return true
+            }
+
+            // Backward compatibility: check original action name
             const actionKey = Object.keys(modulePermissions).find(k => k.toLowerCase() === action.toLowerCase());
-            return actionKey ? (modulePermissions[actionKey] === true || modulePermissions[actionKey] === 'true') : false;
+            if (actionKey) {
+                return modulePermissions[actionKey] === true || modulePermissions[actionKey] === 'true';
+            }
+        }
+
+        // Boolean true means full access to module
+        if (modulePermissions === true) {
+            return true
         }
 
         return false
+    }
+
+    const hasModuleAccess = (module: string) => {
+        if (!user || !user.permissions) return false
+        
+        // Admin has access to everything
+        if (user.role === 'ADMIN' || user.permissions.all === true) return true
+        
+        const modulePermissions = user.permissions[module];
+        if (!modulePermissions) {
+            // Case-insensitive lookup
+            const key = Object.keys(user.permissions).find(k => k.toLowerCase() === module.toLowerCase());
+            if (!key) return false
+            const perms = user.permissions[key];
+            
+            if (typeof perms === 'object' && perms !== null && !Array.isArray(perms)) {
+                return !!(perms.read || perms.write || perms.delete);
+            }
+            return !!perms;
+        }
+        
+        // If it's an object, check if any permission exists
+        if (typeof modulePermissions === 'object' && modulePermissions !== null && !Array.isArray(modulePermissions)) {
+            return !!(modulePermissions.read || modulePermissions.write || modulePermissions.delete);
+        }
+        
+        // If it's array or boolean, check if truthy
+        return !!modulePermissions && (Array.isArray(modulePermissions) ? modulePermissions.length > 0 : true);
     }
 
     const checkWithToast = (module: string, action: string) => {
@@ -82,5 +166,5 @@ export const usePermission = () => {
         }
     }
 
-    return { hasPermission, checkWithToast, permissions, refreshPermissions }
+    return { hasPermission, checkWithToast, permissions, refreshPermissions, hasModuleAccess }
 }
