@@ -44,13 +44,17 @@ export const useRealTimeNotifications = () => {
             actualEvent = event.data
         }
 
+
+
         switch (actualEvent.type) {
             case 'unread-count':
+
                 const countToSet = actualEvent.count || 0
                 setUnreadCount(countToSet)
                 break
 
             case 'new-notification':
+
                 if (actualEvent.notification) {
                     const notif = actualEvent.notification
                     const lowerType = (notif?.type || '').toLowerCase()
