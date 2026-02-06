@@ -58,10 +58,13 @@ const TaskHeader = ({ task }: TaskHeaderProps) => {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                    <p className="text-[11px] font-bold text-slate-400 capitalize tracking-tight">Deadline</p>
-                    <p className="font-bold text-slate-700 dark:text-slate-200 text-[13px]">
-                        {task.deadline ? dayjs(task.deadline).format('DD MMM, YYYY') : 'No deadline'}
-                    </p>
+                    <p className="text-[11px] font-bold text-slate-400 capitalize tracking-tight">Created By</p>
+                    <div className="flex items-center gap-2">
+                        <Avatar size={20} src={task.creator?.avatar} shape="circle" />
+                        <span className="font-bold text-slate-700 dark:text-slate-200 text-[13px]">
+                            {task.creator?.teamName}
+                        </span>
+                    </div>
                 </div>
 
                 <div className="flex flex-col gap-1">
@@ -72,13 +75,10 @@ const TaskHeader = ({ task }: TaskHeaderProps) => {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                    <p className="text-[11px] font-bold text-slate-400 capitalize tracking-tight">Created By</p>
-                    <div className="flex items-center gap-2">
-                        <Avatar size={20} src={task.creator?.avatar} shape="circle" />
-                        <span className="font-bold text-slate-700 dark:text-slate-200 text-[13px]">
-                            {task.creator?.teamName}
-                        </span>
-                    </div>
+                    <p className="text-[11px] font-bold text-slate-400 capitalize tracking-tight">Deadline</p>
+                    <p className="font-bold text-slate-700 dark:text-slate-200 text-[13px]">
+                        {task.deadline ? dayjs(task.deadline).format('DD MMM, YYYY') : 'No deadline'}
+                    </p>
                 </div>
             </div>
 

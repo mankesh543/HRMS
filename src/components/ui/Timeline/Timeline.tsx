@@ -17,6 +17,7 @@ const Timeline = (props: TimelineProps) => {
         children,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (item: DetailedReactHTMLElement<any, HTMLElement>, index: number) => ({
+            isFirst: index === 0,
             isLast: index === count - 1,
             ...item.props,
         }),

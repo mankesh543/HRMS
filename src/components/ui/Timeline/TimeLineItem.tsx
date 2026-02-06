@@ -4,12 +4,13 @@ import type { ReactNode, Ref } from 'react'
 
 export interface TimeLineItemProps extends CommonProps {
     isLast?: boolean
+    isFirst?: boolean
     media?: string | ReactNode
     ref?: Ref<HTMLLIElement>
 }
 
 const TimeLineItem = (props: TimeLineItemProps) => {
-    const { children, className, isLast, media, ref } = props
+    const { children, className, isLast, isFirst, media, ref } = props
 
     return (
         <li
@@ -21,13 +22,18 @@ const TimeLineItem = (props: TimeLineItemProps) => {
             )}
         >
             <div className="timeline-item-wrapper">
-                <div className="timeline-item-media">
+                <div
+                    className={classNames(
+                        'timeline-item-media',
+                        isFirst && 'timeline-item-media-first',
+                        isLast && 'timeline-item-media-last',
+                    )}
+                >
                     <div className="timeline-item-media-content">
                         {media || (
                             <div className="timeline-item-media-default" />
                         )}
                     </div>
-                    {!isLast && <div className="timeline-connect" />}
                 </div>
                 <div
                     className={classNames(

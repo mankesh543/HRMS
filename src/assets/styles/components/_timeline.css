@@ -1,10 +1,10 @@
 @layer components {
   .timeline {
-    @apply flex-col items-start;
+    @apply flex flex-col;
   }
 
   .timeline-item {
-    @apply flex min-h-[70px];
+    @apply flex;
   }
 
   .timeline-item-last {
@@ -12,11 +12,38 @@
   }
 
   .timeline-item-media {
-    @apply flex flex-col items-center;
+    @apply flex flex-col items-center relative;
+  }
+
+  /* Continuous vertical line behind the avatars */
+  .timeline-item-media::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    @apply bg-gray-300 dark:bg-gray-500;
+  }
+
+  /* First item: line starts from center of avatar */
+  .timeline-item-media-first::before {
+    top: 18px;
+  }
+
+  /* Last item: line ends at center of avatar */
+  .timeline-item-media-last::before {
+    bottom: calc(100% - 18px);
+  }
+
+  /* Single item (first + last): no line at all */
+  .timeline-item-media-first.timeline-item-media-last::before {
+    display: none;
   }
 
   .timeline-item-media-content {
-    @apply my-1;
+    @apply flex-shrink-0 relative z-10;
   }
 
   .timeline-item-media-default {
@@ -28,14 +55,10 @@
   }
 
   .timeline-item-content {
-    @apply ml-4 rtl:mr-4 pb-6 pt-0.5 w-full;
+    @apply ml-4 rtl:mr-4 pb-8 pt-0.5 w-full;
   }
 
   .timeline-item-content-last {
     @apply pb-0;
-  }
-
-  .timeline-connect {
-    @apply h-full w-[2px] bg-gray-200 dark:bg-gray-600 flex-grow;
   }
 }
