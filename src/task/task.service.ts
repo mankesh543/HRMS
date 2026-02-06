@@ -52,6 +52,38 @@ export class TaskService {
         private eventEmitter: EventEmitter2,
     ) { }
 
+    /**
+     * Log task activity for activity timeline
+     * Creates a notification entry that appears in the task's activity log
+     */
+    private async logTaskActivity(
+        actorId: string,
+        taskNo: string,
+        taskId: string,
+        type: 'TASK_CREATED' | 'TASK_ASSIGNED' | 'TASK_STATUS_CHANGE' | 'TASK_REMARK' | 'TASK_FILE_ADDED' | 'TASK_UPDATED',
+        description: string,
+        metadata?: Record<string, any>,
+    ) {
+        try {
+            await this.prisma.notification.create({
+                data: {
+                    teamId: actorId,
+                    title: type.replace(/_/g, ' ').replace(/TASK /g, ''),
+                    description,
+                    type,
+                    metadata: {
+                        taskId,
+                        taskNo,
+                        ...metadata,
+                    },
+                    isRead: true, // Mark as read so it doesn't show as unread notification
+                },
+            });
+        } catch (error) {
+            this.logger.warn(`Failed to log task activity: ${error.message}`);
+        }
+    }
+
     async create(
         dto: CreateTaskDto,
         userId: string,
@@ -197,6 +229,29 @@ export class TaskService {
                 type: 'TASK',
                 metadata: { taskId: task.id, taskNo: task.taskNo },
             });
+        }
+
+        // Log task creation activity
+        await this.logTaskActivity(
+            userId,
+            task.taskNo,
+            task.id,
+            'TASK_CREATED',
+            `Task created: ${task.taskTitle}`,
+            { status: TaskStatus.Pending },
+        );
+
+        // Log assignment activity if assigned to someone
+        const assigneeName = task.assignee?.teamName || task.targetTeam?.teamName || task.targetGroup?.groupName;
+        if (assigneeName) {
+            await this.logTaskActivity(
+                userId,
+                task.taskNo,
+                task.id,
+                'TASK_ASSIGNED',
+                `Task assigned to ${assigneeName}`,
+                { assigneeName },
+            );
         }
 
         await this.invalidateCache();
@@ -853,6 +908,18 @@ export class TaskService {
                     metadata: { taskId: updated.id, taskNo: updated.taskNo },
                 });
             }
+            // Log assignment activity
+            const assigneeName = updated.assignee?.teamName || updated.targetTeam?.teamName;
+            if (assigneeName) {
+                await this.logTaskActivity(
+                    userId,
+                    updated.taskNo,
+                    updated.id,
+                    'TASK_ASSIGNED',
+                    `Task re-assigned to ${assigneeName}`,
+                    { assigneeName },
+                );
+            }
         }
 
         // Logic for Status Change Notification (e.g., Manually setting to Pending/Completed)
@@ -872,6 +939,15 @@ export class TaskService {
                     },
                 });
             }
+            // Log status change activity
+            await this.logTaskActivity(
+                userId,
+                updated.taskNo,
+                updated.id,
+                'TASK_STATUS_CHANGE',
+                `Status changed to ${dto.taskStatus}`,
+                { status: dto.taskStatus, previousStatus: existingTask.taskStatus },
+            );
         } else if (dto.remarkChat && dto.remarkChat !== existingTask.remarkChat) {
             // CASE: Remark updated by Admin/Creator without status change
             const workerId = updated.workingBy || updated.assignedTo || updated.targetTeamId;
@@ -887,6 +963,15 @@ export class TaskService {
                     },
                 });
             }
+            // Log remark activity
+            await this.logTaskActivity(
+                userId,
+                updated.taskNo,
+                updated.id,
+                'TASK_REMARK',
+                dto.remarkChat,
+                { remark: dto.remarkChat },
+            );
         } else if (dto.taskTitle || dto.additionalNote || dto.deadline || dto.priority) {
             // CASE: Task details updated (title, note, deadline, priority changed)
             const workerId = updated.workingBy || updated.assignedTo || updated.targetTeamId;
@@ -901,6 +986,27 @@ export class TaskService {
                     },
                 });
             }
+            // Log update activity
+            await this.logTaskActivity(
+                userId,
+                updated.taskNo,
+                updated.id,
+                'TASK_UPDATED',
+                `Task details updated`,
+                { updatedFields: Object.keys(dto).filter(k => dto[k] !== undefined) },
+            );
+        }
+
+        // Log file addition if new files were uploaded
+        if (files && files.length > 0) {
+            await this.logTaskActivity(
+                userId,
+                updated.taskNo,
+                updated.id,
+                'TASK_FILE_ADDED',
+                `${files.length} file(s) added`,
+                { files: files.map(f => f.originalname) },
+            );
         }
 
         await this.invalidateCache();
@@ -991,6 +1097,40 @@ export class TaskService {
                         status: isAlreadyInReview ? 'Remark Added' : 'Review Pending',
                     },
                 });
+            }
+
+            // Log activity for submit for review
+            if (!isAlreadyInReview) {
+                await this.logTaskActivity(
+                    userId,
+                    updated.taskNo,
+                    updated.id,
+                    'TASK_STATUS_CHANGE',
+                    `Submitted for review`,
+                    { status: TaskStatus.ReviewPending, previousStatus: TaskStatus.Pending },
+                );
+            }
+
+            // Log remark activity
+            await this.logTaskActivity(
+                userId,
+                updated.taskNo,
+                updated.id,
+                'TASK_REMARK',
+                remark,
+                { remark },
+            );
+
+            // Log file activity if files were uploaded
+            if (files && files.length > 0) {
+                await this.logTaskActivity(
+                    userId,
+                    updated.taskNo,
+                    updated.id,
+                    'TASK_FILE_ADDED',
+                    `${files.length} file(s) added`,
+                    { files: files.map(f => f.originalname) },
+                );
             }
 
             await this.invalidateCache();
@@ -1106,6 +1246,40 @@ export class TaskService {
                         },
                     });
                 }
+            }
+
+            // Log task completion activity
+            await this.logTaskActivity(
+                userId,
+                task.taskNo,
+                completedTask.id,
+                'TASK_STATUS_CHANGE',
+                `Task marked as Completed`,
+                { status: TaskStatus.Completed, previousStatus: TaskStatus.ReviewPending },
+            );
+
+            // Log remark if provided
+            if (remark && remark.trim()) {
+                await this.logTaskActivity(
+                    userId,
+                    task.taskNo,
+                    completedTask.id,
+                    'TASK_REMARK',
+                    remark,
+                    { remark },
+                );
+            }
+
+            // Log file activity if files were uploaded
+            if (files && files.length > 0) {
+                await this.logTaskActivity(
+                    userId,
+                    task.taskNo,
+                    completedTask.id,
+                    'TASK_FILE_ADDED',
+                    `${files.length} file(s) added`,
+                    { files: files.map(f => f.originalname) },
+                );
             }
 
             await this.invalidateCache();
@@ -1879,23 +2053,51 @@ export class TaskService {
         const events: any[] = items.map((notification) => {
             const metadata = (notification.metadata as any) || {};
             let eventType = 'UPDATE_TASK';
+            let status = metadata.status;
 
-            // Map types based on description/meta or type
-            if (notification.type === 'TASK_ASSIGNED') eventType = 'ASSIGN_TASK';
-            else if (notification.type === 'COMMENT_MENTION')
-                eventType = 'COMMENT_MENTION';
-            else if (
-                notification.description?.toLowerCase().includes('remark') ||
-                notification.description?.toLowerCase().includes('comment')
-            )
-                eventType = 'COMMENT';
-            else if (notification.description?.toLowerCase().includes('tag'))
-                eventType = 'ADD_TAGS_TO_TASK';
-            else if (
-                notification.description?.toLowerCase().includes('file') ||
-                notification.description?.toLowerCase().includes('document')
-            )
-                eventType = 'ADD_FILES_TO_TASK';
+            // Map types based on notification type first (our new activity types)
+            switch (notification.type) {
+                case 'TASK_CREATED':
+                    eventType = 'CREATE_TASK';
+                    break;
+                case 'TASK_ASSIGNED':
+                    eventType = 'ASSIGN_TASK';
+                    break;
+                case 'TASK_STATUS_CHANGE':
+                    eventType = 'UPDATE_TASK';
+                    status = metadata.status;
+                    break;
+                case 'TASK_REMARK':
+                    eventType = 'COMMENT';
+                    break;
+                case 'TASK_FILE_ADDED':
+                    eventType = 'ADD_FILES_TO_TASK';
+                    break;
+                case 'TASK_UPDATED':
+                    eventType = 'UPDATE_TASK';
+                    break;
+                case 'COMMENT_MENTION':
+                    eventType = 'COMMENT_MENTION';
+                    break;
+                default:
+                    // Fallback: Map based on description content
+                    if (
+                        notification.description?.toLowerCase().includes('remark') ||
+                        notification.description?.toLowerCase().includes('comment')
+                    )
+                        eventType = 'COMMENT';
+                    else if (notification.description?.toLowerCase().includes('tag'))
+                        eventType = 'ADD_TAGS_TO_TASK';
+                    else if (
+                        notification.description?.toLowerCase().includes('file') ||
+                        notification.description?.toLowerCase().includes('document')
+                    )
+                        eventType = 'ADD_FILES_TO_TASK';
+                    else if (notification.description?.toLowerCase().includes('assigned'))
+                        eventType = 'ASSIGN_TASK';
+                    else if (notification.description?.toLowerCase().includes('created'))
+                        eventType = 'CREATE_TASK';
+            }
 
             return {
                 type: eventType,
@@ -1904,31 +2106,41 @@ export class TaskService {
                 userName: notification.team?.teamName || 'System',
                 userImg: notification.team?.avatar || '',
                 comment: notification.description,
-                status: (notification as any).status,
+                status: status,
                 tags: metadata.tags || [],
                 files: metadata.files || [],
                 assignee: metadata.assigneeName,
             };
         });
 
-        // Add Synthetic Events
+        // Add Synthetic Events (only if no real logged events exist for that action)
         if (taskNo && taskDetails && activityIndex === 1) {
-            // Creation
-            events.push({
-                type: 'CREATE_TASK',
-                dateTime: Math.floor(
-                    new Date(taskDetails.createdTime).getTime() / 1000,
-                ),
-                taskNo: taskDetails.taskNo,
-                userName: taskDetails.creator?.teamName || 'System',
-                userImg: taskDetails.creator?.avatar || '',
-                comment:
-                    taskDetails.remarkChat || `Task created: ${taskDetails.taskTitle}`,
-                files: taskDetails.document ? taskDetails.document.split(',') : [],
-            });
+            // Creation — only add if no real CREATE_TASK event was already logged
+            const hasRealCreateEvent = events.some(e => e.type === 'CREATE_TASK');
+            if (!hasRealCreateEvent) {
+                events.push({
+                    type: 'CREATE_TASK',
+                    dateTime: Math.floor(
+                        new Date(taskDetails.createdTime).getTime() / 1000,
+                    ),
+                    taskNo: taskDetails.taskNo,
+                    userName: taskDetails.creator?.teamName || 'System',
+                    userImg: taskDetails.creator?.avatar || '',
+                    comment:
+                        taskDetails.remarkChat || `Task created: ${taskDetails.taskTitle}`,
+                    files: taskDetails.document ? taskDetails.document.split(',') : [],
+                });
+            }
 
-            // Completion
-            if (taskDetails.taskStatus === 'Completed' || taskDetails.completeTime) {
+            // Completion — only add if no real Completed event was already logged
+            // HRMS Rule: Only a Manager/Admin can mark as Completed, so use creator (not worker)
+            const hasRealCompletedEvent = events.some(
+                e => e.type === 'UPDATE_TASK' && String(e.status) === 'Completed',
+            );
+            if (
+                !hasRealCompletedEvent &&
+                (taskDetails.taskStatus === 'Completed' || taskDetails.completeTime)
+            ) {
                 events.push({
                     type: 'UPDATE_TASK',
                     dateTime: Math.floor(
@@ -1937,17 +2149,31 @@ export class TaskService {
                         ).getTime() / 1000,
                     ),
                     taskNo: taskDetails.taskNo,
-                    userName: taskDetails.worker?.teamName || 'System',
-                    userImg: taskDetails.worker?.avatar || '',
+                    // HRMS: Completion is done by Manager/Creator, NOT the worker/employee
+                    userName: taskDetails.creator?.teamName || 'System',
+                    userImg: taskDetails.creator?.avatar || '',
                     status: 'Completed',
                     comment: `Task finalized and completed.`,
                 });
             }
         }
 
+        // Deduplicate: Remove events with same type + status + userName within 60s window
+        const deduped: typeof events = [];
+        for (const event of events) {
+            const isDupe = deduped.some(
+                (existing) =>
+                    existing.type === event.type &&
+                    String(existing.status || '') === String(event.status || '') &&
+                    existing.userName === event.userName &&
+                    Math.abs(existing.dateTime - event.dateTime) < 60,
+            );
+            if (!isDupe) deduped.push(event);
+        }
+
         // Group by date
         const groupedByDate = new Map<string, any[]>();
-        events.forEach((event) => {
+        deduped.forEach((event) => {
             const dateKey = new Date(event.dateTime * 1000)
                 .toISOString()
                 .split('T')[0];
